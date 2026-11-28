@@ -4,7 +4,7 @@ slug: concorsi-sanita-aperti-dicembre-2026
 date: 2026-11-28
 category: concorsi
 image: /notizie/concorsi-sanita-aperti-dicembre-2026.webp
-imageAlt: "Quattro operatori sanitari in camice bianco e mascherina camminano in un corridoio d'ospedale"
+imageAlt: "Tre medici in camice bianco con stetoscopio discutono in ospedale"
 imageCredit: "Max Mishin / Pexels"
 imageCreditUrl: "https://www.pexels.com/photo/doctors-in-white-coats-in-hospital-corridor-10827916/"
 draft: false

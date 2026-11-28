@@ -4,7 +4,7 @@ slug: concorsi-sanita-aperti-novembre-2026
 date: 2026-11-20
 category: mercato-del-lavoro
 image: /notizie/concorsi-sanita-aperti-novembre-2026.webp
-imageAlt: "Documenti, lente d'ingrandimento, smartphone e caffè su una scrivania"
+imageAlt: "Infermiera in divisa con stetoscopio legge i documenti su una cartellina"
 imageCredit: "Pavel Danilyuk / Pexels"
 imageCreditUrl: "https://www.pexels.com/photo/documents-beside-a-laptop-8112204/"
 draft: false
