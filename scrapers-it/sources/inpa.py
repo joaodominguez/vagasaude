@@ -21,7 +21,7 @@ from html import unescape
 from pathlib import Path
 
 from common.http import HttpClient
-from common.models import BaseScraper, JobPayload
+from common.models import MAX_DEADLINE_DAYS, BaseScraper, JobPayload
 from common.normalize import guess_district, html_to_text
 
 from . import _it_pub as P
@@ -179,8 +179,11 @@ def build_call(detail: dict, now: datetime | None = None) -> P.Call | None:
     parts.append(f"Area geografica: {area or region}")
     if opened:
         parts.append(f"Apertura candidature: {P.fmt_date(opened)}")
-    if deadline:
+    if deadline and (deadline - now.date()).days <= MAX_DEADLINE_DAYS:
         parts.append(f"Scadenza candidature: {P.fmt_date(deadline)}")
+    elif deadline:
+        # data fittizia della fonte (es. 31/12/2040 = aperto fino a esaurimento): niente data finta in pagina
+        parts.append("Scadenza candidature: vedi il bando")
     parts.extend(["", "Come candidarsi: le domande si presentano dal portale inPA, dalla pagina del bando (accesso con SPID, CIE o CNS)."])
     if detail.get("attachments"):
         parts.extend(["", "Bando e allegati ufficiali:"])
