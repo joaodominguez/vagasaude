@@ -15,3 +15,4 @@ Todas do Pexels (Pexels License: uso comercial permitido, sem atribuição obrig
 | vagas-tecnico-de-enfermagem-salario-escala-12x36 | https://www.pexels.com/photo/photo-of-woman-resting-on-the-couch-4270365/ | Cedric Fauntleroy | Pexels License |
 | piso-enfermagem-salario-minimo-2027 | https://www.pexels.com/photo/doctors-and-nurses-in-a-hospital-6129502/ | RDNE Stock project | Pexels License |
 | vagas-enfermeiro-2026-estados-salarios | https://www.pexels.com/photo/woman-smiling-while-holding-a-stethoscope-6749778/ | Antoni Shkraba | Pexels License |
+| vagas-farmaceutico-2026-estados-salarios | https://www.pexels.com/photo/pharmacist-in-front-of-shelves-with-medicines-14797855/ | World Sikh Organization of Canada | Pexels License |
