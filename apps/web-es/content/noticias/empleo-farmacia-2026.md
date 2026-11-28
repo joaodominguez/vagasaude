@@ -4,7 +4,7 @@ slug: empleo-farmacia-2026
 date: 2026-11-28
 category: mercado-laboral
 image: /noticias/empleo-farmacia-2026.webp
-imageAlt: "Farmacéutico con bata blanca revisando un envase de medicamento ante las estanterías de una farmacia"
+imageAlt: "Dos farmacéuticos con bata blanca trabajando en el mostrador y las estanterías de madera de una farmacia"
 imageCredit: "World Sikh Organization of Canada / Pexels"
 imageCreditUrl: "https://www.pexels.com/photo/pharmacist-in-front-of-shelves-with-medicines-14797855/"
 draft: false
