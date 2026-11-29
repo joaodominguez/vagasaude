@@ -15,3 +15,4 @@ Todas de Pexels (Pexels License: uso comercial permitido, sin atribución obliga
 | trabajar-tcae-espana | https://www.pexels.com/photo/a-nurse-checking-a-woman-s-blood-pressure-6129678/ | RDNE Stock project | Pexels License |
 | subida-salarial-sanitarios-2027 | https://www.pexels.com/photo/doctors-in-white-coats-in-hospital-corridor-10827916/ | Max Mishin | Pexels License |
 | empleo-farmacia-2026 | https://www.pexels.com/photo/pharmacists-in-a-pharmacy-8657287/ | cottonbro studio | Pexels License |
+| huelga-medicos-estatuto-marco-2026 | https://www.pexels.com/photo/doctor-crossed-arms-5452204/ | Tima Miroshnichenko | Pexels License |
