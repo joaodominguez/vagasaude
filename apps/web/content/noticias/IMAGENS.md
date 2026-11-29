@@ -13,4 +13,4 @@ Todas do Pexels (Pexels License: uso comercial permitido, sem atribuição obrig
 | mercado-emprego-saude-outubro-2026 | https://www.pexels.com/photo/full-shot-of-doctors-and-nurses-6129499/ | RDNE Stock project | Pexels License |
 | orcamento-estado-2027-saude-salarios | https://www.pexels.com/photo/doctors-and-nurses-in-a-hospital-6129507/ | RDNE Stock project | Pexels License |
 | vagas-enfermagem-por-cidade-2026-11 | https://www.pexels.com/photo/6129688/ | Ana Karotkaya | Pexels License |
-| greve-saude-20-novembro-2026-profissionais | https://www.pexels.com/photo/nurse-leaning-on-the-wall-while-reading-a-document-6129194/ | Ana Karotkaya | Pexels License |
+| greve-saude-20-novembro-2026-profissionais | https://www.pexels.com/photo/healthcare-workers-having-a-discussion-6129657/ | RDNE Stock project | Pexels License |

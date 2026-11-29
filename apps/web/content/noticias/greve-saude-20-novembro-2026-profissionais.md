@@ -5,7 +5,7 @@ date: 2026-11-29
 author: "Redação VagaSaúde"
 category: salarios-e-carreiras
 image: /noticias/greve-saude-20-novembro-2026-profissionais.webp
-imageAlt: "Enfermeira de bata azul a ler uma pasta num corredor de hospital junto a uma seta de urgência"
+imageAlt: "Enfermeira e médico a conversar num serviço hospitalar"
 imageCredit: "Ana Karotkaya / Pexels"
 imageCreditUrl: "https://www.pexels.com/photo/nurse-leaning-on-the-wall-while-reading-a-document-6129194/"
 summary:
