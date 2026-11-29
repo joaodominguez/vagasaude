@@ -16,3 +16,4 @@ Tutte da Pexels (Pexels License: uso commerciale consentito, attribuzione non ob
 | concorsi-sanita-aperti-novembre-2026 | https://www.pexels.com/photo/a-healthcare-professional-looking-at-a-clipboard-7659862/ | ALEX SAHARCHUK | Pexels License |
 | legge-di-bilancio-2027-sanita-infermieri-medici | https://www.pexels.com/photo/a-woman-in-yellow-shirt-using-a-stethoscope-on-a-man-in-a-white-shirt-7345465/ | Antoni Shkraba | Pexels License |
 | concorsi-sanita-aperti-dicembre-2026 | https://www.pexels.com/photo/team-of-doctors-having-a-diagnostic-discussion-5452193/ | Tima Miroshnichenko | Pexels License |
+| manovra-2027-emendamenti-sanita-assunzioni-indennita | https://www.pexels.com/photo/healthcare-professionals-looking-at-the-document-on-the-clipboard-7446988/ | Gustavo Fring | Pexels License |
