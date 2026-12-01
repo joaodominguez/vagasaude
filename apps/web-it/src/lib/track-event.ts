@@ -14,7 +14,13 @@ export type TrackEventName =
   | "email_visit"
   | "favorite_add"
   | "search"
-  | "share";
+  | "share"
+  // Ritorno dopo «Candidati» (E15) e utilità dell'offerta (D14): con slug e fonte per sapere quali fonti rendono.
+  | "apply_return"
+  | "applied_yes"
+  | "applied_no"
+  | "job_useful"
+  | "job_not_useful";
 
 type Params = Record<string, string | number | undefined>;
 
@@ -42,11 +48,15 @@ export function trackEvent(name: TrackEventName, params: Params = {}) {
   } catch {}
   try {
     const campaign = typeof params.campaign === "string" ? params.campaign : undefined;
+    const slug = typeof params.job_slug === "string" ? params.job_slug : undefined;
+    const source = typeof params.source === "string" ? params.source.replace(/[^a-zA-Z0-9_.-]+/g, "-").slice(0, 40) : undefined;
     const body = JSON.stringify({
       t: "event",
       e: name,
       p: window.location.pathname,
       c: campaign,
+      s: slug,
+      pl: source,
     });
     if (typeof navigator.sendBeacon === "function") {
       navigator.sendBeacon("/api/stats", body);

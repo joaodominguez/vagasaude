@@ -12,6 +12,11 @@ const EVENTS = new Set([
   "favorite_add",
   "search",
   "share",
+  "apply_return",
+  "applied_yes",
+  "applied_no",
+  "job_useful",
+  "job_not_useful",
 ]);
 const MAX_BODY = 2048;
 const MAX_HITS_PER_VISITOR_DAY = 400;
