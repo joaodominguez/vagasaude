@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { LEGAL_OWNER, PARENT_BRAND } from "@/lib/legal";
 import { SOCIAL } from "@/components/social-links";
 import type { Job } from "@/lib/jobs";
+import { mapEmploymentType } from "@/lib/employment-type";
+import { JOB_SOURCES } from "@/lib/sources";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://offertesanita.it";
@@ -70,36 +72,6 @@ export function jobMetaDescription(job: Job) {
     `${job.title} a ${job.city} · ${job.company}. ${snippet}`,
     160,
   );
-}
-
-/**
- * employmentType dal testo del contratto della fonte (possono essercene piu':
- * "Tempo determinato · Full-time" -> TEMPORARY + FULL_TIME). "Contratto" da solo
- * e' ambiguo e resta OTHER.
- */
-export function mapEmploymentType(
-  contract: string | null | undefined,
-): string | string[] {
-  if (!contract) return "OTHER";
-  const text = contract
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-  const types = new Set<string>();
-  if (/libero profession|libera profession|partita iva|\bp\.? ?iva\b|consulenza|co\.?co\.?co|collaborazione|freelanc/.test(text)) types.add("CONTRACTOR");
-  if (/tirocinio|\bstage\b|internship|apprendistato/.test(text)) types.add("INTERN");
-  if (/(?<!in)determinat|sostituzion|supplenza|maternita|stagional|interinale|somministrazione/.test(text)) types.add("TEMPORARY");
-  if (/\bguardi[ae]\b|\bad ore\b|\bturni\b|\bturnista\b/.test(text)) types.add("PER_DIEM");
-  if (/part[ -]?time|tempo parziale|orario ridotto/.test(text)) types.add("PART_TIME");
-  if (
-    /tempo pieno|full[ -]?time|indeterminat|\bdi ruolo\b|\bin ruolo\b|\b3[5-9] ore|\b40 ore/.test(text) &&
-    !types.has("PART_TIME")
-  ) {
-    types.add("FULL_TIME");
-  }
-  if (types.size === 0) return "OTHER";
-  const list = [...types];
-  return list.length === 1 ? list[0] : list;
 }
 
 /**
@@ -238,9 +210,59 @@ export function parseAnnouncedSalary(salary: string | null | undefined): {
   return { currency: "EUR", unitText, value: amounts[0] };
 }
 
+/** Intervalli plausibili (EUR lordi) per unita': fuori da qui il dato e' scartato, mai corretto. */
+const SALARY_RANGE = {
+  HOUR: [7, 150],
+  MONTH: [800, 15000],
+  YEAR: [10000, 250000],
+} as const;
+
+/**
+ * Unita' dichiarata in modo esplicito nel testo (non indovinata dall'importo).
+ * parseAnnouncedSalary non riconosce «l'ora» e ripiega su MONTH: qui si ricontrolla.
+ */
+function explicitSalaryUnit(salary: string): "HOUR" | "MONTH" | "YEAR" | null {
+  const t = salary.toLowerCase();
+  const found = new Set<"HOUR" | "MONTH" | "YEAR">();
+  if (/\/\s*h\b|all'ora|l'ora|orari[oa]|\/\s*ora\b|euro\/ora|l\/h\b/.test(t)) found.add("HOUR");
+  if (/mensil[ei]\b|\/\s*mese|al mese|ogni mese|\bmese\b/.test(t)) found.add("MONTH");
+  if (/annu[oai]\b|\/\s*anno|all'anno|l'anno|\bral\b/.test(t)) found.add("YEAR");
+  return found.size === 1 ? [...found][0] : null;
+}
+
+/**
+ * Sito del ente (sameAs): solo per fonti che sono il sito dell'ente stesso, con un unico datore di
+ * lavoro. Escluse le fonti che aggregano piu' enti e i portali ATS di terzi. Il logo non si
+ * imposta: le uniche immagini in JOB_SOURCES sono di aggregatori (Gazzetta Ufficiale, Azienda Zero).
+ */
+const MULTI_EMPLOYER_SOURCES = new Set(["inpa", "gu-s4", "veneto-concorsi", "ares-sardegna", "estar-toscana", "kos-group"]);
+const THIRD_PARTY_ATS = /talent-soft\.com|recruitee\.com|intervieweb\.it|jobs\.freseniusmedicalcare\.com/i;
+
+function hiringOrganizationExtras(job: Job): { sameAs?: string } {
+  const id = job.source?.toLowerCase();
+  if (!id || MULTI_EMPLOYER_SOURCES.has(id)) return {};
+  const meta = JOB_SOURCES.find((s) => s.id === id);
+  if (!meta || THIRD_PARTY_ATS.test(meta.url)) return {};
+  try {
+    return { sameAs: new URL(meta.url).origin };
+  } catch {
+    return {};
+  }
+}
+
 function buildBaseSalaryJsonLd(job: Job) {
   const parsed = parseAnnouncedSalary(job.salary);
-  if (!parsed) return undefined;
+  if (!parsed || !job.salary) return undefined;
+  const unit = explicitSalaryUnit(job.salary);
+  if (!unit) return undefined;
+  const [lo, hi] = SALARY_RANGE[unit];
+  const inRange = (n: number) => n >= lo && n <= hi;
+  if (parsed.minValue != null && parsed.maxValue != null) {
+    if (!inRange(parsed.minValue) || !inRange(parsed.maxValue)) return undefined;
+  } else if (parsed.value == null || !inRange(parsed.value)) {
+    return undefined;
+  }
+  parsed.unitText = unit;
   const value: Record<string, string | number> = {
     "@type": "QuantitativeValue",
     unitText: parsed.unitText,
@@ -271,12 +293,14 @@ export function buildJobPostingJsonLd(job: Job) {
     description,
     ...(datePosted ? { datePosted } : {}),
     ...(validThrough ? { validThrough } : {}),
-    employmentType: mapEmploymentType(job.contract),
+    // Dal contratto/titolo/inizio descrizione; OTHER solo senza alcuna indicazione.
+    employmentType: mapEmploymentType({ contract: job.contract, title: job.title, description: job.description }) ?? "OTHER",
     occupationalCategory: job.profession,
     industry: "Healthcare",
     hiringOrganization: {
       "@type": "Organization",
       name: job.company,
+      ...hiringOrganizationExtras(job),
     },
     jobLocation: {
       "@type": "Place",
