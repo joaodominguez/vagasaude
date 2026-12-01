@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { recordHit } from "@/lib/site-stats";
+import { getJobs } from "@/lib/jobs-data";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,13 +27,13 @@ const BOT_RE =
   /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|curl|wget|python|axios|node-fetch|go-http|java\/|okhttp|libwww|httpclient|monitor|uptime|pingdom|scrapy|phantom|selenium|puppeteer|playwright|chrome-lighthouse|gtmetrix|pagespeed|mediapartners|feedfetcher|whatsapp|telegram|discord|skype|embedly|bingpreview|yandex|baidu|ahrefs|semrush|mj12|dataprovider|petalbot|bytespider|gptbot|claude|perplexity|ccbot|^$/i;
 
 // Stato solo in memoria, mai persistito: sale casuale del giorno + hash visti.
-type DayState = { day: string; salt: string; seen: Map<string, number> };
+type DayState = { day: string; salt: string; seen: Map<string, number>; jobSeen: Set<string> };
 const g = globalThis as unknown as { __statsDay?: DayState };
 
 function dayState(): DayState {
   const day = new Date().toISOString().slice(0, 10);
   if (!g.__statsDay || g.__statsDay.day !== day) {
-    g.__statsDay = { day, salt: randomBytes(32).toString("hex"), seen: new Map() };
+    g.__statsDay = { day, salt: randomBytes(32).toString("hex"), seen: new Map(), jobSeen: new Set() };
   }
   return g.__statsDay;
 }
@@ -71,6 +72,16 @@ function referrerHost(raw: unknown, ownHost: string) {
   } catch {
     return null;
   }
+}
+
+/** Slug delle offerte attive (cache di 5 minuti: la route non deve rileggere il catalogo a ogni hit). */
+const jobCache = globalThis as unknown as { __activeJobSlugs?: { at: number; slugs: Set<string> } };
+async function activeJobSlugs(): Promise<Set<string>> {
+  const c = jobCache.__activeJobSlugs;
+  if (c && Date.now() - c.at < 300_000) return c.slugs;
+  const slugs = new Set((await getJobs()).map((job) => job.slug));
+  jobCache.__activeJobSlugs = { at: Date.now(), slugs };
+  return slugs;
 }
 
 function done() {
@@ -122,6 +133,18 @@ export async function POST(request: Request) {
     const country = /^[A-Z]{2}$/.test(cc) ? cc : "XX";
     const host = request.headers.get("host") ?? "";
 
+    // Contatore pubblico delle schede (D12): solo pageview umane dall'Italia (i bot con JS arrivano soprattutto da
+    // fuori mercato), solo offerte attive, al massimo 1 per visitatore/offerta/giorno (ricaricare non conta).
+    let jobView: string | null = null;
+    const jobMatch = kind === "pageview" && country === "IT" ? /^\/offerte\/([a-z0-9-]{3,200})$/.exec(path) : null;
+    if (jobMatch && state.jobSeen.size < MAX_TRACKED_VISITORS * 3) {
+      const key = `${hash}|${jobMatch[1]}`;
+      if (!state.jobSeen.has(key) && (await activeJobSlugs()).has(jobMatch[1])) {
+        state.jobSeen.add(key);
+        jobView = jobMatch[1];
+      }
+    }
+
     recordHit({
       type: kind,
       path,
@@ -137,6 +160,7 @@ export async function POST(request: Request) {
       slug: clean(body.s, 200, /^[a-zA-Z0-9_\-.]+$/),
       placement: clean(body.pl, 40, /^[a-zA-Z0-9_\-.]+$/),
       eventCampaign: event === "email_visit" ? utm(body.c) : null,
+      jobView,
     });
   } catch {
     // Payload non valido: ignora in silenzio.

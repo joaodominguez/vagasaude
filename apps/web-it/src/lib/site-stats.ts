@@ -25,6 +25,8 @@ export type DayStats = {
   screens: Record<string, number>;
   events: Record<string, number>;
   applyBySlug: Record<string, number>;
+  /** Visualizzazioni umane delle schede offerta (D12): solo visitatori dall'Italia, 1 per visitatore/offerta/giorno. */
+  jobViews?: Record<string, number>;
   /** Ritorno dopo «Candidati» e utilità (E15/D14): «evento|fonte» → conteggio (quali fonti danno candidature vere). */
   feedback?: Record<string, number>;
   applyByPlacement: Record<string, number>;
@@ -48,11 +50,13 @@ export type HitInput = {
   placement?: string | null;
   /** Solo per email_visit: campagna (utm_campaign) dell'email. */
   eventCampaign?: string | null;
+  /** Slug dell'offerta vista (già filtrato dalla route: paese, bot, una volta al giorno per visitatore). */
+  jobView?: string | null;
 };
 
 const MAX_DAYS = 400;
 const FEEDBACK_EVENTS = new Set(["apply_return", "applied_yes", "applied_no", "job_useful", "job_not_useful"]);
-const CAPS = { paths: 500, referrers: 200, utm: 100, campaigns: 100, slugs: 500, feedback: 2000 };
+const CAPS = { paths: 500, referrers: 200, utm: 100, campaigns: 100, slugs: 500, jobViews: 8000, feedback: 2000 };
 const FLUSH_MS = 30_000;
 
 type Runtime = {
@@ -153,6 +157,10 @@ export function recordHit(input: HitInput) {
     }
     if (input.utmCampaign) bump(day.campaigns, input.utmCampaign, CAPS.campaigns);
     if (input.screen) bump(day.screens, input.screen, 10);
+    if (input.jobView) {
+      day.jobViews ??= {};
+      bump(day.jobViews, input.jobView, CAPS.jobViews);
+    }
   } else if (input.event) {
     bump(day.events, input.event, 80);
     if (input.event === "email_visit" && input.eventCampaign) {
@@ -244,4 +252,9 @@ export function getRecentDays(count: number) {
     out.push({ date, stats: data.days[date] ?? emptyDay() });
   }
   return out;
+}
+
+/** Visualizzazioni di un'offerta negli ultimi `days` giorni (UTC, oggi incluso). Usato da /api/job-views/[slug]. */
+export function jobViewsLast(slug: string, days = 7) {
+  return getRecentDays(days).reduce((sum, d) => sum + (d.stats.jobViews?.[slug] ?? 0), 0);
 }

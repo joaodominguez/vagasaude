@@ -34,6 +34,7 @@ import { relatedJobs } from "@/lib/related-jobs";
 import { getJob, getJobs } from "@/lib/jobs-data";
 import { expiredConcorsoClosure, formatClosureDate, type ExpiredClosure } from "@/lib/expired-concorso";
 import { ApplyFollowUp } from "@/components/apply-follow-up";
+import { JobViews } from "@/components/job-views";
 import { buildJobMetadata, buildJobPostingJsonLd, jobUrl } from "@/lib/seo";
 import { inRegione } from "@/lib/it-locative";
 import { classifyJob, isConcorsoJob, isPublicJob, JOB_TYPE_LABEL } from "@/lib/job-type";
@@ -324,6 +325,7 @@ function ActiveJobView({
                     <ExternalLink size={16} className="shrink-0" aria-hidden="true" />
                   </a>
                 </div>
+                <JobViews slug={job.slug} />
                 <ApplyFollowUp slug={job.slug} profession={job.profession} district={job.district} source={job.source ?? ""} />
                 <SaveShareRow
                   slug={job.slug}
