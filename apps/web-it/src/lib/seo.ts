@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { LEGAL_OWNER, PARENT_BRAND } from "@/lib/legal";
+import { SOCIAL } from "@/components/social-links";
 import type { Job } from "@/lib/jobs";
 
 export const SITE_URL =
@@ -311,9 +313,21 @@ export function buildOrganizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
     url: SITE_URL,
     logo: absoluteUrl("/icon.svg"),
     description: DEFAULT_DESCRIPTION,
+    email: LEGAL_OWNER.email,
+    sameAs: SOCIAL.map((s) => s.url),
+    // Marchio madre (E-E-A-T): Offerte Sanità è un portale di Quase, marchio di Truecode, Lda.
+    parentOrganization: {
+      "@type": "Organization",
+      name: PARENT_BRAND.name,
+      url: PARENT_BRAND.url,
+      legalName: PARENT_BRAND.legalName,
+      taxID: PARENT_BRAND.taxId,
+      address: { "@type": "PostalAddress", ...PARENT_BRAND.address },
+    },
   };
 }

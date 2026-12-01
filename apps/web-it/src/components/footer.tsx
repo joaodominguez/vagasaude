@@ -37,6 +37,9 @@ export function Footer() {
             <Link className="hover:text-primary" href="/stipendi">
               Stipendi
             </Link>
+            <Link className="hover:text-primary" href="/chi-siamo">
+              Chi siamo
+            </Link>
             <Link className="hover:text-primary" href="/contatti">
               Contatti
             </Link>
@@ -68,6 +71,13 @@ export function Footer() {
             </a>
           </p>
           <p className="flex basis-full flex-wrap gap-x-2 gap-y-1">
+            <span>
+              Un portale di{" "}
+              <a className="hover:text-primary" href="https://quase.pt/">
+                Quase
+              </a>
+              .
+            </span>
             <span>Altri progetti:</span>
             <span>
               Lavoro nella scuola:{" "}

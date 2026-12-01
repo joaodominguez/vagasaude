@@ -14,7 +14,7 @@ export const LEGAL_OWNER = {
   /** Partita IVA / NIF. */
   taxId: "513626409 (NIF portoghese)",
   /** Sede legale completa. */
-  address: "Rua São Romão, n.º 43, Portogallo",
+  address: "Rua São Romão, n.º 43, 2790-436 Queijas, Portogallo",
   /** Email di contatto generale e per esercitare i diritti sulla protezione dei dati. */
   email: "contatti@offertesanita.it",
   /** Dati di registro imprese (solo se applicabile); lasciare "" se non applicabile. */
@@ -37,3 +37,32 @@ export const LEGAL_PLACEHOLDERS_PENDING = [
   LEGAL_OWNER.taxId,
   LEGAL_OWNER.address,
 ].some((value) => value.startsWith("["));
+
+/**
+ * Marchio madre: Offerte Sanità è uno degli otto portali di Quase (quase.pt), marchio di Truecode, Lda.
+ * Usato da /chi-siamo, dal footer e dal JSON-LD Organization (parentOrganization). Dati forniti dal titolare (01/12/2026).
+ */
+export const PARENT_BRAND = {
+  name: "Quase",
+  url: "https://quase.pt",
+  legalName: LEGAL_OWNER.name,
+  taxId: "513626409",
+  address: {
+    streetAddress: "Rua São Romão, n.º 43",
+    postalCode: "2790-436",
+    addressLocality: "Queijas",
+    addressCountry: "PT",
+  },
+} as const;
+
+/** Gli otto portali Quase (per /chi-siamo). */
+export const QUASE_PORTALS = [
+  { area: "Sanità", country: "Italia", name: "Offerte Sanità", url: "https://offertesanita.it" },
+  { area: "Scuola", country: "Italia", name: "OfferteScuola", url: "https://offertescuola.it" },
+  { area: "Sanità", country: "Portogallo", name: "VagaSaúde", url: "https://vagasaude.pt" },
+  { area: "Scuola", country: "Portogallo", name: "VagaEducação", url: "https://vagaeducacao.pt" },
+  { area: "Sanità", country: "Brasile", name: "VagaSaúde", url: "https://vagasaude.com.br" },
+  { area: "Scuola", country: "Brasile", name: "VagaEducação", url: "https://vagaeducacao.com.br" },
+  { area: "Sanità", country: "Spagna", name: "VacantesSalud", url: "https://vacantessalud.es" },
+  { area: "Scuola", country: "Spagna", name: "VacantesEducación", url: "https://vacanteseducacion.es" },
+] as const;
