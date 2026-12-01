@@ -14,6 +14,16 @@ import { absoluteUrl, SITE_NAME, truncateMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const CATEGORY_MIN_JOBS = 3;
+/**
+ * Indicizzazione (piano N2, 01/12/2026): le landing con 3–4 offerte restano raggiungibili (200, link interni)
+ * ma vanno in noindex,follow e fuori dalla sitemap. Google rifiutava molte landing «sottili» («Crawled - currently
+ * not indexed»): meno pagine e piu' piene concentrano il crawl. Sotto CATEGORY_MIN_JOBS resta il redirect di sempre.
+ */
+export const CATEGORY_INDEX_MIN_JOBS = 5;
+
+export function isCategoryIndexable(count: number) {
+  return count >= CATEGORY_INDEX_MIN_JOBS;
+}
 
 const PROFESSION_LABELS = [...taxonomyProfessions, "Altro"] as const;
 
@@ -493,6 +503,7 @@ export function buildCategoryMetadata(
     title,
     description,
     alternates: { canonical: url },
+    ...(isCategoryIndexable(count) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       title,
       description,

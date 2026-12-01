@@ -2,6 +2,7 @@ import {
   categoryPagePath,
   categoryTotalPages,
   filterJobsForCategory,
+  isCategoryIndexable,
   listEligibleCategories,
 } from "@/lib/categories";
 import { getJobs } from "@/lib/jobs-data";
@@ -139,6 +140,8 @@ async function buildCategoriesSitemap() {
       category.district,
       category.province ?? null,
     );
+    // Landing con meno di 5 offerte: noindex (piano N2), quindi fuori dalla sitemap.
+    if (!isCategoryIndexable(categoryJobs.length)) return [];
     // Solo la pagina 1: le /pagina-N restano accessibili e self-canonical, collegate
     // dalla paginazione, ma fuori dalla sitemap (erano oltre meta' delle voci e consumavano crawl budget).
     return Array.from(
