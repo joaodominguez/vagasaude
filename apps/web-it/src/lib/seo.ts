@@ -196,7 +196,8 @@ export function parseAnnouncedSalary(salary: string | null | undefined): {
   if (amounts.length === 0) return null;
   const lower = text.toLowerCase();
   let unitText: "HOUR" | "DAY" | "MONTH" | "YEAR" = "MONTH";
-  if (/\/\s*h\b|all'ora|orari[oa]|€\/ora|euro\/ora|l\/h\b/.test(lower)) unitText = "HOUR";
+  // «l'ora» / «all'ora» / «ogni ora» / «per ora» (prima «35 € lordi l'ora» veniva letto come 35 €/mese).
+  if (/\/\s*h\b|\b(?:all|l)['’]ora\b|\b(?:ogni|per|a)\s+ora\b|orari[oa]|€\/ora|euro\/ora|l\/h\b/.test(lower)) unitText = "HOUR";
   else if (/\/\s*giorn|giornalier|al giorno|\/\s*die\b/.test(lower)) unitText = "DAY";
   else if (/\/\s*anno|annu[ao]|\bral\b|lordi?\/anno|\bl\.?o\.?\/anno/.test(lower) || Math.min(...amounts) >= 10000) unitText = "YEAR";
   if (amounts.length >= 2) {
