@@ -3,6 +3,7 @@ import type { Job } from "@/lib/jobs";
 import { BRAZIL_STATES } from "@/lib/brazil-states";
 import {
   CATEGORY_MIN_JOBS,
+  isCategoryIndexable,
   categoryPagePath,
   districtFromSlug,
   isKnownDistrict,
@@ -228,6 +229,7 @@ export function buildCityMetadata(city: CityRef, page = 1): Metadata {
     title,
     description,
     alternates: { canonical: url },
+    ...(isCategoryIndexable(n) ? {} : { robots: { index: false, follow: true } }),
     openGraph: { title, description, url, type: "website", siteName: SITE_NAME, locale: "pt_BR" },
     twitter: { card: "summary_large_image", title, description },
   };

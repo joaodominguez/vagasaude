@@ -10,6 +10,18 @@ import type { Metadata } from "next";
 export const CATEGORY_MIN_JOBS = 3;
 
 /**
+ * Indexação (plano N2, 01/12/2026): as landings (profissão, estado, profissão × estado, cidade) com 3–4 vagas
+ * continuam acessíveis (200, ligações internas) mas passam a noindex,follow e saem do sitemap.
+ * Abaixo de CATEGORY_MIN_JOBS mantém-se o comportamento de sempre (redirect). As landings
+ * profissão × cidade exigem LOCAL_MIN_JOBS (8) vagas, logo são sempre indexáveis.
+ */
+export const CATEGORY_INDEX_MIN_JOBS = 5;
+
+export function isCategoryIndexable(count: number) {
+  return count >= CATEGORY_INDEX_MIN_JOBS;
+}
+
+/**
  * Sub-landings de uma profissão, identificadas pelo título da vaga (pesquisas com
  * volume próprio, ex.: "vagas técnico de enfermagem"). As vagas continuam também
  * na landing da profissão-mãe. `pattern` corre sobre o título sem acentos, em minúsculas.
@@ -469,6 +481,7 @@ export function buildCategoryMetadata(
     title,
     description,
     alternates: { canonical: url },
+    ...(isCategoryIndexable(count) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       title,
       description,

@@ -2,6 +2,7 @@ import {
   categoryPagePath,
   categoryTotalPages,
   filterJobsForCategory,
+  isCategoryIndexable,
   listEligibleCategories,
 } from "@/lib/categories";
 import { listEligibleCities } from "@/lib/cities";
@@ -117,6 +118,8 @@ async function buildCategoriesSitemap() {
       category.profession,
       category.district,
     );
+    // Landing com menos de 5 vagas: noindex (plano N2), logo fora do sitemap.
+    if (!isCategoryIndexable(categoryJobs.length)) return [];
     // Só a página 1 (2026-11-11): as /pagina-N continuam acessíveis e self-canonical, ligadas
     // pela paginação, mas fora do sitemap — eram mais de metade das entradas e gastavam rastreio.
     return Array.from(
@@ -135,6 +138,7 @@ async function buildCategoriesSitemap() {
   });
   // Landings de cidade (/vagas/<estado>/<cidade>), com paginação self-canonical.
   for (const city of listEligibleCities(jobs)) {
+    if (!isCategoryIndexable(city.jobs.length)) continue;
     const lastmod = newestPublished(city.jobs, fallback);
     for (let page = 1; page <= Math.min(1, categoryTotalPages(city.jobs.length)); page++) {
       entries.push(
