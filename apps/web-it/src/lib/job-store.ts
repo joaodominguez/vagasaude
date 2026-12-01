@@ -926,6 +926,37 @@ export async function listClosedBeyondWindow(now: number = Date.now()): Promise<
   return { cards: derived.cards, entries, source: derived };
 }
 
+/** Giorni dopo la chiusura da cui una scheda privata/agenzia risponde 410 (N6, come il BR). */
+export const PRIVATE_GONE_DAYS = 7;
+let goneCache: { source: object; keys: Set<string> } | null = null;
+
+/**
+ * N6 (01/12/2026): schede di offerte PRIVATE/agenzia chiuse da più di 7 giorni e non più pubblicate con lo stesso
+ * slug → il proxy risponde 410 (pagina leggera con ricerca e link). Prima: 200 + noindex, che Google continuava a
+ * visitare. I concorsi pubblici restano come prima (A4: indicizzabili ≤ 90 giorni se con domanda; A5: 301 dopo).
+ */
+export async function listGoneExpiredKeys(now: number = Date.now()): Promise<Set<string>> {
+  const derived = await getDerivedJobsCache();
+  if (goneCache?.source === derived) return goneCache.keys;
+  const live = new Set<string>();
+  for (const job of derived.active) {
+    live.add(job.slug);
+    const normalized = slugify(job.slug);
+    if (normalized) live.add(normalized);
+  }
+  const keys = new Set<string>();
+  for (const [key, job] of derived.bySlug) {
+    if (live.has(key) || live.has(job.slug)) continue;
+    if (!(job.status === "expired" || (job.status === "published" && isInactive(job)))) continue;
+    if (isPublicJob({ sector: SECTOR_LABEL[job.sector], source: job.source })) continue;
+    const closure = expiredClosure(job);
+    if (!closure || now - closure.at <= PRIVATE_GONE_DAYS * DAY_MS) continue;
+    keys.add(key);
+  }
+  goneCache = { source: derived, keys };
+  return keys;
+}
+
 export async function listJobCards() {
   const { cards } = await getDerivedJobsCache();
   return cards;
