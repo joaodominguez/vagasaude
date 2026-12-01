@@ -15,6 +15,16 @@ import type { Metadata } from "next";
 
 export const CATEGORY_MIN_JOBS = 3;
 
+/**
+ * Indexación (plan N2, 01/12/2026): las landings con 3–4 ofertas siguen accesibles (200, enlaces internos)
+ * pero pasan a noindex,follow y salen del sitemap. Por debajo de CATEGORY_MIN_JOBS sigue el comportamiento de siempre.
+ */
+export const CATEGORY_INDEX_MIN_JOBS = 5;
+
+export function isCategoryIndexable(count: number) {
+  return count >= CATEGORY_INDEX_MIN_JOBS;
+}
+
 const PROFESSION_LABELS = [...taxonomyProfessions, "Otros"] as const;
 
 /** Comunidades autónomas válidas para landings (incluye Ceuta y Melilla). */
@@ -488,6 +498,7 @@ export function buildCategoryMetadata(
     title,
     description,
     alternates: { canonical: url },
+    ...(isCategoryIndexable(count) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       title,
       description,
