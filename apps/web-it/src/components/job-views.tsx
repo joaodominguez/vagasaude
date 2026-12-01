@@ -23,8 +23,9 @@ export function JobViews({ slug }: { slug: string }) {
 
   if (views == null) return null;
   return (
-    <p className="flex items-center gap-2 text-sm text-muted" data-job-views={views}>
-      <Eye size={16} className="shrink-0" aria-hidden="true" />
+    <p className="flex items-start gap-2 text-sm text-muted" data-job-views={views}>
+      {/* Ícone alinhado com a 1.ª linha do texto (no telemóvel o texto ocupa 2 linhas). */}
+      <Eye size={16} className="mt-[0.2em] shrink-0" aria-hidden="true" />
       <span>
         <strong className="text-foreground">{new Intl.NumberFormat("it-IT").format(views)} persone</strong> hanno
         visto questa offerta negli ultimi 7 giorni
