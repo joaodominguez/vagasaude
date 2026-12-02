@@ -5,7 +5,7 @@ import { SocialLinks } from "./social-links";
 export function Footer() {
   return (
     <footer className="mt-auto border-t border-border bg-surface">
-      <div className="page-container grid gap-8 py-10 sm:grid-cols-[1fr_auto] sm:items-end">
+      <div className="page-container grid gap-8 py-10 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:items-end lg:gap-12">
         <div>
           <Logo />
           <p className="mt-3 max-w-md text-sm leading-6 text-muted">
@@ -13,9 +13,9 @@ export function Footer() {
             Semplice, aggiornato e facile da usare.
           </p>
         </div>
-        <div className="flex flex-col gap-4 sm:items-end">
+        <div className="flex min-w-0 flex-col gap-4 lg:items-end">
           <SocialLinks />
-          <nav className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
+          <nav className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted lg:justify-end">
             <Link className="hover:text-primary" href="/concorsi/in-scadenza">
               Concorsi in scadenza
             </Link>
