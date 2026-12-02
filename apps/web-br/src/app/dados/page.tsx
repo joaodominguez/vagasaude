@@ -167,7 +167,7 @@ export default async function DataPage() {
 
           <RowsTable
             heading="Empregadores com mais vagas"
-            caption={`Os 15 empregadores com mais vagas abertas. Veja todos os ${data.employerPages} com página própria em Empresas.`}
+            caption={`Os 15 empregadores com mais vagas abertas. Dos ${int(data.companies)} empregadores com vagas, ${int(data.employerPages)} têm página própria em Empresas: os que têm 5 ou mais vagas (abertas ou vistas nos últimos 30 dias).`}
             labelHeader="Empregador"
             rows={data.topEmployers}
           />
@@ -196,6 +196,30 @@ export default async function DataPage() {
           </section>
 
           <section className="content-card p-5">
+            <h2 className="text-lg font-extrabold">Mais dados</h2>
+            <ul className="mt-3 grid gap-2 text-sm leading-6 sm:grid-cols-3">
+              <li>
+                <Link href="/dados/empresas-que-mais-contratam" className="font-semibold text-primary hover:underline">
+                  Empresas que mais contratam
+                </Link>
+                <span className="block text-muted">Ranking por profissão e estado.</span>
+              </li>
+              <li>
+                <Link href="/dados/escalas-12x36-saude" className="font-semibold text-primary hover:underline">
+                  Vagas 12x36 na saúde
+                </Link>
+                <span className="block text-muted">Escalas por profissão, estado e empresa.</span>
+              </li>
+              <li>
+                <Link href="/dados/vagas-pcd-saude" className="font-semibold text-primary hover:underline">
+                  Vagas para PCD na saúde
+                </Link>
+                <span className="block text-muted">Empresas, profissões e estados com vagas PCD.</span>
+              </li>
+            </ul>
+          </section>
+
+          <section className="content-card p-5">
             <h2 className="text-lg font-extrabold">Como citar estes dados</h2>
             <p className="mt-2 text-sm leading-7 text-muted">
               Você pode usar estes números livremente em reportagens, artigos e trabalhos, desde que
@@ -216,7 +240,7 @@ export default async function DataPage() {
               deixam de contar. Concursos públicos não estão incluídos. O estado, a profissão, o setor
               e o tipo de contrato seguem a informação da própria vaga; “Não informado” quer dizer que
               a vaga não indica o contrato. O salário só conta quando a vaga anuncia um valor mensal.
-              Os números mudam ao longo do dia, à medida que as vagas são atualizadas.
+              O total de empregadores conta todos os que têm ao menos uma vaga aberta; a página própria em Empresas exige 5 ou mais vagas (abertas ou vistas nos últimos 30 dias), por isso são menos. Os números mudam ao longo do dia, à medida que as vagas são atualizadas.
             </p>
           </section>
         </div>

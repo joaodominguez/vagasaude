@@ -20,6 +20,9 @@ export function Footer() {
             <Link className="hover:text-primary" href="/empresas">
               Empresas
             </Link>
+            <Link className="hover:text-primary" href="/dados/empresas-que-mais-contratam">
+              Quem mais contrata
+            </Link>
             <Link className="hover:text-primary" href="/dados">
               Dados
             </Link>

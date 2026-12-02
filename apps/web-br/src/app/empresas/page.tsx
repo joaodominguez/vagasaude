@@ -38,7 +38,11 @@ export default async function EmployersIndexPage() {
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
               {employers.length} hospitais, clínicas, laboratórios, farmácias e redes de saúde com vagas
               abertas. Em cada empresa você encontra as vagas atuais, as áreas e os estados onde está
-              contratando e os salários anunciados.
+              contratando e os salários anunciados.{" "}
+              <Link href="/dados/empresas-que-mais-contratam" className="font-semibold text-primary hover:underline">
+                Veja quem mais contrata por profissão e estado
+              </Link>
+              .
             </p>
           </div>
         </section>

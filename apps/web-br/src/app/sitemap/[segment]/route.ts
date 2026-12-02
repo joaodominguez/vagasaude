@@ -22,6 +22,7 @@ import {
   newsPath,
   newsTotalPages,
 } from "@/lib/news";
+import { getDataPagesLastmod } from "@/lib/data-pages";
 import { validLastmodMs } from "@/lib/lastmod";
 import { SITE_URL } from "@/lib/seo";
 
@@ -75,6 +76,7 @@ function newestPublished(jobs: Job[], fallback: Date) {
 
 async function buildPagesSitemap() {
   const latestJob = newestPublished(await getJobs(), STATIC_PAGES_UPDATED);
+  const dataPagesLastmod = await getDataPagesLastmod();
   const entries = [
     urlEntry(`${SITE_URL}/`, latestJob, "weekly", "1.0"),
     urlEntry(`${SITE_URL}/vagas`, latestJob, "daily", "0.9"),
@@ -83,6 +85,9 @@ async function buildPagesSitemap() {
     urlEntry(`${SITE_URL}/como-funciona`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/contato`, STATIC_PAGES_UPDATED, "monthly", "0.4"),
     urlEntry(`${SITE_URL}/dados`, latestJob, "daily", "0.7"),
+    ...["empresas-que-mais-contratam", "escalas-12x36-saude", "vagas-pcd-saude"].map((slug) =>
+      urlEntry(`${SITE_URL}/dados/${slug}`, dataPagesLastmod, "daily", "0.7"),
+    ),
     urlEntry(`${SITE_URL}/privacidade`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
