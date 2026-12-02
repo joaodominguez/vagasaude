@@ -17,5 +17,5 @@ DATA_DIR=/tmp/os-it-data npm run build
 - Tassonomie: `src/lib/taxonomies.ts` (professioni) e `src/lib/italy-map.ts` (regioni).
   Il campo interno si chiama ancora `district` (contratto con gli scraper: `location_district`).
 - Scraper: `../../scrapers-it/`. Note del progetto: vedere `README-IT.md` (PT-PT).
-- GA4 / Clarity: nessun ID di default; definire variabili d'ambiente proprie.
+- GA4/GTM: nessun ID di default (NEXT_PUBLIC_GA_MEASUREMENT_ID); opt-in con Consent Mode v2.
 - Casella `contatti@offertesanita.it`: **non esiste ancora**.

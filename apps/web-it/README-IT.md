@@ -28,7 +28,7 @@ removido mais tarde.
   Tempo indeterminato, Tempo determinato.
 - Titular legal: igual ao site ES (`src/lib/legal.ts`, Truecode, Lda.). Email de contacto `contatti@offertesanita.it`.
 - Variáveis de ambiente (`.env.example`, sem segredos): `NEXT_PUBLIC_SITE_URL=https://offertesanita.it`,
-  GA/Clarity vazios por defeito (não carregam sem ID e sem consentimento; consentimento agora é opt-in),
+  GA/GTM vazio por defeito (não carregam sem ID e sem consentimento; consentimento agora é opt-in),
   `JOB_STORE` e repositório SQLite como no ES.
 - Removido do ES: simulador de salário líquido (IRPF/Seg. Social), tabelas salariais, logos de parceiros
   (`public/partners/`), artigos de notícias, fontes espanholas (`sources.ts` vazio).
@@ -50,7 +50,7 @@ removido mais tarde.
   Rever o assetto das províncias sardas (reforma 2025).
 - **Notícias/guias**: `content/notizie/` vazio; escrever artigos em italiano antes de mostrar a secção.
 - **Caixa de email** `contatti@offertesanita.it` **ainda não existe**; também `avvisi@offertesanita.it` (EMAIL_FROM).
-- **Analytics**: criar propriedades GA4/Clarity próprias para o IT.
+- **Analytics**: criar propriedades GA4/GTM próprias para o IT.
 - **Deploy**: porta 3014, Apache vhost, Cloudflare (cache rules), Search Console, Resend (domínio de envio),
   `run-scrapers.sh` de `scrapers-it` (placeholder) — nada feito.
 - Comentários em `globals.css` e `partners.module.css`/`card-icons.tsx` ainda em PT/ES (não visíveis ao utilizador).
