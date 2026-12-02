@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/breadcrumbs";
 import { Footer } from "@/components/footer";

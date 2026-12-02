@@ -1,5 +1,5 @@
 import { CookieSettingsButton } from "@/components/cookie-settings-button";
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { Logo } from "./logo";
 import { getSocialLinks } from "@/lib/site-social";
 import { SocialLinks } from "./social-links";

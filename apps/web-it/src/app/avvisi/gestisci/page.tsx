@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { getAlertByToken } from "@/lib/alerts";

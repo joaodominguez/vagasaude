@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Check, ExternalLink, MapPin, ShieldCheck } from "lucide-react";
 import { AlertForm } from "@/components/alert-form";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { CardList, ConcorsiLanding } from "@/components/concorsi-landing";
 import { categoryPath, isCategoryEligible } from "@/lib/categories";
 import {

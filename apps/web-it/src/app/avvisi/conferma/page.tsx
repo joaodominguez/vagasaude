@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TrackOnMount } from "@/components/track-on-mount";
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { confirmAlert, getAlertByToken } from "@/lib/alerts";

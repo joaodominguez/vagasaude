@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { getArticle, listNewsCategories, newsCategoryPath, newsPath } from "@/lib/news";
 
 const GUIDES = {

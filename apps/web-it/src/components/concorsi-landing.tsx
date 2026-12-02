@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site-link";
 import type { ReactNode } from "react";
 import { Bell } from "lucide-react";
 import { AlertForm } from "@/components/alert-form";
