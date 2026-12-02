@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
+import { analyticsAllowed } from "@/lib/consent";
 
 export const GA_MEASUREMENT_ID =
   process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "G-0Q3135XVVY";
@@ -43,7 +44,11 @@ function GoogleAnalyticsTracker() {
   useEffect(() => {
     function onClick(event: MouseEvent) {
       const link = (event.target as Element | null)?.closest?.("a[data-apply]");
-      if (!(link instanceof HTMLAnchorElement) || typeof window.gtag !== "function") {
+      if (
+        !(link instanceof HTMLAnchorElement) ||
+        typeof window.gtag !== "function" ||
+        !analyticsAllowed()
+      ) {
         return;
       }
       const data = link.dataset;
@@ -64,6 +69,22 @@ function GoogleAnalyticsTracker() {
   return null;
 }
 
+/**
+ * Google Consent Mode v2 (modo avançado), antes do gtag.js: análise ativa por
+ * padrão (opt-out, LGPD), salvo se a pessoa já tiver recusado (cookie
+ * vs_consent com analytics=false). A publicidade fica sempre negada.
+ */
+export function ConsentModeDefaults() {
+  if (!GA_MEASUREMENT_ID) return null;
+  return (
+    <script
+      dangerouslySetInnerHTML={{
+        __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;var r=/(?:^|; )vs_consent=([^;]*)/.exec(document.cookie),off=false;try{off=!!r&&JSON.parse(decodeURIComponent(r[1])).analytics===false}catch(e){}gtag('consent','default',{analytics_storage:off?'denied':'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});`,
+      }}
+    />
+  );
+}
+
 export function GoogleAnalytics() {
   if (!GA_MEASUREMENT_ID) return null;
 
@@ -77,7 +98,7 @@ export function GoogleAnalytics() {
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
-          window.gtag = gtag;
+          window.gtag = window.gtag || gtag;
           gtag('js', new Date());
           gtag('config', '${GA_MEASUREMENT_ID}', { anonymize_ip: true });
         `}

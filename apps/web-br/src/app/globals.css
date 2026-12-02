@@ -2272,3 +2272,35 @@ select:not([multiple]):not([size])::-ms-expand {
 .detail-fav-button.is-active {
   color: #e11d48;
 }
+
+.prose-page .table-wrap {
+  margin-top: 0.9rem;
+  overflow-x: auto;
+}
+
+.prose-page table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.prose-page th,
+.prose-page td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--muted);
+}
+
+.prose-page th {
+  color: var(--foreground);
+  background: var(--surface);
+}
+
+.prose-page .link-button {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+}

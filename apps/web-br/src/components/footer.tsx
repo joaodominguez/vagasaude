@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieSettingsButton } from "./cookie-settings-button";
 import { Logo } from "./logo";
 import { SocialLinks } from "./social-links";
 
@@ -28,6 +29,7 @@ export function Footer() {
             <Link className="hover:text-primary" href="/privacidade">
               Privacidade
             </Link>
+            <CookieSettingsButton className="hover:text-primary" />
           </nav>
         </div>
       </div>

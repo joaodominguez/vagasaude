@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { CookieSettingsButton } from "@/components/cookie-settings-button";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { LEGAL_OWNER } from "@/lib/legal-owner";
 
 export const metadata: Metadata = {
   title: "Privacidade",
   description:
-    "Política de privacidade do VagaSaúde: quais dados coletamos e como os usamos.",
+    "Política de privacidade e cookies do VagaSaúde: quais dados coletamos, quais cookies usamos, para quê, por quanto tempo e como recusá-los.",
   alternates: { canonical: "/privacidade" },
   robots: { index: true, follow: true },
 };
@@ -17,39 +19,184 @@ export default function PrivacyPage() {
       <main className="page-container py-14">
         <article className="prose-page">
           <p className="section-kicker">Transparência</p>
-          <h1>Privacidade</h1>
+          <h1>Privacidade e cookies</h1>
+          <h2>Quem é o responsável</h2>
           <p>
-            O VagaSaúde coleta apenas os dados necessários para prestar os
-            serviços solicitados, como o endereço de email usado na criação de
-            alertas.
+            O controlador dos dados é a {LEGAL_OWNER.name}, NIF 513626409 (Portugal),
+            com sede na {LEGAL_OWNER.address}, que opera o VagaSaúde sob a marca
+            Quase (quase.pt). Contato para tudo o que segue:{" "}
+            <a href="mailto:privacidade@vagasaude.com.br">privacidade@vagasaude.com.br</a>.
+            Coletamos apenas os dados necessários para prestar o serviço solicitado.
           </p>
-          <h2>Estatísticas de uso</h2>
+          <h2>Quais dados tratamos, por quê e por quanto tempo</h2>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Dados</th><th>Finalidade e base legal</th><th>Prazo</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>E-mail e preferências do alerta de vagas</td>
+                  <td>Enviar os alertas solicitados. Base: consentimento, com dupla confirmação por e-mail.</td>
+                  <td>Até você cancelar o alerta. Inscrições não confirmadas são apagadas após 30 dias.</td>
+                </tr>
+                <tr>
+                  <td>Registros (logs) do servidor, incluindo o endereço IP</td>
+                  <td>Segurança e funcionamento do site. Base: legítimo interesse.</td>
+                  <td>14 dias</td>
+                </tr>
+                <tr>
+                  <td>Contador interno de visitas</td>
+                  <td>Estatísticas agregadas por dia, sem cookies nem dados pessoais.</td>
+                  <td>Agregado, sem identificação</td>
+                </tr>
+                <tr>
+                  <td>Favoritos e tema (armazenamento local)</td>
+                  <td>Funcionalidade solicitada por você; ficam só no seu dispositivo.</td>
+                  <td>Até você apagar</td>
+                </tr>
+                <tr>
+                  <td>Cookies de análise (Google Analytics)</td>
+                  <td>Medir e melhorar o serviço. Ativos por padrão, com direito de recusa a qualquer momento.</td>
+                  <td>Veja a tabela abaixo</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <p>
-            Coletamos estatísticas de uso anônimas e agregadas, sem cookies e
-            sem armazenar nada no seu dispositivo. Os endereços IP não são
-            armazenados. Esses dados são usados apenas para melhorar o serviço.
+            Não vendemos dados pessoais nem os compartilhamos para publicidade de
+            terceiros. Os e-mails dos alertas medem aberturas e cliques para
+            melhorarmos o serviço.
           </p>
-          <h2>Alertas de vagas</h2>
+          <h2>Estatísticas internas (sem cookies)</h2>
           <p>
-            O email é utilizado exclusivamente para enviar oportunidades e
-            comunicações relacionadas ao alerta. Não vendemos dados pessoais
-            nem os compartilhamos para publicidade de terceiros. Os e-mails medem
-            aberturas e cliques para melhorarmos o serviço.
+            Contamos visitas e ações (por exemplo, inscrições em alertas ou
+            cliques em «candidatar-se») com um contador próprio, anônimo e
+            agregado por dia. Ele não usa cookies, não armazena nada no seu
+            dispositivo nem guarda endereços IP. Funciona sempre, mesmo que
+            você recuse a análise com cookies.
           </p>
-          <h2>Cancelamento e exclusão</h2>
+          <h2 id="cookies">Cookies e armazenamento local</h2>
           <p>
-            Você pode pedir o cancelamento do alerta ou a exclusão dos seus dados
-            através de{" "}
-            <a href="mailto:privacidade@vagasaude.com.br">
-              privacidade@vagasaude.com.br
+            Além das estatísticas internas, medimos o uso do site com o Google
+            Analytics 4 (Google). Essa análise está <strong>ativa por
+            padrão</strong>, e você pode recusá-la a qualquer momento (veja
+            abaixo). Não usamos cookies de publicidade nem de personalização de
+            anúncios: no Google Consent Mode, <em>ad_storage</em>,{" "}
+            <em>ad_user_data</em> e <em>ad_personalization</em> ficam sempre
+            negados.
+          </p>
+          <h3>Necessários</h3>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Tipo</th>
+                  <th>Finalidade</th>
+                  <th>Duração</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>vs_consent</td>
+                  <td>Cookie próprio</td>
+                  <td>Guarda sua escolha sobre cookies, para não perguntar de novo.</td>
+                  <td>13 meses</td>
+                </tr>
+                <tr>
+                  <td>vagasaude-theme</td>
+                  <td>localStorage próprio</td>
+                  <td>Lembra o tema claro ou escuro.</td>
+                  <td>Até você apagar</td>
+                </tr>
+                <tr>
+                  <td>vagasaude-favorites</td>
+                  <td>localStorage próprio</td>
+                  <td>
+                    Guarda no seu navegador as vagas que você marca como
+                    favoritas. Não são enviadas aos nossos servidores.
+                  </td>
+                  <td>Até você apagar</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Análise (ativa por padrão, você pode recusar)</h3>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Fornecedor</th>
+                  <th>Finalidade</th>
+                  <th>Duração</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>_ga</td>
+                  <td>Google Analytics 4</td>
+                  <td>Distingue visitantes de forma anônima para estatísticas.</td>
+                  <td>2 anos</td>
+                </tr>
+                <tr>
+                  <td>_ga_&lt;ID&gt;</td>
+                  <td>Google Analytics 4</td>
+                  <td>Mantém o estado da sessão.</td>
+                  <td>2 anos</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Se você recusar, o Google Analytics deixa de gravar cookies. Ele
+            ainda pode receber requisições sem cookies nem identificadores
+            persistentes, com dados técnicos como o endereço IP e o tipo de
+            navegador, que o Google usa para estimativas agregadas. O Google pode
+            tratar dados fora do Brasil. Mais informações na{" "}
+            <a
+              href="https://policies.google.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              política de privacidade do Google
+            </a>
+            . As durações são as informadas pelo fornecedor e podem mudar.
+          </p>
+          <p>
+            <strong>Como recusar ou retirar a escolha:</strong> a qualquer
+            momento, em <CookieSettingsButton className="link-button" />
+            {" "}(também no rodapé de todas as páginas). Ao recusar, apagamos os
+            cookies do Google Analytics e deixamos de gravá-los. Sua escolha é
+            guardada por 13 meses. Você também pode bloquear ou apagar cookies
+            nas configurações do navegador.
+          </p>
+          <h2>Operadores e transferências internacionais</h2>
+          <ul>
+            <li>Hetzner Online (hospedagem do servidor, Alemanha, UE).</li>
+            <li>Cloudflare (rede de distribuição e segurança, EUA; cláusulas contratuais-padrão).</li>
+            <li>Resend (envio de e-mails, EUA; cláusulas contratuais-padrão).</li>
+            <li>Google Ireland / Google LLC (Google Analytics 4), com direito de recusa.</li>
+          </ul>
+          <h2>Seus direitos</h2>
+          <p>
+            Você pode pedir confirmação do tratamento, acesso, correção,
+            anonimização ou exclusão, portabilidade, informação sobre
+            compartilhamento, oposição e revogar o consentimento a qualquer
+            momento, por{" "}
+            <a href="mailto:privacidade@vagasaude.com.br">privacidade@vagasaude.com.br</a>
+            {" "}(os alertas também têm link de cancelamento em cada e-mail).
+            Você pode ainda reclamar à{" "}
+            <a href="https://www.gov.br/anpd" target="_blank" rel="noopener noreferrer">
+              ANPD (Autoridade Nacional de Proteção de Dados)
             </a>
             .
           </p>
           <h2>Candidaturas</h2>
           <p>
-            As candidaturas são realizadas nos sites das entidades
-            empregadoras. O VagaSaúde não recebe nem armazena currículos nesta
-            versão.
+            As candidaturas são feitas nos sites das entidades empregadoras. O
+            VagaSaúde não recebe nem armazena currículos.
           </p>
         </article>
       </main>

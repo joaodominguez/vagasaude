@@ -1,7 +1,9 @@
 "use client";
 
+import { analyticsAllowed } from "@/lib/consent";
+
 /**
- * Eventos de medição: GA4 (respeita o consentimento já configurado no gtag)
+ * Eventos de medição: GA4 (exceto se a pessoa tiver recusado a análise)
  * + contador interno sem cookies (/api/stats, só contagens por dia).
  */
 
@@ -32,7 +34,7 @@ export function safeSearchTerm(raw: string): string | null {
 export function trackEvent(name: TrackEventName, params: Params = {}) {
   try {
     if (window.location.pathname.startsWith("/admin")) return;
-    if (typeof window.gtag === "function") window.gtag("event", name, params);
+    if (typeof window.gtag === "function" && analyticsAllowed()) window.gtag("event", name, params);
   } catch {}
   try {
     const campaign = typeof params.campaign === "string" ? params.campaign : undefined;
