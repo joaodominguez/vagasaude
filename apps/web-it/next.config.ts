@@ -45,6 +45,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Loghi dei partner (nomi senza hash): cache di 1 giorno nel browser e nell'edge (Cloudflare 1015 a 02/12).
+        source: "/partners/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+      {
         source: "/",
         headers: [{ key: "Cache-Control", value: PUBLIC_HTML_CACHE }],
       },
