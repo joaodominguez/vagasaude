@@ -7,6 +7,7 @@ import {
 } from "@/components/google-analytics";
 import { CardIconSprite } from "@/components/card-icons";
 import { NavProgress } from "@/components/nav-progress";
+import { StaleDeployReload } from "@/components/stale-deploy-reload";
 import { SiteStatsTracker } from "@/components/site-stats-tracker";
 import {
   buildOrganizationJsonLd,
@@ -111,6 +112,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen">
         <NavProgress />
+        <StaleDeployReload />
         <CardIconSprite />
         {children}
         <GoogleAnalytics />
