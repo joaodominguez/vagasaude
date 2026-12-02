@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { Job } from "@/lib/jobs";
 import { enLugar } from "@/lib/es-locative";
-import { PARENT_BRAND } from "@/lib/legal";
+import type { Legal } from "@/lib/legal-data";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://vacantessalud.es";
@@ -296,7 +296,9 @@ export function buildWebsiteJsonLd() {
   };
 }
 
-export function buildOrganizationJsonLd() {
+/** `legal` viene de getLegal() (lib/legal-data.ts, solo servidor): seo.ts lo importan componentes cliente. */
+export function buildOrganizationJsonLd(legal: Legal) {
+  const PARENT_BRAND = legal.parentBrand;
   return {
     "@context": "https://schema.org",
     "@type": "Organization",

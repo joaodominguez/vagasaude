@@ -1,3 +1,4 @@
+import { renderCmsEmail } from "@/lib/cms-emails";
 import { SITE_URL } from "@/lib/seo";
 import type { StoredAlert } from "@/lib/alerts";
 import {
@@ -374,6 +375,12 @@ function jobText(job: JobCardData, campaign: Campaign) {
 // ---------------------------------------------------------------------------
 // Emails
 
+/** Dos filas <tr> (etiqueta + valor) de la tabla de detalles del email de confirmación. */
+function detailRow([label, value]: [string, string]) {
+  return `  <tr><td style="padding:12px 16px 0;font-family:${FONT};font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:${C.primary};">${escapeHtml(label)}</td></tr>
+  <tr><td style="padding:2px 16px 12px;font-family:${FONT};font-size:15px;line-height:1.5;color:${C.text};">${escapeHtml(value)}</td></tr>`;
+}
+
 /** Petición de confirmación (double opt-in). `matchingCount` = ofertas activas hoy para el filtro. */
 export function alertConfirmEmail(
   alert: StoredAlert,
@@ -392,14 +399,11 @@ export function alertConfirmEmail(
   }
   const details = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:6px 0 0;background:${C.primarySoft};border-radius:12px;">
 ${rows
-  .map(
-    ([label, value]) => `  <tr><td style="padding:12px 16px 0;font-family:${FONT};font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:${C.primary};">${escapeHtml(label)}</td></tr>
-  <tr><td style="padding:2px 16px 12px;font-family:${FONT};font-size:15px;line-height:1.5;color:${C.text};">${escapeHtml(value)}</td></tr>`,
-  )
+  .map(detailRow)
   .join("\n")}
 </table>`;
 
-  return {
+  const base: EmailContent = {
     campaign: "alerta_confirmacao",
     subject: `Confirma tu alerta: ${summary}`,
     html: layout({
@@ -423,6 +427,17 @@ ${paragraph("Si no has sido tú quien ha pedido esta alerta, ignora este email."
       "Si no has sido tú quien ha pedido esta alerta, ignora este email.",
     ].join("\n"),
   };
+  // Plantilla del CMS (CMS_EMAILS=1): solo sustituye {{var}}; sin CMS o con plantilla inválida queda la del código.
+  const matchRow = matchingCount > 0 ? rows[rows.length - 1] : null;
+  const cms = renderCmsEmail("confirm", () => ({
+    alert_summary: summary,
+    alert_summary_capitalized: capitalize(summary),
+    confirm_url: confirmUrl(alert.token),
+    matching_row_html: matchRow ? `\n${detailRow(matchRow)}` : "",
+    matching_row_text: matchRow ? `\n${matchRow[0]}: ${matchRow[1]}` : "",
+    matching_count_label: matchRow ? matchRow[1].replace(/ para esta alerta$/, "") : "",
+  }));
+  return cms ? { ...base, ...cms } : base;
 }
 
 /** Alerta confirmada: ya lleva las ofertas más recientes del filtro (valor inmediato). */
@@ -439,19 +454,23 @@ export function alertConfirmedEmail(
       ? `Recibirás las nuevas ${summary} por email, por la mañana y al final del día — solo cuando haya ofertas nuevas. Para empezar ya, estas son las más recientes:`
       : `Recibirás las nuevas ${summary} por email, por la mañana y al final del día, cada vez que haya ofertas nuevas.`;
 
-  return {
+  const confirmedPreheader =
+    matching.length > 0
+      ? `Ya hay ${countLabel(matching.length, "oferta", "ofertas")} para ti: mira las más recientes.`
+      : "Te avisaremos cuando aparezcan ofertas nuevas.";
+  const ctaLabel =
+    matching.length > 0 ? `Ver ${countLabel(matching.length, "oferta", "ofertas")}` : "Ver ofertas de empleo sanitario";
+
+  const base: EmailContent = {
     campaign: "alerta_ativo",
     subject: `Alerta activa: ${summary}`,
     html: layout({
       campaign: "alerta_ativo",
-      preheader:
-        matching.length > 0
-          ? `Ya hay ${countLabel(matching.length, "oferta", "ofertas")} para ti: mira las más recientes.`
-          : "Te avisaremos cuando aparezcan ofertas nuevas.",
+      preheader: confirmedPreheader,
       title: "Tu alerta está activa",
       body: `${paragraph(escapeHtml(intro))}
 ${latest.length > 0 ? jobList(latest, "alerta_ativo") : ""}
-${button(listHref, matching.length > 0 ? `Ver ${countLabel(matching.length, "oferta", "ofertas")}` : "Ver ofertas de empleo sanitario")}`,
+${button(listHref, ctaLabel)}`,
       footer: alertFooter(alert),
     }),
     text: [
@@ -468,6 +487,17 @@ ${button(listHref, matching.length > 0 ? `Ver ${countLabel(matching.length, "ofe
     ].join("\n"),
     headers: unsubscribeHeaders(alert.token),
   };
+  const cms = renderCmsEmail("confirmed", () => ({
+    alert_summary: summary,
+    intro,
+    preheader: confirmedPreheader,
+    jobs_html: latest.length > 0 ? jobList(latest, "alerta_ativo") : "",
+    jobs_text: latest.length > 0 ? `\n\n${latest.map((job) => jobText(job, "alerta_ativo")).join("\n")}` : "",
+    cta_label: ctaLabel,
+    list_url: listHref,
+    manage_url: manageUrl(alert.token),
+  }));
+  return cms ? { ...base, ...cms } : base;
 }
 
 /** Resumen diario. `jobs` = ofertas a mostrar; `totalNew` = todas las nuevas (puede ser mayor). */
@@ -491,17 +521,22 @@ export function newJobsDigestEmail(
   const more = totalNew - jobs.length;
   const moreLabel = countLabel(more, "oferta nueva", "ofertas nuevas");
 
-  return {
+  const headline = totalNew === 1 ? "1 oferta nueva para ti" : `${totalNew} ofertas nuevas para ti`;
+  const moreHtml =
+    more > 0
+      ? paragraph(`<a href="${listHref}" style="color:${C.primary};font-weight:700;text-decoration:none;">+ ${moreLabel} más →</a>`, "margin:4px 0 0;")
+      : "";
+
+  const base: EmailContent = {
     campaign: "alerta_diario",
     subject,
     html: layout({
       campaign: "alerta_diario",
       preheader,
-      title:
-        totalNew === 1 ? "1 oferta nueva para ti" : `${totalNew} ofertas nuevas para ti`,
+      title: headline,
       body: `${paragraph(`${escapeHtml(capitalize(summary))}, publicadas desde el último email.`)}
 ${jobList(jobs, "alerta_diario")}
-${more > 0 ? paragraph(`<a href="${listHref}" style="color:${C.primary};font-weight:700;text-decoration:none;">+ ${moreLabel} más →</a>`, "margin:4px 0 0;") : ""}
+${moreHtml}
 ${button(listHref, "Ver todas las ofertas de esta alerta")}`,
       footer: alertFooter(alert),
     }),
@@ -517,4 +552,20 @@ ${button(listHref, "Ver todas las ofertas de esta alerta")}`,
     ].join("\n"),
     headers: unsubscribeHeaders(alert.token),
   };
+  const cms = renderCmsEmail("digest", () => ({
+    subject_line: subject,
+    preheader,
+    headline,
+    count_headline: totalNew === 1 ? "1 oferta nueva" : `${totalNew} ofertas nuevas`,
+    alert_summary: summary,
+    alert_summary_capitalized: capitalize(summary),
+    jobs_html: jobList(jobs, "alerta_diario"),
+    jobs_text: jobs.map((job) => jobText(job, "alerta_diario")).join("\n"),
+    more_html: moreHtml,
+    more_text: more > 0 ? `\n\n+ ${moreLabel} más` : "",
+    more_label: moreLabel,
+    list_url: listHref,
+    manage_url: manageUrl(alert.token),
+  }));
+  return cms ? { ...base, ...cms } : base;
 }

@@ -1,7 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { resetCmsSettingsCache } from "@/lib/cms-settings";
+import { getCmsSettings, resetCmsSettingsCache } from "@/lib/cms-settings";
+import { refreshEmails } from "@/lib/cms-emails";
+import { refreshPages } from "@/lib/cms-pages";
 import { resetCmsJobsCache } from "@/lib/cms-jobs";
 import { cmsArticlesEnabled } from "@/lib/cms-articles";
 import { refreshArticlesFromCms } from "@/lib/news";
@@ -29,6 +31,10 @@ export async function POST(request: Request) {
   resetCmsJobsCache();
   // artículos del CMS: actualización inmediata (sin ETag) antes de regenerar, para que las páginas nuevas ya tengan el artículo
   await refreshArticlesFromCms();
+  // páginas fijas y plantillas de email (CMS_PAGES / CMS_EMAILS): actualización forzada, sin ETag; sin las variables no hace nada
+  await Promise.all([refreshPages(true), refreshEmails(true)]);
+  // datos legales (settings.legal): memoria fresca antes de regenerar las páginas
+  if (process.env.CMS_PAGES === "1") await getCmsSettings();
   revalidatePath("/", "layout");
   // el feed RSS es un route handler estático: no entra en el layout, se regenera aparte
   if (cmsArticlesEnabled()) revalidatePath("/noticias/rss.xml");

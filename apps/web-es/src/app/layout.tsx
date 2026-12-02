@@ -14,6 +14,7 @@ import {
   SITE_NAME,
   SITE_URL,
 } from "@/lib/seo";
+import { getLegal } from "@/lib/legal-data";
 import "./globals.css";
 import { NavProgress } from "@/components/nav-progress";
 
@@ -90,7 +91,7 @@ export default function RootLayout({
 }>) {
   const structuredData = {
     "@context": "https://schema.org",
-    "@graph": [buildWebsiteJsonLd(), buildOrganizationJsonLd()].map((item) => {
+    "@graph": [buildWebsiteJsonLd(), buildOrganizationJsonLd(getLegal())].map((item) => {
       const { ["@context"]: _context, ...rest } = item;
       void _context;
       return rest;
