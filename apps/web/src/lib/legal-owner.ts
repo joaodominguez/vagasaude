@@ -5,7 +5,7 @@
 export const LEGAL_OWNER = {
   name: "Truecode, Lda.",
   taxId: "513626409 (NIF de Portugal)",
-  address: "Rua São Romão, n.º 43, Portugal",
+  address: "Rua São Romão, n.º 43, 2790-436 Queijas, Portugal",
   email: "contacto@vagasaude.pt",
   privacyEmail: "privacidade@vagasaude.pt",
 } as const;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
-import { GoogleAnalytics } from "@/components/google-analytics";
+import { CookieConsent } from "@/components/cookie-consent";
+import { ConsentModeDefaults, GoogleAnalytics } from "@/components/google-analytics";
 import { CardIconSprite } from "@/components/card-icons";
 import { SiteStatsTracker } from "@/components/site-stats-tracker";
 import {
@@ -95,6 +96,7 @@ export default function RootLayout({
     <html lang="pt" className={manrope.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <ConsentModeDefaults />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -107,6 +109,7 @@ export default function RootLayout({
         {children}
         <GoogleAnalytics />
         <SiteStatsTracker />
+        <CookieConsent />
       </body>
     </html>
   );
