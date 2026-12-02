@@ -3,7 +3,9 @@ import Link from "@/components/site-link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { getJobs } from "@/lib/jobs-data";
-import { LEGAL_OWNER, PARENT_BRAND, QUASE_PORTALS } from "@/lib/legal";
+import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
+import { getLegal } from "@/lib/legal-data";
+import { getPortals } from "@/lib/cms-pages";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import { districts } from "@/lib/taxonomies";
 
@@ -13,7 +15,7 @@ import { districts } from "@/lib/taxonomies";
  */
 const DESCRIPTION = `${SITE_NAME} è uno degli otto portali di Quase: offerte di lavoro e concorsi nella sanità in Italia, raccolti ogni giorno dalle fonti ufficiali. Chi siamo, come lavoriamo e come contattarci.`;
 
-export const metadata: Metadata = {
+const FALLBACK_METADATA: Metadata = {
   title: "Chi siamo",
   description: DESCRIPTION,
   alternates: { canonical: "/chi-siamo" },
@@ -25,12 +27,20 @@ export const metadata: Metadata = {
   },
 };
 
+export function generateMetadata(): Metadata {
+  return cmsPageMetadata("chi-siamo", FALLBACK_METADATA);
+}
+
 // Numeri del giorno: la pagina si rigenera ogni ora (il prerender del build non ha i dati, vedi package-web-it.sh).
 export const revalidate = 3600;
 
 const nf = new Intl.NumberFormat("it-IT");
 
 export default async function AboutPage() {
+  const legal = getLegal();
+  const LEGAL_OWNER = legal.owner;
+  const PARENT_BRAND = legal.parentBrand;
+  const QUASE_PORTALS = getPortals();
   const jobs = await getJobs();
   const sources = new Set(jobs.map((job) => job.source).filter(Boolean)).size;
   // Solo le 20 regioni (le offerte nazionali hanno «Italia» come luogo).
@@ -54,6 +64,16 @@ export default async function AboutPage() {
     },
   };
 
+  const cms = await renderCmsPage("chi-siamo", { jsonLd });
+  if (cms) {
+    return (
+      <>
+        <Header />
+        <main className="page-container py-14">{cms}</main>
+        <Footer />
+      </>
+    );
+  }
   return (
     <>
       <Header />

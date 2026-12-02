@@ -3,17 +3,13 @@ import Link from "@/components/site-link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { LegalOwnerList } from "@/components/legal-owner";
-import {
-  LEGAL_LAST_UPDATED,
-  LEGAL_OWNER,
-  LOG_RETENTION,
-  UNCONFIRMED_RETENTION,
-} from "@/lib/legal";
+import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
+import { getLegal } from "@/lib/legal-data";
 import { SITE_NAME } from "@/lib/seo";
 
 const DESCRIPTION = `Informativa sulla privacy di ${SITE_NAME}: titolare del trattamento, finalità, base giuridica, destinatari, tempi di conservazione e diritti degli interessati (GDPR).`;
 
-export const metadata: Metadata = {
+const FALLBACK_METADATA: Metadata = {
   title: "Informativa sulla privacy",
   description: DESCRIPTION,
   alternates: { canonical: "/privacy" },
@@ -26,7 +22,26 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function PrivacyPage() {
+export function generateMetadata(): Metadata {
+  return cmsPageMetadata("privacy", FALLBACK_METADATA);
+}
+
+export default async function PrivacyPage() {
+  const cms = await renderCmsPage("privacy");
+  if (cms) {
+    return (
+      <>
+        <Header />
+        <main className="page-container py-14">{cms}</main>
+        <Footer />
+      </>
+    );
+  }
+  const legal = getLegal();
+  const LEGAL_LAST_UPDATED = legal.lastUpdated;
+  const LEGAL_OWNER = legal.owner;
+  const LOG_RETENTION = legal.logRetention;
+  const UNCONFIRMED_RETENTION = legal.unconfirmedRetention;
   return (
     <>
       <Header />

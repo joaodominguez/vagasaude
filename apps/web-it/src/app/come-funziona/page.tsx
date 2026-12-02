@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "@/components/site-link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
 import { SITE_NAME } from "@/lib/seo";
 
 const DESCRIPTION = `Come ${SITE_NAME} raccoglie offerte di lavoro e concorsi nella sanità, come funzionano gli avvisi e dove ti candidi.`;
 
-export const metadata: Metadata = {
+const FALLBACK_METADATA: Metadata = {
   title: "Come funziona",
   description: DESCRIPTION,
   alternates: { canonical: "/come-funziona" },
@@ -17,6 +18,10 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
+export function generateMetadata(): Metadata {
+  return cmsPageMetadata("come-funziona", FALLBACK_METADATA);
+}
 
 const FAQ = [
   {
@@ -45,7 +50,17 @@ const FAQ = [
   },
 ] as const;
 
-export default function HowItWorksPage() {
+export default async function HowItWorksPage() {
+  const cms = await renderCmsPage("come-funziona");
+  if (cms) {
+    return (
+      <>
+        <Header />
+        <main className="page-container py-14">{cms}</main>
+        <Footer />
+      </>
+    );
+  }
   return (
     <>
       <Header />

@@ -3,12 +3,13 @@ import Link from "@/components/site-link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { LegalOwnerList } from "@/components/legal-owner";
-import { LEGAL_OWNER } from "@/lib/legal";
+import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
+import { getLegal } from "@/lib/legal-data";
 import { SITE_NAME } from "@/lib/seo";
 
 const DESCRIPTION = `Contatta ${SITE_NAME}: segnalazioni su offerte e concorsi, richieste sui dati personali, collaborazioni e comunicazioni di enti ed editori.`;
 
-export const metadata: Metadata = {
+const FALLBACK_METADATA: Metadata = {
   title: "Contatti",
   description: DESCRIPTION,
   alternates: { canonical: "/contatti" },
@@ -21,7 +22,23 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function ContactPage() {
+export function generateMetadata(): Metadata {
+  return cmsPageMetadata("contatti", FALLBACK_METADATA);
+}
+
+export default async function ContactPage() {
+  const cms = await renderCmsPage("contatti");
+  if (cms) {
+    return (
+      <>
+        <Header />
+        <main className="page-container py-14">{cms}</main>
+        <Footer />
+      </>
+    );
+  }
+  const legal = getLegal();
+  const LEGAL_OWNER = legal.owner;
   return (
     <>
       <Header />
