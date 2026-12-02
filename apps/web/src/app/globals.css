@@ -975,9 +975,13 @@ select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* espaço entre o coração e «Guardada», como no botão «Partilhar» ao lado */
+  gap: 0.5rem;
   min-width: 3rem;
   min-height: 2.75rem;
-  padding: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 800;
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   background: var(--surface);
