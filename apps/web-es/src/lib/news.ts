@@ -9,6 +9,7 @@ import rehypeSanitize from "rehype-sanitize";
 import rehypeExternalLinks from "rehype-external-links";
 import rehypeStringify from "rehype-stringify";
 import { parse as parseYaml } from "yaml";
+import { cmsArticlesSync, refreshCmsArticles } from "@/lib/cms-articles";
 import { isKnownDistrict, isKnownProfession } from "@/lib/categories";
 
 /** Noticias: archivos Markdown en content/noticias/<slug>.md (solo servidor). */
@@ -164,8 +165,12 @@ function parseArticle(filename: string, raw: string): NewsArticle {
   }
 
   const image = str(data.image);
-  if (image && !/^\/noticias\/[a-z0-9-]+\.webp$/.test(image)) {
-    fail(filename, '"image" tem de ser /noticias/<nome>.webp (em public/)');
+  if (
+    image &&
+    !/^\/noticias\/[a-z0-9-]+\.webp$/.test(image) &&
+    !/^\/media\/noticias\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(webp|jpe?g|png|avif)$/.test(image)
+  ) {
+    fail(filename, '"image" tem de ser /noticias/<nome>.webp (em public/) ou /media/noticias/<tenant>/<slug>.webp (CMS, com <slug>-sm.webp e <slug>-og.jpg)');
   }
   if (image && !str(data.imageAlt)) fail(filename, '"imageAlt" em falta (texto alternativo da imagem)');
   return {
@@ -189,14 +194,27 @@ function parseArticle(filename: string, raw: string): NewsArticle {
   };
 }
 
-/** Todos los artículos visibles (borradores solo fuera de producción), más recientes primero. */
-export const listArticles = cache((): NewsArticle[] => {
+function buildFiles(): { file: string; raw: string }[] {
   const dir = contentDir();
   if (!fs.existsSync(dir)) return [];
-  const articles = fs
+  return fs
     .readdirSync(dir)
     .filter((file) => file.endsWith(".md") && file !== "IMAGENS.md") // IMAGENS.md = registo de licenças, não é artigo
-    .map((file) => parseArticle(file, fs.readFileSync(path.join(dir, file), "utf8")))
+    .map((file) => ({ file, raw: fs.readFileSync(path.join(dir, file), "utf8") }));
+}
+
+/** Refresh inmediato desde el CMS (forzado, sin ETag): lo llama /api/revalidate. No lanza nunca. */
+export function refreshArticlesFromCms() {
+  return refreshCmsArticles(parseArticle, true);
+}
+
+/** Todos los artículos visibles (borradores solo fuera de producción), más recientes primero. */
+export const listArticles = cache((): NewsArticle[] => {
+  // CMS (solo con CMS_ARTICLES=1): memoria -> copia en disco; si no hay nada, los .md del build como siempre
+  const fromCms = cmsArticlesSync(parseArticle);
+  const files = fromCms ? fromCms.map((a) => ({ file: `${a.slug}.md`, raw: a.md })) : buildFiles();
+  const articles = files
+    .map(({ file, raw }) => parseArticle(file, raw))
     .filter((article) => draftsAllowed() || !article.draft);
   return articles.sort(
     (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, "es"),
@@ -267,4 +285,17 @@ const processor = unified()
 /** Markdown → HTML sanitizado (ejecutar en servidor, en build/ISR). */
 export async function renderArticleHtml(body: string) {
   return String(await processor.process(body));
+}
+
+/**
+ * Validación para el CMS (POST /api/news/validate): el mismo parseArticle con el que se leen los artículos.
+ * Devuelve null si el .md es válido, o el mensaje de error legible.
+ */
+export function validateArticleMd(file: string, md: string): string | null {
+  try {
+    parseArticle(file, md);
+    return null;
+  } catch (error) {
+    return (error as Error).message.replace(/^\[noticias\] [^:]+: /, "");
+  }
 }
