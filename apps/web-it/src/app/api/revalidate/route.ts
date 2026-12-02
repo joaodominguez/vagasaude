@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { resetCmsSettingsCache } from "@/lib/cms-settings";
+import { resetCmsJobsCache } from "@/lib/cms-jobs";
 
 /**
  * Chiamato dal CMS (cms-payload, revalidateSite) quando cambiano le impostazioni del sito:
@@ -23,6 +24,7 @@ export async function POST(request: Request) {
   const token = request.headers.get("x-revalidate-token") ?? "";
   if (!sameToken(token, expected)) return NextResponse.json({ ok: false }, { status: 401 });
   resetCmsSettingsCache();
+  resetCmsJobsCache();
   revalidatePath("/", "layout");
   return NextResponse.json({ ok: true, at: new Date().toISOString() });
 }

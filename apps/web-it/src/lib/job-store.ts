@@ -9,6 +9,7 @@ import { normalizeInlineLists } from "@/lib/format-job-text";
 import { shortenJobTitle, tidyTitleEnd } from "@/lib/shorten-job-title";
 import { isPublicJob } from "@/lib/job-type";
 import { EXPIRED_INDEXABLE_DAYS } from "@/lib/expired-concorso";
+import { cmsJobsEnabled, getCmsJobs } from "@/lib/cms-jobs";
 
 export type StoredJob = {
   id: string;
@@ -568,7 +569,26 @@ function withJobsFileLock<T>(task: () => Promise<T>): Promise<T> {
 /** N. di offerte dell'ultima versione letta/scritta (per la protezione di writeJobsFile). */
 let knownJobsCount = 0;
 
+/**
+ * Punto unico di lettura delle offerte (fase J4). Con CMS_JOBS=1 (+ CMS_URL, CMS_TENANT) arrivano dal CMS;
+ * se il CMS non ha dati (né in memoria né su disco) si cade su jobs.json/jobs.db. Senza l'interruttore: file, come sempre.
+ * La scrittura (ingest e manutenzioni) usa readFileJobs(): continua a leggere e scrivere solo il file.
+ */
+async function readJobsSource(): Promise<{ file: JobsFile; version: number }> {
+  if (cmsJobsEnabled()) {
+    const cms = await getCmsJobs();
+    // versione negativa: non può coincidere con un mtime del file
+    if (cms) return { file: cms.file as JobsFile, version: -cms.version };
+  }
+  const file = await readFileJobs();
+  return { file, version: jobsCache?.mtimeMs ?? 0 };
+}
+
 async function readJobsFile(): Promise<JobsFile> {
+  return (await readJobsSource()).file;
+}
+
+async function readFileJobs(): Promise<JobsFile> {
   try {
     const mtimeMs = await repo().version();
     if (jobsCache && jobsCache.mtimeMs === mtimeMs) {
@@ -628,8 +648,7 @@ function refreshPublishedLabels(cards: JobCardData[], labelsAt: number) {
 }
 
 async function getDerivedJobsCache(): Promise<DerivedJobsCache> {
-  const file = await readJobsFile();
-  const mtimeMs = jobsCache?.mtimeMs ?? 0;
+  const { file, version: mtimeMs } = await readJobsSource();
   const now = Date.now();
   if (derivedJobsCache && derivedJobsCache.mtimeMs === mtimeMs) {
     if (now - derivedJobsCache.builtAt < CARDS_TTL_MS) return derivedJobsCache;
@@ -1061,7 +1080,7 @@ async function ingestJobsUnlocked(
   incoming: IngestJobInput[],
   options: IngestOptions = {},
 ) {
-  const file = await readJobsFile();
+  const file = await readFileJobs();
   const now = new Date().toISOString();
   const bySourceId = new Map(
     file.jobs
@@ -1251,7 +1270,7 @@ export function reclassifyAltroProfessions(...args: Parameters<typeof reclassify
 }
 
 async function reclassifyAltroProfessionsUnlocked() {
-  const file = await readJobsFile();
+  const file = await readFileJobs();
   let changed = 0;
   const now = new Date().toISOString();
   for (const job of file.jobs) {
@@ -1282,7 +1301,7 @@ export function shortenPublishedJobTitles(...args: Parameters<typeof shortenPubl
 }
 
 async function shortenPublishedJobTitlesUnlocked() {
-  const file = await readJobsFile();
+  const file = await readFileJobs();
   let changed = 0;
   const now = new Date().toISOString();
   for (const job of file.jobs) {
@@ -1313,7 +1332,7 @@ export function collapseDuplicateHashes(...args: Parameters<typeof collapseDupli
 }
 
 async function collapseDuplicateHashesUnlocked() {
-  const file = await readJobsFile();
+  const file = await readFileJobs();
   const now = new Date().toISOString();
   const groups = new Map<string, StoredJob[]>();
   for (const job of file.jobs) {
