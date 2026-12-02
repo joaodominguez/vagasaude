@@ -25,6 +25,9 @@ export const metadata: Metadata = {
   },
 };
 
+// Numeri del giorno: la pagina si rigenera ogni ora (il prerender del build non ha i dati, vedi package-web-it.sh).
+export const revalidate = 3600;
+
 const nf = new Intl.NumberFormat("it-IT");
 
 export default async function AboutPage() {
@@ -74,15 +77,16 @@ export default async function AboutPage() {
           <h2>Oggi su {SITE_NAME}</h2>
           <ul>
             <li>
-              <strong>{nf.format(jobs.length)}</strong> offerte e concorsi
-              attivi
+              <strong>{nf.format(jobs.length)}</strong>
+              {" offerte e concorsi attivi"}
             </li>
             <li>
-              <strong>{nf.format(sources)}</strong> fonti controllate
+              <strong>{nf.format(sources)}</strong>
+              {" fonti controllate"}
             </li>
             <li>
-              <strong>{nf.format(regions)}</strong> regioni con almeno
-              un&apos;offerta
+              <strong>{nf.format(regions)}</strong>
+              {" regioni con almeno un’offerta"}
             </li>
           </ul>
 
