@@ -7,6 +7,8 @@ export const SITE_URL =
 
 export const SITE_NAME = "VagaSaúde";
 
+/** Grafia alternativa da marca (como as pessoas a pesquisam), para o nome do site no Google. */
+export const SITE_ALTERNATE_NAME = "Vaga Saúde";
 export const DEFAULT_DESCRIPTION =
   "Vagas de saúde no Brasil: enfermagem, medicina, fisioterapia e mais. Público, privado e filantrópico em um só site — pesquise e candidate-se.";
 
@@ -313,6 +315,7 @@ export function buildWebsiteJsonLd() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAME,
     url: SITE_URL,
     description: DEFAULT_DESCRIPTION,
     inLanguage: "pt-BR",
@@ -324,6 +327,7 @@ export function buildOrganizationJsonLd() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAME,
     url: SITE_URL,
     logo: absoluteUrl("/icon.svg"),
     description: DEFAULT_DESCRIPTION,
