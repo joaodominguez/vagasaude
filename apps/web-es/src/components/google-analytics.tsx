@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
-import { CONSENT_VERSION, analyticsGranted } from "@/lib/consent";
+import { CONSENT_VERSION, analyticsGranted, useConsent } from "@/lib/consent";
 
 /**
  * ID de medición GA4 de vacantessalud.es (propiedad propia, distinta de PT).
@@ -75,7 +75,7 @@ function GoogleAnalyticsTracker() {
 }
 
 /**
- * Google Consent Mode v2 (modo "advanced", opt-in RGPD): TODO denegado por
+ * Google Consent Mode v2 (modo "básico", opt-in RGPD; la etiqueta solo se carga tras aceptar): TODO denegado por
  * defecto (analytics_storage, ad_storage, ad_user_data, ad_personalization)
  * ANTES de cargar gtag. Solo si ya hay un consentimiento vigente (cookie
  * vs_consent v2 con analytics=true) se hace el "update" a granted. La
@@ -93,15 +93,17 @@ export function ConsentModeDefaults() {
 }
 
 export function GoogleAnalytics() {
-  // Modo advanced: el script se carga siempre (con todo denegado no usa cookies);
-  // el consentimiento se concede con gtag("consent", "update") al aceptar.
-  if (!GA_MEASUREMENT_ID) return null;
+  const { ready, stored } = useConsent();
+  // Consent Mode "básico": ningún script de Google (gtag.js / gtm.js) se pide antes de que haya
+  // consentimiento guardado con analytics=true. El default "denied" queda en el dataLayer
+  // (ConsentModeDefaults); rechazar o retirar el consentimiento nunca carga la etiqueta.
+  if (!GA_MEASUREMENT_ID || !ready || stored?.analytics !== true) return null;
 
   return (
     <>
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-        strategy="lazyOnload"
+        strategy="afterInteractive"
       />
       <Script id="ga4-init" strategy="afterInteractive">
         {`

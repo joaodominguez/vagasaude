@@ -146,13 +146,15 @@ export default function CookiesPage() {
             siempre denegados.
           </p>
           <p>
-            <strong>Google Consent Mode v2.</strong> El Sitio carga la
-            etiqueta de Google con todos los permisos denegados por defecto
-            (analytics_storage, ad_storage, ad_user_data y ad_personalization).
-            Mientras no aceptes, Google puede recibir señales anónimas sin
-            cookies (por ejemplo, que se ha cargado una página) sin
-            identificadores de dispositivo ni cookies; solo al pulsar «Aceptar»
-            se concede analytics_storage y se instalan las cookies de la tabla.
+            <strong>Google Consent Mode v2.</strong> El Sitio declara
+            todos los permisos denegados por defecto (analytics_storage,
+            ad_storage, ad_user_data y ad_personalization), pero no carga
+            ningún script de Google antes de que aceptes (ni si rechazas): tu
+            navegador no contacta con Google y este no recibe tu dirección IP
+            ni otros datos técnicos. Solo al pulsar «Aceptar» se carga la
+            etiqueta, se concede analytics_storage y se instalan las cookies
+            de la tabla. Si lo retiras, se vuelve a denegar y la etiqueta no se
+            carga en las páginas siguientes.
           </p>
 
           <h2>5. Terceros y transferencias internacionales</h2>
