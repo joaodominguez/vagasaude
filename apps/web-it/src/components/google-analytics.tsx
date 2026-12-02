@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useConsent } from "@/lib/consent";
+import { CONSENT_VERSION, analyticsGranted } from "@/lib/consent";
 
 /**
  * ID di misurazione GA4 di offertesanita.it. NESSUN valore predefinito: se
@@ -15,7 +15,7 @@ export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ""
  * Anche un contenitore Google Tag Manager ("GTM-XXXX") è accettato nella stessa
  * variabile: in quel caso si carica gtm.js (snippet "tag Google" del contenitore) e le
  * visualizzazioni di pagina della navigazione client vengono inviate come evento
- * "virtual_page_view" nel dataLayer (trigger in GTM). Analytics attivi per impostazione predefinita (come PT e BR), salvo rifiuto.
+ * "virtual_page_view" nel dataLayer (trigger in GTM).
  */
 const IS_GTM = GA_MEASUREMENT_ID.startsWith("GTM-");
 
@@ -60,7 +60,11 @@ function GoogleAnalyticsTracker() {
   useEffect(() => {
     function onClick(event: MouseEvent) {
       const link = (event.target as Element | null)?.closest?.("a[data-apply]");
-      if (!(link instanceof HTMLAnchorElement) || typeof window.gtag !== "function") {
+      if (
+        !(link instanceof HTMLAnchorElement) ||
+        typeof window.gtag !== "function" ||
+        !analyticsGranted()
+      ) {
         return;
       }
       const data = link.dataset;
@@ -82,25 +86,27 @@ function GoogleAnalyticsTracker() {
 }
 
 /**
- * Analytics attivi per impostazione predefinita (come PT e BR): analytics_storage
- * "granted" salvo che il visitatore li abbia rifiutati in "Impostazioni cookie"
- * (cookie os_consent con analytics=false). La pubblicità resta sempre negata.
+ * Google Consent Mode v2 (modalita' "advanced", opt-in GDPR): TUTTO negato per
+ * impostazione predefinita (analytics_storage, ad_storage, ad_user_data,
+ * ad_personalization) PRIMA di caricare gtag/GTM. Solo se esiste gia' un
+ * consenso valido (cookie os_consent con analytics=true) si fa l'"update" a
+ * granted. La pubblicita' resta sempre negata.
  */
 export function ConsentModeDefaults() {
   if (!GA_MEASUREMENT_ID) return null;
   return (
     <script
       dangerouslySetInnerHTML={{
-        __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;var r=/(?:^|; )os_consent=([^;]*)/.exec(document.cookie),off=false;try{off=!!r&&JSON.parse(decodeURIComponent(r[1])).analytics===false}catch(e){}gtag('consent','default',{analytics_storage:off?'denied':'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});`,
+        __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});try{var r=/(?:^|; )os_consent=([^;]*)/.exec(document.cookie),c=r&&JSON.parse(decodeURIComponent(r[1]));if(c&&c.v===${CONSENT_VERSION}&&c.analytics===true&&Date.now()-c.t<395*864e5)gtag('consent','update',{analytics_storage:'granted'})}catch(e){}`,
       }}
     />
   );
 }
 
 export function GoogleAnalytics() {
-  const { ready, stored } = useConsent();
-  // Si smette di misurare solo se il visitatore ha rifiutato espressamente.
-  if (!GA_MEASUREMENT_ID || !ready || stored?.analytics === false) return null;
+  // Modalita' advanced: lo script si carica sempre (con tutto negato non usa cookie);
+  // il consenso si concede con gtag("consent", "update") all'accettazione.
+  if (!GA_MEASUREMENT_ID) return null;
 
   return (
     <>

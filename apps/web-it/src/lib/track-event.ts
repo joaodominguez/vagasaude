@@ -1,9 +1,11 @@
 "use client";
 
+import { analyticsGranted } from "@/lib/consent";
+
 /**
- * Eventi di misurazione: GA4/GTM (attivo salvo rifiuto registrato nel
- * cookie os_consent, via dataLayer come gli altri eventi) +
- * contatore interno senza cookie (/api/stats, solo conteggi per giorno).
+ * Eventi di misurazione: GA4/GTM (via dataLayer) solo dopo l'accettazione dei
+ * cookie di analisi (opt-in, cookie os_consent) + contatore interno senza
+ * cookie (/api/stats, solo conteggi per giorno).
  */
 
 export type TrackEventName =
@@ -28,19 +30,6 @@ export function safeSearchTerm(raw: string): string | null {
   const term = raw.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 50);
   if (!term || term.includes("@") || /\d[\d\s().+-]{5,}\d/.test(term)) return null;
   return term;
-}
-
-/** Sola lettura della scelta salvata (cookie os_consent): attivo salvo rifiuto esplicito. */
-function analyticsGranted(): boolean {
-  if (!process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID) return false;
-  try {
-    const match = document.cookie.split("; ").find((p) => p.startsWith("os_consent="));
-    if (!match) return true;
-    const data = JSON.parse(decodeURIComponent(match.slice("os_consent=".length)));
-    return data?.analytics !== false;
-  } catch {
-    return false;
-  }
 }
 
 export function trackEvent(name: TrackEventName, params: Params = {}) {

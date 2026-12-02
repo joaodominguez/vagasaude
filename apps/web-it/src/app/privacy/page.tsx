@@ -7,15 +7,11 @@ import {
   LEGAL_LAST_UPDATED,
   LEGAL_OWNER,
   LOG_RETENTION,
+  UNCONFIRMED_RETENTION,
 } from "@/lib/legal";
 import { SITE_NAME } from "@/lib/seo";
 
 const DESCRIPTION = `Informativa sulla privacy di ${SITE_NAME}: titolare del trattamento, finalità, base giuridica, destinatari, tempi di conservazione e diritti degli interessati (GDPR).`;
-
-const GA_ENABLED = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
-// Microsoft Clarity rimosso da tutti i mercati (19/11/2026).
-const CLARITY_ENABLED = false;
-const ANALYTICS_ENABLED = GA_ENABLED || CLARITY_ENABLED;
 
 export const metadata: Metadata = {
   title: "Informativa sulla privacy",
@@ -48,6 +44,13 @@ export default function PrivacyPage() {
           <h2>1. Titolare del trattamento</h2>
           <LegalOwnerList />
           <p>
+            {SITE_NAME} è un marchio di Quase (
+            <a href="https://quase.pt" target="_blank" rel="noopener noreferrer">
+              quase.pt
+            </a>
+            ), di proprietà di {LEGAL_OWNER.name}.
+          </p>
+          <p>
             Per qualsiasi questione relativa ai tuoi dati scrivi a{" "}
             <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a>.
           </p>
@@ -78,25 +81,24 @@ export default function PrivacyPage() {
                     conferma (double opt-in).
                   </td>
                 </tr>
-                {ANALYTICS_ENABLED ? (
-                  <tr>
-                    <td>
-                      Analisi statistica dell&apos;uso del Sito per
-                      migliorarlo
-                      {GA_ENABLED ? " (Google Analytics)" : ""}
-                      {CLARITY_ENABLED ? " (Microsoft Clarity)" : ""}.
-                    </td>
-                    <td>
-                      Identificatori nei cookie, pagine visitate, interazioni,
-                      dispositivo e browser, posizione approssimativa.
-                    </td>
-                    <td>
-                      Strumenti di misurazione attivi per impostazione
-                      predefinita; puoi disattivarli in ogni momento da
-                      «Impostazioni cookie».
-                    </td>
-                  </tr>
-                ) : null}
+                <tr>
+                  <td>
+                    Analisi statistica dell&apos;uso del Sito per migliorarlo
+                    (Google Analytics 4 tramite Google Tag Manager). Solo se
+                    la accetti.
+                  </td>
+                  <td>
+                    Identificatori nei cookie, pagine visitate, interazioni,
+                    dispositivo e browser, posizione approssimativa.
+                  </td>
+                  <td>
+                    Consenso (art. 6, par. 1, lett. a GDPR e art. 122 del
+                    Codice privacy), che presti con «Accetta» nel banner dei
+                    cookie. Finché non accetti, Google Analytics non installa
+                    cookie. Puoi revocarlo in ogni momento da «Impostazioni
+                    cookie».
+                  </td>
+                </tr>
                 <tr>
                   <td>
                     Sicurezza e funzionamento del server: log di accesso,
@@ -107,7 +109,7 @@ export default function PrivacyPage() {
                   </td>
                   <td>
                     Legittimo interesse (art. 6, par. 1, lett. f GDPR) alla
-                    sicurezza del servizio.
+                    sicurezza del servizio e alla prevenzione di abusi.
                   </td>
                 </tr>
                 <tr>
@@ -129,8 +131,8 @@ export default function PrivacyPage() {
             indirizzi IP. Questi dati servono solo a migliorare il servizio.
           </p>
           <p>
-            <strong>Preferiti:</strong> sono salvati solo nella memoria locale
-            del tuo browser e non vengono inviati ai nostri server.{" "}
+            <strong>Preferiti e tema:</strong> sono salvati solo nella memoria
+            locale del tuo browser e non vengono inviati ai nostri server.{" "}
             <strong>Candidature:</strong> avvengono sui siti degli enti e delle
             aziende che pubblicano gli annunci; {SITE_NAME} non riceve né
             conserva curriculum. Quando esci verso quei siti si applicano le
@@ -159,27 +161,26 @@ export default function PrivacyPage() {
               server in cui sono conservati i dati degli avvisi e i log.
             </li>
             <li>
+              <strong>Cloudflare, Inc. (Stati Uniti):</strong> rete di
+              distribuzione dei contenuti (CDN) e sicurezza del Sito; le
+              connessioni passano da qui, quindi tratta il tuo indirizzo IP.
+              Trasferimento extra-UE basato sul EU-U.S. Data Privacy Framework
+              e/o sulle clausole contrattuali tipo della Commissione europea.
+            </li>
+            <li>
               <strong>Resend (Stati Uniti):</strong> invio delle email
-              transazionali e degli avvisi. Trasferimento extra-UE basato sul
+              transazionali e degli avvisi. Le email misurano aperture e clic
+              per migliorare il servizio. Trasferimento extra-UE basato sul
               EU-U.S. Data Privacy Framework e/o sulle clausole contrattuali
               tipo della Commissione europea.
             </li>
-            {GA_ENABLED ? (
-              <li>
-                <strong>Google (Google Analytics):</strong> analisi statistica
-                (attiva per impostazione predefinita; puoi rifiutarla da
-                «Impostazioni cookie»). Può comportare trasferimenti verso
-                gli Stati Uniti con le garanzie sopra indicate.
-              </li>
-            ) : null}
-            {CLARITY_ENABLED ? (
-              <li>
-                <strong>Microsoft (Clarity):</strong> mappe di calore e
-                registrazione delle sessioni, solo con il tuo consenso. Può
-                comportare trasferimenti verso gli Stati Uniti con le stesse
-                garanzie.
-              </li>
-            ) : null}
+            <li>
+              <strong>Google Ireland Ltd. / Google LLC (Google Analytics 4 e
+              Google Tag Manager):</strong> analisi statistica, solo se accetti
+              i cookie di analisi. Può comportare trasferimenti verso gli Stati
+              Uniti con le garanzie sopra indicate. Non usiamo Google per la
+              pubblicità.
+            </li>
           </ul>
           <p>
             Maggiori dettagli su cookie e terze parti nella{" "}
@@ -193,19 +194,19 @@ export default function PrivacyPage() {
               annulli l&apos;iscrizione conserviamo il minimo indispensabile
               (in forma bloccata) per gestire eventuali contestazioni nei
               termini di prescrizione e per non riscriverti; poi i dati
-              vengono cancellati. Le iscrizioni non confermate vengono
-              eliminate dopo un congruo periodo.
+              vengono cancellati. Le iscrizioni non confermate (senza
+              completare la doppia conferma) vengono eliminate dopo {UNCONFIRMED_RETENTION}.
             </li>
-            {ANALYTICS_ENABLED ? (
-              <li>
-                <strong>Analytics:</strong> fino al rifiuto o alla
-                scadenza dei cookie (vedi cookie policy); i dati presso gli
-                strumenti di terzi sono conservati secondo le impostazioni di
-                retention di ciascuno.
-              </li>
-            ) : null}
             <li>
-              <strong>Log del server:</strong> {LOG_RETENTION}.
+              <strong>Analytics (solo con il tuo consenso):</strong> i cookie
+              durano fino a 2 anni o fino alla revoca del consenso (vedi cookie
+              policy); i dati presso Google Analytics sono conservati secondo
+              la retention impostata nella proprietà.{" "}
+              <strong>Statistiche proprie:</strong> solo conteggi aggregati,
+              senza dati personali.
+            </li>
+            <li>
+              <strong>Log del server (con IP):</strong> {LOG_RETENTION}.
             </li>
             <li>
               <strong>Richieste:</strong> il tempo necessario a gestirle e,
@@ -230,15 +231,17 @@ export default function PrivacyPage() {
               in ogni email o la pagina di gestione dell&apos;avviso.
             </li>
             <li>
-              Per rifiutare o riattivare i cookie di analisi usa «Impostazioni cookie»
-              nel piè di pagina.
+              Per accettare, rifiutare o revocare in qualsiasi momento il
+              consenso ai cookie di analisi usa «Impostazioni cookie» nel piè
+              di pagina.
             </li>
           </ul>
 
           <h2>6. Reclami</h2>
           <p>
             Se ritieni che i tuoi dati non siano trattati correttamente puoi
-            proporre reclamo al Garante per la protezione dei dati personali:{" "}
+            proporre reclamo al Garante per la protezione dei dati personali,
+            autorità di controllo in Italia:{" "}
             <a
               href="https://www.garanteprivacy.it"
               target="_blank"

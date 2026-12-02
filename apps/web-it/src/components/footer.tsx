@@ -1,3 +1,4 @@
+import { CookieSettingsButton } from "@/components/cookie-settings-button";
 import Link from "next/link";
 import { Logo } from "./logo";
 import { SocialLinks } from "./social-links";
@@ -46,6 +47,10 @@ export function Footer() {
             <Link className="hover:text-primary" href="/note-legali">
               Note legali
             </Link>
+            <Link className="hover:text-primary" href="/cookie">
+              Cookie
+            </Link>
+            <CookieSettingsButton className="hover:text-primary" />
           </nav>
         </div>
       </div>

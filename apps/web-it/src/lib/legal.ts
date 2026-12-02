@@ -14,7 +14,7 @@ export const LEGAL_OWNER = {
   /** Partita IVA / NIF. */
   taxId: "513626409 (NIF portoghese)",
   /** Sede legale completa. */
-  address: "Rua São Romão, n.º 43, Portogallo",
+  address: "Rua São Romão, n.º 43, 2790-436 Queijas, Portogallo",
   /** Email di contatto generale e per esercitare i diritti sulla protezione dei dati. */
   email: "contatti@offertesanita.it",
   /** Dati di registro imprese (solo se applicabile); lasciare "" se non applicabile. */
@@ -24,13 +24,13 @@ export const LEGAL_OWNER = {
 } as const;
 
 /** Data di ultimo aggiornamento dei testi legali. Aggiornare quando si modificano. */
-export const LEGAL_LAST_UPDATED = "12 novembre 2026";
+export const LEGAL_LAST_UPDATED = "2 dicembre 2026";
 
-/**
- * Periodo di conservazione dei log del server. VERIFICARE con la configurazione
- * reale del server (logrotate / journald) prima del lancio.
- */
-export const LOG_RETENTION = "90 giorni";
+/** Periodo di conservazione dei log del server (con IP). */
+export const LOG_RETENTION = "14 giorni";
+
+/** Le iscrizioni agli avvisi non confermate (doppia conferma) vengono cancellate dopo questo periodo. */
+export const UNCONFIRMED_RETENTION = "30 giorni";
 
 export const LEGAL_PLACEHOLDERS_PENDING = [
   LEGAL_OWNER.name,

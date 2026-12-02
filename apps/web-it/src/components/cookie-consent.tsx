@@ -10,24 +10,22 @@ import {
   useConsent,
 } from "@/lib/consent";
 
+/**
+ * Banner opt-in (GDPR): compare finche' non c'e' una scelta valida. «Accetta» e
+ * «Rifiuta» hanno lo stesso risalto; nessuna casella preselezionata. Il link nel
+ * piè di pagina («Impostazioni cookie») lo riapre per cambiare idea.
+ */
 export function CookieConsent() {
-  const { stored } = useConsent();
+  const { ready, stored } = useConsent();
   const [reopened, setReopened] = useState(false);
-  const [configuring, setConfiguring] = useState(false);
-  const [choice, setChoice] = useState<boolean | null>(null);
-  // Analytics attivi per impostazione predefinita: disattivati solo se rifiutati espressamente.
-  const analyticsChoice = choice ?? stored?.analytics ?? true;
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
 
-  // Nessun banner automatico: il pannello si apre solo da "Impostazioni cookie" (footer).
-  const visible = reopened;
+  const visible = ANALYTICS_CONFIGURED && ((ready && !stored) || reopened);
 
   useEffect(() => {
     function onOpen() {
       previousFocus.current = document.activeElement as HTMLElement | null;
-      setChoice(null);
-      setConfiguring(true);
       setReopened(true);
     }
     window.addEventListener(OPEN_EVENT, onOpen);
@@ -40,20 +38,13 @@ export function CookieConsent() {
 
   function close() {
     setReopened(false);
-    setConfiguring(false);
-    setChoice(null);
     previousFocus.current?.focus?.();
   }
 
   function decide(analytics: boolean) {
-    const wasGranted = stored?.analytics === true;
     saveConsent(analytics);
-    if (wasGranted && !analytics) {
-      // Revoca: elimina i cookie e ricarica per fermare gli script già caricati.
-      clearAnalyticsCookies();
-      window.location.reload();
-      return;
-    }
+    // Rifiuto o revoca: elimina i cookie di analisi gia' presenti.
+    if (!analytics) clearAnalyticsCookies();
     close();
   }
 
@@ -68,67 +59,22 @@ export function CookieConsent() {
       aria-describedby="cookie-desc"
       tabIndex={-1}
       onKeyDown={(event) => {
-        if (event.key === "Escape") close();
+        if (event.key === "Escape" && stored) close();
       }}
       className="fixed inset-x-0 bottom-0 z-50 p-3 sm:p-4"
     >
-      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-surface-raised p-5 shadow-[var(--shadow)]">
+      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-surface-raised p-4 shadow-[var(--shadow)] sm:p-5">
         <h2 id="cookie-title" className="text-base font-extrabold">
           La tua privacy
         </h2>
         <p id="cookie-desc" className="mt-2 text-sm leading-6 text-muted">
-          {ANALYTICS_CONFIGURED
-            ? "Utilizziamo cookie tecnici necessari e cookie di analisi statistica (Google Analytics) per migliorare il servizio. Puoi rifiutare gli analytics in qualsiasi momento. "
-            : "Al momento utilizziamo solo archiviazione tecnica necessaria: non ci sono cookie facoltativi attivi. "}
-          Maggiori informazioni nella{" "}
+          Usiamo cookie tecnici necessari e, solo se accetti, cookie di analisi di Google Analytics per misurare l&apos;uso del sito. Non usiamo cookie pubblicitari. Puoi cambiare la tua scelta in qualsiasi momento da «Impostazioni cookie» nel piè di pagina. Maggiori informazioni nella{" "}
           <Link className="font-bold text-primary underline" href="/cookie">
             cookie policy
           </Link>
           .
         </p>
-
-        {configuring ? (
-          <div className="mt-4 grid gap-3 text-sm">
-            <div className="flex items-start justify-between gap-4 rounded-xl border border-border p-3">
-              <div>
-                <p className="font-bold">Tecnici necessari</p>
-                <p className="mt-1 text-muted">
-                  Salvano la tua scelta sui cookie, il tema e i tuoi preferiti.
-                  Non possono essere disattivati.
-                </p>
-              </div>
-              <input
-                type="checkbox"
-                checked
-                disabled
-                aria-label="Cookie tecnici necessari (sempre attivi)"
-                className="mt-1 h-5 w-5 accent-[var(--primary)]"
-              />
-            </div>
-            <label
-              htmlFor="cookie-analytics"
-              className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-border p-3"
-            >
-              <span>
-                <span className="block font-bold">Analitici</span>
-                <span className="mt-1 block text-muted">
-                  Google Analytics: misurazione delle visite. Attivo solo con il
-                  tuo consenso.
-                </span>
-              </span>
-              <input
-                id="cookie-analytics"
-                type="checkbox"
-                checked={analyticsChoice}
-                onChange={(event) => setChoice(event.target.checked)}
-                disabled={!ANALYTICS_CONFIGURED}
-                className="mt-1 h-5 w-5 accent-[var(--primary)]"
-              />
-            </label>
-          </div>
-        ) : null}
-
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <button
             type="button"
             className="button button-primary"
@@ -143,31 +89,10 @@ export function CookieConsent() {
           >
             Rifiuta
           </button>
-          {configuring ? (
+          {reopened && stored ? (
             <button
               type="button"
-              className="button button-secondary"
-              onClick={() => decide(analyticsChoice)}
-            >
-              Salva selezione
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="button button-secondary"
-              aria-expanded={false}
-              onClick={() => {
-                setChoice(null);
-                setConfiguring(true);
-              }}
-            >
-              Personalizza
-            </button>
-          )}
-          {reopened ? (
-            <button
-              type="button"
-              className="button button-secondary"
+              className="button button-secondary col-span-2 sm:col-span-1"
               onClick={close}
             >
               Chiudi

@@ -10,7 +10,7 @@ import { useMemo, useSyncExternalStore } from "react";
  * chi ha rifiutato; qui si usa un'unica durata prudente e semplice).
  */
 export const CONSENT_COOKIE = "os_consent";
-export const CONSENT_VERSION = 1;
+export const CONSENT_VERSION = 2; // v2 (GDPR opt-in): tutti rivedono il banner
 const CONSENT_MAX_AGE_DAYS = 395; // ~13 mesi
 const CHANGE_EVENT = "os-consent-change";
 export const OPEN_EVENT = "os-consent-open";
@@ -20,9 +20,14 @@ export const OPEN_EVENT = "os-consent-open";
  * analytics (nessun ID predefinito: senza variabili d'ambiente non si carica nulla).
  */
 export const ANALYTICS_CONFIGURED = Boolean(
-  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ||
-    process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
 );
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
 
 export type StoredConsent = { v: number; t: number; analytics: boolean };
 
@@ -69,17 +74,30 @@ export function saveConsent(analytics: boolean) {
   } catch {
     // Nessun archivio disponibile: la scelta vale solo per questo caricamento.
   }
+  // Consent Mode v2: la pubblicità resta sempre negata, cambia solo analytics_storage.
+  try {
+    window.gtag?.("consent", "update", {
+      analytics_storage: analytics ? "granted" : "denied",
+    });
+  } catch {
+    // ignora
+  }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-/** Elimina i cookie di analytics (GA4 e Clarity) dal dominio corrente e dal dominio radice. */
+/** Lettura sincrona della scelta salvata (senza hook): true solo se accettato. */
+export function analyticsGranted(): boolean {
+  return parse(readRaw())?.analytics === true;
+}
+
+/** Elimina i cookie di analytics (GA4) dal dominio corrente e dal dominio radice. */
 export function clearAnalyticsCookies() {
   try {
     const names = document.cookie
       .split("; ")
       .map((part) => part.split("=")[0])
       .filter((name) =>
-        /^(_ga(_.+)?|_gid|_gat.*|_clck|_clsk|CLID|ANONCHK|MR|MUID|SM)$/.test(name),
+        /^(_ga(_.+)?|_gid|_gat.*)$/.test(name),
       );
     const host = location.hostname;
     const parts = host.split(".");

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { LegalOwnerList } from "@/components/legal-owner";
-import { LEGAL_LAST_UPDATED } from "@/lib/legal";
+import { LEGAL_LAST_UPDATED, LEGAL_OWNER } from "@/lib/legal";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const DESCRIPTION = `Note legali di ${SITE_NAME}: titolare del sito, condizioni d'uso, proprietà intellettuale, limitazioni di responsabilità e legge applicabile.`;
@@ -39,6 +39,14 @@ export default function LegalNoticePage() {
             gestito da:
           </p>
           <LegalOwnerList />
+          <p>
+            {SITE_NAME} è un marchio di Quase (
+            <a href="https://quase.pt" target="_blank" rel="noopener noreferrer">
+              quase.pt
+            </a>
+            ), di proprietà di {LEGAL_OWNER.name}. Contatto: l&apos;email
+            indicata sopra.
+          </p>
 
           <h2>2. Natura del servizio</h2>
           <p>
