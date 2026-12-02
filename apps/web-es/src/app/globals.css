@@ -973,9 +973,13 @@ select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* espaço entre o coração e «Guardada», como no botão «Compartir» ao lado */
+  gap: 0.5rem;
   min-width: 3rem;
   min-height: 2.75rem;
-  padding: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 800;
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   background: var(--surface);
@@ -994,8 +998,10 @@ select {
   gap: 0.3rem;
   border: 1px solid var(--border);
   border-radius: 0.65rem;
-  padding: 0.35rem 0.6rem;
-  font-size: 0.75rem;
+  /* mesma altura do botão "Crear alerta" (.header-cta, 2.5rem) */
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: #e11d48;
   background: var(--surface);
