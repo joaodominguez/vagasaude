@@ -7,6 +7,7 @@ import {
   LEGAL_LAST_UPDATED,
   LEGAL_OWNER,
   LOG_RETENTION,
+  UNCONFIRMED_RETENTION,
 } from "@/lib/legal";
 import { SITE_NAME } from "@/lib/seo";
 
@@ -41,6 +42,13 @@ export default function PrivacyPage() {
           <h2>1. Responsable del tratamiento</h2>
           <LegalOwnerList />
           <p>
+            {SITE_NAME} es una marca de Quase (
+            <a href="https://quase.pt" target="_blank" rel="noopener noreferrer">
+              quase.pt
+            </a>
+            ), propiedad de {LEGAL_OWNER.name}.
+          </p>
+          <p>
             Para cualquier cuestión sobre tus datos escribe a{" "}
             <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a>.
           </p>
@@ -73,17 +81,18 @@ export default function PrivacyPage() {
                 </tr>
                 <tr>
                   <td>
-                    Analítica web: medir el uso del Sitio y mejorarlo (Google
-                    Analytics).
+                    Analítica web (Google Analytics 4): medir el uso del Sitio y
+                    mejorarlo. Solo si la aceptas.
                   </td>
                   <td>
                     Identificadores en cookies, páginas visitadas, interacciones,
                     dispositivo y navegador, ubicación aproximada.
                   </td>
                   <td>
-                    Interés legítimo en medir y mejorar el servicio (art. 6.1.f
-                    RGPD). Puedes oponerte en cualquier momento desde
-                    «Configurar cookies» en la política de cookies.
+                    Consentimiento (art. 6.1.a RGPD y art. 22.2 LSSI), que
+                    prestas con «Aceptar» en el banner de cookies. Hasta que lo
+                    aceptes, Google Analytics no instala cookies. Puedes
+                    retirarlo en cualquier momento desde «Configurar cookies».
                   </td>
                 </tr>
                 <tr>
@@ -91,8 +100,12 @@ export default function PrivacyPage() {
                     Seguridad y funcionamiento del servidor: registros de
                     acceso, prevención de abusos y fraude.
                   </td>
-                  <td>Dirección IP, fecha y hora, URL solicitada, agente de usuario.</td>
-                  <td>Interés legítimo (art. 6.1.f RGPD) en la seguridad del servicio.</td>
+                  <td>
+                    Dirección IP, fecha y hora, URL solicitada, agente de
+                    usuario.
+                  </td>
+                  <td>Interés legítimo (art. 6.1.f RGPD) en la seguridad del servicio
+                    y la prevención de abusos.</td>
                 </tr>
                 <tr>
                   <td>Atender tus consultas y el ejercicio de derechos.</td>
@@ -112,8 +125,8 @@ export default function PrivacyPage() {
             Estos datos se usan únicamente para mejorar el servicio.
           </p>
           <p>
-            <strong>Favoritos:</strong> se guardan solo en el almacenamiento
-            local de tu navegador y no se envían a nuestros servidores.{" "}
+            <strong>Favoritos y tema:</strong> se guardan solo en el
+            almacenamiento local de tu navegador y no se envían a nuestros servidores.{" "}
             <strong>Candidaturas:</strong> se realizan en las webs de las
             entidades empleadoras; {SITE_NAME} no recibe ni almacena currículos.
             Al salir hacia esas webs, se aplican sus propias políticas de
@@ -138,16 +151,26 @@ export default function PrivacyPage() {
               del servidor donde se almacenan los datos de alertas y registros.
             </li>
             <li>
-              <strong>Resend (Estados Unidos):</strong> envío de correos
-              transaccionales y de alertas. Los emails miden aperturas y clics para mejorar el servicio. Transferencia internacional
-              amparada en el Marco de Privacidad de Datos UE-EE. UU. y/o
-              cláusulas contractuales tipo de la Comisión Europea.
+              <strong>Cloudflare, Inc. (Estados Unidos):</strong> red de
+              distribución de contenidos (CDN) y seguridad del Sitio; por ella
+              pasan las conexiones, por lo que trata tu dirección IP.
+              Transferencia internacional amparada en el Marco de Privacidad
+              de Datos UE-EE. UU. y/o cláusulas contractuales tipo de la
+              Comisión Europea.
             </li>
             <li>
-              <strong>Google (Google Analytics):</strong> analítica web (puedes
-              rechazarla en la política de cookies). Puede implicar transferencias a Estados
-              Unidos bajo el Marco de Privacidad de Datos UE-EE. UU. y/o
-              cláusulas contractuales tipo.
+              <strong>Resend (Estados Unidos):</strong> envío de correos
+              transaccionales y de alertas. Los emails miden aperturas y clics
+              para mejorar el servicio. Transferencia internacional amparada en
+              el Marco de Privacidad de Datos UE-EE. UU. y/o cláusulas
+              contractuales tipo de la Comisión Europea.
+            </li>
+            <li>
+              <strong>Google Ireland Ltd. / Google LLC (Google Analytics 4 y
+              Google Tag Manager):</strong> analítica web, únicamente si
+              aceptas las cookies analíticas. Puede implicar transferencias a
+              Estados Unidos bajo el Marco de Privacidad de Datos UE-EE. UU. y/o
+              cláusulas contractuales tipo. No usamos Google para publicidad.
             </li>
           </ul>
           <p>
@@ -162,16 +185,19 @@ export default function PrivacyPage() {
               te das de baja, conservamos el mínimo necesario (bloqueado) para
               atender posibles reclamaciones durante los plazos de prescripción
               legales y para no volver a escribirte; después se suprime. Las
-              suscripciones sin confirmar se eliminan transcurrido un tiempo
-              razonable.
+              suscripciones sin confirmar (sin completar la doble
+              confirmación) se eliminan a los {UNCONFIRMED_RETENTION}.
             </li>
             <li>
-              <strong>Analítica:</strong> hasta que la rechaces o
-              expiren las cookies (ver política de cookies); los datos de Google
-              Analytics se conservan según su configuración de retención.
+              <strong>Analítica (solo con tu consentimiento):</strong> las
+              cookies duran hasta 2 años o hasta que retires el consentimiento
+              (ver política de cookies); los datos en Google Analytics se
+              conservan según la retención configurada en la propiedad.
+              <strong> Estadísticas propias:</strong> solo recuentos
+              agregados, sin datos personales.
             </li>
             <li>
-              <strong>Registros del servidor:</strong> {LOG_RETENTION}.
+              <strong>Registros del servidor (con IP):</strong> {LOG_RETENTION}.
             </li>
             <li>
               <strong>Consultas:</strong> el tiempo necesario para atenderlas y,
@@ -195,8 +221,9 @@ export default function PrivacyPage() {
               la página de gestión de alertas.
             </li>
             <li>
-              Para cambiar tu consentimiento de cookies, usa «Configurar
-              cookies» en el pie de página.
+              Para aceptar, rechazar o retirar tu consentimiento de cookies
+              analíticas en cualquier momento, usa «Configurar cookies» en el
+              pie de página.
             </li>
           </ul>
 
@@ -204,7 +231,7 @@ export default function PrivacyPage() {
           <p>
             Si consideras que tus datos no se tratan correctamente, puedes
             presentar una reclamación ante la Agencia Española de Protección de
-            Datos (AEPD):{" "}
+            Datos (AEPD), autoridad de control en España:{" "}
             <a
               href="https://www.aepd.es"
               target="_blank"

@@ -1,8 +1,10 @@
 "use client";
 
+import { analyticsGranted } from "@/lib/consent";
+
 /**
- * Eventos de medição: GA4 (respeita o consentimento já configurado no gtag)
- * + contador interno sem cookies (/api/stats, só contagens por dia).
+ * Eventos de medición: GA4 solo después de aceptar las cookies analíticas
+ * (opt-in) + contador interno sin cookies (/api/stats, solo recuentos por día).
  */
 
 export type TrackEventName =
@@ -32,7 +34,9 @@ export function safeSearchTerm(raw: string): string | null {
 export function trackEvent(name: TrackEventName, params: Params = {}) {
   try {
     if (window.location.pathname.startsWith("/admin")) return;
-    if (typeof window.gtag === "function") window.gtag("event", name, params);
+    if (analyticsGranted() && typeof window.gtag === "function") {
+      window.gtag("event", name, params);
+    }
   } catch {}
   try {
     const campaign = typeof params.campaign === "string" ? params.campaign : undefined;

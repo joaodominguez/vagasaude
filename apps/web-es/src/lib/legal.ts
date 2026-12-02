@@ -14,7 +14,7 @@ export const LEGAL_OWNER = {
   /** NIF / NIE / CIF. */
   taxId: "513626409 (NIF de Portugal)",
   /** Domicilio postal completo. */
-  address: "Rua São Romão, n.º 43, Portugal",
+  address: "Rua São Romão, n.º 43, 2790-436 Queijas, Portugal",
   /** Email de contacto general y para ejercer derechos de protección de datos. */
   email: "hola@vacantessalud.es",
   /** Datos registrales (solo si es sociedad inscrita en el Registro Mercantil); dejar "" si no aplica. */
@@ -24,13 +24,13 @@ export const LEGAL_OWNER = {
 } as const;
 
 /** Fecha de última actualización de los textos legales. Actualizar al editarlos. */
-export const LEGAL_LAST_UPDATED = "4 de noviembre de 2026";
+export const LEGAL_LAST_UPDATED = "2 de diciembre de 2026";
 
-/**
- * Plazo de conservación de logs del servidor. VERIFICAR con la configuración
- * real del servidor (logrotate / journald) antes del lanzamiento.
- */
-export const LOG_RETENTION = "90 días";
+/** Plazo de conservación de los registros (logs) del servidor, con IP. */
+export const LOG_RETENTION = "14 días";
+
+/** Las suscripciones a alertas sin confirmar (doble confirmación) se borran pasado este plazo. */
+export const UNCONFIRMED_RETENTION = "30 días";
 
 export const LEGAL_PLACEHOLDERS_PENDING = [
   LEGAL_OWNER.name,

@@ -35,14 +35,16 @@ export default function CookiesPage() {
           <p>
             Las cookies son pequeños archivos que un sitio web guarda en tu
             dispositivo. Esta política también cubre tecnologías equivalentes,
-            como el almacenamiento local del navegador (localStorage). Además de
-            las técnicas necesarias, usamos cookies analíticas, que puedes
-            rechazar en cualquier momento desde «Configurar cookies».
+            como el almacenamiento local del navegador (localStorage). Solo
+            instalamos cookies analíticas si las aceptas (consentimiento previo,
+            opt-in), y puedes cambiar tu elección en cualquier momento desde
+            «Configurar cookies» en el pie de página. No usamos cookies de
+            publicidad.
           </p>
 
           <h2>2. Responsable</h2>
           <p>
-            {LEGAL_OWNER.name} (NIF/NIE/CIF {LEGAL_OWNER.taxId}), contacto{" "}
+            {LEGAL_OWNER.name} (NIF {LEGAL_OWNER.taxId}), marca {SITE_NAME}, de Quase (quase.pt), contacto{" "}
             <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a>.
             Consulta el <Link href="/aviso-legal">aviso legal</Link> y la{" "}
             <Link href="/privacidad">política de privacidad</Link>.
@@ -68,10 +70,10 @@ export default function CookiesPage() {
                   <td>vs_consent</td>
                   <td>Cookie propia</td>
                   <td>
-                    Guarda tu elección sobre cookies (versión y fecha) para no
-                    volver a preguntarte.
+                    Guarda tu elección sobre cookies (aceptar o rechazar,
+                    versión y fecha) para no volver a preguntarte.
                   </td>
-                  <td>13 meses</td>
+                  <td>13 meses (395 días)</td>
                 </tr>
                 <tr>
                   <td>vacantessalud-theme</td>
@@ -104,12 +106,12 @@ export default function CookiesPage() {
             mejorar el servicio, por lo que no requieren consentimiento.
           </p>
 
-          <h2>4. Cookies analíticas</h2>
+          <h2>4. Cookies analíticas (solo con tu consentimiento)</h2>
           <p>
-            Nos permiten medir el uso del Sitio y mejorarlo. Google Analytics
-            está activo por defecto; si lo rechazas en «Configurar cookies»
-            (sección 6), dejamos de cargarlo y eliminamos sus cookies. No usamos
-            cookies publicitarias.
+            Nos permiten medir el uso del Sitio y mejorarlo. Solo se instalan
+            si pulsas «Aceptar» en el banner de cookies. Si pulsas «Rechazar»
+            (o no eliges nada), Google Analytics no instala ninguna cookie en
+            tu dispositivo. No usamos cookies publicitarias.
           </p>
           <div className="table-wrap">
             <table>
@@ -125,7 +127,7 @@ export default function CookiesPage() {
                 <tr>
                   <td>_ga</td>
                   <td>Google Analytics 4 (Google Ireland Ltd.)</td>
-                  <td>Distingue usuarios de forma anónima para estadísticas.</td>
+                  <td>Distingue usuarios de forma pseudónima para estadísticas.</td>
                   <td>2 años</td>
                 </tr>
                 <tr>
@@ -138,23 +140,31 @@ export default function CookiesPage() {
             </table>
           </div>
           <p>
-            Las duraciones son las indicadas por los proveedores y pueden
-            cambiar. No utilizamos cookies publicitarias ni de personalización
-            de anuncios (ad_storage, ad_user_data y ad_personalization quedan
-            siempre denegados en Google Consent Mode).
+            Las duraciones son las indicadas por el proveedor y pueden cambiar.
+            No hay ninguna cookie de publicidad ni de personalización de
+            anuncios: ad_storage, ad_user_data y ad_personalization quedan
+            siempre denegados.
+          </p>
+          <p>
+            <strong>Google Consent Mode v2.</strong> El Sitio carga la
+            etiqueta de Google con todos los permisos denegados por defecto
+            (analytics_storage, ad_storage, ad_user_data y ad_personalization).
+            Mientras no aceptes, Google puede recibir señales anónimas sin
+            cookies (por ejemplo, que se ha cargado una página) sin
+            identificadores de dispositivo ni cookies; solo al pulsar «Aceptar»
+            se concede analytics_storage y se instalan las cookies de la tabla.
           </p>
 
           <h2>5. Terceros y transferencias internacionales</h2>
           <p>
-            Google (Google Analytics) puede tratar datos
-            en Estados Unidos u otros países fuera del Espacio Económico
-            Europeo. Dichas transferencias se amparan en la decisión de
-            adecuación del Marco de Privacidad de Datos UE-EE. UU. (si el
-            proveedor está certificado) y/o en cláusulas contractuales tipo de
-            la Comisión Europea. Mientras las cookies analíticas estén activas (lo
-            están por defecto) se producen también estas transferencias; puedes
-            desactivarlas en «Configurar cookies». Más información en la política de
-            privacidad de{" "}
+            Google Ireland Ltd. y Google LLC (Google Analytics y Google Tag
+            Manager) pueden tratar datos en Estados Unidos u otros países fuera
+            del Espacio Económico Europeo. Dichas transferencias se amparan en
+            la decisión de adecuación del Marco de Privacidad de Datos UE-EE.
+            UU. (si el proveedor está certificado) y/o en cláusulas
+            contractuales tipo de la Comisión Europea. Solo se producen con
+            datos de analítica si aceptas las cookies analíticas. Más
+            información en la política de privacidad de{" "}
             <a
               href="https://policies.google.com/privacy"
               target="_blank"
@@ -162,15 +172,20 @@ export default function CookiesPage() {
             >
               Google
             </a>
-            .
+            . Otros terceros que tratan datos técnicos (Cloudflare como CDN y
+            Hetzner como alojamiento) se describen en la{" "}
+            <Link href="/privacidad">política de privacidad</Link>; no instalan
+            cookies de seguimiento en tu dispositivo.
           </p>
 
-          <h2>6. Cómo rechazar las cookies analíticas</h2>
+          <h2>6. Cómo aceptar, rechazar o retirar el consentimiento</h2>
           <p>
-            Puedes rechazar o volver a activar la analítica en cualquier
-            momento: <CookieSettingsButton className="link-button" />. Si la
-            rechazas, eliminamos las cookies analíticas y dejamos de cargar
-            Google Analytics; tu elección se guarda durante 13 meses.
+            Puedes cambiar de idea en cualquier momento:{" "}
+            <CookieSettingsButton className="link-button" /> (también en el pie
+            de cada página). Si rechazas o retiras el consentimiento, dejamos
+            de enviar eventos a Google Analytics y eliminamos sus cookies; tu
+            elección se guarda durante 13 meses y después volveremos a
+            preguntarte.
           </p>
           <p>
             Además, puedes bloquear o eliminar cookies desde la configuración de

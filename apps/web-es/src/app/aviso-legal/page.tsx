@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { LegalOwnerList } from "@/components/legal-owner";
-import { LEGAL_LAST_UPDATED } from "@/lib/legal";
+import { LEGAL_LAST_UPDATED, LEGAL_OWNER } from "@/lib/legal";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const DESCRIPTION = `Aviso legal de ${SITE_NAME}: titular del sitio, condiciones de uso, propiedad intelectual, responsabilidad y ley aplicable.`;
@@ -39,6 +39,14 @@ export default function LegalNoticePage() {
             (en adelante, «el Sitio») es titularidad de:
           </p>
           <LegalOwnerList />
+          <p>
+            {SITE_NAME} es una marca de Quase (
+            <a href="https://quase.pt" target="_blank" rel="noopener noreferrer">
+              quase.pt
+            </a>
+            ), propiedad de {LEGAL_OWNER.name}. Contacto: el correo electrónico
+            indicado arriba.
+          </p>
 
           <h2>2. Naturaleza del servicio</h2>
           <p>

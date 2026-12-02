@@ -8,16 +8,21 @@ import { useMemo, useSyncExternalStore } from "react";
  * Se vuelve a preguntar si cambia la versión o pasan más de 13 meses.
  */
 export const CONSENT_COOKIE = "vs_consent";
-export const CONSENT_VERSION = 1;
+export const CONSENT_VERSION = 2; // v2 (RGPD opt-in): todos vuelven a ver el banner
 const CONSENT_MAX_AGE_DAYS = 395; // ~13 meses
 const CHANGE_EVENT = "vs-consent-change";
 export const OPEN_EVENT = "vs-consent-open";
 
 /** Hay algo que consentir solo si se configuró alguna herramienta analítica. */
 export const ANALYTICS_CONFIGURED = Boolean(
-  (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-FDWQFVL4J1") ||
-    process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-FDWQFVL4J1",
 );
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
 
 export type StoredConsent = { v: number; t: number; analytics: boolean };
 
@@ -64,17 +69,30 @@ export function saveConsent(analytics: boolean) {
   } catch {
     // Sin almacenamiento: la elección solo vale para esta carga.
   }
+  // Consent Mode v2: la publicidad queda siempre denegada, solo cambia analytics_storage.
+  try {
+    window.gtag?.("consent", "update", {
+      analytics_storage: analytics ? "granted" : "denied",
+    });
+  } catch {
+    // ignorar
+  }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-/** Borra cookies de analítica (GA4 y Clarity) del dominio actual y su raíz. */
+/** Lectura síncrona de la elección guardada (sin hooks): true solo si se aceptó. */
+export function analyticsGranted(): boolean {
+  return parse(readRaw())?.analytics === true;
+}
+
+/** Borra cookies de analítica (GA4) del dominio actual y su raíz. */
 export function clearAnalyticsCookies() {
   try {
     const names = document.cookie
       .split("; ")
       .map((part) => part.split("=")[0])
       .filter((name) =>
-        /^(_ga(_.+)?|_gid|_gat.*|_clck|_clsk|CLID|ANONCHK|MR|MUID|SM)$/.test(name),
+        /^(_ga(_.+)?|_gid|_gat.*)$/.test(name),
       );
     const host = location.hostname;
     const parts = host.split(".");

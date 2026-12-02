@@ -17,4 +17,4 @@ DATA_DIR=/tmp/vs-es-data npm run build
   (comunidades autónomas). El campo interno sigue llamándose `district`
   (contrato con los scrapers: `location_district`).
 - Scrapers: `../../scrapers-es/`. Planificación: `../../docs/es/`.
-- GA4 / Clarity: sin ID por defecto; definir variables de entorno propias.
+- GA4: ID por defecto en código (G-FDWQFVL4J1), opt-in con Consent Mode v2.

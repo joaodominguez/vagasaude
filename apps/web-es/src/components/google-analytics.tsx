@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useConsent } from "@/lib/consent";
+import { CONSENT_VERSION, analyticsGranted } from "@/lib/consent";
 
 /**
  * ID de medición GA4 de vacantessalud.es (propiedad propia, distinta de PT).
@@ -49,7 +49,11 @@ function GoogleAnalyticsTracker() {
   useEffect(() => {
     function onClick(event: MouseEvent) {
       const link = (event.target as Element | null)?.closest?.("a[data-apply]");
-      if (!(link instanceof HTMLAnchorElement) || typeof window.gtag !== "function") {
+      if (
+        !(link instanceof HTMLAnchorElement) ||
+        typeof window.gtag !== "function" ||
+        !analyticsGranted()
+      ) {
         return;
       }
       const data = link.dataset;
@@ -71,25 +75,27 @@ function GoogleAnalyticsTracker() {
 }
 
 /**
- * Analítica activa por defecto (como en PT y BR): analytics_storage "granted"
- * salvo que el visitante la haya rechazado en "Configurar cookies" (cookie
- * vs_consent con analytics=false). La publicidad queda siempre denegada.
+ * Google Consent Mode v2 (modo "advanced", opt-in RGPD): TODO denegado por
+ * defecto (analytics_storage, ad_storage, ad_user_data, ad_personalization)
+ * ANTES de cargar gtag. Solo si ya hay un consentimiento vigente (cookie
+ * vs_consent v2 con analytics=true) se hace el "update" a granted. La
+ * publicidad queda siempre denegada.
  */
 export function ConsentModeDefaults() {
   if (!GA_MEASUREMENT_ID) return null;
   return (
     <script
       dangerouslySetInnerHTML={{
-        __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;var r=/(?:^|; )vs_consent=([^;]*)/.exec(document.cookie),off=false;try{off=!!r&&JSON.parse(decodeURIComponent(r[1])).analytics===false}catch(e){}gtag('consent','default',{analytics_storage:off?'denied':'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});`,
+        __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});try{var r=/(?:^|; )vs_consent=([^;]*)/.exec(document.cookie),c=r&&JSON.parse(decodeURIComponent(r[1]));if(c&&c.v===${CONSENT_VERSION}&&c.analytics===true&&Date.now()-c.t<395*864e5)gtag('consent','update',{analytics_storage:'granted'})}catch(e){}`,
       }}
     />
   );
 }
 
 export function GoogleAnalytics() {
-  const { ready, stored } = useConsent();
-  // Solo se deja de medir si el visitante lo ha rechazado expresamente.
-  if (!GA_MEASUREMENT_ID || !ready || stored?.analytics === false) return null;
+  // Modo advanced: el script se carga siempre (con todo denegado no usa cookies);
+  // el consentimiento se concede con gtag("consent", "update") al aceptar.
+  if (!GA_MEASUREMENT_ID) return null;
 
   return (
     <>
