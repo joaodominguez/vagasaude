@@ -148,14 +148,15 @@ export default function CookiesPage() {
             sempre negati.
           </p>
           <p>
-            <strong>Google Consent Mode v2.</strong> Il Sito carica Google Tag
-            Manager con tutti i permessi negati per impostazione predefinita
-            (analytics_storage, ad_storage, ad_user_data e ad_personalization).
-            Finché non accetti, Google può ricevere segnali anonimi senza
-            cookie (ad esempio che una pagina è stata caricata), senza
-            identificatori del dispositivo; solo premendo «Accetta» viene
-            concesso analytics_storage e vengono installati i cookie della
-            tabella.
+            <strong>Google Consent Mode v2.</strong> Il Sito dichiara tutti i
+            permessi negati per impostazione predefinita (analytics_storage,
+            ad_storage, ad_user_data e ad_personalization), ma non carica
+            alcuno script di Google prima che tu accetti (né se rifiuti): il
+            tuo browser non contatta Google e Google non riceve il tuo
+            indirizzo IP né altri dati tecnici. Solo premendo «Accetta» viene
+            caricato Google Tag Manager, concesso analytics_storage e
+            installati i cookie della tabella. Se revochi il consenso, torna
+            negato e il tag non viene caricato nelle pagine successive.
           </p>
 
           <h2>5. Terze parti e trasferimenti extra-UE</h2>

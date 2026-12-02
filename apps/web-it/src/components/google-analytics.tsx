@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
-import { CONSENT_VERSION, analyticsGranted } from "@/lib/consent";
+import { CONSENT_VERSION, analyticsGranted, useConsent } from "@/lib/consent";
 
 /**
  * ID di misurazione GA4 di offertesanita.it. NESSUN valore predefinito: se
@@ -86,7 +86,7 @@ function GoogleAnalyticsTracker() {
 }
 
 /**
- * Google Consent Mode v2 (modalita' "advanced", opt-in GDPR): TUTTO negato per
+ * Google Consent Mode v2 (modalita' "base", opt-in GDPR; il tag si carica solo dopo l'accettazione): TUTTO negato per
  * impostazione predefinita (analytics_storage, ad_storage, ad_user_data,
  * ad_personalization) PRIMA di caricare gtag/GTM. Solo se esiste gia' un
  * consenso valido (cookie os_consent con analytics=true) si fa l'"update" a
@@ -104,9 +104,11 @@ export function ConsentModeDefaults() {
 }
 
 export function GoogleAnalytics() {
-  // Modalita' advanced: lo script si carica sempre (con tutto negato non usa cookie);
-  // il consenso si concede con gtag("consent", "update") all'accettazione.
-  if (!GA_MEASUREMENT_ID) return null;
+  const { ready, stored } = useConsent();
+  // Consent Mode "base": nessuno script Google (gtag.js / gtm.js) viene richiesto prima che esista
+  // un consenso salvato con analytics=true. Il default "denied" resta nel dataLayer
+  // (ConsentModeDefaults); rifiutare o revocare il consenso non carica mai il tag.
+  if (!GA_MEASUREMENT_ID || !ready || stored?.analytics !== true) return null;
 
   return (
     <>
@@ -116,7 +118,7 @@ export function GoogleAnalytics() {
             ? `https://www.googletagmanager.com/gtm.js?id=${GA_MEASUREMENT_ID}`
             : `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`
         }
-        strategy="lazyOnload"
+        strategy="afterInteractive"
       />
       <Script id="ga4-init" strategy="afterInteractive">
         {`
