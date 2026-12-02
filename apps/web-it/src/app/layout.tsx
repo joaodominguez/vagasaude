@@ -6,6 +6,7 @@ import {
   GoogleAnalytics,
 } from "@/components/google-analytics";
 import { CardIconSprite } from "@/components/card-icons";
+import { NavProgress } from "@/components/nav-progress";
 import { SiteStatsTracker } from "@/components/site-stats-tracker";
 import {
   buildOrganizationJsonLd,
@@ -109,6 +110,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen">
+        <NavProgress />
         <CardIconSprite />
         {children}
         <GoogleAnalytics />
