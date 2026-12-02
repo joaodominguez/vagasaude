@@ -25,8 +25,17 @@ const RETRY_AFTER_FAIL_MS = 30_000;
 const TIMEOUT_MS = 2_500;
 const MAX_BYTES = 200_000;
 
-let cache: { at: number; ttl: number; value: CmsSettings | null } | null = null;
-let inflight: Promise<CmsSettings | null> | null = null;
+// Stato in globalThis e non a livello di modulo: in Next il route handler /api/revalidate e le pagine possono
+// avere copie diverse di questo modulo nel bundle, e un `let cache` locale non verrebbe svuotato dal revalidate
+// (02/12/2026: il valore nuovo arrivava solo dopo i 5 min di TTL).
+type Store = {
+  cache: { at: number; ttl: number; value: CmsSettings | null } | null;
+  inflight: Promise<CmsSettings | null> | null;
+};
+const store: Store = ((globalThis as { __cmsSettingsStore?: Store }).__cmsSettingsStore ??= {
+  cache: null,
+  inflight: null,
+});
 
 function diskFile(): string | null {
   const dir = process.env.DATA_DIR;
@@ -88,25 +97,26 @@ export async function getCmsSettings(): Promise<CmsSettings | null> {
   const base = process.env.CMS_URL?.replace(/\/$/, "");
   const tenant = process.env.CMS_TENANT;
   if (!base || !tenant) return null;
-  if (cache && Date.now() - cache.at < cache.ttl) return cache.value;
-  if (!inflight) {
-    inflight = getJson(`${base}/api/site-config/settings?tenant=${encodeURIComponent(tenant)}`).then((fresh) => {
-      inflight = null;
+  const cached = store.cache;
+  if (cached && Date.now() - cached.at < cached.ttl) return cached.value;
+  if (!store.inflight) {
+    store.inflight = getJson(`${base}/api/site-config/settings?tenant=${encodeURIComponent(tenant)}`).then((fresh) => {
+      store.inflight = null;
       if (fresh) {
-        cache = { at: Date.now(), ttl: TTL_MS, value: fresh };
+        store.cache = { at: Date.now(), ttl: TTL_MS, value: fresh };
         writeDisk(fresh);
         return fresh;
       }
-      const stale = cache?.value ?? readDisk();
-      cache = { at: Date.now(), ttl: RETRY_AFTER_FAIL_MS, value: stale };
+      const stale = store.cache?.value ?? readDisk();
+      store.cache = { at: Date.now(), ttl: RETRY_AFTER_FAIL_MS, value: stale };
       return stale;
     });
   }
-  return inflight;
+  return store.inflight;
 }
 
 export function resetCmsSettingsCache() {
-  cache = null;
+  store.cache = null;
 }
 
 /** Valore del CMS solo se è un URL https valido; altrimenti null (si usa quello del codice). */
