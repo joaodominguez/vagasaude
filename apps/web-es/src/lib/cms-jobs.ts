@@ -191,7 +191,7 @@ function makeSnapshot(body: string, source: CmsJobsSnapshot["source"]) {
   const hash = createHash("sha1").update(body).digest("hex");
   // Un catalogo che crolla (< metà) o vuoto è quasi certamente un guasto, non una vera cancellazione.
   if (file.jobs.length === 0 || (prev && prev.file.jobs.length >= 100 && file.jobs.length < prev.file.jobs.length / 2)) {
-    logOnce("shrink", `catalogo sospetto (${file.jobs.length} offerte, prima ${prev?.file.jobs.length ?? 0}): scartato`);
+    logOnce("sospetto", `catalogo sospetto (${file.jobs.length} offerte, prima ${prev?.file.jobs.length ?? 0}): scartato`);
     return null;
   }
   if (prev && prev.hash === hash) return { snapshot: prev, changed: false };
