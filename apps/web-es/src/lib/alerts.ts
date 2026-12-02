@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 export type AlertStatus = "pending_confirm" | "active" | "unsubscribed";
@@ -105,16 +105,21 @@ async function readAlertsFile(): Promise<StoredAlert[]> {
     }
 
     return alerts;
-  } catch {
-    return [];
+  } catch (error) {
+    // 02/12/2026: só «ficheiro inexistente» é lista vazia. Antes qualquer erro (EACCES, JSON a meio de uma
+    // escrita) devolvia [] e a escrita seguinte gravava só a nova inscrição por cima de todas as outras.
+    if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return [];
+    throw error;
   }
 }
 
 async function writeAlertsFile(alerts: StoredAlert[]) {
   await mkdir(dataDir(), { recursive: true });
-  await writeFile(alertsFilePath(), JSON.stringify(alerts, null, 2), {
-    mode: 0o600,
-  });
+  // Escrita atómica (temporário + rename): quem lê nunca vê um ficheiro a meio.
+  const file = alertsFilePath();
+  const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
+  await writeFile(tmp, JSON.stringify(alerts, null, 2), { mode: 0o600 });
+  await rename(tmp, file);
 }
 
 export async function listAlerts(): Promise<StoredAlert[]> {
