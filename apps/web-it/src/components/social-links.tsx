@@ -31,8 +31,15 @@ export const TELEGRAM_URL = SOCIAL[0].url;
 export const WHATSAPP_URL = SOCIAL[1].url;
 
 /** "Seguici" con le icone dei social attivi (piè di pagina e menu mobile). */
-export function SocialLinks({ className = "" }: { className?: string }) {
-  const active = SOCIAL.filter((s) => s.url);
+export function SocialLinks({
+  className = "",
+  links = SOCIAL,
+}: {
+  className?: string;
+  /** URL dal CMS (lib/site-social.ts, lato server); senza, quelli del codice. */
+  links?: readonly { name: (typeof SOCIAL)[number]["name"]; url: string }[];
+}) {
+  const active = links.filter((s) => s.url);
   if (active.length === 0) return null;
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>

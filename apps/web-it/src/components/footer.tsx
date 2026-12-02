@@ -1,9 +1,11 @@
 import { CookieSettingsButton } from "@/components/cookie-settings-button";
 import Link from "next/link";
 import { Logo } from "./logo";
+import { getSocialLinks } from "@/lib/site-social";
 import { SocialLinks } from "./social-links";
 
-export function Footer() {
+export async function Footer() {
+  const socialLinks = await getSocialLinks();
   return (
     <footer className="mt-auto border-t border-border bg-surface">
       <div className="page-container grid gap-8 py-10 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:items-end lg:gap-12">
@@ -15,7 +17,7 @@ export function Footer() {
           </p>
         </div>
         <div className="flex min-w-0 flex-col gap-4 lg:items-end">
-          <SocialLinks />
+          <SocialLinks links={socialLinks} />
           <nav className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted lg:justify-end">
             <Link className="hover:text-primary" href="/concorsi/in-scadenza">
               Concorsi in scadenza
