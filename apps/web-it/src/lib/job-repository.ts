@@ -48,6 +48,38 @@ export interface JobRepository<J = unknown> {
   save(file: JobsFile<J>): Promise<void>;
 }
 
+// ---------------------------------------------------------------- só leitura (J6)
+
+/**
+ * SITE_JOBS_READONLY=1 (J6): o CMS é o único escritor das vagas e gera ele próprio DATA_DIR/jobs.json (espelho só de
+ * leitura). O site não pode gravar NADA nos ficheiros de vagas (jobs.json, jobs.db, temporários, cópias diárias).
+ * Guard único: assertJobsWritable() é chamado no início de TODAS as funções de escrita deste módulo (save de cada
+ * repositório, cópias diárias, criação da base) e de writeJobsFile() no job-store. Desligado por omissão.
+ * Em modo só leitura createJobRepository() devolve sempre o JSON (o jobs.db deixa de ser atualizado).
+ */
+export function siteJobsReadonly() {
+  return process.env.SITE_JOBS_READONLY === "1";
+}
+
+export class JobsReadOnlyError extends Error {
+  readonly code = "JOBS_READONLY";
+  constructor(operation: string) {
+    super(`só leitura (J6): escrita de vagas bloqueada (${operation})`);
+  }
+}
+
+/** Lança JobsReadOnlyError se SITE_JOBS_READONLY=1; regista no log no máximo uma vez por minuto. */
+export function assertJobsWritable(operation: string) {
+  if (!siteJobsReadonly()) return;
+  const store = globalThis as { __jobsReadonlyLastLog?: number };
+  const now = Date.now();
+  if (now - (store.__jobsReadonlyLastLog ?? 0) >= 60_000) {
+    store.__jobsReadonlyLastLog = now;
+    console.warn(`[jobs-readonly] SITE_JOBS_READONLY=1: escrita de vagas bloqueada (${operation})`);
+  }
+  throw new JobsReadOnlyError(operation);
+}
+
 export function dataDir() {
   return process.env.DATA_DIR ?? path.join(process.cwd(), "data");
 }
@@ -96,6 +128,7 @@ export class JsonJobRepository<J = unknown> implements JobRepository<J> {
   }
 
   private async backupDaily() {
+    assertJobsWritable("json:backup-daily");
     const backup = `${this.filePath}.bak-daily-${today()}`;
     if (await stat(backup).then(() => true, () => false)) return;
     try {
@@ -107,6 +140,7 @@ export class JsonJobRepository<J = unknown> implements JobRepository<J> {
   }
 
   async save(file: JobsFile<J>) {
+    assertJobsWritable("json:save");
     const filePath = this.filePath;
     await mkdir(path.dirname(filePath), { recursive: true });
     await this.backupDaily();
@@ -194,10 +228,13 @@ export class SqliteJobRepository<J = unknown> implements JobRepository<J> {
     if (this.db) return this.db;
     const existed = existsSync(this.filePath);
     if (!existed && !create) throw notFound(this.filePath);
+    if (!existed) assertJobsWritable("sqlite:create");
     const { DatabaseSync } = loadSqlite();
-    const db = new DatabaseSync(this.filePath);
+    // Só leitura (J6): abre a base em readOnly e não executa o SCHEMA (CREATE IF NOT EXISTS é uma escrita).
+    const readonly = siteJobsReadonly();
+    const db = new DatabaseSync(this.filePath, readonly ? { readOnly: true } : undefined);
     db.exec("PRAGMA busy_timeout = 5000;");
-    db.exec(SCHEMA);
+    if (!readonly) db.exec(SCHEMA);
     if (!existed) this.matchOwner();
     this.db = db;
     return db;
@@ -245,6 +282,7 @@ export class SqliteJobRepository<J = unknown> implements JobRepository<J> {
   }
 
   async save(file: JobsFile<J>) {
+    assertJobsWritable("sqlite:save");
     await mkdir(path.dirname(this.filePath), { recursive: true });
     await this.backupDaily();
     const db = this.open(true);
@@ -302,6 +340,7 @@ export class SqliteJobRepository<J = unknown> implements JobRepository<J> {
 
   /** Copia consistente del giorno (VACUUM INTO), prima della prima scrittura di ogni giorno. */
   private async backupDaily() {
+    assertJobsWritable("sqlite:backup-daily");
     if (!existsSync(this.filePath)) return;
     const backup = `${this.filePath}.bak-daily-${today()}`;
     if (existsSync(backup)) return;
@@ -343,6 +382,7 @@ class MirroredJobRepository<J> implements JobRepository<J> {
   }
 
   async save(file: JobsFile<J>) {
+    assertJobsWritable("mirrored:save");
     await this.primary.save(file);
     try {
       await this.secondary.save(file);
@@ -358,6 +398,8 @@ class MirroredJobRepository<J> implements JobRepository<J> {
 export function createJobRepository<J = unknown>(
   mode = process.env.JOB_STORE || "json",
 ): JobRepository<J> {
+  // Só leitura (J6): a fonte de reserva é o jobs.json (espelho do CMS), nunca o jobs.db (já não é atualizado).
+  if (siteJobsReadonly()) return new JsonJobRepository<J>();
   switch (mode) {
     case "json":
       return new JsonJobRepository<J>();
