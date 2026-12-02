@@ -15,6 +15,7 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 import "./globals.css";
+import { NavProgress } from "@/components/nav-progress";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -109,6 +110,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen">
+        <NavProgress />
         <CardIconSprite />
         {children}
         <GoogleAnalytics />
