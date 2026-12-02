@@ -42,8 +42,8 @@ export default function PrivacyPage() {
                 </tr>
                 <tr>
                   <td>Registros (logs) do servidor, incluindo o endereço IP</td>
-                  <td>Segurança e funcionamento do site. Base: legítimo interesse.</td>
-                  <td>14 dias</td>
+                  <td>Segurança e funcionamento do site. Base: cumprimento do Marco Civil da Internet (Lei 12.965/2014, art. 15), que obriga a guardar os registros de acesso por 6 meses, em ambiente controlado e seguro.</td>
+                  <td>6 meses</td>
                 </tr>
                 <tr>
                   <td>Contador interno de visitas</td>
