@@ -2,6 +2,7 @@ import {
   categoryPagePath,
   categoryTotalPages,
   filterJobsForCategory,
+  isCategoryIndexable,
   listEligibleCategories,
 } from "@/lib/categories";
 import type { Job } from "@/lib/jobs";
@@ -123,6 +124,8 @@ async function buildCategoriesSitemap() {
       category.district,
       category.province ?? null,
     );
+    // Landing con menos de 5 ofertas: noindex (plan N2), por tanto fuera del sitemap.
+    if (!isCategoryIndexable(categoryJobs.length)) return [];
     // Só a página 1 (2026-11-11): as /pagina-N continuam acessíveis e self-canonical, ligadas
     // pela paginação, mas fora do sitemap — eram mais de metade das entradas e gastavam rastreio.
     return Array.from(
