@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { pushAlertsToCms } from "@/lib/cms-subscribers";
 
 export type AlertStatus = "pending_confirm" | "active" | "unsubscribed";
 
@@ -120,6 +121,8 @@ async function writeAlertsFile(alerts: StoredAlert[]) {
   const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
   await writeFile(tmp, JSON.stringify(alerts, null, 2), { mode: 0o600 });
   await rename(tmp, file);
+  // Suscripciones en los 2 lados (S2): espejo en el CMS en segundo plano; nunca retrasa ni falla la petición.
+  pushAlertsToCms(alerts);
 }
 
 export async function listAlerts(): Promise<StoredAlert[]> {
