@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { mirrorIngestToCms } from "@/lib/cms-ingest-mirror";
+import { mirrorIngestToCms, proxyIngestToCms } from "@/lib/cms-ingest-mirror";
+import { siteJobsReadonly } from "@/lib/job-repository";
 import { ingestJobs, type IngestJobInput } from "@/lib/job-store";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,20 @@ export async function POST(request: Request) {
   const auth = request.headers.get("authorization") || "";
   if (auth !== `Bearer ${expected}`) {
     return unauthorized();
+  }
+
+  // J6 (SITE_JOBS_READONLY=1): el sitio no escribe vacantes; el lote sigue byte a byte al CMS y se devuelve su respuesta.
+  if (siteJobsReadonly()) {
+    const raw = Buffer.from(await request.arrayBuffer().catch(() => new ArrayBuffer(0)));
+    const proxied = await proxyIngestToCms(raw, request.headers.get("content-type"));
+    if (proxied.kind === "unconfigured") {
+      return NextResponse.json({ error: "CMS no configurado (CMS_URL/CMS_TENANT/CMS_INGEST_TOKEN)." }, { status: 503 });
+    }
+    if (proxied.kind === "failed") {
+      return NextResponse.json({ error: "CMS no disponible o respuesta no válida.", detail: proxied.reason }, { status: 502 });
+    }
+    if (proxied.status === 204 || proxied.status === 304) return new Response(null, { status: proxied.status });
+    return NextResponse.json(proxied.json, { status: proxied.status });
   }
 
   // Texto en bruto: el mismo cuerpo, byte a byte, se reenvía al CMS (J3).

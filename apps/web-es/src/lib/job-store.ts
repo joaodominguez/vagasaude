@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import {
+  assertJobsWritable,
   createJobRepository,
+  siteJobsReadonly,
   type JobRepository,
   type JobsFile as StoredJobsFile,
 } from "@/lib/job-repository";
@@ -747,7 +749,13 @@ function clearDerivedJobsCache() {
  */
 let jobsFileQueue: Promise<unknown> = Promise.resolve();
 
-function withJobsFileLock<T>(task: () => Promise<T>): Promise<T> {
+function withJobsFileLock<T>(operation: string, task: () => Promise<T>): Promise<T> {
+  // Só leitura (J6): falha antes de ler/calcular; o guard final está em job-repository (save) e writeJobsFile.
+  try {
+    assertJobsWritable(operation);
+  } catch (error) {
+    return Promise.reject(error);
+  }
   const run = jobsFileQueue.then(task, task);
   jobsFileQueue = run.catch(() => undefined);
   return run;
@@ -760,6 +768,7 @@ let knownJobsCount = 0;
  * Punto único de lectura de las ofertas (fase J4). Con CMS_JOBS=1 (+ CMS_URL, CMS_TENANT) llegan del CMS;
  * si el CMS no tiene datos (ni en memoria ni en disco) se cae a jobs.json/jobs.db. Sin el interruptor: archivo, como siempre.
  * La escritura (ingest y mantenimientos) usa readFileJobs(): sigue leyendo y escribiendo solo el archivo.
+ * Con SITE_JOBS_READONLY=1 (J6) el archivo es el espejo escrito por el CMS: se lee tal cual, sin reparar ni reescribir.
  */
 async function readJobsSource(): Promise<{ file: JobsFile; version: number }> {
   if (cmsJobsEnabled()) {
@@ -784,7 +793,8 @@ async function readFileJobs(): Promise<JobsFile> {
     const parsed = await repo().load();
     const jobs = Array.isArray(parsed.jobs) ? parsed.jobs : [];
     knownJobsCount = jobs.length;
-    const repaired = repairJobSlugs(jobs);
+    // Só leitura (J6): nem repara nem regrava; o jobs.json é o espelho do CMS e lê-se tal como está.
+    const repaired = siteJobsReadonly() ? { jobs, changed: false } : repairJobSlugs(jobs);
     const file: JobsFile = {
       updatedAt: parsed.updatedAt,
       jobs: repaired.jobs,
@@ -973,6 +983,7 @@ function repairJobSlugs(jobs: StoredJob[]) {
 }
 
 async function writeJobsFile(file: JobsFile) {
+  assertJobsWritable("writeJobsFile");
   // Uma escrita que deixa menos de metade das vagas é quase de certeza um bug
   // (ex.: base lida como vazia): recusar em vez de apagar o histórico.
   if (knownJobsCount >= 100 && file.jobs.length < knownJobsCount / 2) {
@@ -1139,7 +1150,7 @@ const AGGREGATOR_SOURCES = new Set<string>([
 ]);
 
 export function ingestJobs(...args: Parameters<typeof ingestJobsUnlocked>) {
-  return withJobsFileLock(() => ingestJobsUnlocked(...args));
+  return withJobsFileLock("ingest", () => ingestJobsUnlocked(...args));
 }
 
 export type IngestOptions = {
@@ -1347,7 +1358,7 @@ async function ingestJobsUnlocked(
 }
 
 export function reclassifyOutrosProfessions(...args: Parameters<typeof reclassifyOutrosProfessionsUnlocked>) {
-  return withJobsFileLock(() => reclassifyOutrosProfessionsUnlocked(...args));
+  return withJobsFileLock("reclassify", () => reclassifyOutrosProfessionsUnlocked(...args));
 }
 
 async function reclassifyOutrosProfessionsUnlocked() {
@@ -1378,7 +1389,7 @@ async function reclassifyOutrosProfessionsUnlocked() {
 
 /** Encurta títulos burocráticos (concursos públicos) para a função. */
 export function shortenPublishedJobTitles(...args: Parameters<typeof shortenPublishedJobTitlesUnlocked>) {
-  return withJobsFileLock(() => shortenPublishedJobTitlesUnlocked(...args));
+  return withJobsFileLock("shorten-titles", () => shortenPublishedJobTitlesUnlocked(...args));
 }
 
 async function shortenPublishedJobTitlesUnlocked() {
@@ -1409,7 +1420,7 @@ async function shortenPublishedJobTitlesUnlocked() {
 
 /** Marca como duplicate vagas published/pending com o mesmo dedupeHash (mantém a mais antiga). */
 export function collapseDuplicateHashes(...args: Parameters<typeof collapseDuplicateHashesUnlocked>) {
-  return withJobsFileLock(() => collapseDuplicateHashesUnlocked(...args));
+  return withJobsFileLock("collapse-duplicates", () => collapseDuplicateHashesUnlocked(...args));
 }
 
 async function collapseDuplicateHashesUnlocked() {
