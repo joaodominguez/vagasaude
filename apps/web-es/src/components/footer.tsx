@@ -60,6 +60,13 @@ export async function Footer() {
             </a>
           </p>
           <p className="flex basis-full flex-wrap gap-x-2 gap-y-1">
+            <span>
+              Un portal de{" "}
+              <a className="hover:text-primary" href="https://quase.pt/">
+                Quase
+              </a>
+              .
+            </span>
             <span>Otros proyectos:</span>
             <span>
               Empleo en educación:{" "}

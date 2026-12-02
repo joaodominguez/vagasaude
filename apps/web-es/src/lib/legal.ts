@@ -37,3 +37,17 @@ export const LEGAL_PLACEHOLDERS_PENDING = [
   LEGAL_OWNER.taxId,
   LEGAL_OWNER.address,
 ].some((value) => value.startsWith("["));
+
+/** Marca madre (E-E-A-T): el portal es de Quase, marca de Truecode, Lda. Usado en el JSON-LD Organization. */
+export const PARENT_BRAND = {
+  name: "Quase",
+  url: "https://quase.pt",
+  legalName: LEGAL_OWNER.name,
+  taxId: "513626409",
+  address: {
+    streetAddress: "Rua São Romão, n.º 43",
+    postalCode: "2790-436",
+    addressLocality: "Queijas",
+    addressCountry: "PT",
+  },
+} as const;

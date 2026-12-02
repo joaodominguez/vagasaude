@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { Job } from "@/lib/jobs";
 import { enLugar } from "@/lib/es-locative";
+import { PARENT_BRAND } from "@/lib/legal";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://vacantessalud.es";
@@ -303,5 +304,13 @@ export function buildOrganizationJsonLd() {
     url: SITE_URL,
     logo: absoluteUrl("/icon.svg"),
     description: DEFAULT_DESCRIPTION,
+    parentOrganization: {
+      "@type": "Organization",
+      name: PARENT_BRAND.name,
+      url: PARENT_BRAND.url,
+      legalName: PARENT_BRAND.legalName,
+      taxID: PARENT_BRAND.taxId,
+      address: { "@type": "PostalAddress", ...PARENT_BRAND.address },
+    },
   };
 }
