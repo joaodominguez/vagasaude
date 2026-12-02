@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useId, useRef, useState } from "react";
 import { Bell, Menu, X } from "lucide-react";
 import { FavoritesBadge } from "./favorites-badge";
 import { Logo } from "./logo";
@@ -22,7 +22,13 @@ const NEWS_HREF = "/noticias";
 const LARGE_ONLY_HREFS = new Set<string>(["/empleo/hoy"]);
 const ALERT_HREF = "/alertas";
 
-export function HeaderClient({ showNews }: { showNews: boolean }) {
+export function HeaderClient({
+  showNews,
+  socialLinks,
+}: {
+  showNews: boolean;
+  socialLinks?: ComponentProps<typeof SocialLinks>["links"];
+}) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -134,7 +140,7 @@ export function HeaderClient({ showNews }: { showNews: boolean }) {
               {item.label}
             </Link>
           ))}
-          <SocialLinks className="mt-2 border-t border-border px-0.5 pt-4 pb-1" />
+          <SocialLinks className="mt-2 border-t border-border px-0.5 pt-4 pb-1" links={socialLinks} />
         </nav>
       </div>
     </header>
