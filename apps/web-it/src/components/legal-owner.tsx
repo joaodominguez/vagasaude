@@ -1,7 +1,9 @@
-import { LEGAL_OWNER, LEGAL_PLACEHOLDERS_PENDING } from "@/lib/legal";
+import { LEGAL_PLACEHOLDERS_PENDING } from "@/lib/legal";
+import { getLegal } from "@/lib/legal-data";
 
 /** Blocco di identificazione del titolare (condiviso dalle pagine legali). Prima era in spagnolo (copiato dal sito ES). */
 export function LegalOwnerList() {
+  const LEGAL_OWNER = getLegal().owner;
   return (
     <>
       {process.env.NODE_ENV !== "production" && LEGAL_PLACEHOLDERS_PENDING ? (

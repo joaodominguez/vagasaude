@@ -3,12 +3,13 @@ import Link from "next/link";
 import { Footer } from "@/components/footer";
 import { CookieSettingsButton } from "@/components/cookie-settings-button";
 import { Header } from "@/components/header";
-import { LEGAL_LAST_UPDATED, LEGAL_OWNER } from "@/lib/legal";
+import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
+import { getLegal } from "@/lib/legal-data";
 import { SITE_NAME } from "@/lib/seo";
 
 const DESCRIPTION = `Cookie policy di ${SITE_NAME}: quali cookie e archiviazione locale usiamo, a cosa servono, quanto durano e come accettare o rifiutare gli analytics.`;
 
-export const metadata: Metadata = {
+const FALLBACK_METADATA: Metadata = {
   title: "Cookie policy",
   description: DESCRIPTION,
   alternates: { canonical: "/cookie" },
@@ -21,7 +22,24 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function CookiesPage() {
+export function generateMetadata(): Metadata {
+  return cmsPageMetadata("cookie", FALLBACK_METADATA);
+}
+
+export default async function CookiesPage() {
+  const cms = await renderCmsPage("cookie");
+  if (cms) {
+    return (
+      <>
+        <Header />
+        <main className="page-container py-14">{cms}</main>
+        <Footer />
+      </>
+    );
+  }
+  const legal = getLegal();
+  const LEGAL_LAST_UPDATED = legal.lastUpdated;
+  const LEGAL_OWNER = legal.owner;
   return (
     <>
       <Header />

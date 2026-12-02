@@ -3,12 +3,13 @@ import Link from "next/link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { LegalOwnerList } from "@/components/legal-owner";
-import { LEGAL_LAST_UPDATED, LEGAL_OWNER } from "@/lib/legal";
+import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
+import { getLegal } from "@/lib/legal-data";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const DESCRIPTION = `Note legali di ${SITE_NAME}: titolare del sito, condizioni d'uso, proprietà intellettuale, limitazioni di responsabilità e legge applicabile.`;
 
-export const metadata: Metadata = {
+const FALLBACK_METADATA: Metadata = {
   title: "Note legali",
   description: DESCRIPTION,
   alternates: { canonical: "/note-legali" },
@@ -21,7 +22,24 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function LegalNoticePage() {
+export function generateMetadata(): Metadata {
+  return cmsPageMetadata("note-legali", FALLBACK_METADATA);
+}
+
+export default async function LegalNoticePage() {
+  const cms = await renderCmsPage("note-legali");
+  if (cms) {
+    return (
+      <>
+        <Header />
+        <main className="page-container py-14">{cms}</main>
+        <Footer />
+      </>
+    );
+  }
+  const legal = getLegal();
+  const LEGAL_LAST_UPDATED = legal.lastUpdated;
+  const LEGAL_OWNER = legal.owner;
   return (
     <>
       <Header />

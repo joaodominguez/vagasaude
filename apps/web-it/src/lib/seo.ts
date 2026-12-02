@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LEGAL_OWNER, PARENT_BRAND } from "@/lib/legal";
+import type { Legal } from "@/lib/legal-data";
 import { SOCIAL } from "@/components/social-links";
 import type { Job } from "@/lib/jobs";
 import { mapEmploymentType } from "@/lib/employment-type";
@@ -334,7 +334,9 @@ export function buildWebsiteJsonLd() {
   };
 }
 
-export function buildOrganizationJsonLd() {
+/** `legal` vem de getLegal() (lib/legal-data.ts, só servidor): o seo.ts é importado por componentes cliente. */
+export function buildOrganizationJsonLd(legal: Legal) {
+  const { owner: LEGAL_OWNER, parentBrand: PARENT_BRAND } = legal;
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
