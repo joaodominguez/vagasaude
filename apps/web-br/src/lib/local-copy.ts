@@ -98,18 +98,9 @@ export const LOCAL_COPY: Record<string, LocalCopy> = {
     faq: ["salario", "registro", "auxTecnico", "escala"],
     titleWithUf: false,
   },
-  "/vagas/sao-paulo/sao-paulo/fisioterapia": {
-    label: "Fisioterapeuta",
-    prep: "em",
-    roleSlug: "fisioterapeuta",
-    setting: "hospitais e outras entidades de saúde",
-    intro:
-      "Procurando vaga de fisioterapeuta em São Paulo? Veja as ofertas abertas em hospitais e outras entidades de saúde da cidade, atualizadas todos os dias a partir dos sites de quem contrata. Para atuar é preciso diploma de fisioterapia e registro ativo no Crefito-3, o conselho regional de São Paulo. Crie um alerta gratuito para receber as vagas novas e candidate-se direto no site da entidade.",
-    council: "crefito",
-    employerSlug: "cejam",
-    faq: ["salario", "registro", "regime", "jornadaFisio"],
-    titleWithUf: true,
-  },
+  // Fisioterapeuta SP (/vagas/sao-paulo/sao-paulo/fisioterapia) fica fora por decisão do utilizador (02/12/2026):
+  // só 11 vagas (mínimo da landing = 8) e parte delas não é de fisioterapeuta. Os textos e a FAQ «jornadaFisio»
+  // continuam abaixo para quando houver volume; basta voltar a pôr a entrada.
   "/vagas/sao-paulo/sao-paulo/farmacia": {
     label: "Farmácia e Farmacêutico",
     metaCargo: "farmácia",
