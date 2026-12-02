@@ -71,7 +71,7 @@ export function ConcorsiLanding({
           </div>
         </section>
 
-        <div className="page-container grid min-w-0 gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="page-container grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0 space-y-10">
             {sections.map((section) => (
               <section key={section.id} id={section.id} className="min-w-0">
