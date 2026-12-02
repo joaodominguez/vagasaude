@@ -8,6 +8,7 @@ import {
 import { cityOfJob, getCityIndex, stateUf, type CityRef } from "@/lib/cities";
 import { absoluteUrl, SITE_NAME, truncateMeta } from "@/lib/seo";
 import { buildLocalIntro, countTop, joinList } from "@/lib/landing-text";
+import { buildLocalCopyMetadata, getLocalCopy } from "@/lib/local-copy";
 
 /**
  * Landings profissão × cidade: /vagas/<estado>/<cidade>/<profissao>
@@ -138,6 +139,8 @@ export function buildLocalIntroText(jobs: Job[], ref: LocalRef) {
 }
 
 export function buildLocalMetadata(ref: LocalRef, page = 1): Metadata {
+  const copy = getLocalCopy(ref.path);
+  if (copy) return buildLocalCopyMetadata(ref, copy, page);
   const n = ref.jobs.length;
   const baseTitle = `Vagas de ${ref.profession} em ${ref.city.name} (${ref.city.uf}): ${n} ${n === 1 ? "vaga" : "vagas"}`;
   const title = page > 1 ? `${baseTitle} — página ${page}` : baseTitle;

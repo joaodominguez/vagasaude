@@ -17,7 +17,7 @@ import { getListingJobs } from "@/lib/jobs-data";
  */
 
 export const SALARY_MIN_SAMPLE = 5;
-const LOOKBACK_DAYS = 180;
+export const LOOKBACK_DAYS = 180;
 const EXCLUDED_SOURCES = new Set(["pci_concursos"]);
 
 export type SalaryRole = {

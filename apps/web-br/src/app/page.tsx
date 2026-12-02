@@ -33,6 +33,8 @@ import { professions } from "@/lib/jobs";
 import { formatNewsDate, listArticles, newsCategoryLabel, newsPath } from "@/lib/news";
 import { buildHomeMetadata } from "@/lib/seo";
 import { employerPath } from "@/lib/employers";
+import { LOCAL_COPY } from "@/lib/local-copy";
+import { resolveLocal } from "@/lib/local-landings";
 import { freshnessLabel, homePaths, listHomeAreas } from "@/lib/home-sections";
 
 // ISR homepage; dados vêm do cache em memória do job-store (ingest ≤~2 min).
@@ -65,6 +67,13 @@ export default async function Home() {
   const concursoProfessions = concursosProfessions(concursos)
     .filter(([name]) => concursoPaths.has(concursosPath(name)))
     .slice(0, 8);
+
+  // E14a: ligações às 6 landings «cargo + local» reforçadas (só as que existem neste momento).
+  const topLocals = Object.keys(LOCAL_COPY).flatMap((path) => {
+    const [, , state, city, profession] = path.split("/");
+    const local = resolveLocal(jobs, state, city, profession);
+    return local ? [{ local, copy: LOCAL_COPY[path] }] : [];
+  });
 
   const areas = listHomeAreas(jobs);
   const { publicPath, privatePath } = homePaths(jobs);
@@ -306,6 +315,20 @@ export default async function Home() {
                     <time dateTime={article.date}>{formatNewsDate(article.date)}</time>
                   </small>
                   <strong>{article.title}</strong>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {topLocals.length > 0 && (
+          <section className="page-container pb-14 sm:pb-16">
+            <span className="section-kicker">Mais procuradas</span>
+            <h2 className="section-title">Vagas por cargo e cidade</h2>
+            <div className="explore-links">
+              {topLocals.map(({ local, copy }) => (
+                <Link prefetch={false} key={local.path} href={local.path}>
+                  {copy.label} {copy.prep} {local.city.name} ({nf.format(local.jobs.length)})
                 </Link>
               ))}
             </div>

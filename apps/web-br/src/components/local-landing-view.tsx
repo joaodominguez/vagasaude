@@ -16,6 +16,9 @@ import {
   sliceCategoryPage,
 } from "@/lib/categories";
 import type { Job } from "@/lib/jobs";
+import { LocalEditorial } from "@/components/local-editorial";
+import { getLocalCopy, localHeadings, localSalaryView } from "@/lib/local-copy";
+import { employerPath, findEmployer } from "@/lib/employers";
 import {
   buildLocalIntroText,
   buildLocalItemListJsonLd,
@@ -24,7 +27,7 @@ import {
 } from "@/lib/local-landings";
 
 /** Landing profissão × cidade; só a `page` atual é renderizada. */
-export function LocalLandingView({
+export async function LocalLandingView({
   local,
   page = 1,
   allJobs,
@@ -34,6 +37,8 @@ export function LocalLandingView({
   allJobs: Job[];
 }) {
   const { city, profession, jobs } = local;
+  const copy = getLocalCopy(local.path);
+  const h1 = copy ? localHeadings(local, copy).h1 : local.h1;
   const stats = buildCategoryStats(jobs);
   const totalPages = categoryTotalPages(jobs.length);
   const pageJobs = sliceCategoryPage(jobs, page);
@@ -68,6 +73,20 @@ export function LocalLandingView({
     related.push({ href: categoryPath(profession, null), label: `${profession} no Brasil` });
   }
 
+  if (copy && page === 1) {
+    const salary = await localSalaryView(local, copy);
+    if (salary) {
+      related.push({
+        href: salary.path,
+        label: `Salário de ${copy.label.toLowerCase()}`,
+      });
+    }
+    const employer = copy.employerSlug ? findEmployer(allJobs, copy.employerSlug) : null;
+    if (employer) {
+      related.push({ href: employerPath(employer.slug), label: `Vagas: ${employer.name}` });
+    }
+  }
+
   return (
     <>
       <Header />
@@ -76,12 +95,15 @@ export function LocalLandingView({
           <div className="page-container">
             <Breadcrumbs items={crumbs} />
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">
-              {local.h1}
+              {h1}
             </h1>
             {totalPages > 1 && (
               <p className="mt-2 text-sm font-semibold text-muted">
                 Página {page} de {totalPages}
               </p>
+            )}
+            {copy && page === 1 && (
+              <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">{copy.intro}</p>
             )}
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
               {buildLocalIntroText(allJobs, local)}
@@ -149,6 +171,8 @@ export function LocalLandingView({
             </div>
           </aside>
         </div>
+
+        {copy && page === 1 && <LocalEditorial local={local} copy={copy} />}
 
         {page === 1 && (sameProfession.length > 0 || sameCity.length > 0) && (
           <section className="border-t border-border bg-surface">
