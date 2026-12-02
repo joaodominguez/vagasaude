@@ -9,6 +9,8 @@ export const SITE_URL =
 /** Nombre propuesto (pendiente de confirmar por el propietario). */
 export const SITE_NAME = "VacantesSalud";
 
+/** Grafia alternativa da marca (como as pessoas a pesquisam), para o nome do site no Google. */
+export const SITE_ALTERNATE_NAME = "Vacantes Salud";
 export const DEFAULT_DESCRIPTION =
   "Ofertas de empleo sanitario en España: enfermería, medicina, TCAE, fisioterapia y más. Público, privado y concertado en un solo sitio: busca e inscríbete.";
 
@@ -290,6 +292,7 @@ export function buildWebsiteJsonLd() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAME,
     url: SITE_URL,
     description: DEFAULT_DESCRIPTION,
     inLanguage: "es-ES",
@@ -303,6 +306,7 @@ export function buildOrganizationJsonLd(legal: Legal) {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAME,
     url: SITE_URL,
     logo: absoluteUrl("/icon.svg"),
     description: DEFAULT_DESCRIPTION,
