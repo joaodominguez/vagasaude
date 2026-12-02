@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
-import { analyticsAllowed } from "@/lib/consent";
+import { analyticsAllowed, useConsent } from "@/lib/consent";
 
 export const GA_MEASUREMENT_ID =
   process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "G-2FTGH5C1GQ";
@@ -70,7 +70,7 @@ function GoogleAnalyticsTracker() {
 }
 
 /**
- * Google Consent Mode v2 (modo avançado), antes do gtag.js: análise negada por
+ * Google Consent Mode v2 (modo básico: a tag só carrega após aceitar), antes do gtag.js: análise negada por
  * defeito (opt-in). Se já houver escolha guardada a aceitar, atualiza logo.
  * A publicidade fica sempre negada.
  */
@@ -86,13 +86,17 @@ export function ConsentModeDefaults() {
 }
 
 export function GoogleAnalytics() {
-  if (!GA_MEASUREMENT_ID) return null;
+  const { ready, stored } = useConsent();
+  // Consent Mode «básico»: nenhum script da Google (gtag.js / gtm.js) é pedido antes de haver
+  // consentimento guardado com analytics=true. O default «denied» fica no dataLayer
+  // (ConsentModeDefaults); recusar ou retirar o consentimento nunca carrega a tag.
+  if (!GA_MEASUREMENT_ID || !ready || stored?.analytics !== true) return null;
 
   return (
     <>
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-        strategy="lazyOnload"
+        strategy="afterInteractive"
       />
       <Script id="ga4-init" strategy="afterInteractive">
         {`

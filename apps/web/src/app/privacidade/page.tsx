@@ -148,11 +148,10 @@ export default function PrivacyPage() {
             </table>
           </div>
           <p>
-            Estas cookies só são gravadas depois de carregares em «Aceitar». Até
-            lá (e se recusares), o Google Analytics pode receber pedidos sem
-            cookies nem identificadores persistentes, com dados técnicos como o
-            endereço IP e o tipo de navegador, que o Google usa para estimativas
-            agregadas. O Google pode tratar dados fora do Espaço Económico
+            Estas cookies só são gravadas depois de carregares em «Aceitar».
+            Nenhum script da Google é carregado antes de aceitares (nem se
+            recusares): o navegador não contacta a Google e esta não recebe o
+            teu endereço IP nem outros dados técnicos. O Google pode tratar dados fora do Espaço Económico
             Europeu, ao abrigo do Quadro de Privacidade de Dados UE-EUA ou de
             cláusulas contratuais-tipo. Mais informação na{" "}
             <a
