@@ -77,5 +77,8 @@ for page in zone-carenti; do  # as paginas /zone-carenti/<regione> (generateStat
   rm -rf "$STAGE/.next/server/app/$page.segments" 2>/dev/null || true
 done
 
-COPYFILE_DISABLE=1 tar -C "$STAGE" -czf "$OUT" .
+# Retirar os prerenders ISR do build (feito no Mac, sem os dados do VPS) e ficheiros ._: senão a 1.ª versão
+# servida sai sem vagas («0 vagas» na home do vagasaude.pt, 02/12/2026). Falha se a home pré-gerada ficar no pacote.
+python3 "$(dirname "$0")/strip-isr.py" "$STAGE"
+COPYFILE_DISABLE=1 tar --no-xattrs -C "$STAGE" -czf "$OUT" .
 echo "OK $OUT (css=$CSS_COUNT, data prerenders stripped: index concorsi stipendi aziende dati offerte/oggi concorsi-infermieri-2026 concorsi-oss-2026 concorsi/in-scadenza concorsi/calendario concorsi/tipo/* zone-carenti)"

@@ -25,6 +25,9 @@ ssh "$H" "set -e; R=/var/www/$site/releases/$rel; CUR=\$(readlink -f /var/www/$s
   ( set -a; . /var/www/$site/.env.production; set +a; export PORT=$port; NODE_BIN=\$(grep -oE '^exec [^ ]*node' /var/www/$site/start.sh | awk '{print \$2}'); cd \$R && exec timeout 60 \${NODE_BIN:-node} server.js ) > /tmp/smoke-$site.log 2>&1 &
   for i in \$(seq 1 40); do curl -s -o /dev/null http://127.0.0.1:$port/robots.txt && break; sleep 0.5; done
   fail=0; for u in $*; do c=\$(curl -s -o /dev/null -w '%{http_code}' \"http://127.0.0.1:$port\$u\"); echo \"smoke \$c \$u\"; [ \"\$c\" = 200 ] || fail=1; done
+  # Travão (02/12/2026): a home nova não pode ter menos links de vagas do que a atual (ex.: prerender sem dados = «0 vagas»).
+  prodport=\$(grep -oE '^PORT=[0-9]+' /var/www/$site/.env.production | cut -d= -f2); nn=\$(curl -s http://127.0.0.1:$port/ | grep -oE 'href=\"/[^\"?#]*-[0-9]{4,}\"' | sort -u | wc -l); no=\$(curl -s http://127.0.0.1:\$prodport/ | grep -oE 'href=\"/[^\"?#]*-[0-9]{4,}\"' | sort -u | wc -l)
+  echo \"smoke home: \$nn links de vagas (atual: \$no)\"; if [ \$((nn*10)) -lt \$((no*8)) ]; then echo 'ERRO: home nova com menos vagas do que a atual'; fail=1; fi
   kill %1 2>/dev/null || true; wait 2>/dev/null || true
   if grep -qi 'error' /tmp/smoke-$site.log; then echo 'ERROS no log do teste'; grep -i error /tmp/smoke-$site.log | head -5; fail=1; fi
   [ \$fail = 0 ] || { echo 'TESTE DE FUMO FALHOU — produção não foi trocada'; exit 1; }
