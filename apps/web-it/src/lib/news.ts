@@ -293,3 +293,16 @@ export async function renderArticleHtml(body: string) {
 export function hasArticles() {
   return listArticles().length > 0;
 }
+
+/**
+ * Validazione per il CMS (POST /api/news/validate): lo stesso parseArticle usato per leggere gli articoli.
+ * Restituisce null se il .md è valido, altrimenti il messaggio d'errore leggibile.
+ */
+export function validateArticleMd(file: string, md: string): string | null {
+  try {
+    parseArticle(file, md);
+    return null;
+  } catch (error) {
+    return (error as Error).message.replace(/^\[notizie\] [^:]+: /, "");
+  }
+}
