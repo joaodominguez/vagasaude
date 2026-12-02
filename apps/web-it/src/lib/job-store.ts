@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import {
+  assertJobsWritable,
   createJobRepository,
+  siteJobsReadonly,
   type JobRepository,
   type JobsFile as StoredJobsFile,
 } from "@/lib/job-repository";
@@ -560,7 +562,13 @@ function clearDerivedJobsCache() {
  */
 let jobsFileQueue: Promise<unknown> = Promise.resolve();
 
-function withJobsFileLock<T>(task: () => Promise<T>): Promise<T> {
+function withJobsFileLock<T>(operation: string, task: () => Promise<T>): Promise<T> {
+  // Só leitura (J6): falha antes de ler/calcular; o guard final está em job-repository (save) e writeJobsFile.
+  try {
+    assertJobsWritable(operation);
+  } catch (error) {
+    return Promise.reject(error);
+  }
   const run = jobsFileQueue.then(task, task);
   jobsFileQueue = run.catch(() => undefined);
   return run;
@@ -573,6 +581,7 @@ let knownJobsCount = 0;
  * Punto unico di lettura delle offerte (fase J4). Con CMS_JOBS=1 (+ CMS_URL, CMS_TENANT) arrivano dal CMS;
  * se il CMS non ha dati (né in memoria né su disco) si cade su jobs.json/jobs.db. Senza l'interruttore: file, come sempre.
  * La scrittura (ingest e manutenzioni) usa readFileJobs(): continua a leggere e scrivere solo il file.
+ * Con SITE_JOBS_READONLY=1 (J6) il file è lo specchio scritto dal CMS: si legge as-is, senza riparare né riscrivere.
  */
 async function readJobsSource(): Promise<{ file: JobsFile; version: number }> {
   if (cmsJobsEnabled()) {
@@ -597,7 +606,8 @@ async function readFileJobs(): Promise<JobsFile> {
     const parsed = await repo().load();
     const jobs = Array.isArray(parsed.jobs) ? parsed.jobs : [];
     knownJobsCount = jobs.length;
-    const repaired = repairJobSlugs(jobs);
+    // Só leitura (J6): nem repara nem regrava; o jobs.json é o espelho do CMS e lê-se tal como está.
+    const repaired = siteJobsReadonly() ? { jobs, changed: false } : repairJobSlugs(jobs);
     const file: JobsFile = {
       updatedAt: parsed.updatedAt,
       jobs: repaired.jobs,
@@ -792,6 +802,7 @@ function repairJobSlugs(jobs: StoredJob[]) {
 }
 
 async function writeJobsFile(file: JobsFile) {
+  assertJobsWritable("writeJobsFile");
   // Una scrittura che lascia meno della metà delle offerte è quasi certamente un bug
   // (es. base letta come vuota): rifiutare invece di cancellare lo storico.
   if (knownJobsCount >= 100 && file.jobs.length < knownJobsCount / 2) {
@@ -1065,7 +1076,7 @@ const AGGREGATOR_SOURCES = new Set<string>([
 ]);
 
 export function ingestJobs(...args: Parameters<typeof ingestJobsUnlocked>) {
-  return withJobsFileLock(() => ingestJobsUnlocked(...args));
+  return withJobsFileLock("ingest", () => ingestJobsUnlocked(...args));
 }
 
 export type IngestOptions = {
@@ -1266,7 +1277,7 @@ async function ingestJobsUnlocked(
 }
 
 export function reclassifyAltroProfessions(...args: Parameters<typeof reclassifyAltroProfessionsUnlocked>) {
-  return withJobsFileLock(() => reclassifyAltroProfessionsUnlocked(...args));
+  return withJobsFileLock("reclassify", () => reclassifyAltroProfessionsUnlocked(...args));
 }
 
 async function reclassifyAltroProfessionsUnlocked() {
@@ -1297,7 +1308,7 @@ async function reclassifyAltroProfessionsUnlocked() {
 
 /** Accorcia i titoli burocratici (concorsi pubblici) alla sola funzione. */
 export function shortenPublishedJobTitles(...args: Parameters<typeof shortenPublishedJobTitlesUnlocked>) {
-  return withJobsFileLock(() => shortenPublishedJobTitlesUnlocked(...args));
+  return withJobsFileLock("shorten-titles", () => shortenPublishedJobTitlesUnlocked(...args));
 }
 
 async function shortenPublishedJobTitlesUnlocked() {
@@ -1328,7 +1339,7 @@ async function shortenPublishedJobTitlesUnlocked() {
 
 /** Segna come duplicate le offerte published/pending con lo stesso dedupeHash (mantiene la più vecchia). */
 export function collapseDuplicateHashes(...args: Parameters<typeof collapseDuplicateHashesUnlocked>) {
-  return withJobsFileLock(() => collapseDuplicateHashesUnlocked(...args));
+  return withJobsFileLock("collapse-duplicates", () => collapseDuplicateHashesUnlocked(...args));
 }
 
 async function collapseDuplicateHashesUnlocked() {
