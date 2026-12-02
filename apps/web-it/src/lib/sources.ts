@@ -48,6 +48,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Humanitas",
     url: "https://jobs.humanitas.it/",
     sector: "Privato",
+    logo: "/partners/humanitas.svg",
   },
   {
     id: "clariane",
@@ -55,6 +56,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Clariane",
     url: "https://carriere.clariane.it/",
     sector: "Privato",
+    logo: "/partners/clariane.svg",
   },
   {
     id: "anicura",
@@ -62,6 +64,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "AniCura",
     url: "https://jobs.anicura.it/",
     sector: "Privato",
+    logo: "/partners/anicura.svg",
   },
   {
     id: "cerba",
@@ -69,6 +72,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Cerba HealthCare",
     url: "https://cerbahealthcare-career.talent-soft.com/offre-de-emploi/liste-toutes-offres.aspx?LCID=1040",
     sector: "Privato",
+    logo: "/partners/cerba.png",
   },
   {
     id: "fresenius",
@@ -76,6 +80,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "NephroCare",
     url: "https://jobs.freseniusmedicalcare.com/it/",
     sector: "Privato",
+    logo: "/partners/fresenius.svg",
   },
   {
     id: "affidea",
@@ -83,6 +88,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Affidea",
     url: "https://affideaitaly.recruitee.com/",
     sector: "Privato",
+    logo: "/partners/affidea.png",
   },
   {
     id: "maugeri",
@@ -90,6 +96,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "ICS Maugeri",
     url: "https://carriere.icsmaugeri.it/",
     sector: "Privato",
+    logo: "/partners/maugeri.svg",
   },
   {
     id: "auxologico",
@@ -97,6 +104,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Auxologico",
     url: "https://www.auxologico.it/lavora-con-noi/posizioni-aperte",
     sector: "Privato",
+    logo: "/partners/auxologico.svg",
   },
   {
     id: "fatebenefratelli",
@@ -104,6 +112,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Fatebenefratelli",
     url: "https://www.fatebenefratelli.it/lavora-con-noi",
     sector: "Privato",
+    logo: "/partners/fatebenefratelli.png",
   },
   {
     id: "bianalisi",
@@ -111,6 +120,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Bianalisi",
     url: "https://bianalisi.it/ricerca-personale-sanitario",
     sector: "Privato",
+    logo: "/partners/bianalisi.png",
   },
   {
     id: "ieo",
@@ -118,6 +128,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "IEO",
     url: "https://www.ieo.it/it/CHI-SIAMO/Lo-IEO/Lavora-con-noi/",
     sector: "Privato",
+    logo: "/partners/ieo.png",
   },
   {
     id: "habilita",
@@ -125,6 +136,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Habilita",
     url: "https://habilita.it/posizioni/",
     sector: "Privato",
+    logo: "/partners/habilita.svg",
   },
   {
     id: "ausl-ferrara",
@@ -146,6 +158,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "AUSL Modena",
     url: "https://www.ausl.mo.it/",
     sector: "Pubblico",
+    logo: "/partners/ausl-modena.png",
   },
   {
     id: "aou-ferrara",
@@ -160,6 +173,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "ARES Sardegna",
     url: "https://www.aressardegna.it/albo-pretorio/bandi-di-concorso-e-selezione/",
     sector: "Pubblico",
+    logo: "/partners/ares-sardegna.svg",
   },
   {
     id: "estar-toscana",
@@ -174,6 +188,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "ARCS FVG",
     url: "https://arcs.sanita.fvg.it/professionisti-e-fornitori/concorsi-avvisi-incarichi/concorsi-e-avvisi",
     sector: "Pubblico",
+    logo: "/partners/arcs-fvg.png",
   },
   {
     id: "asl-roma-1",
@@ -181,6 +196,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "ASL Roma 1",
     url: "https://www.aslroma1.it/concorsi-e-avvisi",
     sector: "Pubblico",
+    logo: "/partners/asl-roma-1.svg",
   },
   {
     id: "asl-roma-2",
@@ -188,6 +204,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "ASL Roma 2",
     url: "https://www.aslroma2.it/external/concorsi/",
     sector: "Pubblico",
+    logo: "/partners/asl-roma-2.svg",
   },
   {
     id: "asl-roma-3",
@@ -195,6 +212,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "ASL Roma 3",
     url: "https://www.aslroma3.it/concorsi-e-avvisi/",
     sector: "Pubblico",
+    logo: "/partners/asl-roma-3.png",
   },
   {
     id: "asl-roma-5",
@@ -202,6 +220,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "ASL Roma 5",
     url: "https://www.aslroma5.it/amministrazione-trasparente/concorsi-e-selezioni/",
     sector: "Pubblico",
+    logo: "/partners/asl-roma-5.svg",
   },
   {
     id: "asl-napoli-3-sud",
@@ -209,6 +228,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "ASL Napoli 3 Sud",
     url: "https://www.aslnapoli3sud.it/concorsi",
     sector: "Pubblico",
+    logo: "/partners/asl-napoli-3-sud.png",
   },
   {
     id: "aorn-colli",
@@ -216,6 +236,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "AORN dei Colli",
     url: "https://www.ospedalideicolli.it/concorsi",
     sector: "Pubblico",
+    logo: "/partners/aorn-colli.png",
   },
   {
     id: "randstad",
@@ -223,6 +244,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Randstad Healthcare",
     url: "https://www.randstad.it/offerte-lavoro/",
     sector: "Privato",
+    logo: "/partners/randstad.svg",
   },
   {
     id: "gvm",
@@ -230,6 +252,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "GVM",
     url: "https://jobgvm.intervieweb.it/app.php?module=career",
     sector: "Privato",
+    logo: "/partners/gvm.png",
   },
   {
     id: "kos-group",
@@ -237,6 +260,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Gruppo KOS",
     url: "https://kosgroup.com/it/lavorare-in-kos/posizioni-aperte",
     sector: "Privato",
+    logo: "/partners/kos-group.svg",
   },
   {
     id: "mater-olbia",
@@ -244,6 +268,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Mater Olbia",
     url: "https://materolbia.com/lavora-con-noi/",
     sector: "Privato",
+    logo: "/partners/mater-olbia.png",
   },
   {
     id: "casa-sollievo",
@@ -251,6 +276,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Casa Sollievo",
     url: "https://www.operapadrepio.it/it/posizioni-aperte",
     sector: "Privato",
+    logo: "/partners/casa-sollievo.png",
   },
   {
     id: "israelitico",
@@ -258,6 +284,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Ospedale Israelitico",
     url: "https://ospedaleisraelitico.it/lavora-con-noi/",
     sector: "Privato",
+    logo: "/partners/israelitico.svg",
   },
   {
     id: "cazampa",
@@ -265,6 +292,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Ca' Zampa",
     url: "https://www.cazampa.it/lavora-con-noi/",
     sector: "Privato",
+    logo: "/partners/cazampa.png",
   },
   {
     id: "sospiro",
@@ -272,6 +300,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Fondazione Sospiro",
     url: "https://www.fondazionesospiro.it/lavora-con-noi/",
     sector: "Privato",
+    logo: "/partners/sospiro.png",
   },
   {
     id: "apoteca-natura",
@@ -279,6 +308,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Apoteca Natura",
     url: "https://job.apotecanatura.it/offerte",
     sector: "Privato",
+    logo: "/partners/apoteca-natura.png",
   },
   {
     id: "sereni-orizzonti",
@@ -293,6 +323,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Synlab",
     url: "https://inrecruiting.intervieweb.it/app.php?module=career&LAC=synlabitalia",
     sector: "Privato",
+    logo: "/partners/synlab.png",
   },
   {
     id: "gemelli",
@@ -300,6 +331,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Gemelli",
     url: "https://policlinicogemelli.intervieweb.it/app.php?module=career",
     sector: "Accreditato",
+    logo: "/partners/gemelli.png",
   },
 ];
 
