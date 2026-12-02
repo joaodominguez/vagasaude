@@ -17,6 +17,7 @@ import {
 import { getLegal } from "@/lib/legal-data";
 import "./globals.css";
 import { NavProgress } from "@/components/nav-progress";
+import { StaleDeployReload } from "@/components/stale-deploy-reload";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -112,6 +113,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen">
         <NavProgress />
+        <StaleDeployReload />
         <CardIconSprite />
         {children}
         <GoogleAnalytics />
