@@ -232,7 +232,8 @@ export class SqliteJobRepository<J = unknown> implements JobRepository<J> {
     const { DatabaseSync } = loadSqlite();
     // Só leitura (J6): abre a base em readOnly e não executa o SCHEMA (CREATE IF NOT EXISTS é uma escrita).
     const readonly = siteJobsReadonly();
-    const db = new DatabaseSync(this.filePath, readonly ? { readOnly: true } : undefined);
+    // (sem 2.º argumento quando desligado: node:sqlite lança erro com `undefined`; chamada igual à de sempre)
+    const db = readonly ? new DatabaseSync(this.filePath, { readOnly: true }) : new DatabaseSync(this.filePath);
     db.exec("PRAGMA busy_timeout = 5000;");
     if (!readonly) db.exec(SCHEMA);
     if (!existed) this.matchOwner();
