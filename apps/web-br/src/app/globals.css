@@ -1219,8 +1219,10 @@ select {
   gap: 0.3rem;
   border: 1px solid var(--border);
   border-radius: 0.65rem;
-  padding: 0.35rem 0.6rem;
-  font-size: 0.75rem;
+  /* mesma altura do botão "Criar alerta" (.header-cta, 2.5rem) */
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: #e11d48;
   background: var(--surface);
