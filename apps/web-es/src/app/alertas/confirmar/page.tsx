@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { TrackOnMount } from "@/components/track-on-mount";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";

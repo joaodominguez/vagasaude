@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { Bell } from "lucide-react";
 import { AlertForm } from "@/components/alert-form";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/breadcrumbs";

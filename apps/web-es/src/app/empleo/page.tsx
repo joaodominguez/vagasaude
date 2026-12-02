@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { categoryEligibleCached, facetCounts, searchHaystack } from "@/lib/listing-cache";
 import { parseQuery, stemmedHasAll } from "@/lib/search-text";
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import { AlertForm } from "@/components/alert-form";
