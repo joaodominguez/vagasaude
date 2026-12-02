@@ -34,12 +34,21 @@ if [[ "$CSS_COUNT" -lt 1 ]]; then
   exit 1
 fi
 
-# Página nova com dados (2026-11-20): /vagas/hoje e paginação. O prerender do build traz os dados do
-# jobs.json do Mac; apagar para a 1ª request no VPS gerar com os dados reais.
-rm -f "$STAGE/.next/server/app/vagas/hoje.html" \
-  "$STAGE/.next/server/app/vagas/hoje.rsc" \
-  "$STAGE/.next/server/app/vagas/hoje.meta"
-rm -rf "$STAGE/.next/server/app/vagas/hoje.segments" 2>/dev/null || true
+# Páginas ISR que dependem dos dados (jobs.json em DATA_DIR no VPS). O build no Mac não tem esses dados e o prerender
+# sai vazio («0 vagas mais recentes» na home, 02/12/2026): apagar HTML/RSC/meta/segments para a 1.ª request no VPS
+# gerar a página com os dados reais. Não apagar as pastas de código (ex.: vagas/hoje/).
+for page in index concursos dados empresas salarios vagas/hoje; do
+  rm -f "$STAGE/.next/server/app/$page.html" \
+    "$STAGE/.next/server/app/$page.rsc" \
+    "$STAGE/.next/server/app/$page.meta"
+  rm -rf "$STAGE/.next/server/app/$page.segments" 2>/dev/null || true
+done
 
-COPYFILE_DISABLE=1 tar -C "$STAGE" -czf "$OUT" .
+# Travão: se a home pré-gerada ainda estiver no pacote, não empacotar.
+if [[ -e "$STAGE/.next/server/app/index.html" ]]; then
+  echo "ERRO: index.html (home pré-gerada sem dados) ainda no pacote" >&2
+  exit 1
+fi
+
+COPYFILE_DISABLE=1 tar --no-xattrs -C "$STAGE" -czf "$OUT" .
 echo "OK $OUT (css=$CSS_COUNT)"
