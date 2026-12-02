@@ -116,12 +116,13 @@ export function getPortals(): readonly Portal[] {
 /**
  * A lista do CMS tem uma só ordem para todos os sites. No código cada site lista, em cada país, primeiro o seu
  * próprio vertical (Saúde: sanità, scuola; Educação: scuola, sanità). Reproduz isso: países pela ordem do CMS e,
- * dentro de cada país, o vertical do portal atual (url === SITE_URL) primeiro.
+ * dentro de cada país, o vertical do portal atual (url === SITE_URL) primeiro; o país do site vem à frente.
  */
 function orderForSite(list: Portal[]): Portal[] {
   const current = list.find((p) => p.url === SITE_URL);
   if (!current?.vertical) return list;
-  const markets = [...new Set(list.map((p) => p.market))];
+  // o país do próprio site primeiro (como no QUASE_PORTALS do código), depois os outros pela ordem do CMS
+  const markets = [...new Set([current.market, ...list.map((p) => p.market)])];
   return markets.flatMap((m) => {
     const inMarket = list.filter((p) => p.market === m);
     return [...inMarket.filter((p) => p.vertical === current.vertical), ...inMarket.filter((p) => p.vertical !== current.vertical)];
