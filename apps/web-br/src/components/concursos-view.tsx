@@ -152,7 +152,7 @@ export function ConcursosView({
           </div>
         </section>
 
-        <div className="page-container grid min-w-0 gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="page-container grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <section className="min-w-0">
             {listItems.length > 0 ? (
               <>
