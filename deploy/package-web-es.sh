@@ -53,5 +53,8 @@ rm -f "$STAGE/.next/server/app/empleo/hoy.html" \
   "$STAGE/.next/server/app/empleo/hoy.meta"
 rm -rf "$STAGE/.next/server/app/empleo/hoy.segments" 2>/dev/null || true
 
-COPYFILE_DISABLE=1 tar -C "$STAGE" -czf "$OUT" .
+# Retirar os prerenders ISR do build (feito no Mac, sem os dados do VPS) e ficheiros ._: senão a 1.ª versão
+# servida sai sem vagas («0 vagas» na home do vagasaude.pt, 02/12/2026). Falha se a home pré-gerada ficar no pacote.
+python3 "$(dirname "$0")/strip-isr.py" "$STAGE"
+COPYFILE_DISABLE=1 tar --no-xattrs -C "$STAGE" -czf "$OUT" .
 echo "OK $OUT (css=$CSS_COUNT, data prerenders stripped: index oposiciones salarios datos empleo/hoy)"
