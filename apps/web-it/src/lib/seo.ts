@@ -11,6 +11,8 @@ export const SITE_URL =
 /** Nome del brand (da confermare con il proprietario). */
 export const SITE_NAME = "Offerte Sanità";
 
+/** Grafia alternativa da marca (como as pessoas a pesquisam), para o nome do site no Google. */
+export const SITE_ALTERNATE_NAME = "OfferteSanità";
 export const DEFAULT_DESCRIPTION =
   "Offerte di lavoro nella sanità in Italia: infermieri, medici, OSS, fisioterapisti e altre professioni sanitarie. Pubblico, privato e accreditato in un unico posto: cerca e candidati.";
 
@@ -328,6 +330,7 @@ export function buildWebsiteJsonLd() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAME,
     url: SITE_URL,
     description: DEFAULT_DESCRIPTION,
     inLanguage: "it-IT",
@@ -342,6 +345,7 @@ export function buildOrganizationJsonLd(legal: Legal) {
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAME,
     url: SITE_URL,
     logo: absoluteUrl("/icon.svg"),
     description: DEFAULT_DESCRIPTION,
