@@ -30,7 +30,10 @@ ssh "$H" "set -e; R=/var/www/$site/releases/$rel; CUR=\$(readlink -f /var/www/$s
   [ \$fail = 0 ] || { echo 'TESTE DE FUMO FALHOU — produção não foi trocada'; exit 1; }
   cd /var/www/$site && ln -sfn \$R current.new && mv -T current.new current && echo current=\$(readlink current)
   rm -f /tmp/$(basename "$tgz")"
-ssh "$ROOT_H" "tmux kill-session -t $sess; tmux new-session -d -s $sess -c /var/www/$site /var/www/$site/start.sh; sleep 4; tmux ls | grep $sess"
+# Desde o reboot de 30/11 as apps correm no tmux do utilizador portal (@reboot do crontab do portal), não no do root:
+# matar a sessão nos dois (a do root pode já não existir) e arrancar no portal.
+ssh "$ROOT_H" "tmux kill-session -t $sess 2>/dev/null || true"
+ssh "$H" "tmux kill-session -t $sess 2>/dev/null || true; tmux new-session -d -s $sess -c /var/www/$site /var/www/$site/start.sh; sleep 4; tmux ls | grep $sess"
 # Limpar a cache do Cloudflare (regra de cache das páginas de vagas/categorias, 2026-11-09):
 # sem isto o edge podia servir HTML do build anterior a apontar para ficheiros JS que já não existem.
 case "$site" in vagasaude) zone=767eabea9b74de2fe7073bc0bdd1af83 ;; vagasaudebr) zone=d7a19a81de0b4dade9438b4a503fddd3 ;; vacantessalud) zone=7012aefe54fe06725b78c758410f165f ;; offertesanita) zone=d7bb205baa3fad9abc05934e468d10aa ;; *) zone= ;; esac
