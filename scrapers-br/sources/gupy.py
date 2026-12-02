@@ -222,6 +222,39 @@ class GupyDetailCache:
 _detail_cache: GupyDetailCache | None = None
 
 
+# Prazo em cache a passar (02/12/2026): a cache de detalhes dura 30 dias e o prazo (expiresAt) vinha dela.
+# Quando a fonte prolonga o prazo, enviávamos a data antiga (amostra: ~8% das vagas «com prazo passado»
+# estavam abertas na Gupy). Se o prazo em cache já passou ou passa nas próximas 24 h e a vaga continua no
+# board, relê-se o detalhe — no máximo 1 vez por dia por vaga.
+DEADLINE_RECHECK_AHEAD_SECONDS = 24 * 3600
+DEADLINE_RECHECK_MIN_AGE_SECONDS = 20 * 3600
+
+
+def deadline_due(expires_at: Any, now: float | None = None) -> bool:
+    """True se o prazo (ISO ou AAAA-MM-DD) já passou ou passa nas próximas 24 h. Sem prazo/ilegível → False."""
+    if not expires_at or not isinstance(expires_at, str):
+        return False
+    from datetime import datetime, timezone
+
+    raw = expires_at.strip().replace("Z", "+00:00")
+    try:
+        dt = datetime.fromisoformat(raw)
+    except ValueError:
+        return False
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    ref = time.time() if now is None else now
+    return dt.timestamp() <= ref + DEADLINE_RECHECK_AHEAD_SECONDS
+
+
+def should_recheck_deadline(cache: "GupyDetailCache", subdomain: str, job_id: int | str, detail: dict[str, Any], now: float | None = None) -> bool:
+    if not deadline_due(detail.get("expiresAt"), now):
+        return False
+    entry = cache.entries.get(cache.key(subdomain, job_id))
+    ref = time.time() if now is None else now
+    return bool(entry) and ref - entry["t"] >= DEADLINE_RECHECK_MIN_AGE_SECONDS
+
+
 def get_detail_cache() -> GupyDetailCache:
     """Singleton por processo (partilhado por todas as fontes Gupy do run)."""
     global _detail_cache
@@ -369,12 +402,15 @@ class GupyScraper(BaseScraper):
             cache = get_detail_cache()
             limit = self.max_detail_fetches
             targets = listing if limit is None else listing[: max(0, limit)]
-            cached = fetched = 0
+            cached = fetched = rechecked = 0
             for item in targets:
                 job_id = item.get("id")
                 if job_id is None:
                     continue
                 hit = cache.get(subdomain, job_id, item.get("title"))
+                if hit is not None and should_recheck_deadline(cache, subdomain, job_id, hit):
+                    hit = None  # prazo em cache a passar mas a vaga continua no board: reler (pode ter sido prolongado)
+                    rechecked += 1
                 if hit is not None:
                     details[str(job_id)] = hit
                     cached += 1
@@ -395,7 +431,7 @@ class GupyScraper(BaseScraper):
                     print(f"[{self.slug}] detalhe {subdomain}/{job_id}: {exc}")
             print(
                 f"[{self.slug}] {subdomain}: {len(listing)}/{total_listed} vagas "
-                f"após filtro; detalhes {cached} cache + {fetched} pedidos"
+                f"após filtro; detalhes {cached} cache + {fetched} pedidos ({rechecked} por prazo a passar)"
             )
             cache.save()
         else:
