@@ -2027,11 +2027,11 @@ select:not([multiple]):not([size])::-ms-expand {
   padding-right: 1.5rem;
 }
 
-/* Mobile: as grelhas de página (.page-container.grid) têm 1 coluna que nunca passa da largura do ecrã.
+/* Mobile: as grelhas (.grid sem grid-cols-* base) têm 1 coluna que nunca passa da largura do ecrã.
    Sem isto a coluna implícita cresce até ao conteúdo mais largo e empurra os cartões para fora (02/12).
    Em @layer base + :where() para que qualquer grid-cols-* / lg:grid-cols-* do Tailwind continue a mandar. */
 @layer base {
-  :where(.page-container.grid) {
+  :where(.grid) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
