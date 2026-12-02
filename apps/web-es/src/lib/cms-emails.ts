@@ -96,11 +96,38 @@ function render(text: string, vars: Record<string, string>, html: boolean) {
   });
 }
 
+let override: { key: EmailKey; tpl: Template } | null = null;
+
+/** Corre `fn` (síncrona) com `tpl` como modelo de `key`, sem tocar no CMS; os erros do modelo propagam-se. Só para a validação. */
+export function withTemplateOverride<T>(key: EmailKey, tpl: Template, fn: () => T): T {
+  override = { key, tpl };
+  try {
+    return fn();
+  } finally {
+    override = null;
+  }
+}
+
+function renderTemplate(tpl: Template, getVars: () => Record<string, string>): Template {
+  const vars = getVars();
+  return {
+    subject: render(tpl.subject, vars, false),
+    html: render(tpl.html, vars, true),
+    text: render(tpl.text, vars, false),
+  };
+}
+
 /**
  * Email renderizado com o modelo do CMS, ou null (desligado, sem cópia, modelo inválido): o chamador usa o
  * modelo do código. `getVars` só corre se houver modelo (poupa trabalho com o CMS desligado); os valores são em texto simples; o HTML escapa-os aqui, exceto URLs e blocos HTML.
  */
 export function renderCmsEmail(key: EmailKey, getVars: () => Record<string, string>): Template | null {
+  // validación (POST /api/emails/validate): usa el modelo candidato y propaga los errores en lugar de caer en el código
+  if (override?.key === key) {
+    const err = templateError(key, override.tpl);
+    if (err) throw new Error(err);
+    return renderTemplate(override.tpl, getVars);
+  }
   const tpl = source.read()?.[key];
   if (!tpl) return null;
   try {
@@ -116,12 +143,7 @@ export function renderCmsEmail(key: EmailKey, getVars: () => Record<string, stri
       checked.set(memoKey, err);
     }
     if (err) throw new Error(err);
-    const vars = getVars();
-    return {
-      subject: render(tpl.subject, vars, false),
-      html: render(tpl.html, vars, true),
-      text: render(tpl.text, vars, false),
-    };
+    return renderTemplate(tpl, getVars);
   } catch (error) {
     source.log(`email "${key}" recusado, usa-se o modelo do código (${(error as Error).message})`);
     return null;
