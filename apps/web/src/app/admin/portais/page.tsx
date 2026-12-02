@@ -138,6 +138,22 @@ function StatusNote({ s }: { s: SiteSummary }) {
   );
 }
 
+/** Estimativa a 30 dias e AdSense aproximado, em 2 colunas alinhadas por baixo do número (igual nos 3 cartões). */
+function Estimates({ list }: { list: Parameters<typeof estimate30>[0] }) {
+  return (
+    <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-border pt-3 text-xs">
+      <div title="Média dos últimos 7 dias completos × 30 (a janela de 30 dias ainda não está completa)">
+        <dt className="text-muted">Estimativa a 30 dias</dt>
+        <dd className="mt-0.5 text-sm font-bold tabular-nums">≈ {nf.format(estimate30(list))}</dd>
+      </div>
+      <div title="RPM de referência: PT 2,0 €, ES 2,5 €, IT 2,5 €, BR 0,8 € por 1.000 pageviews. Só indicador — o AdSense não está ligado.">
+        <dt className="text-muted">AdSense (aprox.)</dt>
+        <dd className="mt-0.5 text-sm font-bold tabular-nums">≈ {nf.format(estimateAdsense(list))} €/mês</dd>
+      </div>
+    </dl>
+  );
+}
+
 export default async function AdminPortaisPage() {
   const all = await getPortalStats();
   const total = sumDays(all.filter((s) => s.status === "ok"));
@@ -156,33 +172,16 @@ export default async function AdminPortaisPage() {
 
         <section className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="content-card p-5">
-            <p className="text-xs font-semibold text-muted">
-              Total 8 sites · 30 dias
-              <span
-                className="ml-1 font-normal"
-                title="Média dos últimos 7 dias completos × 30 (a janela de 30 dias ainda não está completa)"
-              >
-                · estimativa ≈ {nf.format(estimate30(all))}
-              <span className="ml-1" title="RPM de referência: PT 2,0 €, ES 2,5 €, IT 2,5 €, BR 0,8 € por 1.000 pageviews. Só indicador — o AdSense não está ligado.">· ≈ {nf.format(estimateAdsense(all))} €/mês AdSense Apr.</span>
-              </span>
-            </p>
+            <p className="text-xs font-semibold text-muted">Total 8 sites · 30 dias</p>
             <p className="mt-2 text-3xl font-extrabold tracking-[-0.04em]">{nf.format(total30)}</p>
             <Goal value={total30} target={GOAL * all.length} />
+            <Estimates list={all} />
           </div>
           {VERTICALS.map(([v, label]) => {
             const list = all.filter((s) => s.site.vertical === v);
             return (
               <div key={v} className="content-card p-5">
-                <p className="text-xs font-semibold text-muted">
-                  {label} · 30 dias
-                  <span
-                    className="ml-1 font-normal"
-                    title="Média dos últimos 7 dias completos × 30 (a janela de 30 dias ainda não está completa)"
-                  >
-                    · estimativa ≈ {nf.format(estimate30(list))}
-                  <span className="ml-1" title="RPM de referência: PT 2,0 €, ES 2,5 €, IT 2,5 €, BR 0,8 € por 1.000 pageviews. Só indicador — o AdSense não está ligado.">· ≈ {nf.format(estimateAdsense(list))} €/mês AdSense Apr.</span>
-                  </span>
-                </p>
+                <p className="text-xs font-semibold text-muted">{label} · 30 dias</p>
                 <p className="mt-2 text-3xl font-extrabold tracking-[-0.04em]">
                   {nf.format(list.reduce((s, x) => s + x.last30, 0))}
                 </p>
@@ -191,6 +190,7 @@ export default async function AdminPortaisPage() {
                   {nf.format(list.reduce((s, x) => s + x.last7, 0))}
                 </p>
                 <Goal value={list.reduce((s, x) => s + x.last30, 0)} target={GOAL * list.length} />
+                <Estimates list={list} />
               </div>
             );
           })}
