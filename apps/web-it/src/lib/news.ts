@@ -10,6 +10,7 @@ import rehypeExternalLinks from "rehype-external-links";
 import rehypeStringify from "rehype-stringify";
 import { parse as parseYaml } from "yaml";
 import { isKnownDistrict, isKnownProfession } from "@/lib/categories";
+import { cmsArticlesSync, refreshCmsArticles } from "@/lib/cms-articles";
 
 /** Notizie e guide: file Markdown in content/notizie/<slug>.md (solo server). La cartella può essere vuota. */
 
@@ -77,10 +78,12 @@ export function newsCategoryLabel(category: NewsCategory) {
 }
 
 /** Miniatura (640x360) dell'immagine di copertina, per le schede. */
-export const newsThumb = (image: string) => image.replace(/\.webp$/, "-sm.webp");
+export const newsThumb = (image: string) =>
+  image.replace(/\.webp$/, "-sm.webp");
 
 /** JPEG 1200x630 (ritaglio centrato) solo per og:image/twitter:image. */
-export const newsOgImage = (image: string) => image.replace(/\.webp$/, "-og.jpg");
+export const newsOgImage = (image: string) =>
+  image.replace(/\.webp$/, "-og.jpg");
 
 export const newsPath = (slug: string) => `/notizie/${slug}`;
 export const newsCategoryPath = (category: NewsCategory) =>
@@ -164,8 +167,12 @@ function parseArticle(filename: string, raw: string): NewsArticle {
   }
 
   const image = str(data.image);
-  if (image && !/^\/notizie\/[a-z0-9-]+\.webp$/.test(image)) {
-    fail(filename, '"image" deve essere /notizie/<nome>.webp (in public/)');
+  if (
+    image &&
+    !/^\/notizie\/[a-z0-9-]+\.webp$/.test(image) &&
+    !/^\/media\/notizie\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(webp|jpe?g|png|avif)$/.test(image)
+  ) {
+    fail(filename, '"image" deve essere /notizie/<nome>.webp (in public/) o /media/notizie/<tenant>/<slug>.webp (CMS, con <slug>-sm.webp e <slug>-og.jpg)');
   }
   if (image && !str(data.imageAlt)) fail(filename, '"imageAlt" em falta (texto alternativo da imagem)');
   return {
@@ -189,14 +196,27 @@ function parseArticle(filename: string, raw: string): NewsArticle {
   };
 }
 
-/** Tutti gli articoli visibili (bozze solo fuori produzione), dai più recenti. */
-export const listArticles = cache((): NewsArticle[] => {
+function buildFiles(): { file: string; raw: string }[] {
   const dir = contentDir();
   if (!fs.existsSync(dir)) return [];
-  const articles = fs
+  return fs
     .readdirSync(dir)
     .filter((file) => file.endsWith(".md") && file !== "IMAGENS.md") // IMAGENS.md = registo de licenças, não é artigo
-    .map((file) => parseArticle(file, fs.readFileSync(path.join(dir, file), "utf8")))
+    .map((file) => ({ file, raw: fs.readFileSync(path.join(dir, file), "utf8") }));
+}
+
+/** Refresh immediato dal CMS (forzato, senza ETag): lo chiama /api/revalidate. Non lancia mai. */
+export function refreshArticlesFromCms() {
+  return refreshCmsArticles(parseArticle, true);
+}
+
+/** Tutti gli articoli visibili (bozze solo fuori produzione), dai più recenti. */
+export const listArticles = cache((): NewsArticle[] => {
+  // CMS (solo con CMS_ARTICLES=1): memoria -> copia su disco; se non c'è nulla, i .md del build come sempre
+  const fromCms = cmsArticlesSync(parseArticle);
+  const files = fromCms ? fromCms.map((a) => ({ file: `${a.slug}.md`, raw: a.md })) : buildFiles();
+  const articles = files
+    .map(({ file, raw }) => parseArticle(file, raw))
     .filter((article) => draftsAllowed() || !article.draft);
   return articles.sort(
     (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, "it"),
