@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { resetCmsSettingsCache } from "@/lib/cms-settings";
+import { resetCmsJobsCache } from "@/lib/cms-jobs";
 import { cmsArticlesEnabled } from "@/lib/cms-articles";
 import { refreshArticlesFromCms } from "@/lib/news";
 
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
   const token = request.headers.get("x-revalidate-token") ?? "";
   if (!sameToken(token, expected)) return NextResponse.json({ ok: false }, { status: 401 });
   resetCmsSettingsCache();
+  resetCmsJobsCache();
   // artículos del CMS: actualización inmediata (sin ETag) antes de regenerar, para que las páginas nuevas ya tengan el artículo
   await refreshArticlesFromCms();
   revalidatePath("/", "layout");
