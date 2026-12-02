@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { mirrorIngestToCms } from "@/lib/cms-ingest-mirror";
 import { ingestJobs, type IngestJobInput } from "@/lib/job-store";
 
 export const dynamic = "force-dynamic";
@@ -23,12 +24,19 @@ export async function POST(request: Request) {
     return unauthorized();
   }
 
-  const body = (await request.json().catch(() => null)) as {
+  // Texto en bruto: el mismo cuerpo, byte a byte, se reenvía al CMS (J3).
+  const rawBody = await request.text().catch(() => "");
+  let body: {
     source?: unknown;
     jobs?: unknown;
     expireMissing?: unknown;
     authoritative?: unknown;
-  } | null;
+  } | null = null;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    body = null;
+  }
 
   const source = typeof body?.source === "string" ? body.source.trim() : "";
   if (!source || !Array.isArray(body?.jobs)) {
@@ -74,6 +82,8 @@ export async function POST(request: Request) {
     expireMissing: body?.expireMissing !== false,
     authoritative: body?.authoritative === true,
   });
+  // J3: el mismo lote va también al CMS (solo tras guardar con éxito; nunca bloquea ni hace fallar la respuesta).
+  await mirrorIngestToCms(rawBody, source, result);
   // In-memory job-store invalida por mtime do jobs.json (sem Data Cache Next).
   return NextResponse.json(result);
 }
