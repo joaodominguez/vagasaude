@@ -8,10 +8,11 @@ import type { StoredJob } from "@/lib/job-store";
 /**
  * Offerte lette dal CMS (cms.quase.pt), fase J4 del piano «vagas IT a vir do CMS» (02/12/2026).
  *
- * - Spento di default: serve CMS_JOBS=1 + CMS_URL + CMS_TENANT. Altrimenti il job-store legge jobs.json/jobs.db come sempre.
+ * - Spento di default: serve CMS_JOBS=1 + CMS_URL + CMS_TENANT + CMS_INGEST_TOKEN (chiave di lettura, solo per questa API). Altrimenti il job-store legge jobs.json/jobs.db come sempre.
  * - Si usa solo in lettura: job-store.ts li chiama da readJobsSource(); la scrittura (/api/ingest) resta sul file.
  * - Stesso schema di cms-settings.ts: node:http, stato in globalThis, copia su disco, CMS via localhost.
- * - GET {CMS_URL}/api/site-jobs?tenant=… → {updatedAt, jobs[]} (tutte le offerte, anche scadute/duplicate).
+ * - GET {CMS_URL}/api/site-jobs/records?tenant=… (Bearer CMS_INGEST_TOKEN) → {updatedAt, version, jobs[]}: i record ESATTI di jobs.json,
+ *   già nel formato StoredJob (nessuna conversione). ETag "v<version>": con If-None-Match il CMS risponde 304 e si riusa la copia.
  * - Cache 60 s con una sola richiesta in volo. Se il CMS non risponde: ultima versione buona in memoria,
  *   poi DATA_DIR/cms-jobs-last.json, poi (decide il chiamante) il file jobs.json. Mai zero offerte per un guasto del CMS.
  * - Solo lato server (usa fs/http).
@@ -36,6 +37,8 @@ type Store = {
   snapshot: (CmsJobsSnapshot & { hash: string }) | null;
   inflight: Promise<CmsJobsSnapshot | null> | null;
   generation: number;
+  /** ETag dell'ultima risposta 200 del CMS (non si conserva su disco: dopo un riavvio si scarica per intero). */
+  etag: string | null;
   lastLog: Record<string, number>;
 };
 const store: Store = ((globalThis as { __cmsJobsStore?: Store }).__cmsJobsStore ??= {
@@ -44,11 +47,14 @@ const store: Store = ((globalThis as { __cmsJobsStore?: Store }).__cmsJobsStore 
   snapshot: null,
   inflight: null,
   generation: 0,
+  etag: null,
   lastLog: {},
 });
 
 export function cmsJobsEnabled() {
-  return process.env.CMS_JOBS === "1" && !!process.env.CMS_URL && !!process.env.CMS_TENANT;
+  return (
+    process.env.CMS_JOBS === "1" && !!process.env.CMS_URL && !!process.env.CMS_TENANT && !!process.env.CMS_INGEST_TOKEN
+  );
 }
 
 /** Log con limite (una volta al minuto per tipo) per non riempire il journal se il CMS resta giù. */
@@ -86,17 +92,29 @@ function writeDisk(body: string) {
   }
 }
 
-function getBody(url: string): Promise<string | null> {
+type Fetched = { status: 200; body: string; etag: string | null } | { status: 304 } | null;
+
+function getBody(url: string, etag: string | null): Promise<Fetched> {
   return new Promise((resolve) => {
     let settled = false;
-    const done = (value: string | null) => {
+    const done = (value: Fetched) => {
       if (settled) return;
       settled = true;
       clearTimeout(deadline);
       resolve(value);
     };
+    const headers: Record<string, string> = {
+      accept: "application/json",
+      authorization: `Bearer ${process.env.CMS_INGEST_TOKEN}`,
+    };
+    if (etag) headers["if-none-match"] = etag;
     const mod = url.startsWith("https:") ? https : http;
-    const req = mod.get(url, { timeout: TIMEOUT_MS, headers: { accept: "application/json" } }, (res) => {
+    const req = mod.get(url, { timeout: TIMEOUT_MS, headers }, (res) => {
+      if (res.statusCode === 304) {
+        res.resume();
+        done({ status: 304 });
+        return;
+      }
       if (res.statusCode !== 200) {
         res.resume();
         logOnce("status", `CMS ha risposto ${res.statusCode}`);
@@ -115,7 +133,10 @@ function getBody(url: string): Promise<string | null> {
         }
         chunks.push(chunk);
       });
-      res.on("end", () => done(Buffer.concat(chunks).toString("utf8")));
+      res.on("end", () => {
+        const tag = res.headers.etag;
+        done({ status: 200, body: Buffer.concat(chunks).toString("utf8"), etag: typeof tag === "string" ? tag : null });
+      });
       res.on("error", () => done(null));
     });
     const deadline = setTimeout(() => {
@@ -131,66 +152,33 @@ function getBody(url: string): Promise<string | null> {
   });
 }
 
-const SECTORS = new Set(["pubblico", "privato", "accreditato"]);
 const STATUSES = new Set(["published", "pending_review", "hidden", "expired", "duplicate"]);
 
-const str = (value: unknown, fallback = ""): string => (typeof value === "string" ? value : fallback);
-const strOrNull = (value: unknown): string | null => (typeof value === "string" ? value : null);
-
-/** Risposta del CMS → StoredJob, campo per campo (vedi cms-payload/src/lib/job-read-cache.ts, toJob). null = record inutilizzabile. */
-export function cmsJobToStoredJob(raw: unknown): StoredJob | null {
-  if (!raw || typeof raw !== "object") return null;
+/** I record del CMS sono già StoredJob: si controlla solo la forma minima (id, slug, status). */
+function validShape(raw: unknown): raw is StoredJob {
+  if (!raw || typeof raw !== "object") return false;
   const r = raw as Record<string, unknown>;
-  const id = str(r.id);
-  const slug = str(r.slug);
-  const title = str(r.title);
-  if (!id || !slug || !title) return null;
-  const status = str(r.status);
-  const sector = str(r.sector);
-  const job: StoredJob = {
-    id,
-    slug,
-    title,
-    company: str(r.company),
-    locationDistrict: str(r.locationDistrict),
-    locationConcelho: strOrNull(r.locationConcelho),
-    profession: str(r.profession),
-    specialty: strOrNull(r.specialty),
-    sector: (SECTORS.has(sector) ? sector : "privato") as StoredJob["sector"],
-    contractType: strOrNull(r.contractType),
-    description: str(r.description),
-    requirements: strOrNull(r.requirements),
-    salary: strOrNull(r.salary),
-    applicationUrl: str(r.applicationUrl),
-    source: str(r.source),
-    sourceId: str(r.sourceId),
-    dedupeHash: str(r.dedupeHash),
-    status: (STATUSES.has(status) ? status : "hidden") as StoredJob["status"],
-    reviewReason: strOrNull(r.reviewReason),
-    publishedAt: strOrNull(r.publishedAt),
-    expiresAt: strOrNull(r.expiresAt),
-    lastSeenAt: strOrNull(r.lastSeenAt),
-    createdAt: str(r.createdAt, new Date(0).toISOString()),
-    updatedAt: str(r.updatedAt, new Date(0).toISOString()),
-  };
-  return job;
+  return (
+    typeof r.id === "string" && !!r.id && typeof r.slug === "string" && !!r.slug &&
+    typeof r.status === "string" && STATUSES.has(r.status)
+  );
 }
 
 function parseBody(body: string): CmsJobsFile | null {
   try {
     const parsed = JSON.parse(body) as { updatedAt?: unknown; jobs?: unknown };
     if (!parsed || !Array.isArray(parsed.jobs)) return null;
-    const jobs: StoredJob[] = [];
-    for (const raw of parsed.jobs) {
-      const job = cmsJobToStoredJob(raw);
-      if (job) jobs.push(job);
-    }
-    // Registri scartati = dati strani: meglio la riserva che un catalogo incompleto.
-    if (jobs.length !== parsed.jobs.length) {
-      logOnce("invalid", `${parsed.jobs.length - jobs.length} registos inválidos: resposta recusada`);
+    const jobs = parsed.jobs;
+    // Record non validi = dati strani: meglio la riserva che un catalogo incompleto.
+    const bad = jobs.filter((job) => !validShape(job)).length;
+    if (bad > 0) {
+      logOnce("invalid", `${bad} registos inválidos: resposta recusada`);
       return null;
     }
-    return { updatedAt: str(parsed.updatedAt, new Date().toISOString()), jobs };
+    return {
+      updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : new Date().toISOString(),
+      jobs: jobs as StoredJob[],
+    };
   } catch {
     return null;
   }
@@ -214,15 +202,24 @@ async function refresh(): Promise<CmsJobsSnapshot | null> {
   const base = process.env.CMS_URL!.replace(/\/$/, "");
   const tenant = process.env.CMS_TENANT!;
   const generation = store.generation;
-  const body = await getBody(`${base}/api/site-jobs?tenant=${encodeURIComponent(tenant)}`);
+  // ETag solo se in memoria c'è la copia di quella stessa risposta (dopo un riavvio si scarica per intero).
+  const sent = store.snapshot && store.etag ? store.etag : null;
+  const res = await getBody(`${base}/api/site-jobs/records?tenant=${encodeURIComponent(tenant)}`, sent);
   // revalidate chiamato nel frattempo: questa risposta può essere vecchia, non va in cache.
   const stale = generation !== store.generation;
-  const made = body ? makeSnapshot(body, "cms") : null;
+  if (res && res.status === 304 && store.snapshot && !stale) {
+    store.snapshot = { ...store.snapshot, source: "cms" };
+    store.at = Date.now();
+    store.ttl = TTL_MS;
+    return store.snapshot;
+  }
+  const made = res && res.status === 200 ? makeSnapshot(res.body, "cms") : null;
   if (made && !stale) {
     if (made.changed) {
       store.snapshot = made.snapshot;
-      writeDisk(body!);
+      writeDisk(res!.status === 200 ? res!.body : "");
     }
+    store.etag = res!.status === 200 ? res!.etag : null;
     store.snapshot = { ...store.snapshot!, source: "cms" };
     store.at = Date.now();
     store.ttl = TTL_MS;
@@ -241,6 +238,7 @@ async function refresh(): Promise<CmsJobsSnapshot | null> {
   const fromDisk = disk ? makeSnapshot(disk, "disk") : null;
   if (fromDisk) {
     store.snapshot = fromDisk.snapshot;
+    store.etag = null;
     logOnce("fallback", `CMS indisponibile: si usa la copia su disco (${fromDisk.snapshot.file.jobs.length} offerte)`);
     return store.snapshot;
   }
