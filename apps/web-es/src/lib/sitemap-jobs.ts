@@ -2,6 +2,7 @@ import type { Job } from "@/lib/jobs";
 import { getJobs } from "@/lib/jobs-data";
 import { dedupeBySlug, pickLastmod } from "@/lib/lastmod";
 import { MAX_JOB_AGE_DAYS, MAX_UNSEEN_DAYS } from "@/lib/job-store";
+import { isEvergreen } from "@/lib/job-display";
 
 /**
  * Margen de seguridad del sitemap de ofertas (2026-11-20; antes solo el prazo, commit d999e1a): el
@@ -63,6 +64,8 @@ export async function listSitemapJobs(now: number = Date.now()): Promise<Job[]> 
 
 /** lastmod de una oferta: la publicación; sin fecha válida, la 1.ª vez vista; nunca «ahora». */
 export function jobLastmod(job: Job, now: number = Date.now()): Date | null {
+  // C14 (03/12): anúncio «sempre aberto» (C11 b) → a data em que entrou no site, a mesma do datePosted do JSON-LD.
+  if (isEvergreen(job, now)) return pickLastmod([job.firstSeenAt, job.publishedAt], now);
   return pickLastmod([job.publishedAt, job.firstSeenAt], now);
 }
 
