@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { siteJobsReadonly } from "@/lib/job-repository";
 import { reclassifyDentaria } from "@/lib/job-store";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,10 @@ export async function POST(request: Request) {
   const auth = request.headers.get("authorization") || "";
   if (!expected || auth !== `Bearer ${expected}`) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+  // J6: o CMS é o único escritor das vagas.
+  if (siteJobsReadonly()) {
+    return NextResponse.json({ error: "só leitura (J6)" }, { status: 409 });
   }
   const apply = new URL(request.url).searchParams.get("apply") === "1";
   const result = await reclassifyDentaria({ apply });

@@ -2,7 +2,9 @@ import { createHash } from "node:crypto";
 import { copyFile } from "node:fs/promises";
 import path from "node:path";
 import {
+  assertJobsWritable,
   createJobRepository,
+  siteJobsReadonly,
   type JobRepository,
   dataDir,
   type JobsFile as StoredJobsFile,
@@ -672,7 +674,13 @@ function clearDerivedJobsCache() {
  */
 let jobsFileQueue: Promise<unknown> = Promise.resolve();
 
-function withJobsFileLock<T>(task: () => Promise<T>): Promise<T> {
+function withJobsFileLock<T>(operation: string, task: () => Promise<T>): Promise<T> {
+  // Só leitura (J6): falha antes de ler/calcular; o guard final está em job-repository (save) e writeJobsFile.
+  try {
+    assertJobsWritable(operation);
+  } catch (error) {
+    return Promise.reject(error);
+  }
   const run = jobsFileQueue.then(task, task);
   jobsFileQueue = run.catch(() => undefined);
   return run;
@@ -685,6 +693,7 @@ let knownJobsCount = 0;
  * Ponto único de leitura das vagas (fase J4). Com CMS_JOBS=1 (+ CMS_URL, CMS_TENANT) vêm do CMS; se o CMS não tem
  * dados (nem em memória nem em disco) cai-se para o jobs.json/jobs.db. Sem o interruptor: ficheiro, como sempre.
  * A escrita (ingest e manutenções) usa readFileJobs(): continua a ler e a escrever só o ficheiro.
+ * Com SITE_JOBS_READONLY=1 (J6) o ficheiro é o espelho escrito pelo CMS: lê-se tal como está, sem reparar nem regravar.
  */
 async function readJobsSource(): Promise<{ file: JobsFile; version: number }> {
   if (cmsJobsEnabled()) {
@@ -709,7 +718,8 @@ async function readFileJobs(): Promise<JobsFile> {
     const parsed = await repo().load();
     const jobs = Array.isArray(parsed.jobs) ? parsed.jobs : [];
     knownJobsCount = jobs.length;
-    const repaired = repairJobSlugs(jobs);
+    // Só leitura (J6): nem repara nem regrava; o jobs.json é o espelho do CMS e lê-se tal como está.
+    const repaired = siteJobsReadonly() ? { jobs, changed: false } : repairJobSlugs(jobs);
     const file: JobsFile = {
       updatedAt: parsed.updatedAt,
       jobs: repaired.jobs,
@@ -898,6 +908,7 @@ function repairJobSlugs(jobs: StoredJob[]) {
 }
 
 async function writeJobsFile(file: JobsFile) {
+  assertJobsWritable("writeJobsFile");
   // Uma escrita que deixa menos de metade das vagas é quase de certeza um bug
   // (ex.: base lida como vazia): recusar em vez de apagar o histórico.
   if (knownJobsCount >= 100 && file.jobs.length < knownJobsCount / 2) {
@@ -1062,7 +1073,7 @@ const EXCERPT_HOLD_PREFIX = "Aguarda o anúncio completo";
 const AGGREGATOR_SOURCES = new Set(["net_empregos", "sapo_emprego", "iefp"]);
 
 export function ingestJobs(...args: Parameters<typeof ingestJobsUnlocked>) {
-  return withJobsFileLock(() => ingestJobsUnlocked(...args));
+  return withJobsFileLock("ingest", () => ingestJobsUnlocked(...args));
 }
 
 export type IngestOptions = {
@@ -1272,7 +1283,7 @@ async function ingestJobsUnlocked(
 }
 
 export function reclassifyOutrosProfessions(...args: Parameters<typeof reclassifyOutrosProfessionsUnlocked>) {
-  return withJobsFileLock(() => reclassifyOutrosProfessionsUnlocked(...args));
+  return withJobsFileLock("reclassify", () => reclassifyOutrosProfessionsUnlocked(...args));
 }
 
 async function reclassifyOutrosProfessionsUnlocked() {
@@ -1318,7 +1329,7 @@ export type DentariaReclassifyResult = {
  * Só mexe em `profession` (nunca em slug/título/estado); com `apply` grava pelo repositório
  * (jobs.db e jobs.json espelhados) depois de copiar o jobs.json. Idempotente. */
 export function reclassifyDentaria(...args: Parameters<typeof reclassifyDentariaUnlocked>) {
-  return withJobsFileLock(() => reclassifyDentariaUnlocked(...args));
+  return withJobsFileLock("reclassify-dentaria", () => reclassifyDentariaUnlocked(...args));
 }
 
 async function reclassifyDentariaUnlocked({ apply }: { apply: boolean }): Promise<DentariaReclassifyResult> {
@@ -1359,7 +1370,7 @@ async function reclassifyDentariaUnlocked({ apply }: { apply: boolean }): Promis
 
 /** Encurta títulos burocráticos (concursos públicos) para a função. */
 export function shortenPublishedJobTitles(...args: Parameters<typeof shortenPublishedJobTitlesUnlocked>) {
-  return withJobsFileLock(() => shortenPublishedJobTitlesUnlocked(...args));
+  return withJobsFileLock("shorten-titles", () => shortenPublishedJobTitlesUnlocked(...args));
 }
 
 async function shortenPublishedJobTitlesUnlocked() {
@@ -1390,7 +1401,7 @@ async function shortenPublishedJobTitlesUnlocked() {
 
 /** Marca como duplicate vagas published/pending com o mesmo dedupeHash (mantém a mais antiga). */
 export function collapseDuplicateHashes(...args: Parameters<typeof collapseDuplicateHashesUnlocked>) {
-  return withJobsFileLock(() => collapseDuplicateHashesUnlocked(...args));
+  return withJobsFileLock("collapse-duplicates", () => collapseDuplicateHashesUnlocked(...args));
 }
 
 async function collapseDuplicateHashesUnlocked() {
