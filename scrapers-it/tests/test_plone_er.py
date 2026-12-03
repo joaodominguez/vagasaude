@@ -62,3 +62,9 @@ def test_key_only_mode_and_registry():
     # AOU Ferrara (ospfe.it): robots `User-agent: *` permette tutto; `Disallow: /*?` vale solo per Googlebot.
     assert "www.ospfe.it" in {e.host for e in R.ENTITIES}
     assert "www.ausl.pc.it" not in {e.host for e in R.ENTITIES}  # Plone con sole gare/forniture, nessun reclutamento
+
+
+def test_c11_plone_sentinel_dates_are_none():
+    assert R.parse_dt("1099-12-31T00:00:00+00:00") is None
+    assert R.parse_dt("2499-12-31T00:00:00") is None
+    assert R.parse_dt("2026-11-20T10:00:00") is not None

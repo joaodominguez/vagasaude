@@ -139,6 +139,9 @@ def parse_dt(value: str | None) -> datetime | None:
         dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
         return None
+    # C11 (03/12): o Plone usa «1099-12-31» (e «2499-12-31») como «sem data»; datas assim não são datas.
+    if dt.year < 2000 or dt.year > 2100:
+        return None
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=ROME)
     return dt.astimezone(timezone.utc)
