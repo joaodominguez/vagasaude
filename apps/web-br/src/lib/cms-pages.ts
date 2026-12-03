@@ -1,15 +1,16 @@
 import { parse as parseYaml } from "yaml";
 import { cmsPagesFlag, createCmsSource } from "@/lib/cms-content";
 import { getLegal } from "@/lib/legal-data";
+import { PARENT_BRAND, QUASE_PORTALS } from "@/lib/legal-owner";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
 /**
  * Páginas fixas lidas do CMS (só com CMS_PAGES=1; desligado = o site usa o JSX do código).
  * Contrato: GET {CMS_URL}/api/site-content/pages?tenant= -> { updatedAt, version, pages: [{ slug, md, updatedAt }] }.
- * O md tem frontmatter YAML + corpo Markdown com marcadores {{var}}, {{#if}} e componentes.
+ * O md tem frontmatter YAML + corpo Markdown com marcadores {{var}}, {{#each portals}}, {{#if}} e componentes.
  * Este módulo não tem React: marcadores + frontmatter. O render para JSX está em cms-pages-render.tsx.
  */
-export const PAGE_SLUGS: readonly string[] = ["como-funciona", "privacidade", "contato"];
+export const PAGE_SLUGS: readonly string[] = ["como-funciona", "privacidade", "contato", "sobre-nos"];
 
 export type CmsPageRaw = { slug: string; md: string };
 export type PageFrontmatter = {
@@ -81,6 +82,64 @@ export function parsePageMd(file: string, raw: string): { fm: PageFrontmatter; b
 }
 
 // ---------------------------------------------------------------------------
+// Portais Quase (para {{#each portals}} e para qualquer outro lugar que liste os portais)
+
+export type Portal = { area: string; country: string; name: string; url: string; vertical?: string; market?: string };
+
+const AREA: Record<string, string> = { saude: "Saúde", educacao: "Educação" };
+const COUNTRY: Record<string, string> = { it: "Itália", pt: "Portugal", br: "Brasil", es: "Espanha" };
+
+function parsePortals(body: unknown): Portal[] {
+  const list = (body as { portals?: unknown } | null)?.portals;
+  if (!Array.isArray(list)) throw new Error("lista de portais inválida");
+  const items = (list as Array<Record<string, unknown>>)
+    .filter((p) => p && p.public === true)
+    .map((p) => ({ p, order: typeof p.order === "number" ? p.order : 0 }))
+    .sort((a, b) => a.order - b.order)
+    .map(({ p }) => {
+      const area = AREA[String(p.vertical)];
+      const country = COUNTRY[String(p.market)];
+      const name = str(p.brandName);
+      const url = str(p.url);
+      if (!area || !country || !name || !/^https:\/\//.test(url)) throw new Error(`portal inválido: ${str(p.slug) || "?"}`);
+      return { area, country, name, url, vertical: String(p.vertical), market: String(p.market) };
+    });
+  if (items.length === 0) throw new Error("nenhum portal público");
+  return items;
+}
+
+const portalsSource = createCmsSource<Portal[]>({
+  name: "portals",
+  endpoint: "/api/site-config/portals",
+  tenant: false,
+  parse: parsePortals,
+  flag: cmsPagesFlag,
+});
+
+/** Reserva no código: os mesmos 8 portais, com os rótulos em pt-BR. */
+const CODE_PORTALS: Portal[] = QUASE_PORTALS.map((p) => ({ ...p, area: AREA[p.vertical], country: COUNTRY[p.market] }));
+
+/** Portais Quase: CMS (memória -> disco) com CMS_PAGES=1, senão (ou sem cópia) QUASE_PORTALS do código. */
+export function getPortals(): readonly Portal[] {
+  return orderForSite(portalsSource.read() ?? CODE_PORTALS);
+}
+
+/**
+ * A lista do CMS tem uma só ordem para todos os sites. Cada site lista primeiro o seu país e, dentro de cada país,
+ * primeiro o seu próprio vertical (portal atual: url === SITE_URL); os outros países pela ordem da lista.
+ */
+function orderForSite(list: Portal[]): Portal[] {
+  const current = list.find((p) => p.url === SITE_URL);
+  if (!current?.vertical) return list;
+  const markets = [...new Set([current.market, ...list.map((p) => p.market)])];
+  return markets.flatMap((m) => {
+    const inMarket = list.filter((p) => p.market === m);
+    return [...inMarket.filter((p) => p.vertical === current.vertical), ...inMarket.filter((p) => p.vertical !== current.vertical)];
+  });
+}
+export const refreshPortals = portalsSource.refresh;
+
+// ---------------------------------------------------------------------------
 // Páginas
 
 function parsePages(body: unknown): CmsPageRaw[] {
@@ -126,8 +185,12 @@ export const COMPONENT_TOKENS: Record<string, string> = {
   cookie_settings_button: "CMSCOMPcookiesettingsbuttonEND",
 };
 
-export function siteVars(): Vars {
+export type Counts = { jobs: string; sources: string; regions: string };
+
+export function siteVars(counts: Counts = { jobs: "0", sources: "0", regions: "0" }): Vars {
   const l = getLegal();
+  // a marca-mãe do código serve de reserva (o texto «Quem está por trás» precisa dela mesmo que o CMS não a traga)
+  const parent = l.parentBrand ?? PARENT_BRAND;
   const vars: Vars = {
     site_name: SITE_NAME,
     site_domain: SITE_URL.replace("https://", ""),
@@ -142,10 +205,12 @@ export function siteVars(): Vars {
     legal_last_updated: l.lastUpdated,
     log_retention: l.logRetention,
     unconfirmed_retention: l.unconfirmedRetention,
-    // sem marca-mãe (o BR não tem): vazios, para um {{#if parent_brand.name}} dar falso
-    "parent_brand.name": l.parentBrand?.name ?? "",
-    "parent_brand.url": l.parentBrand?.url ?? "",
-    "parent_brand.tax_id": l.parentBrand?.taxId ?? "",
+    "parent_brand.name": parent.name,
+    "parent_brand.url": parent.url,
+    "parent_brand.tax_id": parent.taxId,
+    jobs_count: counts.jobs,
+    sources_count: counts.sources,
+    regions_count: counts.regions,
   };
   for (const [name, token] of Object.entries(COMPONENT_TOKENS)) vars[name] = token;
   return vars;
@@ -174,9 +239,24 @@ function expandScalar(text: string, vars: Vars): string {
   });
 }
 
-/** Resolve {{#if}} e {{var}}. Lança em marcador desconhecido ou sintaxe por fechar. */
-export function expandTemplate(body: string, vars: Vars): string {
-  const out = expandScalar(body, vars);
+/** Resolve {{#each portals}}, {{#if}} e {{var}}. Lança em marcador desconhecido ou sintaxe por fechar. */
+export function expandTemplate(body: string, vars: Vars, portals: readonly Portal[] = []): string {
+  const each = /^[ \t]*\{\{#each portals\}\}[ \t]*\n([\s\S]*?)^[ \t]*\{\{\/each\}\}[ \t]*(?:\n|$)/gm;
+  let out = body.replace(each, (_m, inner: string) =>
+    portals
+      .map((portal) =>
+        expandScalar(inner, {
+          ...vars,
+          "portal.area": portal.area,
+          "portal.country": portal.country,
+          "portal.name": portal.name,
+          "portal.url": portal.url,
+          "portal.is_current": portal.url === SITE_URL ? "1" : "",
+        }),
+      )
+      .join(""),
+  );
+  out = expandScalar(out, vars);
   const leftover = /\{\{[^}]*\}?\}?/.exec(out);
   if (leftover) throw new Error(`marcador ou bloco inválido: ${leftover[0]}`);
   return out;
