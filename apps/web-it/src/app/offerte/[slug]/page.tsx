@@ -46,6 +46,7 @@ import {
   distinctItems,
   publishedSentence,
   trimTruncatedExcerpt,
+  isEvergreen,
 } from "@/lib/job-display";
 import { extractSchedule, jobFullText, specialtyFromTitle } from "@/lib/job-facts";
 import { splitOffering } from "@/lib/job-sections";
@@ -166,7 +167,7 @@ function ActiveJobView({
   const title = displayTitle(job.title, job);
   const contract = contractBesideType(job);
   const salary = announcedSalaryLabel(job.salary);
-  const published = publishedSentence(job.publishedAt);
+  const published = isEvergreen(job) ? "Candidature sempre aperte" : publishedSentence(job.publishedAt);
   const deadline = deadlineLabel(job.expiresAt);
   const text = jobFullText(job);
   const schedule = extractSchedule(text, job.contract);

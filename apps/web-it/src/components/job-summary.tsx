@@ -1,5 +1,5 @@
 import type { Job } from "@/lib/jobs";
-import { knownContract, shortDate, deadlineLabel } from "@/lib/job-display";
+import { knownContract, shortDate, deadlineLabel, isEvergreen } from "@/lib/job-display";
 import {
   extractExperience,
   extractSchedule,
@@ -26,7 +26,7 @@ export function buildJobFacts(job: Job): Fact[] {
     ["Settore", sectorLabel(job)],
     ["Tipo", type !== "offerta" ? JOB_TYPE_LABEL[type] : null],
     ["Scadenza", deadline ? deadline.replace(/^Scade (?:il |l')/, "") : null],
-    ["Pubblicata", shortDate(job.publishedAt)],
+    ["Pubblicata", isEvergreen(job) ? "Annuncio sempre aperto" : shortDate(job.publishedAt)],
   ];
   const facts = rows.flatMap(([label, value]) => (value ? [{ label, value }] : []));
   return facts.length >= 2 ? facts : [];

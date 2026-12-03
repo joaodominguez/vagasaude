@@ -201,3 +201,14 @@ export function trimTruncatedExcerpt(text: string): { text: string; truncated: b
   const cut = (lastSpace > 0 ? body.slice(0, lastSpace) : body).replace(/[,;:\s-]+$/, "");
   return { text: `${cut}.`, truncated: true };
 }
+
+/**
+ * C11 b) (03/12): Offerta ancora attiva pubblicata da oltre 180 giorni (annunci «sempre aperti» di Gupy, cooperative…).
+ * Mostrar «pubblicata/publicada» con la data della fonte la fa sembrare vecchia; la pagina e il JSON-LD la trattano come
+ * annuncio sempre aperto (datePosted = prima volta vista sul sito).
+ */
+export const EVERGREEN_DAYS = 180;
+export function isEvergreen(job: { publishedAt: string }, now = Date.now()): boolean {
+  const t = Date.parse(job.publishedAt);
+  return !Number.isNaN(t) && now - t > EVERGREEN_DAYS * 86_400_000;
+}

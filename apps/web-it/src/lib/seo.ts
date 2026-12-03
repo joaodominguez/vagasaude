@@ -5,6 +5,7 @@ import type { Job } from "@/lib/jobs";
 import { mapEmploymentType } from "@/lib/employment-type";
 import { JOB_SOURCES, employerLogo } from "@/lib/sources";
 import { isLowValueSource } from "@/lib/index-policy";
+import { isEvergreen } from "@/lib/job-display";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://offertesanita.it";
@@ -287,7 +288,11 @@ function buildBaseSalaryJsonLd(job: Job) {
 }
 
 export function buildJobPostingJsonLd(job: Job) {
-  const datePosted = safeDatePosted(job.publishedAt, job.firstSeenAt);
+  // C11 b): anuncio «sempre aperto» → data em que a vaga entrou no site (não a data antiga da fonte).
+  const datePosted =
+    isEvergreen(job) && job.firstSeenAt
+      ? safeDatePosted(job.firstSeenAt)
+      : safeDatePosted(job.publishedAt, job.firstSeenAt);
   const validThrough = jobValidThrough(job);
   const description = [job.description, ...job.requirements, ...job.responsibilities]
     .filter(Boolean)
