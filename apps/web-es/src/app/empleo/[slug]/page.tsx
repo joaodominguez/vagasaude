@@ -56,6 +56,7 @@ import { findEmployer } from "@/lib/employers";
 import { SOURCE_META } from "@/lib/sources";
 import { jobProvince } from "@/lib/provinces";
 import { hasOposicionLanding, listOposiciones, oposicionesPath } from "@/lib/oposiciones";
+import { sneDisplayTitle } from "@/lib/sne";
 
 // force-static + revalidate: HTML ISR on-demand (revalidate sozinho não
 // chega se a árvore for tratada como dinâmica por I/O).
@@ -157,7 +158,9 @@ function ActiveJobView({
   const isBando = type !== "oferta";
   const isPublic = isPublicJob(job);
   // Oposiciones/convocatorias: H1 con el título completo; ofertas: título limpio.
-  const title = isBando ? job.title.trim().replace(/(?:…|\.{2,})+\s*$/, "…") : displayTitle(job.title, job);
+  const title = isBando
+    ? job.title.trim().replace(/(?:…|\.{2,})+\s*$/, "…")
+    : (sneDisplayTitle(job) ?? displayTitle(job.title, job));
   const company = companyDisplay(job.company);
   const contract = contractBesideType(job);
   const salary = announcedSalaryLabel(job.salary);
@@ -440,7 +443,7 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
               Oferta cerrada
             </p>
             <h1 className="mt-2 text-2xl font-extrabold tracking-[-0.04em] sm:text-3xl">
-              {isOposicionJob(job) ? job.title.trim().replace(/(?:…|\.{2,})+\s*$/, "…") : displayTitle(job.title, job)}
+              {isOposicionJob(job) ? job.title.trim().replace(/(?:…|\.{2,})+\s*$/, "…") : (sneDisplayTitle(job) ?? displayTitle(job.title, job))}
             </h1>
             <p className="mt-2 text-muted">
               {companyDisplay(job.company).label} · {job.city}

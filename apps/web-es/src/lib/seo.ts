@@ -5,6 +5,7 @@ import { employerLogo } from "@/lib/sources";
 import { mapEmploymentType } from "@/lib/employment-type";
 import { jsonLdSalary } from "@/lib/jsonld-salary";
 import type { Legal } from "@/lib/legal-data";
+import { isSneJob, sneMetaTitle, sneOfferSentence, sneRoleTitle } from "@/lib/sne";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://vacantessalud.es";
@@ -117,9 +118,13 @@ export function buildJobMetadata(
   options?: { expired?: boolean; canonicalSlug?: string },
 ): Metadata {
   const expired = Boolean(options?.expired);
+  // C3: SNE sin empresa real → «Fisioterapeuta en El Ejido (oferta vía SNE)».
+  const base = isSneJob(job) ? sneMetaTitle(job) : `${job.title} — ${job.company}`;
   const title = expired
-    ? `${job.title} (oferta cerrada) — ${job.company}`
-    : `${job.title} — ${job.company}`;
+    ? isSneJob(job)
+      ? `${sneMetaTitle(job)} (oferta cerrada)`
+      : `${job.title} (oferta cerrada) — ${job.company}`
+    : base;
   const description = expired
     ? truncateMeta(
         `Esta oferta de ${job.profession} ${enLugar(job.city)} ya no está activa. Explora ofertas sanitarias parecidas en ${SITE_NAME}.`,
@@ -233,13 +238,18 @@ export function buildJobPostingJsonLd(job: Job) {
   return {
     "@context": "https://schema.org",
     "@type": "JobPosting",
-    title: job.title,
+    // C3: las ofertas del SNE llevan el puesto («Fisioterapeuta»), no la ocupación CNO con la ciudad.
+    title: isSneJob(job) ? sneRoleTitle(job.title) : job.title,
     description,
     ...(datePosted ? { datePosted } : {}),
     ...(validThrough ? { validThrough } : {}),
     // Del contrato de la fuente (o título/inicio de la descripción); OTHER solo sin ninguna señal.
     employmentType:
-      mapEmploymentType({ contract: job.contract, title: job.title, description: job.description }) ?? "OTHER",
+      mapEmploymentType({
+        contract: job.contract || (isSneJob(job) ? sneOfferSentence(job.description) : null),
+        title: job.title,
+        description: job.description,
+      }) ?? "OTHER",
     occupationalCategory: job.profession,
     industry: "Healthcare",
     hiringOrganization: {

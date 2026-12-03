@@ -12,12 +12,13 @@ import {
 } from "@/lib/job-display";
 import { extractSchedule, specialtyFromTitle } from "@/lib/job-facts";
 import { classifyJob, isPublicJob, JOB_TYPE_LABEL } from "@/lib/job-type";
+import { sneDisplayTitle } from "@/lib/sne";
 
 /** Tarjeta de la oferta: título limpio, «Entidad · Ciudad · cuándo», chips y (si hay) retribución. */
 export function JobCard({ job }: { job: Job }) {
   const type = classifyJob(job);
   const isBando = type !== "oferta";
-  const cleaned = displayTitle(job.title, job);
+  const cleaned = sneDisplayTitle(job) ?? displayTitle(job.title, job);
   const compact = isBando ? compactBandoTitle(cleaned) : { title: cleaned, posts: null };
   const contract = contractBesideType(job);
   const salary = announcedSalaryLabel(job.salary);
