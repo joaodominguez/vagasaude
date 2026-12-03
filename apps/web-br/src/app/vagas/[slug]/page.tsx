@@ -63,6 +63,7 @@ import { LEGACY_SLUG_REDIRECTS } from "@/lib/slug-redirects";
 import { getJob, getListingJobs } from "@/lib/jobs-data";
 import { buildJobMetadata, buildJobPostingJsonLd, jobUrl } from "@/lib/seo";
 import { isIndexableJob } from "@/lib/indexable";
+import { ApplyFollowUp } from "@/components/apply-follow-up";
 
 // force-static + revalidate: HTML ISR on-demand (revalidate sozinho não
 // chega porque os dados vinham de fs sem Data Cache). Soft-expire 10 min.
@@ -362,6 +363,7 @@ function ActiveJobView({
                     <ExternalLink size={16} className="shrink-0" aria-hidden="true" />
                   </a>
                 </div>
+                <ApplyFollowUp slug={job.slug} profession={job.profession} district={job.district} source={job.source ?? ""} />
                 <SaveShareRow
                   slug={job.slug}
                   url={shareUrl}
