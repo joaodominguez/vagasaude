@@ -49,6 +49,7 @@ import {
   distinctItems,
   publishedSentence,
   trimTruncatedExcerpt,
+  isEvergreen,
 } from "@/lib/job-display";
 import { extractSchedule, isHealthBody, jobFullText, specialtyFromTitle } from "@/lib/job-facts";
 import { splitOffering } from "@/lib/job-sections";
@@ -164,7 +165,7 @@ function ActiveJobView({
   const company = companyDisplay(job.company);
   const contract = contractBesideType(job);
   const salary = announcedSalaryLabel(job.salary);
-  const published = publishedSentence(job.publishedAt);
+  const published = isEvergreen(job) ? "Candidaturas siempre abiertas" : publishedSentence(job.publishedAt);
   const deadline = deadlineLabel(job.expiresAt);
   const text = jobFullText(job);
   const schedule = extractSchedule(text, job.contract);

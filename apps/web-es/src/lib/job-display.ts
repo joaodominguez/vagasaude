@@ -185,3 +185,14 @@ export function companyDisplay(company: string | null | undefined): { label: str
   const via = text.replace(/^oferta\s+/i, "").replace(/^v[ií]a/i, "vía");
   return { label: `Oferta ${via}`, generic: true };
 }
+
+/**
+ * C11 b) (03/12): Oferta todavía activa publicada hace más de 180 días (anuncios «siempre abiertos» de HLA, cooperativas…).
+ * Mostrar «pubblicata/publicada» con la data della fonte la fa sembrare vecchia; la pagina e il JSON-LD la trattano come
+ * annuncio sempre aperto (datePosted = prima volta vista sul sito).
+ */
+export const EVERGREEN_DAYS = 180;
+export function isEvergreen(job: { publishedAt: string }, now = Date.now()): boolean {
+  const t = Date.parse(job.publishedAt);
+  return !Number.isNaN(t) && now - t > EVERGREEN_DAYS * 86_400_000;
+}

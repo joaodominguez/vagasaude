@@ -6,6 +6,7 @@ import { mapEmploymentType } from "@/lib/employment-type";
 import { jsonLdSalary } from "@/lib/jsonld-salary";
 import type { Legal } from "@/lib/legal-data";
 import { isSneJob, sneMetaTitle, sneOfferSentence, sneRoleTitle } from "@/lib/sne";
+import { isEvergreen } from "@/lib/job-display";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://vacantessalud.es";
@@ -228,7 +229,11 @@ function hiringOrganizationExtras(job: Job): { logo?: string; sameAs?: string } 
 }
 
 export function buildJobPostingJsonLd(job: Job) {
-  const datePosted = safeDatePosted(job.publishedAt, job.firstSeenAt);
+  // C11 b): anuncio «sempre aperto» → data em que a vaga entrou no site (não a data antiga da fonte).
+  const datePosted =
+    isEvergreen(job) && job.firstSeenAt
+      ? safeDatePosted(job.firstSeenAt)
+      : safeDatePosted(job.publishedAt, job.firstSeenAt);
   const validThrough = jobValidThrough(job);
   const description = [job.description, ...job.requirements, ...job.responsibilities]
     .filter(Boolean)

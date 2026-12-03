@@ -9,6 +9,7 @@ import {
   contractBesideType,
   deadlineLabel,
   relativePublished,
+  isEvergreen,
 } from "@/lib/job-display";
 import { extractSchedule, specialtyFromTitle } from "@/lib/job-facts";
 import { classifyJob, isPublicJob, JOB_TYPE_LABEL } from "@/lib/job-type";
@@ -22,7 +23,7 @@ export function JobCard({ job }: { job: Job }) {
   const compact = isBando ? compactBandoTitle(cleaned) : { title: cleaned, posts: null };
   const contract = contractBesideType(job);
   const salary = announcedSalaryLabel(job.salary);
-  const published = relativePublished(job.publishedAt);
+  const published = isEvergreen(job) ? "siempre abierta" : relativePublished(job.publishedAt);
   const deadline = deadlineLabel(job.expiresAt);
   const isPublic = isPublicJob(job);
   const schedule = isBando ? null : extractSchedule(`${job.title}\n${job.description}`, job.contract);
