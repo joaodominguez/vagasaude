@@ -84,6 +84,7 @@ async function buildPagesSitemap() {
     urlEntry(`${SITE_URL}/datos`, latest, "daily", "0.7"),
     urlEntry(`${SITE_URL}/privacidad`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
     urlEntry(`${SITE_URL}/aviso-legal`, STATIC_PAGES_UPDATED, "monthly", "0.3"),
+    urlEntry(`${SITE_URL}/quienes-somos`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/cookies`, STATIC_PAGES_UPDATED, "monthly", "0.3"),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
