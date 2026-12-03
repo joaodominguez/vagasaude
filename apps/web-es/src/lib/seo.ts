@@ -23,6 +23,17 @@ export const HOME_TITLE = `${SITE_NAME} — Empleo sanitario en España`;
 
 export const HOME_DESCRIPTION = DEFAULT_DESCRIPTION;
 
+/**
+ * C6 (03/12): hreflang recíproco só na home dos 4 sites de saúde (mesma marca, um por país). As outras páginas não
+ * têm equivalentes diretos nos outros mercados, por isso ficam sem hreflang.
+ */
+export const HOME_HREFLANG = {
+  "pt-PT": "https://vagasaude.pt/",
+  "pt-BR": "https://vagasaude.com.br/",
+  "es-ES": "https://vacantessalud.es/",
+  "it-IT": "https://offertesanita.it/",
+} as const;
+
 export function buildHomeMetadata(jobCount?: number): Metadata {
   const countLine =
     typeof jobCount === "number" && jobCount > 0
@@ -34,7 +45,7 @@ export function buildHomeMetadata(jobCount?: number): Metadata {
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: "/" },
+    alternates: { canonical: "/", languages: HOME_HREFLANG },
     openGraph: {
       title,
       description,
