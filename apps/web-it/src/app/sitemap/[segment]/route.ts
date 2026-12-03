@@ -7,20 +7,8 @@ import {
 } from "@/lib/categories";
 import { getJobs } from "@/lib/jobs-data";
 import { employerLastmod, listEmployers } from "@/lib/employers";
-import { filterConcorsi, listEligibleConcorsi, listConcorsi } from "@/lib/concorsi";
-import {
-  EXPIRING_LONG_DAYS,
-  EXPIRING_PATH,
-  HUBS,
-  TYPE_MIN_INDEXABLE,
-  TYPE_PAGES,
-  expiringItems,
-  expiringProfessionPath,
-  expiringProfessions,
-  itemsLastmod,
-  itemsOfType,
-  typePagePath,
-} from "@/lib/concorsi-hubs";
+import { listEligibleConcorsi, listConcorsi } from "@/lib/concorsi";
+import { EXPIRING_LONG_DAYS, EXPIRING_PATH, expiringItems, itemsLastmod } from "@/lib/concorsi-hubs";
 import {
   listArticles,
   listNewsCategories,
@@ -167,7 +155,11 @@ async function buildConcorsiSitemap() {
   const items = listConcorsi(await getJobs());
   // Hub solo con bandi; sotto-landing solo con almeno 1 (professione) / 3 (regione).
   const paths = items.length
-    ? ["/concorsi", ...listEligibleConcorsi(items).map((ref) => ref.path)]
+    ? [
+        "/concorsi",
+        // a) 03/12: solo /concorsi/<professione>; professione × regione e' noindex (lib/index-policy.ts).
+        ...listEligibleConcorsi(items).filter((ref) => !ref.district).map((ref) => ref.path),
+      ]
     : [];
   const latest = items[0]?.job.publishedAt
     ? new Date(Math.min(Date.parse(items[0].job.publishedAt) || Date.now(), Date.now()))
@@ -175,33 +167,14 @@ async function buildConcorsiSitemap() {
   const entries = paths.map((path) =>
     urlEntry(`${SITE_URL}${path}`, latest, "daily", path === "/concorsi" ? "0.85" : "0.75"),
   );
-  // Landing aggiuntive (hub perenni, in scadenza, per tipo): lastmod = ultimo aggiornamento reale dei bandi inclusi.
-  for (const hub of HUBS) {
-    const hubItems = filterConcorsi(items, hub.profession, null);
-    if (hubItems.length > 0) entries.push(urlEntry(`${SITE_URL}${hub.path}`, itemsLastmod(hubItems), "daily", "0.9"));
-  }
+  // a) 03/12: restano solo calendario e /concorsi/in-scadenza; hub perenni (/concorsi-*-2026), in scadenza
+  // per professione e per tipo sono noindex,follow e fuori dal sitemap (lib/index-policy.ts).
   const soon = expiringItems(items, EXPIRING_LONG_DAYS);
   if (items.length > 0) {
     entries.push(urlEntry(`${SITE_URL}/concorsi/calendario`, itemsLastmod(items), "daily", "0.8"));
   }
   if (soon.length > 0) {
     entries.push(urlEntry(`${SITE_URL}${EXPIRING_PATH}`, itemsLastmod(soon), "daily", "0.85"));
-    for (const [profession] of expiringProfessions(items)) {
-      entries.push(
-        urlEntry(
-          `${SITE_URL}${expiringProfessionPath(profession)}`,
-          itemsLastmod(filterConcorsi(soon, profession, null)),
-          "daily",
-          "0.75",
-        ),
-      );
-    }
-  }
-  for (const page of TYPE_PAGES) {
-    const typed = itemsOfType(items, page.type);
-    if (typed.length >= TYPE_MIN_INDEXABLE) {
-      entries.push(urlEntry(`${SITE_URL}${typePagePath(page.slug)}`, itemsLastmod(typed), "daily", "0.75"));
-    }
   }
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

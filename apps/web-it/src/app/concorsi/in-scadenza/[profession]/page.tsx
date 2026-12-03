@@ -10,6 +10,7 @@ import {
   expiringMetadata,
 } from "@/lib/concorsi-hubs";
 import { getJobs } from "@/lib/jobs-data";
+import { NOINDEX_FOLLOW } from "@/lib/index-policy";
 
 export const dynamic = "force-static";
 export const revalidate = 600;
@@ -29,7 +30,8 @@ async function load(params: Params) {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const data = await load(params);
   if (!data) return { title: "Concorsi non trovati", robots: { index: false } };
-  return expiringMetadata(data.profession, data.within14.length, data.within7.length);
+  // a) 03/12: in scadenza per professione → noindex,follow (lib/index-policy.ts).
+  return { ...expiringMetadata(data.profession, data.within14.length, data.within7.length), robots: NOINDEX_FOLLOW };
 }
 
 /** Solo con almeno 3 bandi in scadenza entro 14 giorni; altrimenti 404. */

@@ -9,6 +9,7 @@ import {
   listConcorsi,
   resolveConcorsoSegments,
 } from "@/lib/concorsi";
+import { NOINDEX_FOLLOW } from "@/lib/index-policy";
 
 export const dynamic = "force-static";
 export const revalidate = 600;
@@ -24,7 +25,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     resolved.profession,
     resolved.district,
   ).length;
-  return buildConcorsiMetadata(resolved.profession, resolved.district, count);
+  // a) 03/12: professione × regione → noindex,follow (lib/index-policy.ts).
+  return { ...buildConcorsiMetadata(resolved.profession, resolved.district, count), robots: NOINDEX_FOLLOW };
 }
 
 /** /concorsi/<professione>/<regione>: solo con almeno 3 bandi aperti; altrimenti 404. */

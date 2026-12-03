@@ -4,6 +4,7 @@ import { SOCIAL } from "@/components/social-links";
 import type { Job } from "@/lib/jobs";
 import { mapEmploymentType } from "@/lib/employment-type";
 import { JOB_SOURCES, employerLogo } from "@/lib/sources";
+import { isLowValueSource } from "@/lib/index-policy";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://offertesanita.it";
@@ -146,7 +147,8 @@ export function buildJobMetadata(
     title,
     description,
     alternates: { canonical },
-    robots: expired && !indexableExpired
+    // b) 03/12: offerte di agenzia (lib/index-policy.ts) fuori dall'indice, pagina navigabile.
+    robots: (expired && !indexableExpired) || isLowValueSource(job)
       ? { index: false, follow: true }
       : { index: true, follow: true },
     openGraph: {

@@ -5,6 +5,7 @@ import { isSitemapJob } from "@/lib/indexable";
 import { classifyJob } from "@/lib/job-type";
 import { listClosedCards } from "@/lib/job-store";
 import { expiredConcorsoClosure } from "@/lib/expired-concorso";
+import { isLowValueSource } from "@/lib/index-policy";
 
 /**
  * Offerte del jobs.xml (e, per trascinamento, di Indexing API e IndexNow, che leggono questo sitemap).
@@ -13,7 +14,9 @@ import { expiredConcorsoClosure } from "@/lib/expired-concorso";
  */
 export async function listSitemapJobs(now: number = Date.now()): Promise<Job[]> {
   // Uma voce per slug (A3): prima si deduplica sull'insieme completo (e' la scheda che la pagina mostra), poi si filtra.
-  return dedupeBySlug(await getJobs()).filter((job) => isSitemapJob(job, now) && classifyJob(job) !== "graduatoria");
+  return dedupeBySlug(await getJobs()).filter(
+    (job) => isSitemapJob(job, now) && classifyJob(job) !== "graduatoria" && !isLowValueSource(job),
+  );
 }
 
 /** lastmod di un'offerta: la pubblicazione; senza data valida, la 1a volta vista; mai «adesso». */
