@@ -2,6 +2,7 @@ import { CATEGORY_MIN_JOBS, districtFromSlug, filterJobsForCategory } from "@/li
 import { cityOfJob } from "@/lib/cities";
 import type { Job } from "@/lib/jobs";
 import { openJobsDb } from "@/lib/job-slug-exists";
+import { getMwIndex, jobsReadonly } from "@/lib/jobs-mw-index";
 import { LOCAL_MIN_JOBS, localProfessionFromSlug } from "@/lib/local-landings";
 
 /**
@@ -19,6 +20,11 @@ const CACHE_MS = 60_000;
 const cache = new Map<string, { at: number; jobs: Job[] }>();
 
 function stateJobs(district: string): Job[] | null {
+  // J6 (SITE_JOBS_READONLY=1): índice do jobs.json do CMS em vez do jobs.db.
+  if (jobsReadonly()) {
+    const idx = getMwIndex();
+    return idx ? (idx.byDistrict.get(district) ?? []) : null;
+  }
   const hit = cache.get(district);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.jobs;
   const db = openJobsDb();

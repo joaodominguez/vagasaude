@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { getMwIndex, jobsReadonly } from "@/lib/jobs-mw-index";
 
 /**
  * Confirma diretamente no data/jobs.db (consulta indexada, microssegundos) se existe uma vaga
@@ -39,6 +40,11 @@ export function openJobsDb(): Db | null {
 
 export function jobSlugExists(slug: string): boolean {
   try {
+    // J6: sem jobs.db, o índice do jobs.json do CMS (lib/jobs-mw-index.ts).
+    if (jobsReadonly()) {
+      const idx = getMwIndex();
+      return idx ? idx.slugs.has(slug) : true;
+    }
     const db = openJobsDb();
     if (!db) return true;
     try {
@@ -62,6 +68,12 @@ export const EXPIRED_GONE_DAYS = 7;
  */
 export function isStaleExpiredSlug(slug: string, now: number = Date.now()): boolean {
   try {
+    if (jobsReadonly()) {
+      const row = getMwIndex()?.slugs.get(slug);
+      if (!row || !row.expired || row.live > 0 || !row.lastSeen) return false;
+      const seen = Date.parse(row.lastSeen);
+      return Number.isFinite(seen) && now - seen > EXPIRED_GONE_DAYS * 86_400_000;
+    }
     const db = openJobsDb();
     if (!db) return false;
     try {
