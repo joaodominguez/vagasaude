@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { Heart, Trash2 } from "lucide-react";
 import { useFavorites } from "@/lib/use-favorites";
 import type { Job } from "@/lib/jobs";

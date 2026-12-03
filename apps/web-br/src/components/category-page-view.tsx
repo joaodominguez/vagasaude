@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { Bell, ChevronLeft, ChevronRight } from "lucide-react";
 import { AlertForm } from "@/components/alert-form";
 import { ArticlesGuideCta } from "@/components/articles-guide-cta";

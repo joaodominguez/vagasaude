@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site-link";
 import type { Job } from "@/lib/jobs";
 import { toCategorySlug } from "@/lib/categories";
 import { formatBRL, formatBRLRange, getSalaryBenchmark } from "@/lib/salary-benchmarks";

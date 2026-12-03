@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { MapPinned } from "lucide-react";
 import { categoryPath } from "@/lib/categories";
 import {

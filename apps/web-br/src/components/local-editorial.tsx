@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { SalaryOfficialTables } from "@/components/salary-official-tables";
 import type { LocalRef } from "@/lib/local-landings";
 import {
