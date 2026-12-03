@@ -26,6 +26,8 @@ export type Db = { prepare(sql: string): { get(...p: unknown[]): unknown; all?(.
 /** Abre o jobs.db só para leitura; null quando não é mantido, não existe ou o node:sqlite falta. */
 export function openJobsDb(): Db | null {
   if (!DB_MAINTAINED.has(process.env.JOB_STORE || "json")) return null;
+  // J6 (SITE_JOBS_READONLY=1): o site já não atualiza o jobs.db, logo não decide 410/redirects com uma base velha.
+  if (process.env.SITE_JOBS_READONLY === "1") return null;
   const file = path.join(process.env.DATA_DIR ?? path.join(process.cwd(), "data"), "jobs.db");
   if (!existsSync(file)) return null;
   const get = (process as unknown as { getBuiltinModule?: (id: string) => unknown })

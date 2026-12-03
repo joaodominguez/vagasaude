@@ -142,5 +142,5 @@ export async function proxyIngestToCms(rawBody: Buffer, contentType: string | nu
     return { kind: "failed", reason: String(res.status) };
   }
   await logCmsIngest(logBase);
-  return { kind: "response", status: res.status, json: isJson ? json : { error: "Risposta del CMS non JSON.", body: json } };
+  return { kind: "response", status: res.status, json: isJson ? json : { error: "Resposta do CMS não é JSON.", body: json } };
 }

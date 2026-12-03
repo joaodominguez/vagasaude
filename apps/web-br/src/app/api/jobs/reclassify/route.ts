@@ -6,6 +6,7 @@ import {
   reclassifyOutrosProfessions,
   shortenPublishedJobTitles,
 } from "@/lib/job-store";
+import { siteJobsReadonly } from "@/lib/job-repository";
 import { JOBS_CACHE_TAG } from "@/lib/jobs-data";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,11 @@ export async function POST(request: Request) {
   const expected = process.env.SCRAPER_API_TOKEN;
   const auth = request.headers.get("authorization") || "";
   if (!expected || auth !== `Bearer ${expected}`) return unauthorized();
+
+  // J6: o CMS é o único escritor das vagas.
+  if (siteJobsReadonly()) {
+    return NextResponse.json({ error: "somente leitura (J6)" }, { status: 409 });
+  }
 
   const shortened = await shortenPublishedJobTitles();
   const expiredOffTopic = await expireNonHealthConcursos();
