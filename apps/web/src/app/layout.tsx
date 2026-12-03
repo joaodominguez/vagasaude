@@ -13,6 +13,7 @@ import {
 } from "@/lib/seo";
 import "./globals.css";
 import { NavProgress } from "@/components/nav-progress";
+import { StaleDeployReload } from "@/components/stale-deploy-reload";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -106,6 +107,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen">
+        <StaleDeployReload />
         <NavProgress />
         <CardIconSprite />
         {children}
