@@ -45,11 +45,20 @@ type Layout = {
   noOg?: boolean;
   howto?: boolean;
   cards?: boolean;
+  /** âncoras (id) dos <h2> pelo texto do título: o JSX tem-nas e o Markdown não as diz (ex.: /privacidade#cookies) */
+  h2Ids?: Record<string, string>;
 };
 const NARROW = "prose-page mx-auto max-w-3xl";
 const LAYOUT: Record<string, Layout> = {
   "como-funciona": { article: NARROW, externalBlank: false, robotsExplicit: false, ogSite: false, howto: true },
-  privacidade: { article: "prose-page", externalBlank: true, robotsExplicit: true, ogSite: false, noOg: true },
+  privacidade: {
+    article: "prose-page",
+    externalBlank: true,
+    robotsExplicit: true,
+    ogSite: false,
+    noOg: true,
+    h2Ids: { "Cookies e armazenamento local": "cookies" }, // o banner de cookies liga a /privacidade#cookies
+  },
   contacto: { article: "", externalBlank: false, robotsExplicit: false, ogSite: true, cards: true },
 };
 
@@ -161,6 +170,11 @@ function mapChildren(children: HastNode[] | undefined, ctx: Ctx, parent?: HastNo
 
 const TOKEN_RE = new RegExp(`(${Object.values(COMPONENT_TOKENS).join("|")})`);
 
+function plainText(node: HastNode): string {
+  if (node.type === "text") return node.value ?? "";
+  return (node.children ?? []).map(plainText).join("").trim();
+}
+
 function toReact(node: HastNode, ctx: Ctx, parent?: HastNode): ReactNode {
   if (node.type === "text") {
     const value = node.value ?? "";
@@ -186,6 +200,10 @@ function toReact(node: HastNode, ctx: Ctx, parent?: HastNode): ReactNode {
     if (tag === "strong" && parent?.tagName === "li") props.className = "text-foreground";
   }
   const kids = mapChildren(node.children, ctx, node);
+  if (tag === "h2" && ctx.layout.h2Ids) {
+    const id = ctx.layout.h2Ids[plainText(node)];
+    if (id) props.id = id;
+  }
   if (ctx.layout.cards) {
     if (tag === "a") {
       const href = String(node.properties?.href ?? "");
