@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import type { Job } from "@/lib/jobs";
 import { enLugar } from "@/lib/es-locative";
+import { employerLogo } from "@/lib/sources";
+import { mapEmploymentType } from "@/lib/employment-type";
+import { jsonLdSalary } from "@/lib/jsonld-salary";
 import type { Legal } from "@/lib/legal-data";
 
 export const SITE_URL =
@@ -72,36 +75,6 @@ export function jobMetaDescription(job: Job) {
     `${job.title} ${enLugar(job.city)} · ${job.company}. ${snippet}`,
     160,
   );
-}
-
-/**
- * employmentType a partir del texto de contrato de la fuente (puede haber varios:
- * "Temporal · Jornada completa" → TEMPORARY + FULL_TIME). "Contrato" solo es
- * ambiguo y queda en OTHER.
- */
-export function mapEmploymentType(
-  contract: string | null | undefined,
-): string | string[] {
-  if (!contract) return "OTHER";
-  const text = contract
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-  const types = new Set<string>();
-  if (/autonomo|prestacion de servicios|freelanc|\bfactura\b/.test(text)) types.add("CONTRACTOR");
-  if (/practicas|\bbeca\b|becario|internship/.test(text)) types.add("INTERN");
-  if (/temporal|interin|eventual|obra y servicio|sustitu|suplenci|duracion determinada|\bverano\b/.test(text)) types.add("TEMPORARY");
-  if (/guardias?\b|\bpor horas\b/.test(text)) types.add("PER_DIEM");
-  if (/media jornada|jornada parcial|tiempo parcial|part[ -]?time|jornada reducida/.test(text)) types.add("PART_TIME");
-  if (
-    /jornada completa|tiempo completo|full[ -]?time|indefinid|\bfijo\b|fijo discontinuo|\bplaza en propiedad|\b3[5-9] horas|\b40 horas/.test(text) &&
-    !types.has("PART_TIME")
-  ) {
-    types.add("FULL_TIME");
-  }
-  if (types.size === 0) return "OTHER";
-  const list = [...types];
-  return list.length === 1 ? list[0] : list;
 }
 
 /** Días de validez desde la última vez que la fuente devolvió la oferta. */
@@ -227,22 +200,26 @@ export function parseAnnouncedSalary(salary: string | null | undefined): {
   return { currency: "EUR", unitText, value: amounts[0] };
 }
 
+/** baseSalary solo con período explícito e importe plausible (ver jsonld-salary.ts). */
 function buildBaseSalaryJsonLd(job: Job) {
-  const parsed = parseAnnouncedSalary(job.salary);
+  const parsed = jsonLdSalary(job.salary);
   if (!parsed) return undefined;
-  const value: Record<string, string | number> = {
-    "@type": "QuantitativeValue",
-    unitText: parsed.unitText,
-  };
-  if (parsed.minValue != null && parsed.maxValue != null) {
-    value.minValue = parsed.minValue;
-    value.maxValue = parsed.maxValue;
-  } else if (parsed.value != null) {
-    value.value = parsed.value;
-  } else {
-    return undefined;
-  }
+  const value: Record<string, string | number> = { "@type": "QuantitativeValue", unitText: parsed.unitText };
+  if (parsed.minValue != null) value.minValue = parsed.minValue;
+  if (parsed.maxValue != null) value.maxValue = parsed.maxValue;
+  if (parsed.value != null) value.value = parsed.value;
   return { "@type": "MonetaryAmount", currency: parsed.currency, value };
+}
+
+/** Logotipo y sitio del empleador solo cuando la fuente es el propio empleador (ver employerLogo). */
+function hiringOrganizationExtras(job: Job): { logo?: string; sameAs?: string } {
+  const employer = employerLogo(job);
+  if (!employer) return {};
+  try {
+    return { logo: absoluteUrl(employer.logo), sameAs: new URL(employer.url).origin };
+  } catch {
+    return { logo: absoluteUrl(employer.logo) };
+  }
 }
 
 export function buildJobPostingJsonLd(job: Job) {
@@ -260,12 +237,15 @@ export function buildJobPostingJsonLd(job: Job) {
     description,
     ...(datePosted ? { datePosted } : {}),
     ...(validThrough ? { validThrough } : {}),
-    employmentType: mapEmploymentType(job.contract),
+    // Del contrato de la fuente (o título/inicio de la descripción); OTHER solo sin ninguna señal.
+    employmentType:
+      mapEmploymentType({ contract: job.contract, title: job.title, description: job.description }) ?? "OTHER",
     occupationalCategory: job.profession,
     industry: "Healthcare",
     hiringOrganization: {
       "@type": "Organization",
       name: job.company,
+      ...hiringOrganizationExtras(job),
     },
     jobLocation: {
       "@type": "Place",

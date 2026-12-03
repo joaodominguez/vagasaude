@@ -375,3 +375,33 @@ export const SOURCE_META = Object.fromEntries(
     { name: source.name, url: source.url, sector: source.sector },
   ]),
 ) as Record<string, { name: string; url: string; sector: string }>;
+
+/** Fuentes que publican ofertas de muchos empleadores (boletines oficiales, bolsas, agregadores): nunca logotipo. */
+const MULTI_EMPLOYER_SOURCES = new Set(["sne", "cgcof", "comb", "codem", "efisioterapia", "boe", "boja", "bocm", "dog", "borm", "boib", "doe", "boc-canarias", "bocyl", "docm", "sespa", "talentsalud", "winid", "endivo"]);
+const ANONYMOUS_COMPANY_RE = /anunciante|confidencial|bolsa de empleo|oferta v[ií]a/i;
+
+function compactName(value: string) {
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+/**
+ * Logotipo del empleador para el JobPosting (hiringOrganization.logo, sameAs): solo cuando la fuente ES
+ * el empleador de la oferta (fuente «DomusVi» y empresa «DomusVi»). Las fuentes que son boletines,
+ * bolsas o agregadores publican ofertas de muchas empresas: ahí no hay logotipo.
+ */
+export function employerLogo(job: { source?: string | null; company?: string | null }) {
+  if (!job.source || !job.company) return null;
+  if (MULTI_EMPLOYER_SOURCES.has(job.source) || ANONYMOUS_COMPANY_RE.test(job.company)) return null;
+  const source = JOB_SOURCES.find((s) => s.id === job.source);
+  if (!source?.logo) return null;
+  const company = compactName(job.company);
+  const short = compactName(source.shortName);
+  const full = compactName(source.name);
+  if (short.length < 3 || company.length < 3) return null;
+  const matches = company.includes(short) || short.includes(company) || full.includes(company);
+  return matches ? { logo: source.logo, url: source.url } : null;
+}
