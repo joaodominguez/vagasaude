@@ -83,6 +83,7 @@ async function buildPagesSitemap() {
     urlEntry(`${SITE_URL}/avvisi`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
     urlEntry(`${SITE_URL}/come-funziona`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/chi-siamo`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
+    urlEntry(`${SITE_URL}/come-raccogliamo-le-offerte`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/dati`, latest, "daily", "0.7"),
     urlEntry(`${SITE_URL}/strumenti/calcolo-punteggio-concorso`, new Date("2026-11-20T00:00:00Z"), "monthly", "0.7"),
     urlEntry(`${SITE_URL}/privacy`, STATIC_PAGES_UPDATED, "weekly", "0.6"),

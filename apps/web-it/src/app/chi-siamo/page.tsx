@@ -118,7 +118,8 @@ export default async function AboutPage() {
             riceviamo curriculum: la candidatura si fa sempre sul sito
             dell&apos;ente o dell&apos;azienda, che resta il riferimento per
             requisiti e scadenze. I dettagli sono in{" "}
-            <Link href="/come-funziona">Come funziona</Link>.
+            <Link href="/come-funziona">Come funziona</Link> e in{" "}
+            <Link href="/come-raccogliamo-le-offerte">Come raccogliamo le offerte</Link>.
           </p>
 
           <h2>Gli otto portali Quase</h2>

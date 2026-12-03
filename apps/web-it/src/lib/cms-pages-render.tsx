@@ -43,6 +43,7 @@ const LAYOUT: Record<string, Layout> = {
   cookie: { article: "prose-page", externalBlank: true, robotsExplicit: true },
   "note-legali": { article: "prose-page", externalBlank: true, robotsExplicit: true },
   contatti: { article: "prose-page", externalBlank: true, robotsExplicit: true },
+  "come-raccogliamo-le-offerte": { article: NARROW, externalBlank: false, robotsExplicit: false },
 };
 
 /** Classe do botão «impostazioni cookie» embutido (o JSX de cada site usa a sua). */
@@ -84,7 +85,8 @@ function isButtonPara(node: HastNode | undefined) {
   return kids.length === 1 && isEl(kids[0], "a") && String(kids[0].properties?.href ?? "").startsWith("/");
 }
 
-type Ctx = { layout: Layout; key: number };
+/** components: marcador de bloco (paragrafo só com o token) -> nó React fornecido pela página (ex.: sources_list). */
+type Ctx = { layout: Layout; key: number; components?: Record<string, ReactNode> };
 
 function next(ctx: Ctx) {
   return ctx.key++;
@@ -95,6 +97,15 @@ function mapChildren(children: HastNode[] | undefined, ctx: Ctx, parent?: HastNo
   const nodes = (children ?? []).filter((n) => !(n.type === "text" && /^\n+$/.test(n.value ?? "")));
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i];
+    if (ctx.components && isEl(node, "p")) {
+      const kids = node.children ?? [];
+      const text = kids.length === 1 && kids[0].type === "text" ? (kids[0].value ?? "").trim() : "";
+      const name = Object.keys(COMPONENT_TOKENS).find((k) => COMPONENT_TOKENS[k] === text);
+      if (name && ctx.components[name] !== undefined) {
+        out.push(createElement(Fragment, { key: next(ctx) }, ctx.components[name]));
+        continue;
+      }
+    }
     if (ctx.layout.howto && isEl(node, "h2") && isEl(nodes[i + 1], "h3")) {
       // «Domande frequenti»: h3 + parágrafo -> <section>, tudo dentro de um <div>
       out.push(toReact(node, ctx, parent));
@@ -203,7 +214,13 @@ async function siteCounts() {
   return { jobs: nf.format(jobs.length), sources: nf.format(sources), regions: nf.format(regions) };
 }
 
-function buildArticle(slug: string, raw: string, counts: { jobs: string; sources: string; regions: string }, jsonLd?: object) {
+function buildArticle(
+  slug: string,
+  raw: string,
+  counts: { jobs: string; sources: string; regions: string },
+  jsonLd?: object,
+  components?: Record<string, ReactNode>,
+) {
   const { fm, body } = parsePageMd(`${slug}.md`, raw);
   const layout = LAYOUT[slug];
   if (!layout) throw new Error(`página sem layout: ${slug}`);
@@ -211,7 +228,7 @@ function buildArticle(slug: string, raw: string, counts: { jobs: string; sources
   const root = toHast(md);
   const nodes = (root.children ?? []).filter((n) => !(n.type === "text" && /^\n+$/.test(n.value ?? "")));
   if (!nodes.some((n) => isEl(n, "h1"))) nodes.unshift({ type: "element", tagName: "h1", children: [{ type: "text", value: fm.title }] });
-  const ctx: Ctx = { layout, key: 0 };
+  const ctx: Ctx = { layout, key: 0, components };
   const children = mapChildren(nodes, ctx);
   const head: ReactNode[] = [];
   if (jsonLd) {
@@ -258,14 +275,17 @@ function validCmsPage(slug: string): string | null {
 }
 
 /** <article> da página a partir do CMS, ou null (desligado, sem cópia ou página inválida). */
-export async function renderCmsPage(slug: string, opts: { jsonLd?: object } = {}): Promise<ReactNode | null> {
+export async function renderCmsPage(
+  slug: string,
+  opts: { jsonLd?: object; components?: Record<string, ReactNode> } = {},
+): Promise<ReactNode | null> {
   const md = validCmsPage(slug);
   if (!md) return null;
   const counts = /\{\{\s*(jobs|sources|regions)_count\s*\}\}/.test(md)
     ? await siteCounts()
     : { jobs: "0", sources: "0", regions: "0" };
   try {
-    return buildArticle(slug, md, counts, opts.jsonLd).node;
+    return buildArticle(slug, md, counts, opts.jsonLd, opts.components).node;
   } catch (error) {
     logPages(`página "${slug}" falhou no render, usa-se a do código (${(error as Error).message})`);
     return null;
