@@ -351,13 +351,14 @@ export function trabalheConoscoSummary(
   return out;
 }
 
-/** Pergunta extra para as 10 empresas: «A Hapvida contrata técnico de enfermagem?» (a profissão com mais vagas). */
+/** Pergunta extra para as 10 empresas: «A Hapvida tem vagas na área de Enfermagem?» (a área com mais vagas). */
 export function trabalheConoscoFaqExtra(brand: string, stats: SummaryStats): { q: string; a: string } | null {
   const top = stats.professions.find((p) => p.label !== "Outros");
   if (!top) return null;
   const where = stats.cities.slice(0, 3).map((c) => c.label);
   return {
-    q: `${artBrand(brand)} contrata ${top.label.toLocaleLowerCase("pt-BR")}?`,
+    // A «profissão» é uma área (Enfermagem, Técnico de Saúde): «tem vagas na área de…» lê-se bem para todas.
+    q: `${artBrand(brand)} tem vagas na área de ${top.label}?`,
     a: `Sim. Hoje há ${top.count} ${top.count === 1 ? "vaga aberta" : "vagas abertas"} ${deBrand(brand)} na área de ${top.label}${
       where.length ? `, sobretudo em ${listLabels(where.map((label) => ({ label })), 3)}` : ""
     }. Veja a lista abaixo e candidate-se pelo link de cada vaga.`,
