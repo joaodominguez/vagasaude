@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { getCmsSettings, resetCmsSettingsCache } from "@/lib/cms-settings";
 import { refreshEmails } from "@/lib/cms-emails";
-import { refreshPages } from "@/lib/cms-pages";
+import { refreshPages, refreshPortals } from "@/lib/cms-pages";
 import { resetCmsJobsCache } from "@/lib/cms-jobs";
 import { cmsArticlesEnabled } from "@/lib/cms-articles";
 import { refreshArticlesFromCms } from "@/lib/news";
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   // artículos del CMS: actualización inmediata (sin ETag) antes de regenerar, para que las páginas nuevas ya tengan el artículo
   await refreshArticlesFromCms();
   // páginas fijas y plantillas de email (CMS_PAGES / CMS_EMAILS): actualización forzada, sin ETag; sin las variables no hace nada
-  await Promise.all([refreshPages(true), refreshEmails(true)]);
+  await Promise.all([refreshPages(true), refreshPortals(true), refreshEmails(true)]);
   // datos legales (settings.legal): memoria fresca antes de regenerar las páginas
   if (process.env.CMS_PAGES === "1") await getCmsSettings();
   revalidatePath("/", "layout");

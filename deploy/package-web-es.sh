@@ -39,7 +39,7 @@ fi
 # no VPS regenerar a partir de /var/www/vacantessalud/data.
 # O mesmo para outras páginas estáticas que dependem dos dados (hub de
 # oposiciones e índice de salários): senão saem vazias/noindex até ao 1º revalidate.
-for page in index oposiciones salarios datos; do
+for page in index oposiciones salarios datos quienes-somos; do
   rm -f "$STAGE/.next/server/app/$page.html" \
     "$STAGE/.next/server/app/$page.rsc" \
     "$STAGE/.next/server/app/$page.meta"
