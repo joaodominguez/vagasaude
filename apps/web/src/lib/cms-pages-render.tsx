@@ -11,12 +11,16 @@ import {
   cmsPageRaw,
   COMPONENT_TOKENS,
   expandTemplate,
+  getPortals,
   logPages,
   parsePageMd,
   siteVars,
+  type Counts,
   type PageFrontmatter,
 } from "@/lib/cms-pages";
+import { getJobs } from "@/lib/jobs-data";
 import { SITE_NAME } from "@/lib/seo";
+import { districts } from "@/lib/taxonomies";
 
 /**
  * Render das páginas fixas do CMS: Markdown -> hast -> elementos React (sem HTML bruto) com as mesmas tags e classes
@@ -59,6 +63,7 @@ const LAYOUT: Record<string, Layout> = {
     noOg: true,
     h2Ids: { "Cookies e armazenamento local": "cookies" }, // o banner de cookies liga a /privacidade#cookies
   },
+  "sobre-nos": { article: NARROW, externalBlank: false, robotsExplicit: true, ogSite: true },
   contacto: { article: "", externalBlank: false, robotsExplicit: false, ogSite: true, cards: true },
 };
 
@@ -289,13 +294,25 @@ function buildCards(nodes: HastNode[], ctx: Ctx): ReactNode {
   );
 }
 
-function buildPage(slug: string, raw: string, jsonLd?: object) {
+const nf = new Intl.NumberFormat("pt-PT");
+const NO_COUNTS: Counts = { jobs: "0", sources: "0", regions: "0" };
+
+/** Contagens do dia para {{jobs_count}}, {{sources_count}} e {{regions_count}} (as mesmas contas que a página do código). */
+export async function siteCounts(): Promise<Counts> {
+  const jobs = await getJobs();
+  const sources = new Set(jobs.map((job) => job.source).filter(Boolean)).size;
+  const known = new Set<string>(districts);
+  const regions = new Set(jobs.map((job) => job.district).filter((d): d is string => !!d && known.has(d))).size;
+  return { jobs: nf.format(jobs.length), sources: nf.format(sources), regions: nf.format(regions) };
+}
+
+function buildPage(slug: string, raw: string, counts: Counts, jsonLd?: object) {
   const { fm, body } = parsePageMd(`${slug}.md`, raw);
   const base = LAYOUT[slug];
   if (!base) throw new Error(`página sem layout: ${slug}`);
   // o frontmatter manda quando diz algo (externalLinksNewTab); senão vale o por defeito da página
   const layout: Layout = { ...base, externalBlank: fm.externalLinksNewTab ?? base.externalBlank };
-  const md = expandTemplate(body, siteVars());
+  const md = expandTemplate(body, siteVars(counts), getPortals());
   const root = toHast(md);
   const nodes = (root.children ?? []).filter((n) => !(n.type === "text" && /^\n+$/.test(n.value ?? "")));
   if (!nodes.some((n) => isEl(n, "h1"))) nodes.unshift({ type: "element", tagName: "h1", children: [{ type: "text", value: fm.title }] });
@@ -324,7 +341,7 @@ const okCache = new Map<string, string | null>();
 /** Erro de validação do md (parse, marcadores, componentes) ou null se estiver bem. Usado por /api/pages/validate. */
 export function validatePageMd(file: string, md: string): string | null {
   try {
-    buildPage(file.replace(/\.md$/, ""), md);
+    buildPage(file.replace(/\.md$/, ""), md, NO_COUNTS);
     return null;
   } catch (error) {
     return (error as Error).message;
@@ -353,8 +370,9 @@ function validCmsPage(slug: string): string | null {
 export async function renderCmsPage(slug: string, opts: { jsonLd?: object } = {}): Promise<ReactNode | null> {
   const md = validCmsPage(slug);
   if (!md) return null;
+  const counts = /\{\{\s*(jobs|sources|regions)_count\s*\}\}/.test(md) ? await siteCounts() : NO_COUNTS;
   try {
-    return buildPage(slug, md, opts.jsonLd).node;
+    return buildPage(slug, md, counts, opts.jsonLd).node;
   } catch (error) {
     logPages(`página "${slug}" falhou no render, usa-se a do código (${(error as Error).message})`);
     return null;

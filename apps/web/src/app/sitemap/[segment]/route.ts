@@ -63,6 +63,7 @@ async function buildPagesSitemap() {
     urlEntry(`${SITE_URL}/alertas`, now, "weekly", "0.6"),
     urlEntry(`${SITE_URL}/como-funciona`, now, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/contacto`, now, "monthly", "0.4"),
+    urlEntry(`${SITE_URL}/sobre-nos`, now, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/dados`, now, "daily", "0.7"),
     urlEntry(`${SITE_URL}/privacidade`, now, "weekly", "0.6"),
   ];

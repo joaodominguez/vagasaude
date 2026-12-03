@@ -37,7 +37,7 @@ fi
 # Páginas ISR que dependem dos dados (jobs.json em DATA_DIR no VPS). O build no Mac não tem esses dados e o prerender
 # sai vazio («0 vagas mais recentes» na home, 02/12/2026): apagar HTML/RSC/meta/segments para a 1.ª request no VPS
 # gerar a página com os dados reais. Não apagar as pastas de código (ex.: vagas/hoje/).
-for page in index concursos dados empresas salarios vagas/hoje; do
+for page in index concursos dados empresas salarios vagas/hoje sobre-nos; do
   rm -f "$STAGE/.next/server/app/$page.html" \
     "$STAGE/.next/server/app/$page.rsc" \
     "$STAGE/.next/server/app/$page.meta"
