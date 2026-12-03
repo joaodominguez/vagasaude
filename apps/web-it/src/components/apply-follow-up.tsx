@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Bookmark, PartyPopper, Send, X } from "lucide-react";
 import { AlertForm } from "@/components/alert-form";
 import { SocialAlertLinks } from "@/components/social-alert-links";
@@ -92,7 +93,9 @@ export function ApplyFollowUp({
     setVoted(true);
   };
 
-  return (
+  // Portal su <body>: dentro della scheda un antenato crea un contesto di sovrapposizione e la barra fissa
+  // «Candidati» (z-40) finiva sopra il foglio su telefono.
+  return createPortal(
     <div className="apply-fu-overlay" onClick={close} role="presentation">
       <div
         role="dialog"
@@ -187,6 +190,7 @@ export function ApplyFollowUp({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
