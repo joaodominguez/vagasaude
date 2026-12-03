@@ -3,7 +3,8 @@ import Link from "@/components/site-link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { LEGAL_OWNER } from "@/lib/legal-owner";
+import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
+import { getLegal } from "@/lib/legal-data";
 import { SITE_NAME } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -12,14 +13,29 @@ const title = "Contato e identificação";
 const description =
   "Como entrar em contato com o VagaSaúde: sugestões, correções de vagas, pedidos de empresas, imprensa e dados pessoais. Identificação do responsável pelo site.";
 
-export const metadata: Metadata = {
+const FALLBACK_METADATA: Metadata = {
   title,
   description,
   alternates: { canonical: "/contato" },
   openGraph: { title, description, url: "/contato", type: "website", siteName: SITE_NAME, locale: "pt_BR" },
 };
 
-export default function ContactPage() {
+export function generateMetadata(): Metadata {
+  return cmsPageMetadata("contato", FALLBACK_METADATA);
+}
+
+export default async function ContactPage() {
+  const cms = await renderCmsPage("contato");
+  if (cms) {
+    return (
+      <>
+        <Header />
+        {cms}
+        <Footer />
+      </>
+    );
+  }
+  const LEGAL_OWNER = getLegal().owner;
   return (
     <>
       <Header />

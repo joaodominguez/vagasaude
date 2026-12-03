@@ -18,6 +18,26 @@ export type CmsSettings = {
   updatedAt?: string;
   brand?: { name?: string | null; contactEmail?: string | null; privacyEmail?: string | null } | null;
   social?: Partial<Record<"instagram" | "facebook" | "telegram" | "whatsapp" | "linkedin", string | null>> | null;
+  /** Dados legais (fonte única; substitui lib/legal-owner.ts quando CMS_PAGES=1). Os campos vazios podem vir a null. */
+  legal?: unknown;
+};
+
+export type CmsLegal = {
+  owner: {
+    name: string;
+    taxId: string;
+    address: string;
+    brand: string;
+    email: string;
+    privacyEmail: string;
+    registry: string;
+    phone: string;
+  };
+  lastUpdated: string;
+  logRetention: string;
+  unconfirmedRetention: string;
+  /** null = a marca-mãe não existe neste site (parentBrand.name null/vazio no CMS). */
+  parentBrand: { name: string; url: string; taxId: string } | null;
 };
 
 const TTL_MS = 5 * 60_000;
@@ -30,6 +50,9 @@ const MAX_BYTES = 200_000;
 type Store = {
   cache: { at: number; ttl: number; value: CmsSettings | null } | null;
   inflight: Promise<CmsSettings | null> | null;
+  /** Última versão boa vista (memória) para a leitura síncrona dos dados legais. */
+  lastValue?: CmsSettings | null;
+  diskTried?: boolean;
 };
 const store: Store = ((globalThis as { __cmsSettingsStore?: Store }).__cmsSettingsStore ??= {
   cache: null,
@@ -103,6 +126,7 @@ export async function getCmsSettings(): Promise<CmsSettings | null> {
       store.inflight = null;
       if (fresh) {
         store.cache = { at: Date.now(), ttl: TTL_MS, value: fresh };
+        store.lastValue = fresh;
         writeDisk(fresh);
         return fresh;
       }
@@ -127,4 +151,66 @@ export function safeHttpsUrl(value: unknown): string | null {
   } catch {
     return null;
   }
+}
+
+function strOrEmpty(v: unknown): string | null {
+  if (v == null) return "";
+  return typeof v === "string" ? v.trim() : null;
+}
+
+/**
+ * Valida o bloco `legal` das definições. Devolve null se a forma não for a esperada (o site usa a reserva do código).
+ * owner.registry / owner.phone podem vir a null (viram ""). parentBrand com name null ou vazio (ou ausente) = não existe.
+ */
+export function parseCmsLegal(raw: unknown): CmsLegal | null {
+  if (!raw || typeof raw !== "object") return null;
+  const l = raw as Record<string, unknown>;
+  const o = (l.owner ?? null) as Record<string, unknown> | null;
+  if (!o || typeof o !== "object") return null;
+  const owner = {
+    name: strOrEmpty(o.name),
+    taxId: strOrEmpty(o.taxId),
+    address: strOrEmpty(o.address),
+    brand: strOrEmpty(o.brand),
+    email: strOrEmpty(o.email),
+    privacyEmail: strOrEmpty(o.privacyEmail),
+    registry: strOrEmpty(o.registry),
+    phone: strOrEmpty(o.phone),
+  };
+  const lastUpdated = strOrEmpty(l.lastUpdated);
+  const logRetention = strOrEmpty(l.logRetention);
+  const unconfirmedRetention = strOrEmpty(l.unconfirmedRetention);
+  if (Object.values(owner).some((v) => v === null)) return null;
+  if (lastUpdated === null || logRetention === null || unconfirmedRetention === null) return null;
+  // sem estes o texto legal não faz sentido: recusa e o site usa a reserva
+  if (!owner.name || !owner.taxId || !owner.address || !owner.email || !owner.privacyEmail || !logRetention) return null; // lastUpdated pode ser "": nenhuma página do BR mostra a data
+  let parentBrand: CmsLegal["parentBrand"] = null;
+  if (l.parentBrand != null) {
+    const p = l.parentBrand as Record<string, unknown>;
+    if (typeof p !== "object") return null;
+    const name = strOrEmpty(p.name);
+    const url = strOrEmpty(p.url);
+    const taxId = strOrEmpty(p.taxId);
+    if (name === null || url === null || taxId === null) return null;
+    if (name) {
+      if (url && !/^https:\/\//.test(url)) return null;
+      parentBrand = { name, url, taxId };
+    }
+  }
+  return { owner: owner as CmsLegal["owner"], lastUpdated, logRetention, unconfirmedRetention, parentBrand };
+}
+
+/**
+ * Dados legais do CMS, leitura SÍNCRONA (só com CMS_PAGES=1): memória -> cópia em disco das definições
+ * (DATA_DIR/cms-settings-last.json) -> null. Lança um refresh em segundo plano quando a cópia é velha.
+ */
+export function cmsLegalSync(): CmsLegal | null {
+  if (process.env.CMS_PAGES !== "1" || !process.env.CMS_URL || !process.env.CMS_TENANT) return null;
+  if (!store.lastValue && !store.diskTried) {
+    store.diskTried = true;
+    store.lastValue = readDisk();
+  }
+  const fresh = store.cache && Date.now() - store.cache.at < store.cache.ttl;
+  if (!fresh && !store.inflight && process.env.NEXT_PHASE !== "phase-production-build") void getCmsSettings();
+  return parseCmsLegal(store.lastValue?.legal);
 }

@@ -9,3 +9,12 @@ export const LEGAL_OWNER = {
   email: "contato@vagasaude.com.br",
   privacyEmail: "privacidade@vagasaude.com.br",
 } as const;
+
+/** Nenhuma página mostra data de atualização dos textos legais (reserva do getLegal; o CMS pode trazê-la). */
+export const LEGAL_LAST_UPDATED = "";
+
+/** Conservação dos registros de acesso (Marco Civil da Internet, Lei 12.965/2014, art. 15: 6 meses). */
+export const LOG_RETENTION = "6 meses";
+
+/** Prazo de conservação das inscrições de alerta não confirmadas (hoje só aparece em texto na política de privacidade). */
+export const UNCONFIRMED_RETENTION = "30 dias";
