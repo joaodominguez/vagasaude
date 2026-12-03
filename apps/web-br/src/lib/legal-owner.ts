@@ -32,3 +32,15 @@ export const PARENT_BRAND = {
     addressCountry: "PT",
   },
 } as const;
+
+/** Os 8 portais Quase (reserva do código para /sobre-nos; o CMS tem a mesma lista em /api/site-config/portals). */
+export const QUASE_PORTALS = [
+  { vertical: "saude", market: "it", name: "Offerte Sanità", url: "https://offertesanita.it" },
+  { vertical: "educacao", market: "it", name: "OfferteScuola", url: "https://offertescuola.it" },
+  { vertical: "saude", market: "pt", name: "VagaSaúde", url: "https://vagasaude.pt" },
+  { vertical: "educacao", market: "pt", name: "VagaEducação", url: "https://vagaeducacao.pt" },
+  { vertical: "saude", market: "br", name: "VagaSaúde", url: "https://vagasaude.com.br" },
+  { vertical: "educacao", market: "br", name: "VagaEducação", url: "https://vagaeducacao.com.br" },
+  { vertical: "saude", market: "es", name: "VacantesSalud", url: "https://vacantessalud.es" },
+  { vertical: "educacao", market: "es", name: "VacantesEducación", url: "https://vacanteseducacion.es" },
+] as const;

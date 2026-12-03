@@ -84,6 +84,7 @@ async function buildPagesSitemap() {
     urlEntry(`${SITE_URL}/alertas`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
     urlEntry(`${SITE_URL}/como-funciona`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/contato`, STATIC_PAGES_UPDATED, "monthly", "0.4"),
+    urlEntry(`${SITE_URL}/sobre-nos`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/dados`, latestJob, "daily", "0.7"),
     ...["empresas-que-mais-contratam", "escalas-12x36-saude", "vagas-pcd-saude"].map((slug) =>
       urlEntry(`${SITE_URL}/dados/${slug}`, dataPagesLastmod, "daily", "0.7"),
