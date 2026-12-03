@@ -25,7 +25,8 @@ test("baseSalary: só com período explícito", () => {
   assert.deepEqual(jsonLdSalary("1230 €/mês"), { currency: "EUR", unitText: "MONTH", value: 1230 });
   assert.deepEqual(jsonLdSalary("De 25.000€ a 35.000€ (base anual)"), { currency: "EUR", unitText: "YEAR", minValue: 25000, maxValue: 35000 });
   assert.deepEqual(jsonLdSalary("25.690€ – 28.980€ (base anual)"), { currency: "EUR", unitText: "YEAR", minValue: 25690, maxValue: 28980 });
-  assert.equal(jsonLdSalary("1.500 €"), null);
+  assert.deepEqual(jsonLdSalary("1.500 €"), { currency: "EUR", unitText: "MONTH", value: 1500 });
+  assert.deepEqual(jsonLdSalary("950 € a 1.200 €"), { currency: "EUR", unitText: "MONTH", minValue: 950, maxValue: 1200 });
   assert.equal(jsonLdSalary("46.641€"), null);
   assert.equal(jsonLdSalary("1.ª posição remuneratória - nível 15 da TRU"), null);
   assert.equal(jsonLdSalary("1230 €/mês + 200 € subsídio"), null);

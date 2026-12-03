@@ -49,7 +49,11 @@ export function jsonLdSalary(salary: string | null | undefined): JsonLdSalary | 
     .map((m) => parseAmount(m[1] || m[2] || ""))
     .filter((n): n is number => n != null);
   if (amounts.length === 0 || amounts.length > 2) return null;
-  const unitText = explicitUnit(text);
+  // PT (decisão do utilizador 03/12): sem período escrito, um valor na faixa mensal plausível
+  // («1.100 €», «950 € a 1.200 €») é salário mensal — é sempre assim que as vagas em Portugal o indicam.
+  const unitText =
+    explicitUnit(text) ??
+    (amounts.every((n) => n >= RANGE.MONTH[0] && n <= RANGE.MONTH[1]) ? "MONTH" : null);
   if (!unitText) return null;
   const [lo, hi] = RANGE[unitText];
   if (amounts.some((n) => n < lo || n > hi)) return null;
