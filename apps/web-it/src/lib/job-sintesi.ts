@@ -106,7 +106,7 @@ export function buildJobSintesi(job: Job, ctx: SintesiContext = {}): JobSintesi 
       `${where.trim() ? `${where.trim().charAt(0).toUpperCase()}${where.trim().slice(1)} ` : ""}${near === 1 ? "c'è un'altra offerta aperta" : `ci sono altre ${near} offerte aperte`} nella stessa area`,
     );
   }
-  if (employerN > 1) parts.push(`${company} ne ha ${employerN} in tutto su Offerte Sanità`);
+  if (employerN > 1) parts.push(`${company} ha in tutto ${employerN} offerte aperte su Offerte Sanità`);
   if (parts.length) sentences.push(`${parts.join("; ")}.`);
 
   // 3) Agenzie: chi gestisce la selezione (non è scritto altrove).
