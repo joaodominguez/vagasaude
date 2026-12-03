@@ -21,3 +21,17 @@ export const LOG_RETENTION = "14 dias";
 
 /** Prazo de conservação das inscrições de alerta não confirmadas (texto da política de privacidade). */
 export const UNCONFIRMED_RETENTION = "30 dias";
+
+/** Marca-mãe (E-E-A-T): o portal é da Quase, marca da Truecode, Lda. Usado no JSON-LD Organization. */
+export const PARENT_BRAND = {
+  name: "Quase",
+  url: "https://quase.pt",
+  legalName: "Truecode, Lda.",
+  taxId: "513626409",
+  address: {
+    streetAddress: "Rua São Romão, n.º 43",
+    postalCode: "2790-436",
+    addressLocality: "Queijas",
+    addressCountry: "PT",
+  },
+} as const;
