@@ -60,7 +60,8 @@ import { SOURCE_META } from "@/lib/sources";
 import type { Job } from "@/lib/jobs";
 import { relatedJobs } from "@/lib/related-jobs";
 import { LEGACY_SLUG_REDIRECTS } from "@/lib/slug-redirects";
-import { getJob, getListingJobs } from "@/lib/jobs-data";
+import { getJob, getJobs, getListingJobs } from "@/lib/jobs-data";
+import { duplicateSlugs } from "@/lib/job-duplicates";
 import { buildJobMetadata, buildJobPostingJsonLd, jobUrl } from "@/lib/seo";
 import { isIndexableJob } from "@/lib/indexable";
 import { ApplyFollowUp } from "@/components/apply-follow-up";
@@ -105,6 +106,10 @@ export async function generateMetadata({
   }
   if (!isIndexableJob(found.job)) {
     // Recuperação BR: funções não clínicas e bancos de talentos não vão ao Google (lib/indexable.ts).
+    return { ...metadata, robots: { index: false, follow: true } };
+  }
+  if (!found.expired && duplicateSlugs(await getJobs()).has(found.job.slug)) {
+    // J6 fase 1 (03/12): cópia da mesma vaga noutra cidade → só a principal vai ao Google (lib/job-duplicates.ts).
     return { ...metadata, robots: { index: false, follow: true } };
   }
   return metadata;

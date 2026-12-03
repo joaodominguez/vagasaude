@@ -4,6 +4,7 @@ import type { Job } from "@/lib/jobs";
 import { getJobs } from "@/lib/jobs-data";
 import { getJobCard } from "@/lib/job-store";
 import { pickLastmod } from "@/lib/lastmod";
+import { duplicateSlugs } from "@/lib/job-duplicates";
 
 /**
  * Vagas que entram no jobs.xml — e, por arrasto, na Indexing API e no IndexNow, que leem este
@@ -11,7 +12,12 @@ import { pickLastmod } from "@/lib/lastmod";
  * "Outros" sem pista de saúde, >90 dias…) nem com prazo nas próximas 72 h (lib/indexable.ts).
  */
 export async function listSitemapJobs(now: number = Date.now()): Promise<Job[]> {
-  return (await dedupeShownBySlug(await getJobs())).filter((job) => !isConcursoJob(job) && isSitemapJob(job, now));
+  const all = await getJobs();
+  // J6 fase 1 (03/12): só a principal de cada grupo «mesmo título + empresa» (lib/job-duplicates.ts).
+  const dups = duplicateSlugs(all);
+  return (await dedupeShownBySlug(all)).filter(
+    (job) => !isConcursoJob(job) && isSitemapJob(job, now) && !dups.has(job.slug),
+  );
 }
 
 /**
