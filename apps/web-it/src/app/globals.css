@@ -1382,6 +1382,38 @@ select {
   }
 }
 
+/* «In sintesi»: riassunto in prosa in cima alla scheda. */
+.job-sintesi {
+  border-left: 3px solid var(--primary);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 0.9rem 1.1rem;
+  background: var(--surface);
+}
+
+.job-sintesi h2 {
+  margin: 0 0 0.4rem;
+}
+
+.job-sintesi p + p {
+  margin-top: 0.6rem;
+}
+
+.job-sintesi a {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.job-sintesi a:hover {
+  text-decoration: underline;
+}
+
+.job-sintesi-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  font-size: 0.95rem;
+}
+
 .job-content {
   max-width: 100%;
   padding-top: 1.75rem;
