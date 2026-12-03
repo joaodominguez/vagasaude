@@ -24,6 +24,7 @@ import {
   subProfessionsOf,
   type CategoryRef,
 } from "@/lib/categories";
+import { guideForProfession, guidePath } from "@/lib/career-guides";
 
 /** `jobs` = todas as vagas da categoria; só a `page` atual é renderizada. */
 export function CategoryPageView({
@@ -57,6 +58,8 @@ export function CategoryPageView({
   // Profissão para o alerta/guias: sub-landings usam a profissão-mãe da taxonomia.
   const baseProfession = parent ?? category.profession;
   const eligiblePaths = new Set(allCategoryRefs.map((ref) => ref.path));
+  // E14b: guia «Como ser …» da profissão (técnico/auxiliar usam o guia próprio, não o de enfermeiro).
+  const careerGuide = guideForProfession(category.profession);
 
   const parentLinks: Array<{ href: string; label: string }> = [
     { href: "/vagas", label: "Todas as vagas" },
@@ -199,6 +202,17 @@ export function CategoryPageView({
               </div>
             </div>
 
+            {careerGuide && (
+              <div className="content-card p-5">
+                <h2 className="font-extrabold">Guia da profissão</h2>
+                <p className="mt-1.5 text-sm leading-6 text-muted">
+                  Curso, registro no conselho, salário e onde há vagas.
+                </p>
+                <Link href={guidePath(careerGuide)} className="mt-2 inline-block text-sm font-bold text-primary hover:underline">
+                  {careerGuide.h1} →
+                </Link>
+              </div>
+            )}
             <ArticlesGuideCta profession={baseProfession ?? undefined} />
             {category.kind === "profession" && page === 1 && (
               <EduCrosslink profession={category.profession} />

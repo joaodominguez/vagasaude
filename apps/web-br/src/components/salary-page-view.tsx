@@ -14,6 +14,7 @@ import {
   type SalaryRole,
   type SalaryStats,
 } from "@/lib/salary-observatory";
+import { guideForRole, guidePath } from "@/lib/career-guides";
 
 type SalaryPageData = NonNullable<Awaited<ReturnType<typeof getSalaryPage>>>;
 
@@ -130,6 +131,8 @@ export function SalaryPageView({
   const floorGap = role.floor ? (stats.median / role.floor.value - 1) * 100 : null;
 
   const officialTables = OFFICIAL_TABLES[role.slug] ?? [];
+  // E14b: guia «Como ser …» da função (curso, registro no conselho, vagas).
+  const careerGuide = guideForRole(role.slug);
   const sources = [
     ...new Map(
       [
@@ -226,6 +229,14 @@ export function SalaryPageView({
             </section>
           )}
 
+          {!district && careerGuide && (
+            <p className="text-sm">
+              Guia:{" "}
+              <Link href={guidePath(careerGuide)} className="font-semibold text-primary hover:underline">
+                {careerGuide.h1} — curso, registro no conselho e vagas
+              </Link>
+            </p>
+          )}
           {!district && officialTables.length > 0 && <SalaryOfficialTables tables={officialTables} />}
 
           <div className="grid gap-6 lg:grid-cols-2">

@@ -25,6 +25,7 @@ import {
 import { getDataPagesLastmod } from "@/lib/data-pages";
 import { validLastmodMs } from "@/lib/lastmod";
 import { SITE_URL } from "@/lib/seo";
+import { CAREER_GUIDES, GUIDES_UPDATED, guidePath } from "@/lib/career-guides";
 
 export const dynamic = "force-dynamic";
 
@@ -89,6 +90,8 @@ async function buildPagesSitemap() {
     ...["empresas-que-mais-contratam", "escalas-12x36-saude", "vagas-pcd-saude"].map((slug) =>
       urlEntry(`${SITE_URL}/dados/${slug}`, dataPagesLastmod, "daily", "0.7"),
     ),
+    // E14b: guias de carreira (lib/career-guides.ts); lastmod = última revisão do texto.
+    ...CAREER_GUIDES.map((g) => urlEntry(`${SITE_URL}${guidePath(g)}`, new Date(`${GUIDES_UPDATED}T12:00:00Z`), "monthly", "0.7")),
     urlEntry(`${SITE_URL}/privacidade`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
