@@ -1,3 +1,4 @@
+import { renderCmsEmail } from "@/lib/cms-emails";
 import { SITE_URL } from "@/lib/seo";
 import type { StoredAlert } from "@/lib/alerts";
 import {
@@ -374,6 +375,12 @@ function jobText(job: JobCardData, campaign: Campaign) {
 // ---------------------------------------------------------------------------
 // Emails
 
+/** Duas linhas <tr> (rótulo + valor) da tabela de detalhes do email de confirmação. */
+function detailRow([label, value]: [string, string]) {
+  return `  <tr><td style="padding:12px 16px 0;font-family:${FONT};font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:${C.primary};">${escapeHtml(label)}</td></tr>
+  <tr><td style="padding:2px 16px 12px;font-family:${FONT};font-size:15px;line-height:1.5;color:${C.text};">${escapeHtml(value)}</td></tr>`;
+}
+
 /** Pedido de confirmação (double opt-in). `matchingCount` = vagas ativas hoje para o filtro. */
 export function alertConfirmEmail(
   alert: StoredAlert,
@@ -391,15 +398,10 @@ export function alertConfirmEmail(
     ]);
   }
   const details = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:6px 0 0;background:${C.primarySoft};border-radius:12px;">
-${rows
-  .map(
-    ([label, value]) => `  <tr><td style="padding:12px 16px 0;font-family:${FONT};font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:${C.primary};">${escapeHtml(label)}</td></tr>
-  <tr><td style="padding:2px 16px 12px;font-family:${FONT};font-size:15px;line-height:1.5;color:${C.text};">${escapeHtml(value)}</td></tr>`,
-  )
-  .join("\n")}
+${rows.map(detailRow).join("\n")}
 </table>`;
 
-  return {
+  const base: EmailContent = {
     campaign: "alerta_confirmacao",
     subject: `Confirme seu alerta: ${summary}`,
     html: layout({
@@ -423,6 +425,17 @@ ${paragraph("Se não foi você que pediu este alerta, ignore este email.", "marg
       "Se não foi você que pediu este alerta, ignore este email.",
     ].join("\n"),
   };
+  // Modelo do CMS (CMS_EMAILS=1): só substitui {{var}}; sem CMS ou com modelo inválido fica o do código.
+  const matchRow = matchingCount > 0 ? rows[rows.length - 1] : null;
+  const cms = renderCmsEmail("confirm", () => ({
+    alert_summary: summary,
+    alert_summary_capitalized: capitalize(summary),
+    confirm_url: confirmUrl(alert.token),
+    matching_row_html: matchRow ? `\n${detailRow(matchRow)}` : "",
+    matching_row_text: matchRow ? `\n${matchRow[0]}: ${matchRow[1]}` : "",
+    matching_count_label: matchRow ? matchRow[1].replace(/ para este alerta$/, "") : "",
+  }));
+  return cms ? { ...base, ...cms } : base;
 }
 
 /** Alerta confirmado: já leva as vagas mais recentes do filtro (valor imediato). */
@@ -439,19 +452,23 @@ export function alertConfirmedEmail(
       ? `Você vai receber as novas ${summary} por email, de manhã e no fim do dia — só quando houver vagas novas. Para começar agora, estas são as mais recentes:`
       : `Você vai receber as novas ${summary} por email, de manhã e no fim do dia, sempre que houver vagas novas.`;
 
-  return {
+  const confirmedPreheader =
+    matching.length > 0
+      ? `Já há ${countLabel(matching.length, "vaga", "vagas")} para você — veja as mais recentes.`
+      : "Vamos avisar você quando surgirem vagas novas.";
+  const ctaLabel =
+    matching.length > 0 ? `Ver as ${countLabel(matching.length, "vaga", "vagas")}` : "Ver vagas de saúde";
+
+  const base: EmailContent = {
     campaign: "alerta_ativo",
     subject: `Alerta ativo: ${summary}`,
     html: layout({
       campaign: "alerta_ativo",
-      preheader:
-        matching.length > 0
-          ? `Já há ${countLabel(matching.length, "vaga", "vagas")} para você — veja as mais recentes.`
-          : "Vamos avisar você quando surgirem vagas novas.",
+      preheader: confirmedPreheader,
       title: "Seu alerta está ativo",
       body: `${paragraph(escapeHtml(intro))}
 ${latest.length > 0 ? jobList(latest, "alerta_ativo") : ""}
-${button(listHref, matching.length > 0 ? `Ver as ${countLabel(matching.length, "vaga", "vagas")}` : "Ver vagas de saúde")}`,
+${button(listHref, ctaLabel)}`,
       footer: alertFooter(alert),
     }),
     text: [
@@ -468,6 +485,17 @@ ${button(listHref, matching.length > 0 ? `Ver as ${countLabel(matching.length, "
     ].join("\n"),
     headers: unsubscribeHeaders(alert.token),
   };
+  const cms = renderCmsEmail("confirmed", () => ({
+    alert_summary: summary,
+    intro,
+    preheader: confirmedPreheader,
+    jobs_html: latest.length > 0 ? jobList(latest, "alerta_ativo") : "",
+    jobs_text: latest.length > 0 ? `\n\n${latest.map((job) => jobText(job, "alerta_ativo")).join("\n")}` : "",
+    cta_label: ctaLabel,
+    list_url: listHref,
+    manage_url: manageUrl(alert.token),
+  }));
+  return cms ? { ...base, ...cms } : base;
 }
 
 /** Resumo diário. `jobs` = vagas a mostrar; `totalNew` = todas as novas (pode ser maior). */
@@ -491,17 +519,22 @@ export function newJobsDigestEmail(
   const more = totalNew - jobs.length;
   const moreLabel = countLabel(more, "vaga nova", "vagas novas");
 
-  return {
+  const headline = totalNew === 1 ? "1 vaga nova para você" : `${totalNew} vagas novas para você`;
+  const moreHtml =
+    more > 0
+      ? paragraph(`<a href="${listHref}" style="color:${C.primary};font-weight:700;text-decoration:none;">+ mais ${moreLabel} →</a>`, "margin:4px 0 0;")
+      : "";
+
+  const base: EmailContent = {
     campaign: "alerta_diario",
     subject,
     html: layout({
       campaign: "alerta_diario",
       preheader,
-      title:
-        totalNew === 1 ? "1 vaga nova para você" : `${totalNew} vagas novas para você`,
+      title: headline,
       body: `${paragraph(`${escapeHtml(capitalize(summary))}, publicadas desde o último email.`)}
 ${jobList(jobs, "alerta_diario")}
-${more > 0 ? paragraph(`<a href="${listHref}" style="color:${C.primary};font-weight:700;text-decoration:none;">+ mais ${moreLabel} →</a>`, "margin:4px 0 0;") : ""}
+${moreHtml}
 ${button(listHref, "Ver todas as vagas deste alerta")}`,
       footer: alertFooter(alert),
     }),
@@ -517,4 +550,20 @@ ${button(listHref, "Ver todas as vagas deste alerta")}`,
     ].join("\n"),
     headers: unsubscribeHeaders(alert.token),
   };
+  const cms = renderCmsEmail("digest", () => ({
+    subject_line: subject,
+    preheader,
+    headline,
+    count_headline: totalNew === 1 ? "1 vaga nova" : `${totalNew} vagas novas`,
+    alert_summary: summary,
+    alert_summary_capitalized: capitalize(summary),
+    jobs_html: jobList(jobs, "alerta_diario"),
+    jobs_text: jobs.map((job) => jobText(job, "alerta_diario")).join("\n"),
+    more_html: moreHtml,
+    more_text: more > 0 ? `\n\n+ mais ${moreLabel}` : "",
+    more_label: moreLabel,
+    list_url: listHref,
+    manage_url: manageUrl(alert.token),
+  }));
+  return cms ? { ...base, ...cms } : base;
 }
