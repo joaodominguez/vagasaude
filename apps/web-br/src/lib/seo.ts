@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { Job } from "@/lib/jobs";
 import { employerLogo } from "@/lib/sources";
+import { PARENT_BRAND } from "@/lib/legal-owner";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://vagasaude.com.br";
@@ -331,5 +332,13 @@ export function buildOrganizationJsonLd() {
     url: SITE_URL,
     logo: absoluteUrl("/icon.svg"),
     description: DEFAULT_DESCRIPTION,
+    parentOrganization: {
+      "@type": "Organization",
+      name: PARENT_BRAND.name,
+      url: PARENT_BRAND.url,
+      legalName: PARENT_BRAND.legalName,
+      taxID: PARENT_BRAND.taxId,
+      address: { "@type": "PostalAddress", ...PARENT_BRAND.address },
+    },
   };
 }
