@@ -52,6 +52,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Logos de partners (nomes sem hash): cache de 1 dia no navegador e no edge (Cloudflare 1015 a 02/12).
+        source: "/partners/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+      {
         source: "/",
         headers: [{ key: "Cache-Control", value: PUBLIC_HTML_CACHE }],
       },
