@@ -40,7 +40,7 @@ test("E14c: resumo e pergunta extra a partir dos dados", () => {
   assert.equal(lines[2], "Tipo de contrato indicado: CLT (8); 2 vagas não informam o regime.");
   assert.match(lines[3], /Nas 3 vagas que publicam salário, os valores vão de R\$\s?2\.000 a R\$\s?2\.600 por mês\./);
   const extra = trabalheConoscoFaqExtra("Hapvida", stats);
-  assert.equal(extra?.q, "A Hapvida contrata técnico de enfermagem?");
+  assert.equal(extra?.q, "A Hapvida tem vagas na área de Técnico de Enfermagem?");
   assert.match(extra?.a ?? "", /^Sim\. Hoje há 6 vagas abertas da Hapvida na área de Técnico de Enfermagem, sobretudo em São Paulo e Campinas\./);
 });
 
