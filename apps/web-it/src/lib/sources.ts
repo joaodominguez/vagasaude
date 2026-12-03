@@ -341,3 +341,33 @@ export const SOURCE_META = Object.fromEntries(
     { name: source.name, url: source.url, sector: source.sector },
   ]),
 ) as Record<string, { name: string; url: string; sector: string }>;
+
+/** Fonti che pubblicano offerte di molti datori di lavoro (gazzette, portali, agenzie): mai logo. */
+const MULTI_EMPLOYER_SOURCES = new Set(["inpa", "gu-s4", "veneto-concorsi", "ares-sardegna", "estar-toscana", "kos-group", "randstad"]);
+const ANONYMOUS_COMPANY_RE = /anonim|riservat|confidenziale|offerta tramite/i;
+
+function compactName(value: string) {
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+/**
+ * Logo del datore di lavoro per il JobPosting (hiringOrganization.logo, sameAs): solo quando la fonte E'
+ * il datore di lavoro dell'offerta (fonte «Humanitas» e azienda «Humanitas»). Le fonti che sono
+ * gazzette, portali o agenzie pubblicano offerte di molte aziende: li' nessun logo.
+ */
+export function employerLogo(job: { source?: string | null; company?: string | null }) {
+  if (!job.source || !job.company) return null;
+  if (MULTI_EMPLOYER_SOURCES.has(job.source) || ANONYMOUS_COMPANY_RE.test(job.company)) return null;
+  const source = JOB_SOURCES.find((s) => s.id === job.source);
+  if (!source?.logo) return null;
+  const company = compactName(job.company);
+  const short = compactName(source.shortName);
+  const full = compactName(source.name);
+  if (short.length < 3 || company.length < 3) return null;
+  const matches = company.includes(short) || short.includes(company) || full.includes(company);
+  return matches ? { logo: source.logo, url: source.url } : null;
+}

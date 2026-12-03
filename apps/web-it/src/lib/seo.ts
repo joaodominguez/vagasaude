@@ -3,7 +3,7 @@ import type { Legal } from "@/lib/legal-data";
 import { SOCIAL } from "@/components/social-links";
 import type { Job } from "@/lib/jobs";
 import { mapEmploymentType } from "@/lib/employment-type";
-import { JOB_SOURCES } from "@/lib/sources";
+import { JOB_SOURCES, employerLogo } from "@/lib/sources";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://offertesanita.it";
@@ -235,21 +235,24 @@ function explicitSalaryUnit(salary: string): "HOUR" | "MONTH" | "YEAR" | null {
 
 /**
  * Sito del ente (sameAs): solo per fonti che sono il sito dell'ente stesso, con un unico datore di
- * lavoro. Escluse le fonti che aggregano piu' enti e i portali ATS di terzi. Il logo non si
- * imposta: le uniche immagini in JOB_SOURCES sono di aggregatori (Gazzetta Ufficiale, Azienda Zero).
+ * lavoro. Escluse le fonti che aggregano piu' enti e i portali ATS di terzi. Il logo si
+ * aggiunge solo se la fonte e' il datore di lavoro stesso (employerLogo in sources.ts).
  */
 const MULTI_EMPLOYER_SOURCES = new Set(["inpa", "gu-s4", "veneto-concorsi", "ares-sardegna", "estar-toscana", "kos-group"]);
 const THIRD_PARTY_ATS = /talent-soft\.com|recruitee\.com|intervieweb\.it|jobs\.freseniusmedicalcare\.com/i;
 
-function hiringOrganizationExtras(job: Job): { sameAs?: string } {
+function hiringOrganizationExtras(job: Job): { logo?: string; sameAs?: string } {
+  // Logo solo quando la fonte e' il datore di lavoro stesso (employerLogo).
+  const employer = employerLogo(job);
+  const logo = employer ? { logo: absoluteUrl(employer.logo) } : {};
   const id = job.source?.toLowerCase();
-  if (!id || MULTI_EMPLOYER_SOURCES.has(id)) return {};
+  if (!id || MULTI_EMPLOYER_SOURCES.has(id)) return logo;
   const meta = JOB_SOURCES.find((s) => s.id === id);
-  if (!meta || THIRD_PARTY_ATS.test(meta.url)) return {};
+  if (!meta || THIRD_PARTY_ATS.test(meta.url)) return logo;
   try {
-    return { sameAs: new URL(meta.url).origin };
+    return { ...logo, sameAs: new URL(meta.url).origin };
   } catch {
-    return {};
+    return logo;
   }
 }
 
