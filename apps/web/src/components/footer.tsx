@@ -25,6 +25,9 @@ export async function Footer() {
             <Link className="hover:text-primary" href="/dados">
               Dados
             </Link>
+            <Link className="hover:text-primary" href="/sobre-nos">
+              Sobre nós
+            </Link>
             <Link className="hover:text-primary" href="/contacto">
               Contacto
             </Link>
