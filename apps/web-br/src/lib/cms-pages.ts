@@ -22,6 +22,8 @@ export type PageFrontmatter = {
   route: string;
   canonical: string;
   ogTitle: string;
+  /** O frontmatter trazia ogTitle (sem ele, a página pode não ter openGraph próprio: ver cms-pages-render). */
+  ogTitleGiven: boolean;
   /** "index,follow" etc.; vazio = o que a página tem por defeito */
   robots: string;
   /** true = links externos abrem em novo separador; undefined = por defeito da página */
@@ -69,6 +71,7 @@ export function parsePageMd(file: string, raw: string): { fm: PageFrontmatter; b
       kicker: str(data.kicker),
       route,
       canonical: str(data.canonical) || route,
+      ogTitleGiven: !!str(data.ogTitle),
       ogTitle: str(data.ogTitle) || `${metaTitle} | ${SITE_NAME}`,
       robots: str(data.robots),
       externalLinksNewTab: typeof data.externalLinksNewTab === "boolean" ? data.externalLinksNewTab : undefined,

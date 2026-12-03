@@ -41,15 +41,17 @@ type Layout = {
   externalBlank: boolean;
   robotsExplicit: boolean;
   ogSite: boolean;
+  /** Sem openGraph próprio no JSX (herda o do layout): o CMS só o define se o frontmatter trouxer ogTitle. */
+  ogOptional?: boolean;
+  /** Âncoras que o JSX tem e o Markdown não diz: texto do <h2> -> id (ex.: /privacidade#cookies, usado pelo aviso de cookies). */
+  h2Ids?: Record<string, string>;
   howto?: boolean;
   cards?: boolean;
 };
 const NARROW = "prose-page mx-auto max-w-3xl";
 const LAYOUT: Record<string, Layout> = {
   "como-funciona": { article: NARROW, externalBlank: false, robotsExplicit: false, ogSite: false, howto: true },
-  privacidade: { article: "prose-page", externalBlank: true, robotsExplicit: true, ogSite: true },
-  termos: { article: "prose-page", externalBlank: true, robotsExplicit: true, ogSite: true },
-  cookies: { article: "prose-page", externalBlank: true, robotsExplicit: true, ogSite: true },
+  privacidade: { article: "prose-page", externalBlank: true, robotsExplicit: true, ogSite: true, ogOptional: true, h2Ids: { "Cookies e armazenamento local": "cookies" } },
   contato: { article: "", externalBlank: false, robotsExplicit: false, ogSite: true, cards: true },
 };
 
@@ -61,7 +63,7 @@ const CARD_P = "mt-2 text-sm leading-7 text-muted";
 const CARD_UL = "mt-3 space-y-1.5 text-sm leading-6";
 
 /** Classe do botão «configurar cookies» embutido (o JSX de cada site usa a sua). */
-const COOKIE_BUTTON_CLASS = "button button-secondary";
+const COOKIE_BUTTON_CLASS = "link-button";
 const OL_CLASS = "mt-4 list-decimal space-y-3 pl-5 text-[0.98rem] leading-7 text-muted";
 const FAQ_H3 = "text-lg font-extrabold tracking-[-0.02em]";
 const FAQ_P = "mt-1.5 text-[0.98rem] leading-7 text-muted";
@@ -185,12 +187,17 @@ function toReact(node: HastNode, ctx: Ctx, parent?: HastNode): ReactNode {
     if (tag === "ol") props.className = OL_CLASS;
     if (tag === "strong" && parent?.tagName === "li") props.className = "text-foreground";
   }
+  if (tag === "h2" && ctx.layout.h2Ids) {
+    const text = (node.children ?? []).map((c) => (c.type === "text" ? (c.value ?? "") : "")).join("");
+    const id = ctx.layout.h2Ids[text];
+    if (id) props.id = id;
+  }
   const kids = mapChildren(node.children, ctx, node);
   if (ctx.layout.cards) {
     if (tag === "a") {
       const href = String(node.properties?.href ?? "");
       if (/^\/(?!\/)/.test(href)) return createElement(Link, { key: props.key, href, className: CARD_LINK }, ...kids);
-      return createElement("a", { ...props, href, className: CARD_LINK }, ...kids);
+      return createElement("a", { ...props, className: CARD_LINK, href }, ...kids); // className antes de href: mesma ordem dos atributos do JSX
     }
     if (tag === "p") props.className = CARD_P;
     if (tag === "ul") props.className = CARD_UL;
@@ -364,18 +371,19 @@ export function cmsPageMetadata(slug: string, fallback: Metadata): Metadata {
     return fallback;
   }
   const layout = LAYOUT[slug];
+  const noOg = !!layout?.ogOptional && !fm.ogTitleGiven;
   return {
     title: fm.metaTitle, // o layout acrescenta ` | ${SITE_NAME}`
     description: fm.metaDescription,
     alternates: { canonical: fm.canonical },
-    openGraph: {
+    ...(noOg ? {} : { openGraph: {
       title: fm.ogTitle || `${fm.metaTitle} | ${SITE_NAME}`,
       description: fm.metaDescription,
       url: fm.route,
       type: "website",
       // só as páginas cujo metadata do código tem siteName/locale (o openGraph da página substitui o do layout)
       ...(layout?.ogSite ? { siteName: SITE_NAME, locale: "pt_BR" } : {}),
-    },
+    } }),
     ...robotsFor(fm, layout),
   };
 }
