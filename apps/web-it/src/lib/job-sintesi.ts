@@ -103,7 +103,7 @@ export function buildJobSintesi(job: Job, ctx: SintesiContext = {}): JobSintesi 
   if (near > 0 && area) {
     const where = district ? ` ${inRegione(district)}` : "";
     parts.push(
-      `${where.trim() ? `${where.trim().charAt(0).toUpperCase()}${where.trim().slice(1)} ` : ""}${near === 1 ? "c'è un'altra offerta aperta" : `ci sono altre ${near} offerte aperte`} nell'area ${area}`,
+      `${where.trim() ? `${where.trim().charAt(0).toUpperCase()}${where.trim().slice(1)} ` : ""}${near === 1 ? "c'è un'altra offerta aperta" : `ci sono altre ${near} offerte aperte`} nella stessa area`,
     );
   }
   if (employerN > 1) parts.push(`${company} ne ha ${employerN} in tutto su Offerte Sanità`);
