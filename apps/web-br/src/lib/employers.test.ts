@@ -43,3 +43,17 @@ test("E14c: resumo e pergunta extra a partir dos dados", () => {
   assert.equal(extra?.q, "A Hapvida contrata técnico de enfermagem?");
   assert.match(extra?.a ?? "", /^Sim\. Hoje há 6 vagas abertas da Hapvida na área de Técnico de Enfermagem, sobretudo em São Paulo e Campinas\./);
 });
+
+test("E14c: artigo da marca e sem «Outros» nos cargos", async () => {
+  const { emBrand, deBrand, artBrand, trabalheConoscoSummary } = await import("./employers");
+  assert.equal(emBrand("Fleury"), "no Fleury");
+  assert.equal(emBrand("Hapvida"), "na Hapvida");
+  assert.equal(deBrand("Mater Dei"), "do Mater Dei");
+  assert.equal(artBrand("Sírio-Libanês (IRSSL)"), "O Sírio-Libanês (IRSSL)");
+  const out = trabalheConoscoSummary(
+    "Fleury",
+    { count: 10, professions: [{ label: "Outros", count: 6 }, { label: "Enfermagem", count: 4 }], cities: [], salaries: [] },
+    [],
+  );
+  assert.equal(out[0], "Cargos com mais vagas abertas no Fleury: Enfermagem (4).");
+});

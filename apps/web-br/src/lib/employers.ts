@@ -258,6 +258,16 @@ export const TRABALHE_CONOSCO: Readonly<Record<string, string>> = {
   "santa-casa-de-misericordia-de-sao-paulo": "Santa Casa de São Paulo",
 };
 
+/** Marcas que em pt-BR levam artigo masculino («no Fleury», «do Sírio-Libanês», «O Mater Dei»). */
+const MASCULINE_BRANDS = new Set(["Fleury", "Sírio-Libanês (IRSSL)", "Mater Dei"]);
+const masc = (brand: string) => MASCULINE_BRANDS.has(brand);
+/** «na Hapvida» / «no Fleury». */
+export const emBrand = (brand: string) => `${masc(brand) ? "no" : "na"} ${brand}`;
+/** «da Hapvida» / «do Fleury». */
+export const deBrand = (brand: string) => `${masc(brand) ? "do" : "da"} ${brand}`;
+/** «A Hapvida» / «O Fleury». */
+export const artBrand = (brand: string) => `${masc(brand) ? "O" : "A"} ${brand}`;
+
 export function trabalheConoscoBrand(slug: string): string | null {
   return TRABALHE_CONOSCO[slug] ?? null;
 }
@@ -316,8 +326,12 @@ export function trabalheConoscoSummary(
   contracts: Array<{ label: string; count: number }>,
 ): string[] {
   const out: string[] = [];
-  const roles = stats.professions.slice(0, 5).map((p) => `${p.label} (${p.count})`);
-  if (roles.length) out.push(`Cargos com mais vagas abertas na ${brand}: ${roles.join(", ")}.`);
+  // «Outros» não diz nada a quem lê: fica de fora da lista de cargos.
+  const roles = stats.professions
+    .filter((p) => p.label !== "Outros")
+    .slice(0, 5)
+    .map((p) => `${p.label} (${p.count})`);
+  if (roles.length) out.push(`Cargos com mais vagas abertas ${emBrand(brand)}: ${roles.join(", ")}.`);
   const cities = stats.cities.slice(0, 3).map((c) => `${c.label} (${c.count})`);
   if (cities.length) out.push(`Cidades com mais vagas: ${cities.join(", ")}.`);
   const known = contracts.reduce((sum, c) => sum + c.count, 0);
@@ -339,12 +353,12 @@ export function trabalheConoscoSummary(
 
 /** Pergunta extra para as 10 empresas: «A Hapvida contrata técnico de enfermagem?» (a profissão com mais vagas). */
 export function trabalheConoscoFaqExtra(brand: string, stats: SummaryStats): { q: string; a: string } | null {
-  const top = stats.professions[0];
+  const top = stats.professions.find((p) => p.label !== "Outros");
   if (!top) return null;
   const where = stats.cities.slice(0, 3).map((c) => c.label);
   return {
-    q: `A ${brand} contrata ${top.label.toLocaleLowerCase("pt-BR")}?`,
-    a: `Sim. Hoje há ${top.count} ${top.count === 1 ? "vaga aberta" : "vagas abertas"} da ${brand} na área de ${top.label}${
+    q: `${artBrand(brand)} contrata ${top.label.toLocaleLowerCase("pt-BR")}?`,
+    a: `Sim. Hoje há ${top.count} ${top.count === 1 ? "vaga aberta" : "vagas abertas"} ${deBrand(brand)} na área de ${top.label}${
       where.length ? `, sobretudo em ${listLabels(where.map((label) => ({ label })), 3)}` : ""
     }. Veja a lista abaixo e candidate-se pelo link de cada vaga.`,
   };
