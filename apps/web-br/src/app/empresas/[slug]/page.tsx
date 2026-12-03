@@ -7,12 +7,18 @@ import { Header } from "@/components/header";
 import { JobCard } from "@/components/job-card";
 import {
   EMPLOYER_JOBS_SHOWN,
+  contractMix,
   employerFaq,
   employerIntro,
   employerStats,
   findEmployer,
   formatMoney,
   hasAnyJobs,
+  trabalheConoscoBrand,
+  trabalheConoscoFaqExtra,
+  trabalheConoscoHeading,
+  trabalheConoscoSummary,
+  trabalheConoscoTitle,
 } from "@/lib/employers";
 import { getListingJobs } from "@/lib/jobs-data";
 import { SITE_NAME, truncateMeta } from "@/lib/seo";
@@ -27,13 +33,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const employer = findEmployer(await getListingJobs(), slug);
   if (!employer) return { title: "Empresa não encontrada", robots: { index: false } };
   const count = employer.jobs.length;
-  const title = `${employer.name}: ${count} vagas abertas e trabalhe conosco`;
+  // E14c (03/12): as 10 maiores respondem à pesquisa «<marca> trabalhe conosco» (lib/employers.ts → TRABALHE_CONOSCO).
+  const brand = trabalheConoscoBrand(employer.slug);
+  const tc = brand ? trabalheConoscoTitle(brand, count, SITE_NAME) : null;
+  const title = tc ? tc.title : `${employer.name}: ${count} vagas abertas e trabalhe conosco`;
   const description = truncateMeta(
     `${count} vagas abertas em ${employer.name}: veja as áreas, os estados, os salários anunciados e como se candidatar. Atualizado todos os dias no ${SITE_NAME}.`,
     160,
   );
   return {
-    title,
+    title: tc?.absolute ? { absolute: title } : title,
     description,
     alternates: { canonical: employer.path },
     robots: { index: true, follow: true },
@@ -50,11 +59,29 @@ export default async function EmployerPage({ params }: { params: Params }) {
     notFound();
   }
   const stats = employerStats(employer, allJobs);
+  const brand = trabalheConoscoBrand(employer.slug);
   const faq = employerFaq(employer, stats);
+  const extra = brand ? trabalheConoscoFaqExtra(brand, stats) : null;
+  if (extra) faq.splice(2, 0, extra);
+  const summary = brand ? trabalheConoscoSummary(brand, stats, contractMix(employer.jobs)) : null;
+  const faqJsonLd = brand
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faq.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      }
+    : null;
   const shown = employer.jobs.slice(0, EMPLOYER_JOBS_SHOWN);
 
   return (
     <>
+      {faqJsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
+      )}
       <Header />
       <main className="min-h-[70vh]">
         <section className="border-b border-border bg-surface py-8">
@@ -67,14 +94,22 @@ export default async function EmployerPage({ params }: { params: Params }) {
               ]}
             />
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">
-              {employer.name}: vagas de emprego
+              {brand ? trabalheConoscoHeading(brand, stats.count) : `${employer.name}: vagas de emprego`}
             </h1>
             <p className="mt-2 text-sm font-semibold text-primary">
               {stats.count} {stats.count === 1 ? "vaga ativa" : "vagas ativas"}
             </p>
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
-              {employerIntro(employer, stats)}
-            </p>
+            {summary ? (
+              <div className="mt-4 max-w-3xl space-y-1 text-sm leading-7 text-muted sm:text-base">
+                {summary.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
+                {employerIntro(employer, stats)}
+              </p>
+            )}
             <nav className="mt-5 flex flex-wrap gap-2 text-sm" aria-label="Áreas com vagas">
               {stats.professions.map((item) =>
                 item.href ? (

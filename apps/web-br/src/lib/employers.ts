@@ -224,7 +224,7 @@ export function employerFaq(employer: Employer, stats: ReturnType<typeof employe
   }
   faq.push({
     q: `Como me candidato a uma vaga em ${employer.name}?`,
-    a: `Abra a vaga que lhe interessa e use o botão de candidatura: ele leva ao canal oficial (site de carreiras da empresa ou plataforma de recrutamento). O VagaSaúde não cobra nada nem intermedia candidaturas.`,
+    a: `Abra a vaga que você quer e use o botão de candidatura: ele leva ao canal oficial (site de carreiras da empresa ou plataforma de recrutamento). O VagaSaúde não cobra nada nem intermedia candidaturas.`,
   });
   return faq;
 }
@@ -238,4 +238,114 @@ export function employerLastmod(employer: Employer, fallback: Date) {
     if (t != null && t <= now && t > newest) newest = t;
   }
   return newest ? new Date(newest) : fallback;
+}
+
+/**
+ * E14c (03/12, pedido do utilizador «sim, avança com a E14c»): as 10 empresas com mais vagas recebem title e H1 para a
+ * pesquisa «<marca> trabalhe conosco», um resumo com números do catálogo e o JSON-LD FAQPage. Lista configurável aqui:
+ * slug da página → nome curto da marca (como as pessoas pesquisam). As outras empresas ficam como estavam.
+ */
+export const TRABALHE_CONOSCO: Readonly<Record<string, string>> = {
+  "rede-d-or": "Rede D'Or",
+  "hapvida-notredame-intermedica": "Hapvida",
+  "rd-saude-raia-drogasil": "Raia Drogasil",
+  dasa: "Dasa",
+  "rede-mater-dei-de-saude": "Mater Dei",
+  "rede-santa-catarina": "Rede Santa Catarina",
+  "grupo-fleury": "Fleury",
+  "irssl-instituto-de-responsabilidade-social-sirio-libanes": "Sírio-Libanês (IRSSL)",
+  "santa-casa-de-misericordia-de-belo-horizonte": "Santa Casa BH",
+  "santa-casa-de-misericordia-de-sao-paulo": "Santa Casa de São Paulo",
+};
+
+export function trabalheConoscoBrand(slug: string): string | null {
+  return TRABALHE_CONOSCO[slug] ?? null;
+}
+
+function vagasAbertas(count: number) {
+  return `${count} ${count === 1 ? "vaga aberta" : "vagas abertas"}`;
+}
+
+/** H1: «Vagas Hapvida — trabalhe conosco: 1257 vagas abertas». */
+export function trabalheConoscoHeading(brand: string, count: number): string {
+  return count >= 1 ? `Vagas ${brand} — trabalhe conosco: ${vagasAbertas(count)}` : `Vagas ${brand} — trabalhe conosco`;
+}
+
+/**
+ * <title> com no máximo 60 caracteres: com a marca do site se couber, senão sem ela (absolute), senão versão curta
+ * «Vagas <marca> — trabalhe conosco (N)».
+ */
+export function trabalheConoscoTitle(brand: string, count: number, siteName: string): { title: string; absolute: boolean } {
+  const full = trabalheConoscoHeading(brand, count);
+  if (`${full} | ${siteName}`.length <= 60) return { title: full, absolute: false };
+  if (full.length <= 60) return { title: full, absolute: true };
+  return { title: count >= 1 ? `Vagas ${brand} — trabalhe conosco (${count})` : `Vagas ${brand} — trabalhe conosco`, absolute: true };
+}
+
+const CONTRACT_LABELS: Array<[RegExp, string]> = [
+  [/^(clt|efetiv)/i, "CLT"],
+  [/^tempor/i, "temporário"],
+  [/^est[aá]gio/i, "estágio"],
+  [/^pj\b/i, "PJ"],
+  [/^aut[oô]nom/i, "autônomo"],
+  [/^jovem aprendiz/i, "jovem aprendiz"],
+];
+
+/** Tipos de contrato indicados nas vagas (só os reconhecidos; as que não indicam ficam de fora). */
+export function contractMix(jobs: Array<{ contract?: string | null }>): Array<{ label: string; count: number }> {
+  const map = new Map<string, number>();
+  for (const job of jobs) {
+    const raw = (job.contract || "").trim();
+    const hit = CONTRACT_LABELS.find(([re]) => re.test(raw));
+    if (hit) map.set(hit[1], (map.get(hit[1]) ?? 0) + 1);
+  }
+  return [...map.entries()].sort((a, b) => b[1] - a[1]).map(([label, count]) => ({ label, count }));
+}
+
+type SummaryStats = {
+  count: number;
+  professions: Array<{ label: string; count: number }>;
+  cities: Array<{ label: string; count: number }>;
+  salaries: SalaryRow[];
+};
+
+/** Resumo em frases curtas, só com dados do catálogo (substitui a introdução genérica nas 10 empresas). */
+export function trabalheConoscoSummary(
+  brand: string,
+  stats: SummaryStats,
+  contracts: Array<{ label: string; count: number }>,
+): string[] {
+  const out: string[] = [];
+  const roles = stats.professions.slice(0, 5).map((p) => `${p.label} (${p.count})`);
+  if (roles.length) out.push(`Cargos com mais vagas abertas na ${brand}: ${roles.join(", ")}.`);
+  const cities = stats.cities.slice(0, 3).map((c) => `${c.label} (${c.count})`);
+  if (cities.length) out.push(`Cidades com mais vagas: ${cities.join(", ")}.`);
+  const known = contracts.reduce((sum, c) => sum + c.count, 0);
+  if (known > 0) {
+    const mix = contracts.slice(0, 4).map((c) => `${c.label} (${c.count})`).join(", ");
+    out.push(
+      `Tipo de contrato indicado: ${mix}${known < stats.count ? `; ${stats.count - known} vagas não informam o regime` : ""}.`,
+    );
+  }
+  if (stats.salaries.length) {
+    const samples = stats.salaries.reduce((sum, r) => sum + r.samples, 0);
+    const min = Math.min(...stats.salaries.map((r) => r.min));
+    const max = Math.max(...stats.salaries.map((r) => r.max));
+    out.push(`Nas ${samples} vagas que publicam salário, os valores vão de ${formatMoney(min)} a ${formatMoney(max)} por mês.`);
+  }
+  out.push("A candidatura é feita sempre no canal oficial indicado em cada vaga; o VagaSaúde não cobra nada.");
+  return out;
+}
+
+/** Pergunta extra para as 10 empresas: «A Hapvida contrata técnico de enfermagem?» (a profissão com mais vagas). */
+export function trabalheConoscoFaqExtra(brand: string, stats: SummaryStats): { q: string; a: string } | null {
+  const top = stats.professions[0];
+  if (!top) return null;
+  const where = stats.cities.slice(0, 3).map((c) => c.label);
+  return {
+    q: `A ${brand} contrata ${top.label.toLocaleLowerCase("pt-BR")}?`,
+    a: `Sim. Hoje há ${top.count} ${top.count === 1 ? "vaga aberta" : "vagas abertas"} da ${brand} na área de ${top.label}${
+      where.length ? `, sobretudo em ${listLabels(where.map((label) => ({ label })), 3)}` : ""
+    }. Veja a lista abaixo e candidate-se pelo link de cada vaga.`,
+  };
 }
