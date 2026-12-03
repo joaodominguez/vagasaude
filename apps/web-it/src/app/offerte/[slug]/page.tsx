@@ -191,13 +191,6 @@ function ActiveJobView({
       : isPublic
         ? "Candidati sul sito dell'ente"
         : "Candidati sul sito dell'azienda";
-  // Link nel riassunto: solo professione × regione (se esiste la landing) e pagina dell'ente.
-  const sintesiLinks = [
-    ...categoryLinks
-      .filter((link) => link.href === categoryPath(job.profession, job.district))
-      .map((link) => ({ href: link.href, label: `Altre offerte: ${link.label}` })),
-    ...(employer ? [{ href: employer.path, label: `Offerte di ${employer.name} (${employer.jobs.length})` }] : []),
-  ];
   const alertScope = [job.profession, job.district].filter(Boolean).join(" · ");
 
   return (
@@ -247,21 +240,6 @@ function ActiveJobView({
               </header>
 
               <div className="job-content">
-                {/* Riassunto in prosa dai dati dell'offerta, prima del testo dell'annuncio (N3). */}
-                <JobSintesi
-                  job={job}
-                  links={sintesiLinks}
-                  context={{
-                    sourceName,
-                    employerCount: employer?.jobs.length,
-                    sameAreaCount: allJobs.filter(
-                      (other) =>
-                        other.slug !== job.slug &&
-                        other.profession === job.profession &&
-                        other.district === job.district,
-                    ).length,
-                  }}
-                />
                 <JobSummary job={job} />
                 <section>
                   <h2>Sull&apos;offerta</h2>
@@ -294,6 +272,20 @@ function ActiveJobView({
                     ))}
                   </ol>
                 </section>
+                {/* Riassunto breve (N3), dopo la descrizione: in cima spingeva giù i dati dell'offerta (03/12). */}
+                <JobSintesi
+                  job={job}
+                  context={{
+                    sourceName,
+                    employerCount: employer?.jobs.length,
+                    sameAreaCount: allJobs.filter(
+                      (other) =>
+                        other.slug !== job.slug &&
+                        other.profession === job.profession &&
+                        other.district === job.district,
+                    ).length,
+                  }}
+                />
               </div>
 
               {(categoryLinks.length > 0 || employer) && (
