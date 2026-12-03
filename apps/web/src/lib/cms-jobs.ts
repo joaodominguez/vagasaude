@@ -192,7 +192,7 @@ function makeSnapshot(body: string, source: CmsJobsSnapshot["source"]) {
   const hash = createHash("sha1").update(body).digest("hex");
   // Um catálogo que desaba (< metade) ou vazio é quase de certeza uma avaria, não uma verdadeira eliminação.
   if (file.jobs.length === 0 || (prev && prev.file.jobs.length >= 100 && file.jobs.length < prev.file.jobs.length / 2)) {
-    logOnce("shrink", `catálogo suspeito (${file.jobs.length} vagas, antes ${prev?.file.jobs.length ?? 0}): descartado`);
+    logOnce("catalogo", `catálogo suspeito (${file.jobs.length} vagas, antes ${prev?.file.jobs.length ?? 0}): descartado`);
     return null;
   }
   if (prev && prev.hash === hash) return { snapshot: prev, changed: false };
