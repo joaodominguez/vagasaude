@@ -2,6 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { resetCmsSettingsCache } from "@/lib/cms-settings";
+import { cmsArticlesEnabled } from "@/lib/cms-articles";
+import { refreshArticlesFromCms } from "@/lib/news";
 
 /**
  * Chamado pelo CMS (revalidateSite) quando mudam as definições do site:
@@ -23,6 +25,10 @@ export async function POST(request: Request) {
   const token = request.headers.get("x-revalidate-token") ?? "";
   if (!sameToken(token, expected)) return NextResponse.json({ ok: false }, { status: 401 });
   resetCmsSettingsCache();
+  // artigos do CMS: atualização imediata (sem ETag) antes de regenerar, para as páginas novas já levarem o artigo
+  await refreshArticlesFromCms();
   revalidatePath("/", "layout");
+  // o feed RSS é um route handler estático: não entra no layout, regenera-se à parte
+  if (cmsArticlesEnabled()) revalidatePath("/noticias/rss.xml");
   return NextResponse.json({ ok: true, at: new Date().toISOString() });
 }
