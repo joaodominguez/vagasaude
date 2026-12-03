@@ -214,6 +214,35 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     sector: "Pubblico",
     logo: "/partners/asl-roma-3.png",
   },
+  // Fonti nuove 2026-12-03 (scrapers-it/sources/asl_latina.py e coop_intervieweb.py): senza logo finché non è verificata la licenza.
+  {
+    id: "asl-latina",
+    name: "ASL Latina — Concorsi",
+    shortName: "ASL Latina",
+    url: "https://www.ausl.latina.it/concorsi",
+    sector: "Pubblico",
+  },
+  {
+    id: "sacra-famiglia",
+    name: "Fondazione Sacra Famiglia — Lavora con noi",
+    shortName: "Sacra Famiglia",
+    url: "https://zinrec.intervieweb.it/sacrafamiglia/it/career",
+    sector: "Accreditato",
+  },
+  {
+    id: "cadiai",
+    name: "CADIAI Cooperativa Sociale — Lavora con noi",
+    shortName: "CADIAI",
+    url: "https://zinrec.intervieweb.it/cadiai/it/career",
+    sector: "Privato",
+  },
+  {
+    id: "coopselios",
+    name: "Coopselios Cooperativa Sociale — Lavora con noi",
+    shortName: "Coopselios",
+    url: "https://coopselios.intervieweb.it/app.php?module=career&lang=it",
+    sector: "Privato",
+  },
   {
     id: "asl-roma-5",
     name: "ASL Roma 5 — Bandi di concorso",

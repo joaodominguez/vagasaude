@@ -22,6 +22,7 @@ import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
@@ -48,7 +49,9 @@ _NOT_CLINICAL = re.compile(
     r"call center|telemarketing|ufficio|direttore generale|direttore (amministrativo|commerciale)|"
     r"coordinatore (retail|operativo|amministrativo|commerciale)|\bsales\b|recruit|brand|content|"
     r"^bando\b(?!.*\b(medic[oa]|infermier|fisioterap))|bioinformatic|data entry|database|specialista (di )?accoglienza|"
-    r"process designer|buyer|executive assistant|head of|responsabile operativo",
+    r"process designer|buyer|executive assistant|head of|responsabile operativo|"
+    # Cooperative (2026-12-03): nidi e sostegno scolastico sono educazione, non sanita'.
+    r"\bnido\b|\bnidi\b|scolastic|infanzia|doposcuola",
     re.I,
 )
 # Titoli che il classificatore generico non riconosce ma sono clinici.
@@ -59,6 +62,8 @@ _TITLE_MAP: tuple[tuple[str, str], ...] = (
     (r"^(dirigente|aiuto|assistente) medico|^medico\b", "Medicina"),
     (r"coordinatore.{0,20}infermieristic|caposala|\binfermier", "Infermieristica"),
     (r"^operatore socio ?sanitari|^oss\b|\boss\b", "OSS"),
+    # RSA/cooperative (2026-12-03): «ASA» (ausiliario socio-assistenziale) e' la stessa famiglia dell'OSS.
+    (r"^a\.?s\.?a\b|\basa\b|ausiliari[oa] socio.?assistenzial", "OSS"),
     (r"^educatore professionale", "Servizio sociale"),
 )
 # Fallback sulla "Professione/Funzione" dell'ATS (solo se il titolo non e' non-clinico).
@@ -306,9 +311,11 @@ class InterviewebScraper(BaseScraper):
             self.stats["listed"] = len(rows)
             if not rows:  # lista vuota = formato cambiato o blocco: errore, mai "0 offerte" (soft-expire di tutto)
                 raise ValueError("Intervieweb: lista annunci vuota")
-            host = self.career_url.split("/app.php")[0]
+            # Host dos anúncios: o domínio do cliente (…/app.php) ou, nos portais «zinrec» multi-cliente,
+            # o prefixo do cliente (https://zinrec.intervieweb.it/<cliente>), definido em ``job_prefix``.
+            host = (getattr(self, "job_prefix", "") or self.career_url.split("/app.php")[0]).rstrip("/")
             for row in rows:
-                url = row["url"]
+                url = urljoin(self.career_url, row["url"])
                 if not url.startswith(host + "/") or "/jobs/" not in url or job_id(url) is None:
                     self.stats["bad_link"] = self.stats.get("bad_link", 0) + 1
                     continue

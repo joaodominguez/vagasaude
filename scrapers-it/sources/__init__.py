@@ -17,6 +17,7 @@ from .asl_roma1 import AslRoma1Scraper
 from .asl_roma2 import AslRoma2Scraper
 from .asl_roma3 import AslRoma3Scraper
 from .asl_roma5 import AslRoma5Scraper
+from .asl_latina import AslLatinaScraper
 from .estar_toscana import EstarToscanaScraper
 from .anicura import AnicuraScraper
 from .auxologico import AuxologicoScraper
@@ -45,6 +46,7 @@ from .randstad import RandstadScraper
 from .sereni_orizzonti import SereniOrizzontiScraper
 from .sospiro import SospiroScraper
 from .synlab import SynlabScraper
+from .coop_intervieweb import SCRAPER_CLASSES as COOP_INTERVIEWEB_SCRAPERS
 
 SCRAPERS: dict = {
     scraper.slug: scraper
@@ -54,6 +56,8 @@ SCRAPERS: dict = {
                     AresSardegnaScraper, EstarToscanaScraper, ArcsFvgScraper,
                     # Lote 1 da fase 2 (2026-11-20): Lazio e Campania, leitores a medida (ver regional.py).
                     AslRoma1Scraper, AslRoma2Scraper, AslRoma3Scraper, AslRoma5Scraper, AslNapoli3SudScraper, AornColliScraper,
+                    # Fonte nova 2026-12-03: ASL Latina (Joomla, lista HTML por ano).
+                    AslLatinaScraper,
                     # Intervieweb: autorizzati dai gruppi il 2026-11-17 (vedi _intervieweb.py).
                     GemelliScraper, GvmScraper, SynlabScraper,
                     # Gruppo KOS (RSA/riabilitazione): lista HTML publica, sem descrizione (2026-11-20).
@@ -61,7 +65,9 @@ SCRAPERS: dict = {
                     # Lote 2 de fontes privadas (2026-11-25): paginas "lavora con noi" em HTML (robots OK, UA honesto, >= 2 s).
                     MaterOlbiaScraper, CasaSollievoScraper, IsraeliticoScraper, CazampaScraper, SospiroScraper, SereniOrizzontiScraper,
                     # Apoteca Natura (2026-11-25): farmacias; unica fonte esentata dal filtro talent-pool.
-                    ApotecaNaturaScraper,)
+                    ApotecaNaturaScraper,
+                    # Fonti nuove 2026-12-03: cooperative/fondazioni su Intervieweb pubblico (sources/coop_intervieweb.py).
+                    *COOP_INTERVIEWEB_SCRAPERS,)
 }
 
 # Fonti private (settore "privato", tipo "offerta"): vedi sources/_it_priv.py.
