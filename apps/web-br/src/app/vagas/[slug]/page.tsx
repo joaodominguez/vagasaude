@@ -64,6 +64,7 @@ import { getJob, getListingJobs } from "@/lib/jobs-data";
 import { buildJobMetadata, buildJobPostingJsonLd, jobUrl } from "@/lib/seo";
 import { isIndexableJob } from "@/lib/indexable";
 import { ApplyFollowUp } from "@/components/apply-follow-up";
+import { JobViews } from "@/components/job-views";
 
 // force-static + revalidate: HTML ISR on-demand (revalidate sozinho não
 // chega porque os dados vinham de fs sem Data Cache). Soft-expire 10 min.
@@ -363,6 +364,7 @@ function ActiveJobView({
                     <ExternalLink size={16} className="shrink-0" aria-hidden="true" />
                   </a>
                 </div>
+                <JobViews slug={job.slug} />
                 <ApplyFollowUp slug={job.slug} profession={job.profession} district={job.district} source={job.source ?? ""} />
                 <SaveShareRow
                   slug={job.slug}

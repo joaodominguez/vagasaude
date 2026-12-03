@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { recordHit } from "@/lib/site-stats";
+import { getJobs } from "@/lib/jobs-data";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,13 +27,13 @@ const BOT_RE =
   /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|curl|wget|python|axios|node-fetch|go-http|java\/|okhttp|libwww|httpclient|monitor|uptime|pingdom|scrapy|phantom|selenium|puppeteer|playwright|chrome-lighthouse|gtmetrix|pagespeed|mediapartners|feedfetcher|whatsapp|telegram|discord|skype|embedly|bingpreview|yandex|baidu|ahrefs|semrush|mj12|dataprovider|petalbot|bytespider|gptbot|claude|perplexity|ccbot|^$/i;
 
 // Estado só em memória, nunca persistido: sal aleatório do dia + hashes vistos.
-type DayState = { day: string; salt: string; seen: Map<string, number> };
+type DayState = { day: string; salt: string; seen: Map<string, number>; jobSeen: Set<string> };
 const g = globalThis as unknown as { __statsDay?: DayState };
 
 function dayState(): DayState {
   const day = new Date().toISOString().slice(0, 10);
   if (!g.__statsDay || g.__statsDay.day !== day) {
-    g.__statsDay = { day, salt: randomBytes(32).toString("hex"), seen: new Map() };
+    g.__statsDay = { day, salt: randomBytes(32).toString("hex"), seen: new Map(), jobSeen: new Set() };
   }
   return g.__statsDay;
 }
@@ -58,6 +59,16 @@ function deviceOf(ua: string): "mobile" | "tablet" | "desktop" {
   }
   if (/mobi|iphone|ipod|android|windows phone/i.test(ua)) return "mobile";
   return "desktop";
+}
+
+/** Slugs das vagas ativas (cache de 5 minutos: a rota não deve reler o catálogo a cada hit). */
+const jobCache = globalThis as unknown as { __activeJobSlugs?: { at: number; slugs: Set<string> } };
+async function activeJobSlugs(): Promise<Set<string>> {
+  const c = jobCache.__activeJobSlugs;
+  if (c && Date.now() - c.at < 300_000) return c.slugs;
+  const slugs = new Set((await getJobs()).map((job) => job.slug));
+  jobCache.__activeJobSlugs = { at: Date.now(), slugs };
+  return slugs;
 }
 
 function referrerHost(raw: unknown, ownHost: string) {
@@ -122,6 +133,18 @@ export async function POST(request: Request) {
     const country = /^[A-Z]{2}$/.test(cc) ? cc : "XX";
     const host = request.headers.get("host") ?? "";
 
+    // Contador público das vagas (D12): só pageviews humanas a partir do Brasil (os bots com JS vêm sobretudo de fora do
+    // mercado), só vagas ativas, no máximo 1 por visitante/vaga/dia (recarregar não conta).
+    let jobView: string | null = null;
+    const jobMatch = kind === "pageview" && country === "BR" ? /^\/vagas\/([a-z0-9-]{3,200})$/.exec(path) : null;
+    if (jobMatch && state.jobSeen.size < MAX_TRACKED_VISITORS * 3) {
+      const key = `${hash}|${jobMatch[1]}`;
+      if (!state.jobSeen.has(key) && (await activeJobSlugs()).has(jobMatch[1])) {
+        state.jobSeen.add(key);
+        jobView = jobMatch[1];
+      }
+    }
+
     recordHit({
       type: kind,
       path,
@@ -137,6 +160,7 @@ export async function POST(request: Request) {
       slug: clean(body.s, 200, /^[a-zA-Z0-9_\-.]+$/),
       placement: clean(body.pl, 40, /^[a-zA-Z0-9_\-.]+$/),
       eventCampaign: event === "email_visit" ? utm(body.c) : null,
+      jobView,
     });
   } catch {
     // Payload inválido: ignorar em silêncio.
