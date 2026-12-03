@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { Job } from "@/lib/jobs";
 import { employerLogo } from "@/lib/sources";
+import { mapEmploymentType } from "@/lib/employment-type";
+import { jsonLdSalary } from "@/lib/jsonld-salary";
 import { PARENT_BRAND } from "@/lib/legal-owner";
 
 export const SITE_URL =
@@ -71,36 +73,6 @@ export function jobMetaDescription(job: Job) {
     `${job.title} em ${job.city} · ${job.company}. ${snippet}`,
     160,
   );
-}
-
-/**
- * employmentType a partir do texto de contrato da fonte (pode ter vários:
- * "Termo certo · A tempo completo" → TEMPORARY + FULL_TIME). "Contrato" sozinho
- * é ambíguo (não é prestação de serviços) e fica OTHER.
- */
-export function mapEmploymentType(
-  contract: string | null | undefined,
-): string | string[] {
-  if (!contract) return "OTHER";
-  const text = contract
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-  const types = new Set<string>();
-  if (/prestacao de servicos|recibos? verdes?|\bpj\b|freelanc/.test(text)) types.add("CONTRACTOR");
-  if (/estagi[oa]|\binternship/.test(text)) types.add("INTERN");
-  if (/termo (?:certo|incerto)|a termo|temporari|\bpss\b|substitui/.test(text)) types.add("TEMPORARY");
-  if (/plantao|plantonista/.test(text)) types.add("PER_DIEM");
-  if (/tempo parcial|part[ -]?time|meio periodo/.test(text)) types.add("PART_TIME");
-  if (
-    /tempo (?:inteiro|completo|integral)|full[ -]?time|\bclt\b|sem termo|tempo indeterminado|definitiv|\bctfp\b|\b3[5-9] horas|\b40 horas/.test(text) &&
-    !types.has("PART_TIME")
-  ) {
-    types.add("FULL_TIME");
-  }
-  if (types.size === 0) return "OTHER";
-  const list = [...types];
-  return list.length === 1 ? list[0] : list;
 }
 
 /** Dias de validade a partir da última vez que a fonte devolveu a vaga. */
@@ -245,26 +217,15 @@ function buildJobPostalAddress(job: Job) {
   return address;
 }
 
+/** baseSalary só com período explícito e valor plausível (ver jsonld-salary.ts). */
 function buildBaseSalaryJsonLd(job: Job) {
-  const parsed = parseAnnouncedSalary(job.salary);
+  const parsed = jsonLdSalary(job.salary);
   if (!parsed) return undefined;
-  const value: Record<string, string | number> = {
-    "@type": "QuantitativeValue",
-    unitText: parsed.unitText,
-  };
-  if (parsed.minValue != null && parsed.maxValue != null) {
-    value.minValue = parsed.minValue;
-    value.maxValue = parsed.maxValue;
-  } else if (parsed.value != null) {
-    value.value = parsed.value;
-  } else {
-    return undefined;
-  }
-  return {
-    "@type": "MonetaryAmount",
-    currency: parsed.currency,
-    value,
-  };
+  const value: Record<string, string | number> = { "@type": "QuantitativeValue", unitText: parsed.unitText };
+  if (parsed.minValue != null) value.minValue = parsed.minValue;
+  if (parsed.maxValue != null) value.maxValue = parsed.maxValue;
+  if (parsed.value != null) value.value = parsed.value;
+  return { "@type": "MonetaryAmount", currency: parsed.currency, value };
 }
 
 export function buildJobPostingJsonLd(job: Job) {
@@ -287,7 +248,8 @@ export function buildJobPostingJsonLd(job: Job) {
     description,
     ...(datePosted ? { datePosted } : {}),
     ...(validThrough ? { validThrough } : {}),
-    employmentType: mapEmploymentType(job.contract),
+    // Do contrato da fonte (ou título/início da descrição); OTHER só sem nenhum sinal.
+    employmentType: mapEmploymentType(job.contract, job.title, job.description) ?? "OTHER",
     occupationalCategory: job.profession,
     industry: "Healthcare",
     hiringOrganization: {
