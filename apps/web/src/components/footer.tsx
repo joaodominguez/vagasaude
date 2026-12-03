@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { CookieSettingsButton } from "./cookie-settings-button";
 import { Logo } from "./logo";
 import { SocialLinks } from "./social-links";

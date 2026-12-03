@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site-link";
 import { CircleHelp } from "lucide-react";
 import { CardIcon } from "@/components/card-icons";
 import type { Job } from "@/lib/jobs";
