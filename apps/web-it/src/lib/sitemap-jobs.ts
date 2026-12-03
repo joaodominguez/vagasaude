@@ -6,6 +6,7 @@ import { classifyJob } from "@/lib/job-type";
 import { listClosedCards } from "@/lib/job-store";
 import { expiredConcorsoClosure } from "@/lib/expired-concorso";
 import { isLowValueSource } from "@/lib/index-policy";
+import { isEvergreen } from "@/lib/job-display";
 
 /**
  * Offerte del jobs.xml (e, per trascinamento, di Indexing API e IndexNow, che leggono questo sitemap).
@@ -21,6 +22,8 @@ export async function listSitemapJobs(now: number = Date.now()): Promise<Job[]> 
 
 /** lastmod di un'offerta: la pubblicazione; senza data valida, la 1a volta vista; mai «adesso». */
 export function jobLastmod(job: Job, now: number = Date.now()): Date | null {
+  // C14 (03/12): anúncio «sempre aberto» (C11 b) → a data em que entrou no site, a mesma do datePosted do JSON-LD.
+  if (isEvergreen(job, now)) return pickLastmod([job.firstSeenAt, job.publishedAt], now);
   return pickLastmod([job.publishedAt, job.firstSeenAt], now);
 }
 
