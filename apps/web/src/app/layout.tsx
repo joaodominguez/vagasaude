@@ -95,7 +95,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="pt" className={manrope.variable} suppressHydrationWarning>
+    <html lang="pt-PT" className={manrope.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <ConsentModeDefaults />
