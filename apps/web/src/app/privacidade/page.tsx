@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { CookieSettingsButton } from "@/components/cookie-settings-button";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { LEGAL_OWNER } from "@/lib/legal-owner";
+import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
+import { getLegal } from "@/lib/legal-data";
 
-export const metadata: Metadata = {
+const FALLBACK_METADATA: Metadata = {
   title: "Privacidade",
   description:
     "Política de privacidade e cookies do VagaSaúde: que dados recolhemos, que cookies usamos, para quê, por quanto tempo e como os recusar.",
@@ -12,7 +13,22 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function PrivacyPage() {
+export function generateMetadata(): Metadata {
+  return cmsPageMetadata("privacidade", FALLBACK_METADATA);
+}
+
+export default async function PrivacyPage() {
+  const cms = await renderCmsPage("privacidade");
+  if (cms) {
+    return (
+      <>
+        <Header />
+        {cms}
+        <Footer />
+      </>
+    );
+  }
+  const LEGAL_OWNER = getLegal().owner;
   return (
     <>
       <Header />

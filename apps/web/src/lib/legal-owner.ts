@@ -9,3 +9,15 @@ export const LEGAL_OWNER = {
   email: "contacto@vagasaude.pt",
   privacyEmail: "privacidade@vagasaude.pt",
 } as const;
+
+/** Marca que opera o site (hoje só aparece em texto na política de privacidade). */
+export const LEGAL_BRAND = "Quase (quase.pt)";
+
+/** Data da última atualização dos textos legais: este site não a mostra (vazio). */
+export const LEGAL_LAST_UPDATED = "";
+
+/** Conservação dos registos de acesso (texto da política de privacidade). */
+export const LOG_RETENTION = "14 dias";
+
+/** Prazo de conservação das inscrições de alerta não confirmadas (texto da política de privacidade). */
+export const UNCONFIRMED_RETENTION = "30 dias";

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "@/components/site-link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
 
-export const metadata: Metadata = {
+const FALLBACK_METADATA: Metadata = {
   title: "Como funciona",
   description:
     "Como o VagaSaúde agrega vagas de saúde, como funcionam os alertas e onde te candidatas.",
@@ -16,6 +17,10 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
+export function generateMetadata(): Metadata {
+  return cmsPageMetadata("como-funciona", FALLBACK_METADATA);
+}
 
 const FAQ = [
   {
@@ -44,7 +49,17 @@ const FAQ = [
   },
 ] as const;
 
-export default function HowItWorksPage() {
+export default async function HowItWorksPage() {
+  const cms = await renderCmsPage("como-funciona");
+  if (cms) {
+    return (
+      <>
+        <Header />
+        {cms}
+        <Footer />
+      </>
+    );
+  }
   return (
     <>
       <Header />
