@@ -30,7 +30,7 @@ const TTL_MS = 60_000;
 const RETRY_AFTER_FAIL_MS = 15_000;
 const TIMEOUT_MS = 8_000; // socket inativo
 const DEADLINE_MS = 15_000; // tempo total do pedido
-const MAX_BYTES = 60_000_000; // o catálogo pesa alguns MB
+const MAX_BYTES = 250_000_000; // o catálogo do Saúde BR pesa ~65 MB (jobs.json em 12/2026): margem de ~4x
 
 type Store = {
   at: number;
