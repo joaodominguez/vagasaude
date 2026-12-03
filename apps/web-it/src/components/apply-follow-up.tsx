@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Bookmark, PartyPopper, Send, X } from "lucide-react";
 import { AlertForm } from "@/components/alert-form";
 import { SocialAlertLinks } from "@/components/social-alert-links";
 import { trackEvent } from "@/lib/track-event";
@@ -65,6 +65,21 @@ export function ApplyFollowUp({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, source]);
 
+  const open = step !== "hidden" && step !== "done";
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setStep("done");
+    };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   if (step === "hidden" || step === "done") return null;
 
   const close = () => setStep("done");
@@ -78,73 +93,100 @@ export function ApplyFollowUp({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-labelledby="apply-follow-up-title"
-      className="apply-follow-up content-card fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+5.25rem)] z-50 max-h-[80vh] overflow-y-auto p-5 shadow-xl md:inset-x-auto md:bottom-6 md:right-6 md:w-[380px]"
-    >
-      <button
-        type="button"
-        onClick={close}
-        className="absolute right-3 top-3 rounded-full p-1 text-muted hover:text-foreground"
-        aria-label="Chiudi"
+    <div className="apply-fu-overlay" onClick={close} role="presentation">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="apply-follow-up-title"
+        className="apply-fu-sheet"
+        onClick={(event) => event.stopPropagation()}
       >
-        <X size={18} aria-hidden="true" />
-      </button>
+        <span className="apply-fu-handle md:hidden" aria-hidden="true" />
+        <button type="button" onClick={close} className="apply-fu-close" aria-label="Chiudi">
+          <X size={18} aria-hidden="true" />
+        </button>
 
-      {step === "ask" && (
-        <div className="space-y-3 pr-6">
-          <p id="apply-follow-up-title" className="text-base font-semibold text-foreground">
-            Ti sei candidato/a a questa offerta?
-          </p>
-          <div className="flex gap-2">
-            <button type="button" className="button button-primary flex-1" onClick={() => answer(true)}>
-              Sì
-            </button>
-            <button type="button" className="button button-secondary flex-1" onClick={() => answer(false)}>
-              Non ancora
-            </button>
+        {step === "ask" && (
+          <div className="space-y-4">
+            <span className="apply-fu-icon" aria-hidden="true">
+              <Send size={22} />
+            </span>
+            <div>
+              <p id="apply-follow-up-title" className="apply-fu-title">
+                Ti sei candidato/a?
+              </p>
+              <p className="mt-1 text-sm text-muted">Ci aiuta a capire quali offerte funzionano davvero.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" className="button button-primary" onClick={() => answer(true)}>
+                Sì, fatto
+              </button>
+              <button type="button" className="button button-secondary" onClick={() => answer(false)}>
+                Non ancora
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {step === "yes" && (
-        <div className="space-y-3 pr-6">
-          <p id="apply-follow-up-title" className="text-base font-semibold text-foreground">
-            In bocca al lupo! Vuoi ricevere offerte simili?
-          </p>
-          <p className="text-sm text-muted">
-            {[profession, district].filter(Boolean).join(" · ")}. Al massimo 2 email al giorno.
-          </p>
-          <AlertForm compact defaultDistrict={district} defaultProfession={profession} />
-          <SocialAlertLinks />
-        </div>
-      )}
+        {step === "yes" && (
+          <div className="space-y-4">
+            <span className="apply-fu-icon" aria-hidden="true">
+              <PartyPopper size={22} />
+            </span>
+            <div>
+              <p id="apply-follow-up-title" className="apply-fu-title">
+                In bocca al lupo!
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                Ti avvisiamo noi quando escono offerte simili
+                {profession || district ? (
+                  <>
+                    : <strong className="text-foreground">{[profession, district].filter(Boolean).join(" · ")}</strong>
+                  </>
+                ) : null}
+                .
+              </p>
+            </div>
+            <AlertForm compact defaultDistrict={district} defaultProfession={profession} />
+            <div className="apply-fu-channels">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted">Oppure segui i canali</span>
+              <SocialAlertLinks />
+            </div>
+          </div>
+        )}
 
-      {(step === "yes" || step === "no") && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3 text-sm">
-          {step === "no" && (
-            <p id="apply-follow-up-title" className="basis-full font-semibold text-foreground">
-              Nessun problema: la trovi sempre qui tra i preferiti o nella ricerca.
+        {step === "no" && (
+          <div className="space-y-2">
+            <span className="apply-fu-icon" aria-hidden="true">
+              <Bookmark size={22} />
+            </span>
+            <p id="apply-follow-up-title" className="apply-fu-title">
+              Nessun problema
             </p>
-          )}
-          {voted ? (
-            <span className="text-muted">Grazie del riscontro!</span>
-          ) : (
-            <>
-              <span className="basis-full text-muted">Questa offerta ti è stata utile?</span>
-              <div className="flex gap-2">
-                <button type="button" className="button button-secondary px-4" onClick={() => vote(true)} aria-label="Sì, utile">
-                  👍
-                </button>
-                <button type="button" className="button button-secondary px-4" onClick={() => vote(false)} aria-label="No, non utile">
-                  👎
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      )}
+            <p className="text-sm text-muted">La ritrovi tra i preferiti o nella ricerca quando vuoi.</p>
+          </div>
+        )}
+
+        {(step === "yes" || step === "no") && (
+          <div className="apply-fu-feedback">
+            {voted ? (
+              <span className="text-sm text-muted">Grazie del riscontro!</span>
+            ) : (
+              <>
+                <span className="text-sm text-muted">Questa offerta ti è stata utile?</span>
+                <div className="flex gap-2">
+                  <button type="button" className="apply-fu-vote" onClick={() => vote(true)} aria-label="Sì, utile">
+                    👍
+                  </button>
+                  <button type="button" className="apply-fu-vote" onClick={() => vote(false)} aria-label="No, non utile">
+                    👎
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
