@@ -48,6 +48,26 @@ def quota_day() -> str:
     return datetime.now(tz).date().isoformat()
 
 
+def runs_left_in_quota_day(run_hours: float, now: datetime | None = None) -> int:
+    """Execuções do run-scrapers.sh que ainda faltam antes de o Google reiniciar a quota."""
+    try:
+        from zoneinfo import ZoneInfo
+
+        tz = ZoneInfo("America/Los_Angeles")
+    except Exception:  # noqa: BLE001
+        tz = timezone(timedelta(hours=-8))
+    local = (now or datetime.now(timezone.utc)).astimezone(tz)
+    midnight = datetime.combine(local.date() + timedelta(days=1), datetime.min.time(), tzinfo=tz)
+    hours_left = (midnight - local).total_seconds() / 3600
+    return max(0, int(hours_left // run_hours))
+
+
+def deletions_allowed(budget: int, new_count: int, runs_left: int, reserve_per_run: int) -> int:
+    """J3 (03/12): os URL_DELETED só gastam a quota que não faz falta às vagas novas dos lotes
+    seguintes do mesmo dia de quota; na última execução antes do reinício usam o que sobrar."""
+    return max(0, budget - new_count - reserve_per_run * runs_left)
+
+
 def read_sitemap(url: str) -> dict[str, str]:
     """URL → lastmod do sitemap de vagas."""
     xml = httpx.get(url, timeout=60).text
@@ -211,10 +231,16 @@ def main() -> int:
         new = sorted(candidates, key=lambda u: current[u], reverse=True)
     # Remoções só com a quota que sobra depois das novas: o Google retira sozinho as páginas
     # noindex/404 no rastreio seguinte; a quota vale mais a descobrir vagas novas.
+    # Reserva: sem ela a 1.ª execução do dia de quota gastava tudo e as vagas novas dos lotes
+    # seguintes esperavam até ao dia seguinte (até ~18 h) para chegar ao Google Jobs.
     gone = [u for u in notified if u not in current]
-    plan = [(u, "URL_UPDATED") for u in new] + [(u, "URL_DELETED") for u in gone]
+    runs_left = runs_left_in_quota_day(float(os.environ.get("INDEXING_RUN_HOURS", "6")))
+    reserve_per_run = int(os.environ.get("INDEXING_RESERVE_PER_RUN", "40"))
+    max_deleted = deletions_allowed(budget, len(new), runs_left, reserve_per_run)
+    plan = [(u, "URL_UPDATED") for u in new] + [(u, "URL_DELETED") for u in gone[:max_deleted]]
     print(
-        f"[indexing] novas {len(new)}, removidas {len(gone)}, quota restante hoje {budget}"
+        f"[indexing] novas {len(new)}, removidas {len(gone)} (a enviar agora até {max_deleted}; "
+        f"reserva {reserve_per_run}×{runs_left} execuções), quota restante hoje {budget}"
         f"{' (simulação)' if dry_run else ''}"
         f"{f', ignoradas por prazo < 72 h: {len(skipped)}' if skipped else ''}"
         f"{', fila priorizada' if meta else ''}"

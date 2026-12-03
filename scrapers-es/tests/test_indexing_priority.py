@@ -54,3 +54,19 @@ def test_under_72h_is_not_eligible():
 
 def test_meta_url_next_to_sitemap():
     assert ix.meta_url_for("http://127.0.0.1:3012/sitemap/jobs.xml") == "http://127.0.0.1:3012/sitemap/jobs-meta.json"
+
+
+def test_reserva_para_os_lotes_seguintes():
+    from datetime import datetime, timezone
+
+    from tools.indexing_notify import deletions_allowed, runs_left_in_quota_day
+
+    # Lotes às :25 de 00/06/12/18 UTC; a quota reinicia à meia-noite do Pacífico (08:00 UTC no inverno).
+    assert runs_left_in_quota_day(6, datetime(2026, 12, 3, 12, 25, tzinfo=timezone.utc)) == 3
+    assert runs_left_in_quota_day(6, datetime(2026, 12, 3, 18, 25, tzinfo=timezone.utc)) == 2
+    assert runs_left_in_quota_day(6, datetime(2026, 12, 4, 0, 25, tzinfo=timezone.utc)) == 1
+    assert runs_left_in_quota_day(6, datetime(2026, 12, 4, 6, 25, tzinfo=timezone.utc)) == 0
+    assert deletions_allowed(200, 119, 3, 40) == 0  # 1.ª execução: guarda 120 para as novas da tarde/noite
+    assert deletions_allowed(200, 30, 3, 40) == 50
+    assert deletions_allowed(70, 30, 0, 40) == 40  # última execução antes do reinício: usa o resto
+    assert deletions_allowed(10, 30, 0, 40) == 0
