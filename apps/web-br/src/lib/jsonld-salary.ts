@@ -48,7 +48,9 @@ export function jsonLdSalary(salary: string | null | undefined): JsonLdSalary | 
     .map((m) => parseAmount(m[1] || ""))
     .filter((n): n is number => n != null);
   if (amounts.length === 0 || amounts.length > 2) return null;
-  const unitText = explicitUnit(text);
+  // BR (decisão do utilizador 03/12, avaliada nos dados: 414 de 442 valores sem período entre R$ 400 e R$ 25.000):
+  // sem período escrito, um valor nessa faixa é salário mensal — no Brasil o salário anuncia-se sempre por mês (CLT).
+  const unitText = explicitUnit(text) ?? (amounts.every((n) => n >= 400 && n <= 25000) ? "MONTH" : null);
   if (!unitText) return null;
   const [lo, hi] = RANGE[unitText];
   if (amounts.some((n) => n < lo || n > hi)) return null;

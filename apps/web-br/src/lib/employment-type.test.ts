@@ -23,6 +23,7 @@ test("título e descrição quando o contrato não diz", () => {
 test("baseSalary: só com período explícito", () => {
   assert.deepEqual(jsonLdSalary("R$ 2.000,00 / mês"), { currency: "BRL", unitText: "MONTH", value: 2000 });
   assert.deepEqual(jsonLdSalary("R$ 2.128,00 – R$ 2.660,00 / mês"), { currency: "BRL", unitText: "MONTH", minValue: 2128, maxValue: 2660 });
-  assert.equal(jsonLdSalary("R$ 1.621,00"), null);
+  assert.deepEqual(jsonLdSalary("R$ 1.621,00"), { currency: "BRL", unitText: "MONTH", value: 1621 });
+  assert.equal(jsonLdSalary("R$ 32.348,00"), null);
   assert.equal(jsonLdSalary("R$ 100,00 / mês"), null);
 });
