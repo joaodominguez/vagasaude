@@ -9,7 +9,6 @@ import {
   careerEntry,
   careerRange,
   formatDateES,
-  formatEur,
   formatEurRound,
   MAX_CONTRIBUTION_BASE,
   netSalary,
@@ -43,25 +42,34 @@ function sourceDate(source: SalarySource) {
     : ` (publicado el ${formatDateES(source.date)})`;
 }
 
-/** L5 (04/12): fuente(s) oficial(es) de la tabla con la fecha de publicación y la de la última verificación. */
+/** Importes de las tablas: siempre con separador de miles (1.199,52), sin «€» (va en la leyenda), cifras tabulares. */
+const NUM2 = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" });
+const NUM0 = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0, useGrouping: "always" });
+const amount = (value: number | null) => (value === null ? "—" : NUM2.format(value));
+const amount0 = (value: number) => NUM0.format(value);
+
+/** L5 (04/12): fuente(s) oficial(es) de la tabla, una por línea, con la fecha y la última verificación. */
 function TableSources({ keys }: { keys: SourceKey[] }) {
   return (
-    <p className="mt-3 text-xs leading-5 text-muted">
-      {keys.length > 1 ? "Fuentes" : "Fuente"}:{" "}
-      {keys.map((key, index) => {
-        const source = sourceOf(key);
-        return (
-          <span key={key}>
-            {index > 0 && "; "}
-            <a href={source.url} className="underline" rel="noopener" target="_blank">
-              {source.label}
-            </a>
-            {sourceDate(source)}
-          </span>
-        );
-      })}
-      . Verificado el {formatDateES(SALARY_CHECKED_AT)}.
-    </p>
+    <div className="mt-4 border-t border-border pt-3 text-xs leading-5 text-muted">
+      <p className="font-semibold text-foreground">
+        {keys.length > 1 ? "Fuentes oficiales" : "Fuente oficial"}{" "}
+        <span className="font-normal text-muted">· verificado el {formatDateES(SALARY_CHECKED_AT)}</span>
+      </p>
+      <ul className="mt-1 space-y-0.5">
+        {keys.map((key) => {
+          const source = sourceOf(key);
+          return (
+            <li key={key}>
+              <a href={source.url} className="underline" rel="noopener" target="_blank">
+                {source.label}
+              </a>
+              {sourceDate(source)}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -99,33 +107,29 @@ export function buildCareerSalaryMetadata(career: Career): Metadata {
   };
 }
 
+const NUM_CELL = "whitespace-nowrap py-3 pl-5 text-right align-top";
+
 function RowCells({ row }: { row: PayRow }) {
   const net = netOf(row.annual).netMonthlyEquivalent;
-  const source = SALARY_SOURCES[row.source];
   return (
     <>
-      <td className="py-2.5 pr-3">
+      <td className="py-3 pr-4 align-top">
         <span className="font-semibold">{row.service}</span>
-        <span className="block text-xs text-muted">
+        <span className="mt-0.5 block max-w-[22rem] text-xs leading-5 text-muted">
           {row.year}
           {row.note ? ` · ${row.note}` : ""}
         </span>
       </td>
-      <td className="py-2.5 pl-4 text-right">{formatEur(row.base)}</td>
-      <td className="py-2.5 pl-4 text-right">{row.destination === null ? "—" : formatEur(row.destination)}</td>
-      <td className="py-2.5 pl-4 text-right">{row.specific === null ? "—" : formatEur(row.specific)}</td>
-      <td className="py-2.5 pl-4 text-right font-semibold">{formatEur(row.monthly)}</td>
-      <td className="py-2.5 pl-4 text-right text-muted">{row.extra === null ? "—" : formatEur(row.extra)}</td>
-      <td className="py-2.5 pl-4 text-right text-muted">
+      <td className={NUM_CELL}>{amount(row.base)}</td>
+      <td className={NUM_CELL}>{amount(row.destination)}</td>
+      <td className={NUM_CELL}>{amount(row.specific)}</td>
+      <td className={`${NUM_CELL} font-semibold`}>{amount(row.monthly)}</td>
+      <td className={`${NUM_CELL} text-muted`}>{amount(row.extra)}</td>
+      <td className={`${NUM_CELL} text-muted`}>
         {row.estimated ? "≈ " : ""}
-        {formatEurRound(row.annual)}
+        {amount0(row.annual)}
       </td>
-      <td className="py-2.5 pl-4 text-right">{formatEurRound(net)}</td>
-      <td className="py-2.5 pl-3 text-xs">
-        <a href={source.url} className="underline" rel="noopener" target="_blank">
-          Fuente
-        </a>
-      </td>
+      <td className={`${NUM_CELL} font-semibold text-primary`}>{amount0(net)}</td>
     </>
   );
 }
@@ -273,28 +277,33 @@ export function SalaryCareerView({
           {career.tables.map((table) => (
             <section key={table.name} className="content-card overflow-x-auto p-5">
               <h2 className="text-lg font-extrabold">{table.name}</h2>
-              <table className="mt-4 w-full min-w-[56rem] text-left text-sm">
-                <thead className="text-xs uppercase tracking-wider text-muted">
-                  <tr>
-                    <th className="pb-2 align-bottom font-extrabold">Servicio de salud / convenio</th>
-                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">Sueldo base</th>
-                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">C. destino</th>
-                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">C. específico y otros</th>
-                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">Total mensual (12 pagas)</th>
-                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">Paga extra</th>
-                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">Bruto anual (14 pagas)</th>
-                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">Neto est. (÷ 12)</th>
-                    <th className="pb-2 pl-3 font-extrabold" />
+              <table className="mt-4 w-full min-w-[52rem] text-left text-sm tabular-nums">
+                <thead className="text-[0.7rem] uppercase tracking-wider text-muted">
+                  <tr className="border-b border-border">
+                    <th className="pb-2 pr-4 align-bottom font-extrabold">Servicio de salud / convenio</th>
+                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">Sueldo base</th>
+                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">C. destino</th>
+                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">C. específico</th>
+                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">Mensual</th>
+                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">Paga extra</th>
+                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">Anual bruto</th>
+                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">Neto/mes</th>
                   </tr>
                 </thead>
                 <tbody>
                   {table.rows.map((row) => (
-                    <tr key={`${row.service}-${row.year}-${row.monthly}`} className="border-t border-border align-top">
+                    <tr key={`${row.service}-${row.year}-${row.monthly}`} className="border-b border-border last:border-0">
                       <RowCells row={row} />
                     </tr>
                   ))}
                 </tbody>
               </table>
+              <p className="mt-3 text-xs leading-5 text-muted">
+                Importes en euros brutos. Mensual: paga ordinaria (12 al año). Anual bruto: 14 pagas
+                {table.rows.some((row) => row.estimated) ? " («≈» = estimado: la fuente solo da el mensual)" : ""}.
+                Neto/mes: neto anual entre 12, para soltero/a sin hijos con contrato indefinido. «C. específico»
+                incluye productividad fija y otros complementos fijos.
+              </p>
               <TableSources keys={[...new Set(table.rows.map((row) => row.source))]} />
             </section>
           ))}
@@ -311,7 +320,7 @@ export function SalaryCareerView({
               Neto estimado = bruto anual (14 pagas) − cotización a la Seguridad Social − retención de IRPF, para un/a
               soltero/a sin hijos con contrato indefinido. La cotización del trabajador es del 6,50 % (contingencias
               comunes 4,70 %, MEI 0,15 %, formación profesional 0,10 % y desempleo 1,55 %; 1,60 % con contrato
-              temporal), con una base máxima de {formatEur(MAX_CONTRIBUTION_BASE)} al mes, según la{" "}
+              temporal), con una base máxima de {amount(MAX_CONTRIBUTION_BASE)} € al mes, según la{" "}
               <a href={SALARY_SOURCES.cotizacion.url} className="underline" rel="noopener" target="_blank">
                 Orden PJC/297/2026
               </a>
@@ -343,25 +352,27 @@ export function SalaryCareerView({
             </div>
           </section>
 
-          <p className="text-xs leading-5 text-muted">
-            Fuentes:{" "}
-            {footerSources.map((key, index) => {
-              const source = sourceOf(key);
-              return (
-                <span key={key}>
-                  {index > 0 && "; "}
-                  <a href={source.url} className="underline" rel="noopener" target="_blank">
-                    {source.label}
-                  </a>
-                  {sourceDate(source)}
-                </span>
-              );
-            })}
-            . Importes brutos, sin trienios, carrera profesional, guardias ni turnicidad. «≈» indica un
-            anual estimado (12 × mensual + 2 pagas extra de sueldo base y complemento de destino) cuando la
-            fuente solo da el mensual. El neto es una estimación para soltero/a sin hijos con contrato
-            indefinido.
-          </p>
+          <section className="text-xs leading-5 text-muted">
+            <h2 className="text-sm font-extrabold text-foreground">Fuentes oficiales</h2>
+            <ul className="mt-2 space-y-1">
+              {footerSources.map((key) => {
+                const source = sourceOf(key);
+                return (
+                  <li key={key}>
+                    <a href={source.url} className="underline" rel="noopener" target="_blank">
+                      {source.label}
+                    </a>
+                    {sourceDate(source)}
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-3">
+              Importes brutos, sin trienios, carrera profesional, guardias ni turnicidad. «≈» indica un anual
+              estimado (12 × mensual + 2 pagas extra de sueldo base y complemento de destino) cuando la fuente solo da
+              el mensual. El neto es una estimación para soltero/a sin hijos con contrato indefinido.
+            </p>
+          </section>
         </div>
         <script
           type="application/ld+json"
