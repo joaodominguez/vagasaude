@@ -62,24 +62,28 @@ const amount0 = (value: number) => NUM0.format(value);
 /** L5 (04/12): fuente(s) oficial(es) de la tabla, una por línea, con la fecha y la última verificación. */
 function TableSources({ keys }: { keys: SourceKey[] }) {
   return (
-    <div className="mt-4 border-t border-border pt-3 text-xs leading-5 text-muted">
-      <p className="font-semibold text-foreground">
-        {keys.length > 1 ? "Fuentes oficiales" : "Fuente oficial"}{" "}
-        <span className="font-normal text-muted">
-          · verificado el {formatDateES(SALARY_CHECKED_AT)}
+    <details className="group mt-4 border-t border-border pt-3 text-xs leading-5 text-muted">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden">
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-primary">
+          <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span>
+          {keys.length > 1 ? "Fuentes oficiales verificadas" : "Fuente oficial verificada"} el {formatDateES(SALARY_CHECKED_AT)}
         </span>
-      </p>
-      <ul className="mt-1 space-y-0.5">
+        <span aria-hidden="true">·</span>
+        <span className="font-semibold text-primary underline-offset-2 group-hover:underline">
+          Ver {keys.length > 1 ? `fuentes (${keys.length})` : "fuente"}
+        </span>
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3 w-3 shrink-0 text-primary transition-transform group-open:rotate-90">
+          <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </summary>
+      <ul className="mt-2 space-y-1 border-l-2 border-border pl-3">
         {keys.map((key) => {
           const source = sourceOf(key);
           return (
             <li key={key}>
-              <a
-                href={source.url}
-                className="underline"
-                rel="noopener"
-                target="_blank"
-              >
+              <a href={source.url} className="underline" rel="noopener" target="_blank">
                 {source.label}
               </a>
               {sourceDate(source)}
@@ -87,7 +91,7 @@ function TableSources({ keys }: { keys: SourceKey[] }) {
           );
         })}
       </ul>
-    </div>
+    </details>
   );
 }
 
@@ -478,36 +482,10 @@ export function SalaryCareerView({
             </div>
           </section>
 
-          <section className="text-xs leading-5 text-muted">
-            <h2 className="text-sm font-extrabold text-foreground">
-              Fuentes oficiales
-            </h2>
-            <ul className="mt-2 space-y-1">
-              {footerSources.map((key) => {
-                const source = sourceOf(key);
-                return (
-                  <li key={key}>
-                    <a
-                      href={source.url}
-                      className="underline"
-                      rel="noopener"
-                      target="_blank"
-                    >
-                      {source.label}
-                    </a>
-                    {sourceDate(source)}
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="mt-3">
-              Importes brutos, sin trienios, carrera profesional, guardias ni
-              turnicidad. «≈» indica un anual estimado (12 × mensual + 2 pagas
-              extra de sueldo base y complemento de destino) cuando la fuente
-              solo da el mensual. El neto es una estimación para soltero/a sin
-              hijos con contrato indefinido.
-            </p>
-          </section>
+          <p className="text-xs leading-5 text-muted">
+            Importes brutos, sin trienios, carrera profesional, guardias ni turnicidad. «≈» indica un anual estimado (12 × mensual + 2 pagas extra de sueldo base y complemento de destino) cuando la fuente solo da el mensual. El neto es una estimación para soltero/a sin hijos con contrato indefinido. Las fuentes oficiales de cada tabla, con su fecha, están bajo la tabla; las del cálculo del
+            neto, en «Cómo calculamos el sueldo neto».
+          </p>
         </div>
         <script
           type="application/ld+json"
