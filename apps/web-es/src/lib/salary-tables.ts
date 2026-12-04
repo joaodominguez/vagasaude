@@ -30,36 +30,65 @@
 
 export const SALARY_YEAR = 2026;
 
+/**
+ * L5 (04/12, OK del usuario «sim, avança com o L5 nos dois ES»): fecha de la última verificación de las fuentes,
+ * mostrada bajo cada tabla y en el JSON-LD (dateModified). El 4/12/2026: los 7 enlaces respondieron 200; fechas
+ * confirmadas en los documentos (INGESA v4 de 5-ene-2026; IB-Salut «Tabla I (01-01-2026)»; informe TCAE de
+ * 20-jul-2026; BOE de 9-jun-2023, 23-feb-2026 y 31-mar-2026); conferidos en el texto oficial el sueldo base y el
+ * complemento de destino de INGESA e IB-Salut, el sueldo base de los convenios de dependencia y farmacia, el tope de
+ * cotización 5.101,20 € y los tipos 4,70 / 0,15 / 0,10 / 1,55 % (Orden PJC/297/2026) y el mínimo personal 5.550 €
+ * (AEAT). Actualizar al volver a confirmar las fuentes o si cambian los importes.
+ */
+export const SALARY_CHECKED_AT = "2026-12-04";
+/** Primera publicación de las páginas de salarios del ES. */
+export const SALARY_PUBLISHED_AT = "2026-11-04";
+
+/** «2026-01-05» → «05/01/2026». */
+export function formatDateES(iso: string): string {
+  const [year, month, day] = iso.split("-");
+  return `${day}/${month}/${year}`;
+}
+
+/** Fuente de una tabla: `date` = publicación (o entrada en vigor si `dateKind` = "vigor"). */
+export type SalarySource = { label: string; url: string; date?: string; dateKind?: "vigor" };
+
 export const SALARY_SOURCES = {
   ingesa: {
     label: "INGESA — Retribuciones 2026 (Ministerio de Sanidad)",
     url: "https://ingesa.sanidad.gob.es/dam/jcr:ed0c64ae-7c62-480a-ab95-790e35bb4411/CUADERNO%20RETRIBUCIONES%202026.pdf",
+    date: "2026-01-05",
   },
   ibsalut: {
     label: "IB-Salut — Tablas retributivas 2026",
     url: "https://ibsalut.es/docs/rrhh/normativa/instrucciones%20y%20circulares/es/Tablas%20retributivas_2026_ESP.pdf",
+    date: "2026-01-01",
+    dateKind: "vigor",
   },
   tcae: {
     label: "Ministerio de Sanidad — Informe TCAE 2025, tabla 9 (tablas oficiales 2024-2025)",
     url: "https://www.sanidad.gob.es/areas/cuidadosEnSalud/investigacionDatos/docs/2026_07_20_informe_TCAES_final.pdf",
+    date: "2026-07-20",
   },
   dependencia: {
     label: "VIII Convenio marco estatal de dependencia — BOE-A-2023-13742, tabla 2025",
     url: "https://www.boe.es/boe/dias/2023/06/09/pdfs/BOE-A-2023-13742.pdf",
+    date: "2023-06-09",
   },
   farmacia: {
     label: "XXV Convenio estatal de oficinas de farmacia — BOE-A-2026-4220",
     url: "https://www.boe.es/boe/dias/2026/02/23/pdfs/BOE-A-2026-4220.pdf",
+    date: "2026-02-23",
   },
   cotizacion: {
     label: "Orden PJC/297/2026 — cotización a la Seguridad Social 2026 (BOE-A-2026-7296)",
     url: "https://www.boe.es/buscar/act.php?id=BOE-A-2026-7296",
+    date: "2026-03-31",
   },
   irpf: {
     label: "AEAT — Retenciones sobre rendimientos del trabajo 2026",
     url: "https://sede.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/modelos/rw/retenciones2026.pdf",
   },
-} as const;
+} as const satisfies Record<string, SalarySource>;
 
 type SourceKey = keyof typeof SALARY_SOURCES;
 

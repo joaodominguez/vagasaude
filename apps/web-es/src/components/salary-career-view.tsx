@@ -8,15 +8,62 @@ import type { getPrivateSalaryData } from "@/lib/salary-observatory";
 import {
   careerEntry,
   careerRange,
+  formatDateES,
   formatEur,
   formatEurRound,
+  MAX_CONTRIBUTION_BASE,
   netSalary,
+  SALARY_CHECKED_AT,
+  SALARY_PUBLISHED_AT,
   SALARY_SOURCES,
   SALARY_YEAR,
   type Career,
   type PayRow,
+  type SalarySource,
 } from "@/lib/salary-tables";
-import { SITE_NAME, truncateMeta } from "@/lib/seo";
+import { SITE_NAME, SITE_URL, truncateMeta } from "@/lib/seo";
+
+type SourceKey = keyof typeof SALARY_SOURCES;
+
+function sourceOf(key: SourceKey): SalarySource {
+  return SALARY_SOURCES[key];
+}
+
+/** «4 de diciembre de 2026» */
+function longDateES(iso: string) {
+  return new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
+}
+
+function sourceDate(source: SalarySource) {
+  if (!source.date) return "";
+  return source.dateKind === "vigor"
+    ? ` (en vigor desde el ${formatDateES(source.date)})`
+    : ` (publicado el ${formatDateES(source.date)})`;
+}
+
+/** L5 (04/12): fuente(s) oficial(es) de la tabla con la fecha de publicación y la de la última verificación. */
+function TableSources({ keys }: { keys: SourceKey[] }) {
+  return (
+    <p className="mt-3 text-xs leading-5 text-muted">
+      {keys.length > 1 ? "Fuentes" : "Fuente"}:{" "}
+      {keys.map((key, index) => {
+        const source = sourceOf(key);
+        return (
+          <span key={key}>
+            {index > 0 && "; "}
+            <a href={source.url} className="underline" rel="noopener" target="_blank">
+              {source.label}
+            </a>
+            {sourceDate(source)}
+          </span>
+        );
+      })}
+      . Verificado el {formatDateES(SALARY_CHECKED_AT)}.
+    </p>
+  );
+}
 
 type PrivateData = Awaited<ReturnType<typeof getPrivateSalaryData>>;
 
@@ -99,6 +146,28 @@ export function SalaryCareerView({
   const usedSources = [
     ...new Set(career.tables.flatMap((t) => t.rows.map((r) => r.source))),
   ] as Array<keyof typeof SALARY_SOURCES>;
+  const footerSources = [...usedSources, "cotizacion", "irpf"] as SourceKey[];
+  const pageUrl = `${SITE_URL}/salarios/${career.slug}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": pageUrl,
+    url: pageUrl,
+    name: `Sueldo de ${career.label} en ${SALARY_YEAR}`,
+    inLanguage: "es-ES",
+    datePublished: SALARY_PUBLISHED_AT,
+    dateModified: SALARY_CHECKED_AT,
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+    citation: footerSources.map((key) => {
+      const source = sourceOf(key);
+      return {
+        "@type": "CreativeWork",
+        name: source.label,
+        url: source.url,
+        ...(source.date && source.dateKind !== "vigor" ? { datePublished: source.date } : {}),
+      };
+    }),
+  };
   const faq = [
     {
       q: `¿Cuánto cobra un ${career.label} en el sistema público?`,
@@ -142,6 +211,10 @@ export function SalaryCareerView({
               {career.intro} La tabla pública verificada más baja equivale a{" "}
               <strong className="text-foreground">{formatEurRound(entry.monthlyEquivalent)} brutos</strong> al mes
               (unos <strong className="text-foreground">{formatEurRound(entryNet.netMonthlyEquivalent)} netos</strong>).
+            </p>
+            <p className="mt-3 text-xs text-muted">
+              Tablas oficiales de {SALARY_YEAR} · fuentes verificadas el{" "}
+              <time dateTime={SALARY_CHECKED_AT}>{longDateES(SALARY_CHECKED_AT)}</time>
             </p>
           </div>
         </section>
@@ -222,6 +295,7 @@ export function SalaryCareerView({
                   ))}
                 </tbody>
               </table>
+              <TableSources keys={[...new Set(table.rows.map((row) => row.source))]} />
             </section>
           ))}
 
@@ -230,6 +304,27 @@ export function SalaryCareerView({
               Ver ofertas de {career.label}
             </Link>
           )}
+
+          <section className="content-card p-5">
+            <h2 className="text-lg font-extrabold">Cómo calculamos el sueldo neto</h2>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Neto estimado = bruto anual (14 pagas) − cotización a la Seguridad Social − retención de IRPF, para un/a
+              soltero/a sin hijos con contrato indefinido. La cotización del trabajador es del 6,50 % (contingencias
+              comunes 4,70 %, MEI 0,15 %, formación profesional 0,10 % y desempleo 1,55 %; 1,60 % con contrato
+              temporal), con una base máxima de {formatEur(MAX_CONTRIBUTION_BASE)} al mes, según la{" "}
+              <a href={SALARY_SOURCES.cotizacion.url} className="underline" rel="noopener" target="_blank">
+                Orden PJC/297/2026
+              </a>
+              . La retención sigue el{" "}
+              <a href={SALARY_SOURCES.irpf.url} className="underline" rel="noopener" target="_blank">
+                procedimiento general de la AEAT para 2026
+              </a>{" "}
+              (escala del art. 101.1 de la Ley del IRPF, reducción por rendimientos del trabajo, 2.000 € de otros
+              gastos y mínimo personal de 5.550 €). El neto mensual equivalente es el neto anual entre 12. No incluye
+              trienios, carrera profesional, guardias ni deducciones autonómicas: es una estimación de la retención,
+              no la cuota final de la declaración de la renta.
+            </p>
+          </section>
 
           <section>
             <h2 className="mb-3 text-lg font-extrabold">Calcula tu sueldo neto</h2>
@@ -250,14 +345,15 @@ export function SalaryCareerView({
 
           <p className="text-xs leading-5 text-muted">
             Fuentes:{" "}
-            {[...usedSources, "cotizacion", "irpf"].map((key, index) => {
-              const source = SALARY_SOURCES[key as keyof typeof SALARY_SOURCES];
+            {footerSources.map((key, index) => {
+              const source = sourceOf(key);
               return (
                 <span key={key}>
                   {index > 0 && "; "}
                   <a href={source.url} className="underline" rel="noopener" target="_blank">
                     {source.label}
                   </a>
+                  {sourceDate(source)}
                 </span>
               );
             })}
@@ -267,6 +363,10 @@ export function SalaryCareerView({
             indefinido.
           </p>
         </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
       </main>
       <Footer />
     </>
