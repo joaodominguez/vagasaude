@@ -870,6 +870,21 @@ class PandapeSaudeScraper(PandapeBoardScraper):
     ]
 
 
+class AfipScraper(PandapeBoardScraper):
+    """AFIP — laboratórios / diagnóstico. Saiu da Gupy (afip.gupy.io dá 404 desde
+    01/12/2026) para a Pandapé (link «Trabalhe conosco» do afip.com.br, 04/12/2026).
+    Mesmo slug «afip»: as vagas antigas da Gupy (ids sem prefixo) expiram na 1.ª
+    recolha completa, porque os ids passam a «afip-<id>»."""
+
+    slug = "afip"
+    name = "AFIP"
+    filter_mode = "health"
+    BOARDS = [("afip", "AFIP", "privado")]
+    # Um só board: a lista vem completa → expira as que saíram, mesmo sendo
+    # menos de metade das publicadas (21 na Pandapé vs 83 antigas da Gupy).
+    authoritative = True
+
+
 class FarmaciasPandapeScraper(PandapeBoardScraper):
     """Redes de farmácias em Pandapé — só farmacêutico(a) e técnico em farmácia
     (mesmo filtro de `farmacias_gupy`)."""

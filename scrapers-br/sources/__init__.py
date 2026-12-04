@@ -4,7 +4,6 @@ from sources.einstein import EinsteinScraper
 from sources.fleury import FleuryScraper
 from sources.gupy import (
     AacdScraper,
-    AfipScraper,
     BaiaSulScraper,
     BpScraper,
     CajuruScraper,
@@ -45,6 +44,7 @@ from sources.gupy import (
 )
 from sources.hcor import HcorScraper
 from sources.pandape import (
+    AfipScraper,
     FarmaciasPandapeScraper,
     HapvidaPandapeScraper,
     PandapeHospitaisScraper,

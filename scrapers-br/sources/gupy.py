@@ -963,17 +963,6 @@ class OncologiaDorScraper(GupyScraper):
     filter_mode = "health"
 
 
-class AfipScraper(GupyScraper):
-    """AFIP — laboratórios / diagnóstico (Gupy)."""
-
-    slug = "afip"
-    name = "AFIP"
-    subdomain = "afip"
-    company = "AFIP"
-    sector = "privado"
-    filter_mode = "health"
-
-
 class MarcelinoChampagnatScraper(GupyScraper):
     """Hospital São Marcelino Champagnat (Curitiba) — Gupy."""
 
