@@ -72,6 +72,10 @@ function longDateIT(iso: string) {
 
 function sourceDate(source: SalarySource) {
   if (!source.date) return "";
+  // L'etichetta può già contenere la data («sottoscritto il 27/02/2026», «dell'11/3/2024»): non ripeterla.
+  const [y, m, d] = source.date.split("-");
+  const plain = `${Number(d)}/${Number(m)}/${y}`;
+  if (source.label.includes(formatDateIT(source.date)) || source.label.includes(plain)) return "";
   return source.dateKind === "pubblicazione"
     ? ` (pubblicata il ${formatDateIT(source.date)})`
     : ` (sottoscritto il ${formatDateIT(source.date)})`;
