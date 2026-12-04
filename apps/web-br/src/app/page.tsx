@@ -30,7 +30,7 @@ import { getListingJobs } from "@/lib/jobs-data";
 import { isSitemapJob } from "@/lib/indexable";
 import { listRecentJobs, RECENT_PATH } from "@/lib/recent-jobs";
 import { professions } from "@/lib/jobs";
-import { formatNewsDate, listArticles, newsCategoryLabel, newsPath } from "@/lib/news";
+import { formatNewsDate, listArticles, newsCategoryLabel, newsPath, newsThumb } from "@/lib/news";
 import { buildHomeMetadata } from "@/lib/seo";
 import { employerPath } from "@/lib/employers";
 import { LOCAL_COPY } from "@/lib/local-copy";
@@ -310,11 +310,19 @@ export default async function Home() {
             <div className="news-grid">
               {latestNews.map((article) => (
                 <Link key={article.slug} href={newsPath(article.slug)} prefetch={false}>
-                  <small>
-                    {newsCategoryLabel(article.category)} ·{" "}
-                    <time dateTime={article.date}>{formatNewsDate(article.date)}</time>
-                  </small>
-                  <strong>{article.title}</strong>
+                  {article.image && (
+                    <span className="news-grid-img">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={newsThumb(article.image)} alt="" width={640} height={360} loading="lazy" decoding="async" />
+                    </span>
+                  )}
+                  <span className="news-grid-body">
+                    <small>
+                      {newsCategoryLabel(article.category)} ·{" "}
+                      <time dateTime={article.date}>{formatNewsDate(article.date)}</time>
+                    </small>
+                    <strong>{article.title}</strong>
+                  </span>
                 </Link>
               ))}
             </div>
