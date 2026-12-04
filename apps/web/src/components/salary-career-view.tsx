@@ -9,14 +9,77 @@ import {
   careerEntry,
   careerRange,
   formatEur,
+  formatSourceDate,
   netMonthly,
+  SALARY_CHECKED_AT,
+  SALARY_PUBLISHED_AT,
   SALARY_SOURCES,
   SALARY_YEAR,
+  SOCIAL_SECURITY_RATE,
+  TABLE_SOURCES,
   type Career,
+  type SalarySource,
 } from "@/lib/salary-tables";
-import { SITE_NAME, truncateMeta } from "@/lib/seo";
+import { SITE_NAME, SITE_URL, truncateMeta } from "@/lib/seo";
 
 type PrivateData = Awaited<ReturnType<typeof getPrivateSalaryData>>;
+
+/** «4 de dezembro de 2026» */
+function longDate(iso: string) {
+  return new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
+}
+
+/** L5 (04/12): fontes oficiais por baixo de cada tabela, num bloco que abre e fecha, com a data de verificação. */
+export function TableSource({ sources }: { sources: SalarySource[] }) {
+  if (!sources.length) return null;
+  return (
+    <details className="group mt-4 border-t border-border pt-3 text-xs leading-5 text-muted">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-1.5 gap-y-0.5 [&::-webkit-details-marker]:hidden">
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-primary">
+          <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span>
+          {sources.length > 1 ? "Fontes oficiais verificadas" : "Fonte oficial verificada"} a {formatSourceDate(SALARY_CHECKED_AT)}
+        </span>
+        <span aria-hidden="true" className="hidden sm:inline">·</span>
+        <span className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-primary underline-offset-2 group-hover:underline">
+          Ver {sources.length > 1 ? `fontes (${sources.length})` : "fonte"}
+          <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3 w-3 shrink-0 text-primary transition-transform group-open:rotate-90">
+            <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </summary>
+      <ul className="mt-2 space-y-1 border-l-2 border-border pl-3">
+        {sources.map((source) => (
+          <li key={source.url}>
+            <a href={source.url} className="underline" rel="noopener" target="_blank">
+              {source.label}
+            </a>
+            {source.date && ` (publicado a ${formatSourceDate(source.date)})`}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** Valores das tabelas: separador de milhares sempre (1 657,04), sem «€» (vai na legenda), algarismos tabulares. */
+const NUM2 = new Intl.NumberFormat("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" });
+const NUM0 = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 0, useGrouping: "always" });
+const TH = "whitespace-nowrap pb-2 font-extrabold";
+const TH_NUM = "whitespace-nowrap pb-2 pl-4 text-right font-extrabold";
+const TD_NUM = "whitespace-nowrap py-2.5 pl-4 text-right";
+
+function TableLegend() {
+  return (
+    <p className="mt-3 text-xs leading-5 text-muted">
+      Valores em euros. Bruto/mês: remuneração base ilíquida; líquido/mês: estimativa para não casado sem dependentes
+      (continente); bruto anual: 14 pagamentos (14 × bruto/mês; no computador, na última coluna).
+    </p>
+  );
+}
 
 function capitalize(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -53,6 +116,25 @@ export function SalaryCareerView({
   const range = careerRange(career);
   const byStep = career.scale === "escalao";
   const firstStep = byStep ? "1.º escalão" : "1.ª posição";
+  const allSources = [...SALARY_SOURCES, ...(career.notice ? [{ label: career.notice.label, url: career.notice.url }] : [])];
+  const pageUrl = `${SITE_URL}/salarios/${career.slug}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": pageUrl,
+    url: pageUrl,
+    name: `Salário de ${career.label} em ${SALARY_YEAR}`,
+    inLanguage: "pt-PT",
+    datePublished: SALARY_PUBLISHED_AT,
+    dateModified: SALARY_CHECKED_AT,
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+    citation: allSources.map((source: SalarySource) => ({
+      "@type": "CreativeWork",
+      name: source.label,
+      url: source.url,
+      ...(source.date ? { datePublished: source.date } : {}),
+    })),
+  };
   const faq = [
     {
       q: `Quanto ganha um ${career.label} no início da carreira?`,
@@ -92,6 +174,10 @@ export function SalaryCareerView({
               {career.intro} No início da carreira no SNS, um {career.label} ganha{" "}
               <strong className="text-foreground">{formatEur(entry.gross)} brutos</strong> por mês
               (cerca de <strong className="text-foreground">{formatEur(entryNet.net)} líquidos</strong>).
+            </p>
+            <p className="mt-3 text-xs text-muted">
+              Tabelas oficiais de {SALARY_YEAR} · fontes verificadas a{" "}
+              <time dateTime={SALARY_CHECKED_AT}>{longDate(SALARY_CHECKED_AT)}</time>
             </p>
           </div>
         </section>
@@ -162,30 +248,34 @@ export function SalaryCareerView({
           )}
 
           {career.categories.map((category) => (
-            <section key={category.name} className="content-card overflow-x-auto p-5">
+            <section key={category.name} className="content-card min-w-0 p-5">
               <h2 className="text-lg font-extrabold">{category.name}</h2>
-              <table className="mt-4 w-full min-w-[30rem] text-left text-sm">
-                <thead className="text-xs uppercase tracking-wider text-muted">
-                  <tr>
-                    <th className="pb-2 font-extrabold">{byStep ? "Escalão" : "Posição"}</th>
-                    <th className="pb-2 font-extrabold">{byStep ? "Índice" : "Nível TRU"}</th>
-                    <th className="pb-2 text-right font-extrabold">Bruto mensal</th>
-                    <th className="pb-2 text-right font-extrabold">Líquido estimado</th>
-                    <th className="pb-2 text-right font-extrabold">Bruto anual (14×)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {category.positions.map((position) => (
-                    <tr key={position.position} className="border-t border-border">
-                      <td className="py-2.5">{category.positions.length > 1 ? `${position.position}.${byStep ? "º" : "ª"}` : "—"}</td>
-                      <td className="py-2.5 text-muted">{position.level}</td>
-                      <td className="py-2.5 text-right font-semibold">{formatEur(position.gross)}</td>
-                      <td className="py-2.5 text-right">{formatEur(netMonthly(position.gross).net)}</td>
-                      <td className="py-2.5 text-right text-muted">{formatEur(position.gross * 14)}</td>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[17rem] text-left text-sm tabular-nums sm:min-w-[21rem]">
+                  <thead className="text-[0.7rem] uppercase tracking-wider text-muted">
+                    <tr className="border-b border-border">
+                      <th className={TH}>{byStep ? "Escalão" : "Posição"}</th>
+                      <th className={`${TH} pl-3`}>{byStep ? "Índice" : "Nível TRU"}</th>
+                      <th className={TH_NUM}>Bruto/mês</th>
+                      <th className={TH_NUM}>Líquido/mês</th>
+                      <th className={`${TH_NUM} hidden sm:table-cell`}>Bruto anual</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {category.positions.map((position) => (
+                      <tr key={position.position} className="border-b border-border last:border-0">
+                        <td className="py-2.5">{category.positions.length > 1 ? `${position.position}.${byStep ? "º" : "ª"}` : "—"}</td>
+                        <td className="py-2.5 pl-3 text-muted">{position.level}</td>
+                        <td className={`${TD_NUM} font-semibold`}>{NUM2.format(position.gross)}</td>
+                        <td className={`${TD_NUM} font-semibold text-primary`}>{NUM2.format(netMonthly(position.gross).net)}</td>
+                        <td className={`${TD_NUM} hidden text-muted sm:table-cell`}>{NUM0.format(position.gross * 14)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <TableLegend />
+              <TableSource sources={TABLE_SOURCES} />
             </section>
           ))}
 
@@ -195,6 +285,21 @@ export function SalaryCareerView({
               Ver vagas de {career.label}
             </Link>
           )}
+
+          <section className="content-card p-5">
+            <h2 className="text-lg font-extrabold">Como calculamos o salário líquido</h2>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Líquido estimado = bruto mensal − {Math.round(SOCIAL_SECURITY_RATE * 100)}% de descontos para a
+              Segurança Social ou CGA − retenção na fonte de IRS. A retenção segue as tabelas do{" "}
+              <a href={SALARY_SOURCES[1].url} className="underline" rel="noopener" target="_blank">
+                Despacho n.º 233-A/2026
+              </a>{" "}
+              (trabalho dependente, continente) para um contribuinte não casado e sem dependentes. Não
+              descontamos a ADSE (3,5%, opcional) nem quotas sindicais. É uma estimativa da retenção mensal: o
+              imposto final só se apura na declaração anual de IRS. Os valores brutos vêm das tabelas indicadas
+              por baixo de cada quadro.
+            </p>
+          </section>
 
           <section>
             <h2 className="mb-3 text-lg font-extrabold">Calcula o teu salário líquido</h2>
@@ -215,19 +320,15 @@ export function SalaryCareerView({
           </section>
 
           <p className="text-xs leading-5 text-muted">
-            Fontes:{" "}
-            {SALARY_SOURCES.map((source, index) => (
-              <span key={source.url}>
-                {index > 0 && "; "}
-                <a href={source.url} className="underline" rel="noopener" target="_blank">
-                  {source.label}
-                </a>
-              </span>
-            ))}
-            . Valores brutos ilíquidos; o líquido é uma estimativa para não casado sem dependentes
-            (continente).
+            Valores brutos ilíquidos; o líquido é uma estimativa para não casado sem dependentes (continente). As
+            fontes oficiais de cada tabela, com a data, estão por baixo dela; as do cálculo do líquido, em «Como
+            calculamos o salário líquido».
           </p>
         </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
       </main>
       <Footer />
     </>

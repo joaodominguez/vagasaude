@@ -10,16 +10,49 @@
 
 export const SALARY_YEAR = 2026;
 
-export const SALARY_SOURCES = [
-  {
-    label: "DGAEP — Sistema Remuneratório da Administração Pública 2026",
-    url: "https://www.dgaep.gov.pt/upload//catalogo/SRAP_2026.pdf",
-  },
-  {
-    label: "Despacho n.º 233-A/2026 — tabelas de retenção na fonte de IRS (continente)",
-    url: "https://files.diariodarepublica.pt/2s/2026/01/003000001/0000200010.pdf",
-  },
-];
+/** Fonte de uma tabela; `date` (ISO) = data de publicação, confirmada no próprio documento. */
+export type SalarySource = { label: string; url: string; date?: string };
+
+/**
+ * L5 (04/12, OK explícito do utilizador para o vagasaude.pt: «o 1. podes ir avançando»): data da última verificação
+ * das fontes, mostrada por baixo de cada tabela e no JSON-LD (dateModified). Em 4/12/2026: os 4 links responderam
+ * 200 (SRAP 2026, DL 29-A/2026, Despacho 233-A/2026, comunicado do Governo de 21/11/2025); datas confirmadas nos
+ * documentos (SRAP «10.abr.2026», TRU «atualizada nos termos do DL 29-A/2026, de 30 de janeiro»; Despacho de
+ * 6/1/2026); os 136 valores das tabelas abaixo aparecem todos, iguais ao cêntimo, no SRAP 2026 (carreiras especiais
+ * de enfermagem, médica, farmacêutica, TSDT, técnico auxiliar de saúde e técnicos superiores de saúde).
+ * Atualizar sempre que se voltar a confirmar as fontes ou se mudarem valores.
+ */
+export const SALARY_CHECKED_AT = "2026-12-04";
+/** 1.ª publicação das páginas de salários do Saúde PT (git 6c2b2cf). */
+export const SALARY_PUBLISHED_AT = "2026-11-03";
+
+/** «2026-01-30» → «30/01/2026». */
+export function formatSourceDate(iso: string): string {
+  const [year, month, day] = iso.split("-");
+  return `${day}/${month}/${year}`;
+}
+
+const SOURCE_SRAP: SalarySource = {
+  label: "DGAEP — Sistema Remuneratório da Administração Pública 2026 (carreiras especiais da saúde)",
+  url: "https://www.dgaep.gov.pt/upload//catalogo/SRAP_2026.pdf",
+  date: "2026-04-10",
+};
+const SOURCE_IRS: SalarySource = {
+  label: "Despacho n.º 233-A/2026 — tabelas de retenção na fonte de IRS (continente)",
+  url: "https://files.diariodarepublica.pt/2s/2026/01/003000001/0000200010.pdf",
+  date: "2026-01-06",
+};
+const SOURCE_DL_29A: SalarySource = {
+  label: "Decreto-Lei n.º 29-A/2026 — base remuneratória e Tabela Remuneratória Única 2026",
+  url: "https://drh.tecnico.ulisboa.pt/files/sites/45/dl29_a_2026_brap.pdf",
+  date: "2026-01-30",
+};
+
+/** Ordem fixa: o índice 1 (retenção de IRS) é usado pelo simulador de líquido. */
+export const SALARY_SOURCES: SalarySource[] = [SOURCE_SRAP, SOURCE_IRS, SOURCE_DL_29A];
+
+/** Fontes de cada tabela de carreira (os valores vêm do SRAP 2026; a TRU do DL 29-A/2026). */
+export const TABLE_SOURCES: SalarySource[] = [SOURCE_SRAP, SOURCE_DL_29A];
 
 export type PayPosition = { position: number; level: number; gross: number };
 export type PayCategory = { name: string; positions: PayPosition[] };
