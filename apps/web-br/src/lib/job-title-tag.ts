@@ -42,17 +42,36 @@ function cutAtWord(text: string, max: number): string {
 /** Siglas de 4+ letras que o fromAllCaps passaria a «Samu», «Caps»… */
 const ACRONYMS_RE = /\b(?:samu|caps|sesmt|ccih|ubsf|aps|ciaps)\b/gi;
 
+function mostlyCaps(text: string): boolean {
+  const letters = text.replace(/[^\p{L}]/gu, "");
+  const upper = letters.replace(/[^\p{Lu}]/gu, "").length;
+  return letters.length >= 6 && upper / letters.length >= 0.75;
+}
+
+/** Palavras de 3 letras que o fromAllCaps deixa em maiúsculas como se fossem siglas («RIO», «SÃO», «SUL»). */
+const SHORT_WORDS_RE = /\b(?:RIO|SÃO|SUL|BOA|BOM|MAR|SOL|LAR|PAZ|LUZ|DOM|VAL)\b/gu;
+
+function unCaps(text: string): string {
+  return fromAllCaps(text)
+    .replace(ACRONYMS_RE, (word) => word.toUpperCase())
+    .replace(SHORT_WORDS_RE, (word) => word.charAt(0) + word.slice(1).toLocaleLowerCase("pt-BR"));
+}
+
 export function cleanRole(role: string): string {
-  let out = role;
+  // «(PP) Farmacêutico(a)…»: código interno da fonte no início (Preço Popular).
+  let out = role.replace(/^\([A-Z]{1,4}\)\s*/, "");
   const parts = out.split(/\s+\|\s+/).map((part) => part.trim()).filter(Boolean);
   if (parts.length >= 2) out = parts[1].length <= 30 ? `${parts[0]} (${parts[1]})` : parts[0];
-  const letters = out.replace(/[^\p{L}]/gu, "");
-  const upper = letters.replace(/[^\p{Lu}]/gu, "").length;
-  if (letters.length >= 6 && upper / letters.length >= 0.75) {
-    const fixed = fromAllCaps(out).replace(ACRONYMS_RE, (word) => word.toUpperCase());
-    out = fixed.charAt(0).toLocaleUpperCase("pt-BR") + fixed.slice(1);
+  if (mostlyCaps(out)) {
+    out = unCaps(out);
+  } else {
+    // Só um pedaço em MAIÚSCULAS («Farmacêutico(a) - BARRA DO RIO CERRO»): corrigir esse pedaço.
+    out = out
+      .split(/(\s+[-–—]\s+)/)
+      .map((segment) => (mostlyCaps(segment) ? unCaps(segment) : segment))
+      .join("");
   }
-  return out;
+  return out.charAt(0).toLocaleUpperCase("pt-BR") + out.slice(1);
 }
 
 export type JobTitleTag = { title: string; absolute: boolean };
