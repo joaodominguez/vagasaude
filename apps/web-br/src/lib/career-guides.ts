@@ -32,6 +32,10 @@ export const GUIDE_SOURCES = {
     url: "https://www.planalto.gov.br/ccivil_03/decreto-lei/1965-1988/del0938.htm",
   },
   lei6316: { label: "Lei 6.316/1975 (COFFITO e CREFITOs)", url: "https://www.planalto.gov.br/ccivil_03/leis/1970-1979/l6316.htm" },
+  coffito627: {
+    label: "Resolução COFFITO nº 627/2025 (especialidades da Fisioterapia e Registro de Qualificação de Especialista)",
+    url: "https://www.coffito.gov.br/nsite/?p=35510",
+  },
   ebserh: SALARY_SOURCES.ebserhAssistencial,
 } satisfies Record<string, OfficialSource>;
 
@@ -93,7 +97,7 @@ const PISO_STATUS =
 
 
 /** Conselhos práticos (sem números nem afirmações legais) para quem está começando. */
-function firstSteps(label: string, extra: string[]): GuideSection {
+function firstSteps(label: string, extra: string[], sources: Src[] = []): GuideSection {
   return {
     h2: `Primeiros passos como ${label}`,
     paragraphs: [
@@ -101,7 +105,7 @@ function firstSteps(label: string, extra: string[]): GuideSection {
       ...extra,
       "Para não perder oportunidades, vale criar alertas de vagas por profissão e estado e acompanhar os editais de concursos e processos seletivos da sua região: no setor público, as inscrições têm prazo curto e exigem a documentação completa.",
     ],
-    sources: [],
+    sources,
   };
 }
 
@@ -348,7 +352,7 @@ export const CAREER_GUIDES: CareerGuide[] = [
         sources: ["ebserh"],
       },
       { h2: "Onde há vagas de fisioterapeuta", paragraphs: jobsParagraphs(ctx, "fisioterapeuta"), sources: [] },
-      firstSteps("fisioterapeuta", ["Clínicas de reabilitação, atendimento domiciliar e instituições de longa permanência costumam ser as primeiras oportunidades; hospitais e UTIs pedem, em geral, residência ou especialização em fisioterapia respiratória ou intensiva. Muitos fisioterapeutas combinam um vínculo CLT com atendimentos como autônomo, por isso vale entender as regras de cada tipo de contrato.", "Especializações reconhecidas pelo COFFITO (por exemplo, em traumato-ortopedia, neurofuncional ou respiratória) ajudam a definir a área de atuação e aparecem com frequência nos requisitos das vagas."]),
+      firstSteps("fisioterapeuta", ["Clínicas de reabilitação, atendimento domiciliar e instituições de longa permanência costumam ser as primeiras oportunidades; hospitais e UTIs pedem, em geral, residência ou especialização em fisioterapia respiratória ou intensiva. Muitos fisioterapeutas combinam um vínculo CLT com atendimentos como autônomo, por isso vale entender as regras de cada tipo de contrato.", "As especialidades reconhecidas pelo COFFITO — entre elas Fisioterapia Traumato-Ortopédica, Fisioterapia Neurofuncional e Fisioterapia Respiratória (Resolução COFFITO nº 627/2025) — ajudam a definir a área de atuação e aparecem com frequência nos requisitos das vagas."], ["coffito627"]),
     ],
     faq: (ctx) => [
       { q: "Fisioterapeuta precisa de CREFITO?", a: "Sim. Para exercer, é preciso estar inscrito no CREFITO da sua região (Lei 6.316/1975)." },
