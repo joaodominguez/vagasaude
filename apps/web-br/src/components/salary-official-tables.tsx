@@ -12,20 +12,20 @@ function TableSources({ rows }: { rows: OfficialRow[] }) {
   const sources: OfficialSource[] = [...new Map(rows.map((row) => [row.source.url, row.source])).values()];
   return (
     <details className="group mt-4 border-t border-border pt-3 text-xs leading-5 text-muted">
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-1.5 gap-y-0.5 [&::-webkit-details-marker]:hidden">
         <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-primary">
           <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <span>
           {sources.length > 1 ? "Fontes oficiais verificadas" : "Fonte oficial verificada"} em {formatDateBR(SALARY_CHECKED_AT)}
         </span>
-        <span aria-hidden="true">·</span>
-        <span className="font-semibold text-primary underline-offset-2 group-hover:underline">
+        <span aria-hidden="true" className="hidden sm:inline">·</span>
+        <span className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-primary underline-offset-2 group-hover:underline">
           Ver {sources.length > 1 ? `fontes (${sources.length})` : "fonte"}
+          <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3 w-3 shrink-0 text-primary transition-transform group-open:rotate-90">
+            <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </span>
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3 w-3 shrink-0 text-primary transition-transform group-open:rotate-90">
-          <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
       </summary>
       <ul className="mt-2 space-y-1 border-l-2 border-border pl-3">
         {sources.map((source) => (
