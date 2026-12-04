@@ -113,9 +113,9 @@ function RowCells({ row }: { row: PayRow }) {
   const net = netOf(row.annual).netMonthlyEquivalent;
   return (
     <>
-      <td className="py-3 pr-4 align-top">
+      <td className="sticky left-0 z-10 bg-surface shadow-[1px_0_0_var(--border)] sm:static sm:shadow-none w-[9.5rem] min-w-[9.5rem] py-3 pr-4 align-top sm:w-auto">
         <span className="font-semibold">{row.service}</span>
-        <span className="mt-0.5 block max-w-[22rem] text-xs leading-5 text-muted">
+        <span className="mt-0.5 block text-xs leading-5 text-muted sm:max-w-[22rem]">
           {row.year}
           {row.note ? ` · ${row.note}` : ""}
         </span>
@@ -280,7 +280,7 @@ export function SalaryCareerView({
               <table className="mt-4 w-full min-w-[52rem] text-left text-sm tabular-nums">
                 <thead className="text-[0.7rem] uppercase tracking-wider text-muted">
                   <tr className="border-b border-border">
-                    <th className="pb-2 pr-4 align-bottom font-extrabold">Servicio de salud / convenio</th>
+                    <th className="sticky left-0 z-10 bg-surface shadow-[1px_0_0_var(--border)] sm:static sm:shadow-none w-[9.5rem] min-w-[9.5rem] pb-2 pr-4 align-bottom font-extrabold sm:w-auto">Servicio de salud / convenio</th>
                     <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">Sueldo base</th>
                     <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">C. destino</th>
                     <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">C. específico</th>
