@@ -50,6 +50,9 @@ class Source:
     region: str
     city: str             # sede do ente titular
     portal: str           # texto «Fonte: ...»
+    # Amministrazione Trasparente (art. 7 D.Lgs. 33/2013): o título oficial vai para a descrição sem NENHUMA alteração
+    # (nem a capitalização); o título da vaga continua a ser o nosso, gerado a partir dos factos.
+    verbatim_title: bool = False
 
 
 def _contract(kind: str, text: str) -> str | None:
@@ -117,6 +120,7 @@ def build_call(
         stats[reason] = stats.get(reason, 0) + 1
         return None
     title = re.sub(r"\s+", " ", item.title).strip()
+    official = title
     if title.isupper():
         title = P.nice_case(title)
     if P.is_graduatoria_act(title):
@@ -147,7 +151,7 @@ def build_call(
         job_title = P.fit_title(f"{kind}: {P.nice_case(bare) if bare.isupper() else bare}", short)
     profession = P.profession_for(profile, discipline, title, True)
 
-    parts = [title, ""]
+    parts = [official if src.verbatim_title else title, ""]
     if item.body and item.body.strip().lower() != title.lower() and with_detail:
         parts.extend([item.body.strip(), ""])
     parts.append(f"Ente: {company}" + (f" (sede: {city})" if city else ""))

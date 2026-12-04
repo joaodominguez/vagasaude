@@ -47,6 +47,7 @@ from .sereni_orizzonti import SereniOrizzontiScraper
 from .sospiro import SospiroScraper
 from .synlab import SynlabScraper
 from .coop_intervieweb import SCRAPER_CLASSES as COOP_INTERVIEWEB_SCRAPERS
+from .trasparenza_at import SCRAPER_CLASSES as TRASPARENZA_AT_SCRAPERS
 
 SCRAPERS: dict = {
     scraper.slug: scraper
@@ -67,7 +68,9 @@ SCRAPERS: dict = {
                     # Apoteca Natura (2026-11-25): farmacias; unica fonte esentata dal filtro talent-pool.
                     ApotecaNaturaScraper,
                     # Fonti nuove 2026-12-03: cooperative/fondazioni su Intervieweb pubblico (sources/coop_intervieweb.py).
-                    *COOP_INTERVIEWEB_SCRAPERS,)
+                    *COOP_INTERVIEWEB_SCRAPERS,
+                    # Fonti nuove 2026-12-04: Amministrazione Trasparente › Bandi di concorso (FVG + Sicilia), solo fatti + citazione (trasparenza_at.py).
+                    *TRASPARENZA_AT_SCRAPERS,)
 }
 
 # Fonti private (settore "privato", tipo "offerta"): vedi sources/_it_priv.py.

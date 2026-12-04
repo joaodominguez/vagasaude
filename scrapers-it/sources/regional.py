@@ -11,7 +11,10 @@ from common.http import HttpClient
 
 from . import aorn_colli, ares_sardegna, asl_latina, arcs_fvg, asl_napoli3sud, asl_roma1, asl_roma2, asl_roma3, asl_roma5, estar_toscana
 
-MODULES = (ares_sardegna, estar_toscana, arcs_fvg, asl_roma1, asl_roma2, asl_roma3, asl_roma5, asl_napoli3sud, aorn_colli, asl_latina)
+from .trasparenza_at import ENTITIES as TRASPARENZA_AT
+
+# Amministrazione Trasparente (04/12): oggetti con la stessa interfaccia dei moduli; un ente in errore non blocca gli altri.
+MODULES = (ares_sardegna, estar_toscana, arcs_fvg, asl_roma1, asl_roma2, asl_roma3, asl_roma5, asl_napoli3sud, aorn_colli, asl_latina, *TRASPARENZA_AT)
 
 
 def priority_keys(client: HttpClient, now: datetime | None = None) -> list:
