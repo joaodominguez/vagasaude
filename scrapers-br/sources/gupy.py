@@ -858,6 +858,9 @@ class UnimedScraper(GupyScraper):
             "privado",
             "campinagrande",
         ),
+        # Lote 04/12/2026 (pesquisa de fontes por região: ES e PI com poucas vagas)
+        ("unimedsulcapixaba", "Unimed Sul Capixaba", "privado", "sulcapixaba"),
+        ("unimedteresina", "Unimed Teresina", "privado", "teresina"),
     ]
 
 
@@ -1164,6 +1167,8 @@ class GupyHospitais2Scraper(GupyScraper):
         ("sabarahospitalinfantil", "Sabará Hospital Infantil", "ipss", "sabara"),
         ("hsl", "Hospital Santa Lucinda", "ipss", "santalucinda"),
         ("checkuphospital", "Check Up Hospital Manaus", "privado", "checkup"),
+        # Lote 04/12/2026 (Piauí): Hospital São Marcos, Teresina (Associação Piauiense de Combate ao Câncer)
+        ("hospitalsaomarcos", "Hospital São Marcos", "ipss", "saomarcos"),
     ]
 
 
