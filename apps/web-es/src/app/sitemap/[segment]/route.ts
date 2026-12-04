@@ -82,6 +82,8 @@ async function buildPagesSitemap() {
     urlEntry(`${SITE_URL}/alertas`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
     urlEntry(`${SITE_URL}/como-funciona`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/datos`, latest, "daily", "0.7"),
+    // C8 (04/12): directorio de bolsas (enlaces oficiales + ofertas abiertas por comunidad, cambia con el catálogo).
+    urlEntry(`${SITE_URL}/bolsas-de-empleo`, latest, "weekly", "0.7"),
     urlEntry(`${SITE_URL}/privacidad`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
     urlEntry(`${SITE_URL}/aviso-legal`, STATIC_PAGES_UPDATED, "monthly", "0.3"),
     urlEntry(`${SITE_URL}/quienes-somos`, STATIC_PAGES_UPDATED, "monthly", "0.5"),

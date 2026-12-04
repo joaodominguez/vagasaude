@@ -28,6 +28,9 @@ export async function Footer() {
             <Link className="hover:text-primary" href="/salarios">
               Salarios
             </Link>
+            <Link className="hover:text-primary" href="/bolsas-de-empleo">
+              Bolsas de empleo
+            </Link>
             <Link className="hover:text-primary" href="/quienes-somos">
               Quiénes somos
             </Link>

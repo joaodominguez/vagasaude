@@ -56,6 +56,8 @@ sources:
 
 En sanidad pública, la mayoría de los contratos temporales (interinidades, sustituciones, contratos eventuales) se cubren llamando a personas inscritas en una bolsa de empleo. No existe una bolsa nacional: cada comunidad autónoma tiene la suya, gestionada por su servicio de salud, y en Ceuta y Melilla lo hace el INGESA. Esta guía reúne dónde está cada una y cómo funcionan en general. **Lo que vale siempre son las bases de la bolsa concreta** de la categoría que te interese.
 
+> Directorio con los enlaces oficiales verificados y las ofertas sanitarias abiertas hoy en cada comunidad: [bolsas de empleo de sanidad por comunidad](/bolsas-de-empleo).
+
 ## Dónde inscribirse, comunidad a comunidad
 
 La tabla enlaza páginas oficiales. Algunas comunidades tienen una página específica para la bolsa y otras solo una página de selección de personal o una ficha de categoría; te lo indicamos en cada caso. Las webs se reorganizan con frecuencia, así que, si un enlace cambia, busca "bolsa de empleo" en la web del servicio de salud.

@@ -115,6 +115,11 @@ export function OposicionesView({
               autónomas. Cada ficha enlaza a la fuente oficial, donde están las bases, los
               requisitos y el plazo de solicitud.
             </p>
+            <p className="mt-2 text-sm">
+              <Link href="/bolsas-de-empleo" className="font-semibold text-primary hover:underline">
+                Bolsas de empleo temporal de cada servicio de salud →
+              </Link>
+            </p>
 
             {[
               { title: "Por profesión", links: professionLinks },
