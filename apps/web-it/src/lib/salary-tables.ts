@@ -14,7 +14,28 @@
 
 export const SALARY_YEAR = new Date().getFullYear();
 
-export type SalarySource = { label: string; url: string };
+/** `date` (ISO): data di sottoscrizione o di pubblicazione del documento, solo se confermata nel testo ufficiale. */
+export type SalarySource = { label: string; url: string; date?: string; dateKind?: "sottoscrizione" | "pubblicazione" };
+
+/**
+ * L5 (04/12, OK dell'utente «sim, avança com o L5 nos 3 sites»): data dell'ultima verifica delle fonti, mostrata sotto
+ * ogni tabella e nel JSON-LD (dateModified). Il 4/12/2026 i 3 PDF ufficiali hanno risposto 200 (scaricati dal server) e
+ * nel testo sono stati confermati: CCNL Comparto 2022-2024 — tabellare 24.918,93 € e 21.545,34 € (Tabella 2a) e le
+ * indennità 87,79 / 80,73 / 51,97 / 45,58 / 43,51 / 38,00 €; CCNL Area Sanità 2022-2024 — tabellare 50.005,77 €,
+ * specificità 9.466,00 € e 1.614,46 €, posizione 2.511,00 €, sottoscrizione «Il giorno 27 febbraio 2026»; GU n. 59
+ * dell'11 marzo 2024 — esclusività 3.199,37 / 12.913,35 / 17.599,13 / 23.461,08 / 2.169,22 / 7.346,16 / 17.095,93 €.
+ * La data di sottoscrizione del CCNL Comparto (27/10/2025) non compare nel testo estratto dal PDF (solo nel nome del
+ * file ARAN e nell'etichetta): non viene mostrata come data verificata.
+ */
+export const SALARY_CHECKED_AT = "2026-12-04";
+/** Prima pubblicazione delle pagine /stipendi con dati verificati (commit 4be1eaf). */
+export const SALARY_PUBLISHED_AT = "2026-11-18";
+
+/** «2026-02-27» → «27/02/2026». */
+export function formatDateIT(iso: string): string {
+  const [year, month, day] = iso.split("-");
+  return `${day}/${month}/${year}`;
+}
 
 export type PayRow = {
   /** Contratto / ente / tabella di riferimento (es. "CCNL Comparto Sanità, area degli operatori"). */
@@ -63,11 +84,15 @@ const ARAN_COMPARTO_SANITA_2022_2024: SalarySource = {
 const ARAN_AREA_SANITA_2022_2024: SalarySource = {
   label: "ARAN, CCNL Area Sanità 2022-2024 (sottoscritto il 27/02/2026), artt. 11, 14 e 15",
   url: "https://www.aranagenzia.it/wp-content/uploads/2026/02/2026.02.27-CCNL-Area-sanita-2022-2024-3.pdf",
+  date: "2026-02-27",
+  dateKind: "sottoscrizione",
 };
 
 const GU_AREA_SANITA_2019_2021: SalarySource = {
   label: "Gazzetta Ufficiale n. 59 dell'11/3/2024, CCNL Area Sanità 2019-2021 (23/1/2024), art. 64",
   url: "https://www.gazzettaufficiale.it/eli/gu/2024/03/11/59/sg/pdf",
+  date: "2024-03-11",
+  dateKind: "pubblicazione",
 };
 
 /** Tabella 2a/2b del Comparto: importo annuo su 12 mensilità, a cui si aggiunge la 13ª (÷ 12 × 13). */
