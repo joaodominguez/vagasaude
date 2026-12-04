@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { goneResponse, isInternalGoneRender, isRscRequest } from "@/lib/gone-page";
 import { isStaleExpiredSlug } from "@/lib/stale-expired";
 
-// C5 (04/12): página ligera (sin JS) para ofertas cerradas hace > 7 días, con buscador y atajos, para quien llega
-// desde un enlace antiguo. 410 = Google y Bing la retiran del índice más deprisa que con noindex.
+// C5 (04/12): las ofertas cerradas hace > 7 días responden 410 con la página normal de la oferta cerrada (layout del
+// sitio, ofertas parecidas; lib/gone-page.ts). Esta página ligera (sin JS) solo se usa si esa falla.
 const GONE_LINKS: Array<[string, string]> = [
   ["/empleo/enfermeria", "Enfermería"],
   ["/empleo/medicina", "Medicina"],
@@ -11,7 +12,7 @@ const GONE_LINKS: Array<[string, string]> = [
   ["/empleo/celador", "Celador"],
 ];
 
-const GONE_HTML = `<!doctype html>
+const GONE_FALLBACK_HTML = `<!doctype html>
 <html lang="es-ES">
 <head>
 <meta charset="utf-8">
@@ -53,21 +54,20 @@ ${GONE_LINKS.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).j
 </body>
 </html>`;
 
-function goneResponse() {
-  return new NextResponse(GONE_HTML, {
-    status: 410,
-    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, s-maxage=3600" },
-  });
-}
-
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith("/empleo/")) {
     // Solo /empleo/<slug> (una parte): las categorías profesión/provincia tienen más partes o no son ofertas.
     const slug = pathname.slice("/empleo/".length).replace(/\/$/, "");
-    if (slug && !slug.includes("/") && isStaleExpiredSlug(slug)) {
-      return goneResponse();
+    if (
+      slug &&
+      !slug.includes("/") &&
+      !isInternalGoneRender(request) &&
+      !isRscRequest(request) &&
+      isStaleExpiredSlug(slug)
+    ) {
+      return goneResponse(`/empleo/${slug}`, GONE_FALLBACK_HTML);
     }
     return NextResponse.next();
   }
