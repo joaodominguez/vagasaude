@@ -37,6 +37,14 @@ _PUBLISHED_RE = re.compile(r"Publicad[oa]\s+a\s+([^)<]{6,40})\)?", re.I)
 _SPLIT_RE = re.compile(
     r"(?i)(?=<(?:h\d|p)[^>]*>\s*(?:<[^>]+>\s*)*\(\s*Publicad[oa]\s+a\s)"
 )
+# Linha separadora entre ofertas («<p>_____</p>»): debaixo de um mesmo «(Publicado a …)»
+# pode haver várias ofertas (04/12/2026: LouresCare e CliPulsar perdiam-se assim).
+_SEP_RE = re.compile(
+    r"(?is)<p[^>]*>(?:\s|&nbsp;|\xa0|<[^>]+>)*_{10,}(?:\s|&nbsp;|\xa0|<[^>]+>)*</p>"
+)
+# «A empresa Marília Silva - Serviços…» / «LouresCare Senior Residence | Santo Antão do Tojal – Loures»
+_EMPRESA_RE = re.compile(r"^A\s+empresa\s+(.{3,80}?)(?:\s+[-–—]\s+|,|\s+procura\b|\s+pretende\b)")
+_NAME_PLACE_RE = re.compile(r"^([A-ZÀ-Ý][^|]{2,70}?)\s*\|\s*(.{3,80})$")
 # Primeira linha que já é um título curto ("Enfermeiro(a) para ERPI - Tempo Inteiro").
 _TITLE_WORD_RE = re.compile(
     r"enfermeir|t[ée]cnic[oa]|m[ée]dic[oa]|fisioterapeut|auxiliar|cuidador|"
@@ -85,12 +93,8 @@ def parse_ordem_enfermeiros(
     content = soup.select_one(".imagerichtxt") or soup.select_one("#left_col") or soup
     items: list[dict] = []
     seen: set[str] = set()
-    for chunk in _SPLIT_RE.split(content.decode_contents()):
-        m = _PUBLISHED_RE.search(html_to_text(chunk)[:120])
-        if not m:
-            continue
-        published = parse_pt_date(m.group(1))
-        if not is_recent(published, today, max_age_days):
+    for published, chunk in _offer_blocks(content.decode_contents()):
+        if published is None or not is_recent(published, today, max_age_days):
             continue
         body = re.sub(
             r"(?is)^\s*<(h\d|p)[^>]*>.*?\(\s*Publicad[oa]\s+a[^)]*\).*?</\1>", "", chunk, count=1
@@ -108,7 +112,7 @@ def parse_ordem_enfermeiros(
             continue
         place = find_pt_place(first, text)
         district, concelho = place if place else ("Portugal", None)
-        employer = guess_employer("", paragraphs)
+        employer = _employer(paragraphs) or guess_employer("", paragraphs)
         title = _title(first, text, concelho)
         source_id = stable_id(published.isoformat(), text[:300], prefix="oe-")
         if source_id in seen:
@@ -134,15 +138,47 @@ def parse_ordem_enfermeiros(
     return items
 
 
+def _offer_blocks(content_html: str):
+    """(data, html) de cada oferta. Parte primeiro nas linhas «_____» e depois em cada
+    «(Publicado a …)»; uma oferta sem data própria herda a do bloco de cima (a página
+    junta várias ofertas debaixo da mesma data)."""
+    current = None
+    for part in _SEP_RE.split(content_html):
+        for chunk in _SPLIT_RE.split(part):
+            m = _PUBLISHED_RE.search(html_to_text(chunk)[:120])
+            if m:
+                current = parse_pt_date(m.group(1))
+            yield current, chunk
+
+
+def _employer(paragraphs: list[str]) -> str | None:
+    for paragraph in paragraphs[:3]:
+        p = re.sub(r"\s+", " ", paragraph).strip()
+        m = _EMPRESA_RE.match(p)
+        if m:
+            return m.group(1).strip(" ,.-–—")
+        m = _NAME_PLACE_RE.match(p)
+        if m and find_pt_place(m.group(2)) and not _TITLE_WORD_RE.search(m.group(1)):
+            return m.group(1).strip()
+    return None
+
+
 def _title(first_line: str, text: str, concelho: str | None) -> str:
     line = re.sub(r"\s+", " ", first_line).strip(" -–:")
+    # «OFERTA DE EMPREGO – ENFERMEIRO(A) | BARCELOS» → «Enfermeiro(a) — Barcelos»
+    line = re.sub(r"(?i)^(?:oferta\s+de\s+emprego|vaga|recrutamento)\s*[–—:-]\s*", "", line)
+    line = re.sub(r"\s*\|\s*", " — ", line)
     if (
         len(line) <= 100
         and _TITLE_WORD_RE.search(line)
         and not line.endswith((".", ":", ";"))
         and not _SENTENCE_START_RE.match(line)
     ):
-        return smart_title(line)
+        line = smart_title(line)
+        line = re.sub(r"(?i)\s+[–—-]\s+regime\s+de\s+", " em ", line)  # «… – Regime de Part-time»
+        if concelho and concelho.lower() not in line.lower():
+            line = f"{line} — {concelho}"
+        return line
     role = "Enfermeiro(a)"
     spec = _SPECIALIST_RE.search(text[:1500])
     if spec:

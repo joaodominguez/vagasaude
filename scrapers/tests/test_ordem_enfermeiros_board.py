@@ -62,5 +62,35 @@ class OrdemEnfermeirosParseTest(unittest.TestCase):
         self.assertEqual(job.profession, "Enfermagem")
 
 
+FIXTURE_DEZ = Path(__file__).resolve().parent / "fixtures" / "ordem-enfermeiros-ofertas-2026-12.html"
+
+
+class OrdemEnfermeirosSeparadoresTest(unittest.TestCase):
+    """04/12/2026: várias ofertas debaixo do mesmo «(Publicado a …)», separadas por «_____»."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.items = parse_ordem_enfermeiros(
+            FIXTURE_DEZ.read_text(encoding="utf-8"), today=date(2026, 12, 4)
+        )
+        cls.by_company = {i["company"]: i for i in cls.items}
+
+    def test_todas_as_ofertas(self) -> None:
+        self.assertEqual(len(self.items), 5)
+
+    def test_oferta_sem_data_herda_a_de_cima(self) -> None:
+        loures = self.by_company["LouresCare Senior Residence"]
+        self.assertEqual(loures["published_at"][:10], "2026-10-30")
+        self.assertEqual(loures["concelho"], "Loures")
+        self.assertEqual(loures["title"], "Enfermeiro/a em Part-time — Loures")
+        barcelos = next(i for i in self.items if i["company"].startswith("CliPulsar"))
+        self.assertEqual(barcelos["published_at"][:10], "2026-10-29")
+        self.assertEqual(barcelos["title"], "Enfermeiro(a) — Barcelos")
+
+    def test_empresa_a_empresa(self) -> None:
+        self.assertIn("Marília Silva", self.by_company)
+        self.assertNotIn("Ordem dos Enfermeiros — Ofertas de emprego", self.by_company)
+
+
 if __name__ == "__main__":
     unittest.main()
