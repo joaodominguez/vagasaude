@@ -147,7 +147,8 @@ def check(data_dir: Path, base_url: str, prefix: str, previous: dict) -> tuple[l
     bad = []
     for job in sample_jobs:
         code = http_status(base_url + prefix + job["slug"])
-        if code != 200:
+        # C5/N6 (04/12): vagas expiradas podem responder 410 de propósito (encerradas há > 7 dias).
+        if code != 200 and not (job.get("status") == "expired" and code == 410):
             bad.append(f"{prefix}{job['slug']} → {code}")
     if bad:
         problems.append("páginas de vaga sem 200: " + "; ".join(bad))
