@@ -8,6 +8,7 @@ import { NetSalarySimulator } from "@/components/net-salary-simulator";
 import { SalaryOfficialTables } from "@/components/salary-official-tables";
 import { SITE_NAME, SITE_URL, truncateMeta } from "@/lib/seo";
 import {
+  formatBRL2,
   formatDateBR,
   INSS_CEILING,
   IRRF_SIMPLIFIED_DISCOUNT,
@@ -296,7 +297,7 @@ export function SalaryPageView({
             <p className="mt-2 text-sm leading-6 text-muted">
               Líquido estimado = salário bruto − INSS − IRRF, para um empregado CLT sem dependentes. O INSS segue a
               tabela progressiva de {YEAR} (7,5%, 9%, 12% e 14%, com teto do salário de contribuição de{" "}
-              {formatBRL(INSS_CEILING)}), da{" "}
+              {formatBRL2(INSS_CEILING)}), da{" "}
               <a href={SOURCES.inss.url} className="underline" rel="noopener" target="_blank">
                 Portaria Interministerial MPS/MF nº 13/2026
               </a>
@@ -304,7 +305,7 @@ export function SalaryPageView({
               <a href={SOURCES.receita.url} className="underline" rel="noopener" target="_blank">
                 tabela mensal da Receita Federal
               </a>{" "}
-              com o desconto simplificado de {formatBRL(IRRF_SIMPLIFIED_DISCOUNT)} (ou o INSS, se for maior) e a
+              com o desconto simplificado de {formatBRL2(IRRF_SIMPLIFIED_DISCOUNT)} (ou o INSS, se for maior) e a
               redução da{" "}
               <a href={SOURCES.lei15270.url} className="underline" rel="noopener" target="_blank">
                 Lei 15.270/2025
