@@ -59,9 +59,17 @@ fi
 
 # IndexNow (Bing y, por arrastre, ChatGPT) — clave propia del ES (https://vacantessalud.es/<clave>.txt,
 # apps/web-es/public). Solo avisa de lo que ha cambiado en el sitemap desde la última ejecución.
+# Desde 04/12 (D19) también las páginas que no son ofertas (estado propio; la 1.ª vez envía la base una sola vez).
 python3 "$ROOT/tools/indexnow_notify.py" \
   --sitemap http://127.0.0.1:3012/sitemap/jobs-meta.json \
-  --state /var/www/vacantessalud/data/indexnow-state.json || true
+  --state /var/www/vacantessalud/data/indexnow-state.json \
+  --extra-state /var/www/vacantessalud/data/indexnow-pages-state.json \
+  --extra-sitemap http://127.0.0.1:3012/sitemap/pages.xml \
+  --extra-sitemap http://127.0.0.1:3012/sitemap/categories.xml \
+  --extra-sitemap http://127.0.0.1:3012/sitemap/oposiciones.xml \
+  --extra-sitemap http://127.0.0.1:3012/sitemap/salarios.xml \
+  --extra-sitemap http://127.0.0.1:3012/sitemap/noticias.xml \
+  --extra-sitemap http://127.0.0.1:3012/sitemap/empresas.xml || true
 
 # Digest de nuevas ofertas a los suscriptores ES (solo si Resend está configurado).
 if [[ -n "${RESEND_API_KEY:-}" && -n "${SCRAPER_API_TOKEN:-}" ]]; then
