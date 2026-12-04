@@ -7,6 +7,22 @@ const TWO_ROWS_FROM = 24;
 /** Segundos por logótipo: velocidade constante, seja qual for o tamanho da lista. */
 const SECONDS_PER_LOGO = 3;
 
+/**
+ * C13 (04/12, OK do utilizador «avança com … os logos»): os 46 PNG originais somavam 1,42 MB na home (até
+ * 213 KB cada) para um quadro de ~144×50 px. Passam pelo otimizador do Next (/_next/image: WebP/AVIF
+ * redimensionado, cache no servidor e na Cloudflare): 256 px chega para ecrãs 1x e quase 2x; 384 px para 2x.
+ * Larguras dentro das imageSizes por omissão do Next.
+ */
+function optimized(src: string, width: number) {
+  return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`;
+}
+
+/** Os SVG (12) já são leves e o otimizador do Next recusa-os (400): ficam como estão. */
+function logoProps(src: string) {
+  if (/\.svg$/i.test(src)) return { src };
+  return { src: optimized(src, 256), srcSet: `${optimized(src, 256)} 1x, ${optimized(src, 384)} 2x` };
+}
+
 function LogoCard({ source, hidden }: { source: JobSourceMeta; hidden?: boolean }) {
   return (
     <a
@@ -20,7 +36,7 @@ function LogoCard({ source, hidden }: { source: JobSourceMeta; hidden?: boolean 
       {source.logo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={source.logo}
+          {...logoProps(source.logo)}
           alt={hidden ? "" : source.shortName}
           // Sem lazy: dentro da pista animada (overflow oculto) o carregamento preguiçoso não dispara
           // de forma fiável e o quadro ficava vazio. São poucas imagens.

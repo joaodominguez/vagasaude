@@ -34,18 +34,36 @@ const HEALTH_HINT_RE =
  */
 export const MAX_INDEXABLE_AGE_DAYS = 90;
 
-function isTooOld(publishedAt: string | null | undefined, now: number): boolean {
-  if (!publishedAt) return false;
-  const time = Date.parse(publishedAt);
+/**
+ * Revisão 04/12 (avaliação BR + OK do utilizador «sim, avança com a regra dos 90 dias»): a regra escondia
+ * também vagas que continuam abertas na fonte (3 442 a 04/12, ~30% dos cliques das 24 páginas com mais
+ * cliques; a queda de impressões começa a 18/11, dia da regra). Agora a idade só conta quando a vaga já
+ * não aparece na fonte: vista numa recolha nos últimos LIVE_SEEN_WINDOW_MS → continua indexável.
+ */
+export const LIVE_SEEN_WINDOW_MS = 3 * 86_400_000;
+
+type AgeFields = { publishedAt?: string | null; lastSeenAt?: string | null };
+
+function isTooOld(job: AgeFields, now: number, seenRef: number): boolean {
+  if (!job.publishedAt) return false;
+  const time = Date.parse(job.publishedAt);
   if (Number.isNaN(time)) return false;
-  return now - time > MAX_INDEXABLE_AGE_DAYS * 86_400_000;
+  if (now - time <= MAX_INDEXABLE_AGE_DAYS * 86_400_000) return false;
+  const seen = job.lastSeenAt ? Date.parse(job.lastSeenAt) : NaN;
+  if (!Number.isNaN(seen) && seenRef - seen <= LIVE_SEEN_WINDOW_MS) return false;
+  return true;
 }
 
+/**
+ * `seenRef`: momento real para avaliar o lastSeenAt (por omissão `now`). O isSitemapJob avalia a idade
+ * daqui a 72 h, mas a recolha da vaga mede-se em relação a agora.
+ */
 export function isIndexableJob(
-  job: Pick<Job, "title" | "profession"> & { publishedAt?: string | null },
+  job: Pick<Job, "title" | "profession"> & AgeFields,
   now: number = Date.now(),
+  seenRef: number = now,
 ): boolean {
-  if (isTooOld(job.publishedAt, now)) return false;
+  if (isTooOld(job, now, seenRef)) return false;
   const title = job.title || "";
   if (TALENT_POOL_RE.test(title) || ALWAYS_EXCLUDE_RE.test(title)) return false;
   if (NON_CLINICAL_RE.test(title) && !HEALTH_HINT_RE.test(title)) return false;
@@ -63,13 +81,13 @@ export function isIndexableJob(
 export const SITEMAP_MARGIN_MS = 72 * 3_600_000;
 
 export function isSitemapJob(
-  job: Pick<Job, "title" | "profession"> & { publishedAt?: string | null; expiresAt?: string | null },
+  job: Pick<Job, "title" | "profession"> & AgeFields & { expiresAt?: string | null },
   now: number = Date.now(),
 ): boolean {
   const deadline = job.expiresAt ? Date.parse(job.expiresAt) : NaN;
   if (!Number.isNaN(deadline) && deadline <= now + SITEMAP_MARGIN_MS) return false;
   // Indexável agora E daqui a 72 h (a idade só aumenta; títulos/profissão não mudam com o tempo).
-  return isIndexableJob(job, now) && isIndexableJob(job, now + SITEMAP_MARGIN_MS);
+  return isIndexableJob(job, now) && isIndexableJob(job, now + SITEMAP_MARGIN_MS, now);
 }
 
 /** Profissões clínicas (as "Outros"/"Auxiliares" contam só com pista clínica no título). */
