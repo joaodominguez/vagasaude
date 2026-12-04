@@ -123,7 +123,8 @@ export default async function AboutPage() {
             Buscamos os anúncios nas fontes oficiais, deixamos tudo fácil de comparar (profissão, estado, setor) e
             retiramos os que já expiraram. Não escrevemos os anúncios, não selecionamos candidatos nem recebemos
             currículos: a candidatura é sempre feita no site da instituição, que é a referência para requisitos e prazos.
-            Mais detalhes em <Link href="/como-funciona">Como funciona</Link>.
+            Mais detalhes em <Link href="/como-funciona">Como funciona</Link> e em{" "}
+            <Link href="/como-recolhemos-as-vagas">Como recolhemos as vagas</Link>.
           </p>
 
           <h2>Os oito portais Quase</h2>
