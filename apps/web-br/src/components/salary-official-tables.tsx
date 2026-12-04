@@ -1,8 +1,31 @@
 import {
   formatBRL2,
+  formatDateBR,
+  SALARY_CHECKED_AT,
   type OfficialRow,
+  type OfficialSource,
   type OfficialTable,
 } from "@/lib/salary-tables";
+
+/** L5 (04/12): fonte(s) oficial(is) da tabela com a data de publicação e a data da última verificação. */
+function TableSources({ rows }: { rows: OfficialRow[] }) {
+  const sources: OfficialSource[] = [...new Map(rows.map((row) => [row.source.url, row.source])).values()];
+  return (
+    <p className="mt-3 text-xs leading-5 text-muted">
+      {sources.length > 1 ? "Fontes" : "Fonte"}:{" "}
+      {sources.map((source, index) => (
+        <span key={source.url}>
+          {index > 0 && "; "}
+          <a href={source.url} className="underline" rel="noopener" target="_blank">
+            {source.label}
+          </a>
+          {source.date && ` (publicado em ${formatDateBR(source.date)})`}
+        </span>
+      ))}
+      . Verificado em {formatDateBR(SALARY_CHECKED_AT)}.
+    </p>
+  );
+}
 
 function SourceLink({ row }: { row: OfficialRow }) {
   return (
@@ -46,6 +69,7 @@ export function SalaryOfficialTables({ tables, heading = "Tabelas e pisos oficia
             </tbody>
           </table>
           {table.note && <p className="mt-3 text-xs leading-5 text-muted">{table.note}</p>}
+          <TableSources rows={table.rows} />
         </div>
       ))}
     </section>

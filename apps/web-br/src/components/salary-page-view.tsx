@@ -6,8 +6,17 @@ import { Header } from "@/components/header";
 import { formatBRL } from "@/lib/salary-benchmarks";
 import { NetSalarySimulator } from "@/components/net-salary-simulator";
 import { SalaryOfficialTables } from "@/components/salary-official-tables";
-import { SITE_NAME, truncateMeta } from "@/lib/seo";
-import { OFFICIAL_TABLES, SOURCES } from "@/lib/salary-tables";
+import { SITE_NAME, SITE_URL, truncateMeta } from "@/lib/seo";
+import {
+  formatDateBR,
+  INSS_CEILING,
+  IRRF_SIMPLIFIED_DISCOUNT,
+  OFFICIAL_TABLES,
+  SALARY_CHECKED_AT,
+  SALARY_PUBLISHED_AT,
+  SOURCES,
+  type OfficialSource,
+} from "@/lib/salary-tables";
 import {
   salaryPath,
   type getSalaryPage,
@@ -19,6 +28,13 @@ import { guideForRole, guidePath } from "@/lib/career-guides";
 type SalaryPageData = NonNullable<Awaited<ReturnType<typeof getSalaryPage>>>;
 
 const YEAR = 2026;
+
+/** «4 de dezembro de 2026» */
+function longDateBR(iso: string) {
+  return new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
+}
 
 function capitalize(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -133,7 +149,7 @@ export function SalaryPageView({
   const officialTables = OFFICIAL_TABLES[role.slug] ?? [];
   // E14b: guia «Como ser …» da função (curso, registro no conselho, vagas).
   const careerGuide = guideForRole(role.slug);
-  const sources = [
+  const sources: OfficialSource[] = [
     ...new Map(
       [
         ...officialTables.flatMap((table) => table.rows.map((row) => row.source)),
@@ -143,6 +159,26 @@ export function SalaryPageView({
       ].map((source) => [source.url, source]),
     ).values(),
   ];
+
+  const pageUrl = `${SITE_URL}${salaryPath(role, district ?? undefined)}`;
+  const updatedIso = data.updatedAt ? new Date(data.updatedAt).toISOString().slice(0, 10) : null;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": pageUrl,
+    url: pageUrl,
+    name: `Salário de ${role.label} ${where(district)} em ${YEAR}`,
+    inLanguage: "pt-BR",
+    datePublished: SALARY_PUBLISHED_AT,
+    dateModified: updatedIso && updatedIso > SALARY_CHECKED_AT ? updatedIso : SALARY_CHECKED_AT,
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+    citation: sources.map((source) => ({
+      "@type": "CreativeWork",
+      name: source.label,
+      url: source.url,
+      ...(source.date ? { datePublished: source.date } : {}),
+    })),
+  };
 
   const faq = [
     {
@@ -179,6 +215,10 @@ export function SalaryPageView({
               média <strong className="text-foreground">{money(stats.median)} por mês</strong>{" "}
               (mediana). Metade das vagas paga entre {money(stats.p25)} e {money(stats.p75)}.
               {updated && ` Dados atualizados em ${updated}.`}
+            </p>
+            <p className="mt-3 text-xs text-muted">
+              Tabelas oficiais de {YEAR} · fontes verificadas em{" "}
+              <time dateTime={SALARY_CHECKED_AT}>{longDateBR(SALARY_CHECKED_AT)}</time>
             </p>
           </div>
         </section>
@@ -251,6 +291,29 @@ export function SalaryPageView({
             <StatsTable title="Por empregador" rows={data.byCompany} />
           </div>
 
+          <section className="content-card p-5">
+            <h2 className="text-lg font-extrabold">Como calculamos o salário líquido</h2>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Líquido estimado = salário bruto − INSS − IRRF, para um empregado CLT sem dependentes. O INSS segue a
+              tabela progressiva de {YEAR} (7,5%, 9%, 12% e 14%, com teto do salário de contribuição de{" "}
+              {formatBRL(INSS_CEILING)}), da{" "}
+              <a href={SOURCES.inss.url} className="underline" rel="noopener" target="_blank">
+                Portaria Interministerial MPS/MF nº 13/2026
+              </a>
+              . O IRRF usa a{" "}
+              <a href={SOURCES.receita.url} className="underline" rel="noopener" target="_blank">
+                tabela mensal da Receita Federal
+              </a>{" "}
+              com o desconto simplificado de {formatBRL(IRRF_SIMPLIFIED_DISCOUNT)} (ou o INSS, se for maior) e a
+              redução da{" "}
+              <a href={SOURCES.lei15270.url} className="underline" rel="noopener" target="_blank">
+                Lei 15.270/2025
+              </a>{" "}
+              para rendas até R$ 7.350. Não descontamos vale-transporte, plano de saúde, pensão nem contribuição
+              sindical. É uma estimativa: o imposto final só se apura na declaração anual.
+            </p>
+          </section>
+
           <section>
             <h2 className="mb-3 text-lg font-extrabold">Calcule seu salário líquido</h2>
             <NetSalarySimulator initialGross={role.floor?.value ?? Math.round(stats.median)} />
@@ -281,11 +344,16 @@ export function SalaryPageView({
                 <a href={source.url} className="underline" rel="noopener" target="_blank">
                   {source.label}
                 </a>
+                {source.date && ` (${formatDateBR(source.date)})`}
               </span>
             ))}
             . Salários dos anúncios: vagas reais agregadas pelo VagaSaúde; valores brutos mensais.
           </p>
         </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
       </main>
       <Footer />
     </>

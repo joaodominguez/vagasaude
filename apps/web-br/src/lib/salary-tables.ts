@@ -12,32 +12,56 @@
 export const SALARY_YEAR = 2026;
 export const MINIMUM_WAGE_2026 = 1621;
 
-export type OfficialSource = { label: string; url: string };
+/** `date` (ISO) = data de publicação do ato/documento, quando é conhecida. */
+export type OfficialSource = { label: string; url: string; date?: string };
+
+/**
+ * L5 (04/12, OK do utilizador «sim, avança com o L5 no BR»): data da última verificação das fontes, mostrada junto de
+ * cada tabela e no JSON-LD (dateModified). Em 4/12/2026: os 8 links responderam 200 (os PDFs da Ebserh a partir do
+ * servidor), as datas de publicação foram confirmadas nos textos oficiais e conferem o piso da enfermagem (R$ 4.750,00,
+ * Lei 14.434), o salário mínimo (R$ 1.621,00, Decreto 12.797) e o teto do INSS (R$ 8.475,55, Portaria 13/2026).
+ * Atualizar sempre que se voltar a confirmar as fontes ou se mudarem valores.
+ */
+export const SALARY_CHECKED_AT = "2026-12-04";
+/** 1.ª publicação das páginas de salários do BR. */
+export const SALARY_PUBLISHED_AT = "2026-11-03";
+
+/** «2026-01-09» → «09/01/2026». */
+export function formatDateBR(iso: string): string {
+  const [year, month, day] = iso.split("-");
+  return `${day}/${month}/${year}`;
+}
 
 export const SOURCES = {
   lei14434: {
     label: "Lei 14.434/2022 (piso salarial da enfermagem)",
     url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14434.htm",
+    date: "2022-08-04",
   },
   stf: {
     label: "STF — ADI 7.222, decisão do Plenário sobre o piso (3/7/2023)",
     url: "https://portal.stf.jus.br/noticias/verNoticiaDetalhe.asp?idConteudo=509985&ori=1",
+    date: "2023-07-03",
   },
   ebserhAssistencial: {
     label: "Ebserh — Edital nº 03/2024 (Área Assistencial), retificado em 13/02/2025, Anexo III",
     url: "https://www.gov.br/hubrasil/pt-br/acesso-a-informacao/agentes-publicos/concursos-e-selecoes/concursos/2024/editais/edital-no-03-2013-ebserh_nacional-2013-area-assistencial-retificado-em-13-02-2025.pdf",
+    date: "2025-02-13",
   },
   ebserhMedica: {
     label: "Ebserh — Edital nº 02/2026 (Área Médica), de 5/1/2026, Anexo III",
     url: "https://www.gov.br/hubrasil/pt-br/acesso-a-informacao/agentes-publicos/concursos-e-selecoes/concursos/2026/editais/edital-no-2-ebserh-nacional-area-medica.pdf",
+    date: "2026-01-05",
   },
   salarioMinimo: {
     label: "Decreto nº 12.797/2025 (salário mínimo 2026)",
     url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm",
+    date: "2025-12-23",
   },
   inss: {
     label: "Portaria Interministerial MPS/MF nº 13/2026 (tabela do INSS)",
     url: "https://www.legisweb.com.br/legislacao/?id=489284",
+    date: "2026-01-09",
   },
   receita: {
     label: "Receita Federal — Tabelas do IRPF 2026",
@@ -46,6 +70,7 @@ export const SOURCES = {
   lei15270: {
     label: "Lei 15.270/2025 (redução do IRRF até R$ 7.350)",
     url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15270.htm",
+    date: "2025-11-26",
   },
 } satisfies Record<string, OfficialSource>;
 
