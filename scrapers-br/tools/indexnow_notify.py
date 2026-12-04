@@ -6,6 +6,7 @@ Depois de cada recolha compara as vagas do sitemap (as mesmas do jobs.xml: index
   - vagas novas → urlList;
   - vagas que saíram do sitemap → urlList (o IndexNow também quer os URLs removidos).
 Nada é reenviado: o estado (data/indexnow-state.json) guarda o que o Bing já sabe.
+Desde 04/12 também as páginas que não são vagas (--extra-sitemap, estado próprio --extra-state).
 
 Limites respeitados: ≤ 10.000 URLs por pedido (aqui 5.000), teto diário INDEXNOW_DAILY_MAX
 (por defeito 10.000 URLs), 1 pedido de cada vez; em 429/5xx pára e deixa o resto para a próxima
@@ -104,6 +105,13 @@ def main() -> int:
     parser.add_argument("--state", required=True)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--seed", action="store_true", help="1.ª execução: enviar a base inteira")
+    parser.add_argument(
+        "--extra-sitemap",
+        action="append",
+        default=[],
+        help="sitemap XML de páginas que não são vagas (categorias, cidades, empresas, guias, salários, notícias…); repetível",
+    )
+    parser.add_argument("--extra-state", help="estado próprio das páginas não-vaga (obrigatório com --extra-sitemap)")
     args = parser.parse_args()
 
     key = os.environ.get("INDEXNOW_KEY", KEY)
@@ -111,6 +119,17 @@ def main() -> int:
     today = datetime.now(timezone.utc).date().isoformat()
     now = datetime.now(timezone.utc).isoformat()
 
+    jobs_used = process_jobs(args, key, daily_max, today, now)
+    if args.extra_sitemap:
+        if not args.extra_state:
+            print("[indexnow] --extra-sitemap sem --extra-state: páginas não-vaga ignoradas")
+        else:
+            process_pages(args, key, daily_max - jobs_used, today, now)
+    return 0
+
+
+def process_jobs(args, key: str, daily_max: int, today: str, now: str) -> int:
+    """Vagas (jobs-meta.json): comportamento de sempre. Devolve quantos URLs já foram enviados hoje."""
     current = read_current(args.sitemap)
     state_path = Path(args.state)
     state = load_state(state_path)
@@ -134,7 +153,7 @@ def main() -> int:
     print(f"[indexnow] novas {len(new)}, removidas {len(gone)}, teto restante hoje {budget}{' (simulação)' if args.dry_run else ''}")
     plan = [(u, True) for u in new] + [(u, False) for u in gone]
     if args.dry_run or not plan or budget == 0:
-        return 0
+        return int(state.get("used", 0))
 
     plan = plan[:budget]
     accepted = 0
@@ -154,8 +173,61 @@ def main() -> int:
     state["used"] = int(state.get("used", 0)) + accepted
     save_state(state_path, state)
     print(f"[indexnow] enviados {accepted} URLs")
-    return 0
+    return int(state["used"])
 
+
+
+def read_locs(url: str) -> list[str]:
+    with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 — URL interno
+        body = response.read().decode("utf-8")
+    return [m.strip() for m in re.findall(r"<loc>([^<]+)</loc>", body)]
+
+
+def process_pages(args, key: str, budget_left: int, today: str, now: str) -> None:
+    """Páginas que não são vagas (04/12): o Bing pedia-as («important pages weren't submitted via IndexNow»).
+    Estado próprio; na 1.ª execução envia a base inteira uma vez (≈ 900 URLs no BR); depois só novas/removidas.
+    Um sitemap que falhe não conta como «páginas removidas» (fica para a próxima execução)."""
+    current: list[str] = []
+    for url in args.extra_sitemap:
+        try:
+            current += read_locs(url)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[indexnow] páginas: sitemap {url} falhou ({exc.__class__.__name__}); nada enviado desta vez")
+            return
+    current = list(dict.fromkeys(current))
+    if not current:
+        print("[indexnow] páginas: sitemaps vazios; nada enviado")
+        return
+    state_path = Path(args.extra_state)
+    state = load_state(state_path) or {"sent": {}, "day": today, "used": 0}
+    sent: dict[str, str] = state.get("sent", {})
+    if state.get("day") != today:
+        state["day"], state["used"] = today, 0
+    budget = max(0, min(budget_left, DAILY_MAX_DEFAULT) - int(state.get("used", 0)))
+    current_set = set(current)
+    new = [u for u in current if u not in sent]
+    gone = [u for u in sent if u not in current_set]
+    print(f"[indexnow] páginas: novas {len(new)}, removidas {len(gone)}, teto restante hoje {budget}{' (simulação)' if args.dry_run else ''}")
+    plan = ([(u, True) for u in new] + [(u, False) for u in gone])[:budget]
+    if args.dry_run or not plan:
+        return
+    accepted = 0
+    for start in range(0, len(plan), BATCH):
+        chunk = plan[start : start + BATCH]
+        status, detail = submit([u for u, _ in chunk], key)
+        if status not in (200, 202):
+            print(f"[indexnow] páginas: lote de {len(chunk)} URLs recusado: HTTP {status} {detail} (fica para a próxima execução)")
+            break
+        accepted += len(chunk)
+        for url, is_new in chunk:
+            if is_new:
+                sent[url] = now
+            else:
+                sent.pop(url, None)
+    state["sent"] = sent
+    state["used"] = int(state.get("used", 0)) + accepted
+    save_state(state_path, state)
+    print(f"[indexnow] páginas: enviados {accepted} URLs")
 
 if __name__ == "__main__":
     sys.exit(main())

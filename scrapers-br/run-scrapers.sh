@@ -56,7 +56,15 @@ fi
 # execução. A chave pública está em https://vagasaude.com.br/<chave>.txt (apps/web-br/public).
 python3 "$ROOT/tools/indexnow_notify.py" \
   --sitemap http://127.0.0.1:3011/sitemap/jobs-meta.json \
-  --state /var/www/vagasaudebr/data/indexnow-state.json || true
+  --state /var/www/vagasaudebr/data/indexnow-state.json \
+  --extra-state /var/www/vagasaudebr/data/indexnow-pages-state.json \
+  --extra-sitemap http://127.0.0.1:3011/sitemap/pages.xml \
+  --extra-sitemap http://127.0.0.1:3011/sitemap/categories.xml \
+  --extra-sitemap http://127.0.0.1:3011/sitemap/landings.xml \
+  --extra-sitemap http://127.0.0.1:3011/sitemap/empresas.xml \
+  --extra-sitemap http://127.0.0.1:3011/sitemap/salarios.xml \
+  --extra-sitemap http://127.0.0.1:3011/sitemap/concursos.xml \
+  --extra-sitemap http://127.0.0.1:3011/sitemap/noticias.xml || true
 
 # Envia digest de novas vagas aos subscritores BR (se Resend estiver configurado).
 if [[ -n "${RESEND_API_KEY:-}" && -n "${SCRAPER_API_TOKEN:-}" ]]; then
