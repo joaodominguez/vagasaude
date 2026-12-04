@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { expiredConcorsoRedirectTarget } from "@/lib/expired-redirect";
 import { resolveCategoryFromSegments } from "@/lib/categories";
+import { goneResponse, isInternalGoneRender, isRscRequest } from "@/lib/gone-page";
 import { listGoneExpiredKeys, slugify } from "@/lib/job-store";
 
 const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || "https://offertesanita.it").replace(/\/$/, "");
@@ -25,8 +26,9 @@ async function expiredConcorsoRedirect(request: NextRequest) {
     const target = await expiredConcorsoRedirectTarget(slug);
     if (!target) {
       // N6: offerta privata/agenzia chiusa da più di 7 giorni → 410 (Google la toglie e smette di visitarla).
+      if (isInternalGoneRender(request) || isRscRequest(request)) return NextResponse.next();
       const gone = await listGoneExpiredKeys();
-      if (gone.has(slug) || gone.has(slugify(slug))) return goneResponse();
+      if (gone.has(slug) || gone.has(slugify(slug))) return goneResponse(request.nextUrl.pathname, GONE_FALLBACK_HTML);
       return NextResponse.next();
     }
     return new NextResponse(null, {
@@ -51,7 +53,7 @@ const GONE_LINKS: Array<[string, string]> = [
 ];
 
 // Pagina leggera (senza JS) per le offerte chiuse da tempo: ricerca, scorciatoie e avvisi, per chi arriva da Google.
-const GONE_HTML = `<!doctype html>
+const GONE_FALLBACK_HTML = `<!doctype html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -94,12 +96,6 @@ ${GONE_LINKS.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).j
 </body>
 </html>`;
 
-function goneResponse() {
-  return new NextResponse(GONE_HTML, {
-    status: 410,
-    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=600, s-maxage=3600" },
-  });
-}
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
