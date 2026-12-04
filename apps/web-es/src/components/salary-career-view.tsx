@@ -111,16 +111,16 @@ function RowCells({ row }: { row: PayRow }) {
           {row.note ? ` · ${row.note}` : ""}
         </span>
       </td>
-      <td className="py-2.5 text-right">{formatEur(row.base)}</td>
-      <td className="py-2.5 text-right">{row.destination === null ? "—" : formatEur(row.destination)}</td>
-      <td className="py-2.5 text-right">{row.specific === null ? "—" : formatEur(row.specific)}</td>
-      <td className="py-2.5 text-right font-semibold">{formatEur(row.monthly)}</td>
-      <td className="py-2.5 text-right text-muted">{row.extra === null ? "—" : formatEur(row.extra)}</td>
-      <td className="py-2.5 text-right text-muted">
+      <td className="py-2.5 pl-4 text-right">{formatEur(row.base)}</td>
+      <td className="py-2.5 pl-4 text-right">{row.destination === null ? "—" : formatEur(row.destination)}</td>
+      <td className="py-2.5 pl-4 text-right">{row.specific === null ? "—" : formatEur(row.specific)}</td>
+      <td className="py-2.5 pl-4 text-right font-semibold">{formatEur(row.monthly)}</td>
+      <td className="py-2.5 pl-4 text-right text-muted">{row.extra === null ? "—" : formatEur(row.extra)}</td>
+      <td className="py-2.5 pl-4 text-right text-muted">
         {row.estimated ? "≈ " : ""}
         {formatEurRound(row.annual)}
       </td>
-      <td className="py-2.5 text-right">{formatEurRound(net)}</td>
+      <td className="py-2.5 pl-4 text-right">{formatEurRound(net)}</td>
       <td className="py-2.5 pl-3 text-xs">
         <a href={source.url} className="underline" rel="noopener" target="_blank">
           Fuente
@@ -276,14 +276,14 @@ export function SalaryCareerView({
               <table className="mt-4 w-full min-w-[56rem] text-left text-sm">
                 <thead className="text-xs uppercase tracking-wider text-muted">
                   <tr>
-                    <th className="pb-2 font-extrabold">Servicio de salud / convenio</th>
-                    <th className="pb-2 text-right font-extrabold">Sueldo base</th>
-                    <th className="pb-2 text-right font-extrabold">C. destino</th>
-                    <th className="pb-2 text-right font-extrabold">C. específico y otros</th>
-                    <th className="pb-2 text-right font-extrabold">Total mensual (12 pagas)</th>
-                    <th className="pb-2 text-right font-extrabold">Paga extra</th>
-                    <th className="pb-2 text-right font-extrabold">Bruto anual (14 pagas)</th>
-                    <th className="pb-2 text-right font-extrabold">Neto est. (÷ 12)</th>
+                    <th className="pb-2 align-bottom font-extrabold">Servicio de salud / convenio</th>
+                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">Sueldo base</th>
+                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">C. destino</th>
+                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">C. específico y otros</th>
+                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">Total mensual (12 pagas)</th>
+                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">Paga extra</th>
+                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">Bruto anual (14 pagas)</th>
+                    <th className="pb-2 pl-4 text-right align-bottom font-extrabold">Neto est. (÷ 12)</th>
                     <th className="pb-2 pl-3 font-extrabold" />
                   </tr>
                 </thead>
