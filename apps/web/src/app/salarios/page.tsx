@@ -12,11 +12,14 @@ import {
   CAREERS,
   careerEntry,
   careerRange,
-  formatEur,
   SALARY_YEAR,
   TABLE_SOURCES,
 } from "@/lib/salary-tables";
 import { SITE_NAME } from "@/lib/seo";
+
+/** «1 657,04 €»: separador de milhares sempre (o pt-PT omite-o em 4 algarismos), como nas tabelas das carreiras. */
+const EUR = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" });
+const eur = (value: number) => EUR.format(value);
 
 export const dynamic = "force-static";
 export const revalidate = 3600;
@@ -74,7 +77,7 @@ export default async function SalariesIndexPage() {
           <section className="content-card min-w-0 p-5">
             <h2 className="text-lg font-extrabold">Por carreira</h2>
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[34rem] text-left text-sm tabular-nums">
+              <table className="w-full text-left text-sm tabular-nums sm:min-w-[34rem]">
                 <thead className="text-[0.7rem] uppercase tracking-wider text-muted">
                   <tr className="border-b border-border">
                     <th className="whitespace-nowrap pb-2 font-extrabold">
@@ -83,10 +86,10 @@ export default async function SalariesIndexPage() {
                     <th className="whitespace-nowrap pb-2 pl-3 text-right font-extrabold">
                       Início no SNS
                     </th>
-                    <th className="whitespace-nowrap pb-2 pl-3 text-right font-extrabold">
+                    <th className="hidden whitespace-nowrap pb-2 pl-3 text-right font-extrabold sm:table-cell">
                       Tabela do SNS
                     </th>
-                    <th className="whitespace-nowrap pb-2 pl-3 text-right font-extrabold">
+                    <th className="hidden whitespace-nowrap pb-2 pl-3 text-right font-extrabold sm:table-cell">
                       Privado (mediana)
                     </th>
                   </tr>
@@ -107,14 +110,14 @@ export default async function SalariesIndexPage() {
                         </Link>
                       </td>
                       <td className="whitespace-nowrap py-2.5 pl-3 text-right font-semibold">
-                        {formatEur(entry.gross)}
+                        {eur(entry.gross)}
                       </td>
-                      <td className="whitespace-nowrap py-2.5 pl-3 text-right text-muted">
-                        {formatEur(range.min)} – {formatEur(range.max)}
+                      <td className="hidden whitespace-nowrap py-2.5 pl-3 text-right text-muted sm:table-cell">
+                        {eur(range.min)} – {eur(range.max)}
                       </td>
-                      <td className="whitespace-nowrap py-2.5 pl-3 text-right text-muted">
+                      <td className="hidden whitespace-nowrap py-2.5 pl-3 text-right text-muted sm:table-cell">
                         {privateData
-                          ? `${formatEur(privateData.median)} (${privateData.count})`
+                          ? `${eur(privateData.median)} (${privateData.count})`
                           : "—"}
                       </td>
                     </tr>
@@ -122,6 +125,10 @@ export default async function SalariesIndexPage() {
                 </tbody>
               </table>
             </div>
+            <p className="mt-3 text-xs leading-5 text-muted sm:hidden">
+              Valor bruto mensal na 1.ª posição. O intervalo da tabela do SNS e a mediana do privado estão na página de
+              cada carreira.
+            </p>
             <TableSource sources={TABLE_SOURCES} />
           </section>
 
