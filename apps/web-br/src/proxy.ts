@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GONE_JOB_SLUGS } from "@/lib/gone-job-slugs";
+import { goneResponse, isInternalGoneRender, isRscRequest } from "@/lib/gone-page";
 import { isStaleExpiredSlug, jobSlugExists } from "@/lib/job-slug-exists";
 import { localRedirectTarget } from "@/lib/local-redirect";
 
@@ -12,9 +13,9 @@ const GONE_LINKS: Array<[string, string]> = [
   ["/vagas/rio-de-janeiro", "Rio de Janeiro"],
 ];
 
-// Página leve (sem JS) para vagas removidas de vez: pesquisa, atalhos e alerta, para quem chega
-// do Google não ficar num beco sem saída. noindex; o 410 diz ao Google para a retirar.
-const GONE_HTML = `<!doctype html>
+// 410 com o layout do site (04/12, lib/gone-page.ts): vagas encerradas que ainda existem → página normal da vaga
+// encerrada; vagas que já não existem na base → /vaga-encerrada. Esta página leve (sem JS) só se usa se essas falharem.
+const GONE_FALLBACK_HTML = `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -57,17 +58,7 @@ ${GONE_LINKS.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).j
 </body>
 </html>`;
 
-function goneResponse() {
-  return new NextResponse(GONE_HTML, {
-    status: 410,
-    headers: {
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "public, s-maxage=3600",
-    },
-  });
-}
-
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // URLs antigas do BEP partiam o slug com OE202607/0939.
@@ -98,12 +89,13 @@ export function proxy(request: NextRequest) {
     }
     // Vagas que deixaram de existir de vez: 410 (o Google retira-as mais depressa do que com 404).
     const slug = pathname.slice("/vagas/".length).replace(/\/$/, "");
+    if (isInternalGoneRender(request) || isRscRequest(request)) return NextResponse.next();
     if (GONE_JOB_SLUGS.has(slug) && !jobSlugExists(slug)) {
-      return goneResponse();
+      return goneResponse(`/vagas/${slug}`, GONE_FALLBACK_HTML, "/vaga-encerrada");
     }
     // Vagas encerradas há mais de 7 dias: 410 em vez de 200 noindex (recuperação BR, 2026-11-14).
     if (slug && !slug.includes("/") && isStaleExpiredSlug(slug)) {
-      return goneResponse();
+      return goneResponse(`/vagas/${slug}`, GONE_FALLBACK_HTML);
     }
     return NextResponse.next();
   }
