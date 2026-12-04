@@ -142,7 +142,8 @@ function RowCells({ row }: { row: PayRow }) {
         <span className="font-semibold">{row.service}</span>
         <span className="mt-0.5 block text-xs leading-5 text-muted sm:max-w-[22rem]">
           {row.year}
-          {row.note ? ` · ${row.note}` : ""}
+          {/* En el móvil la nota va debajo de la tabla (lista «Servicio: nota»), para que la columna fija sea corta. */}
+          {row.note ? <span className="hidden sm:inline">{` · ${row.note}`}</span> : null}
         </span>
       </td>
       <td className={NUM_CELL}>{amount(row.base)}</td>
@@ -385,6 +386,17 @@ export function SalaryCareerView({
                   </tbody>
                 </table>
               </div>
+              {table.rows.some((row) => row.note) && (
+                <ul className="mt-3 space-y-1 text-xs leading-5 text-muted sm:hidden">
+                  {table.rows
+                    .filter((row) => row.note)
+                    .map((row) => (
+                      <li key={`${row.service}-${row.year}-nota`}>
+                        <span className="font-semibold text-foreground">{row.service}:</span> {row.note}
+                      </li>
+                    ))}
+                </ul>
+              )}
               <p className="mt-3 text-xs leading-5 text-muted">
                 Importes en euros brutos. Mensual: paga ordinaria (12 al año).
                 Anual bruto: 14 pagas
