@@ -325,11 +325,30 @@ def nice_case(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+def balance_parens(text: str) -> str:
+    """Tira i ")" senza "(" e i "(" mai chiusi (04/12: "(DISCIPLINA: FISICA SANITARIA)" dava "Fisica Sanitaria)" nel titolo)."""
+    out, depth = [], 0
+    for ch in text:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            if depth == 0:
+                continue
+            depth -= 1
+        out.append(ch)
+    text = "".join(out)
+    while depth > 0 and "(" in text:
+        i = text.rfind("(")
+        text = (text[:i] + text[i + 1 :]).replace("  ", " ")
+        depth -= 1
+    return text.strip(" .,;:-–—")
+
+
 def extract_discipline(text: str) -> str | None:
     m = _DISCIPLINE_RE.search(text or "") or _DISCIPLINE_DASH_RE.search(text or "")
     if not m:
         return None
-    d = re.sub(r"\s+", " ", m.group(1)).strip(" .,;:-–—")
+    d = balance_parens(re.sub(r"\s+", " ", m.group(1)).strip(" .,;:-–—"))
     if not d or len(d) > 90 or re.match(r"(?i)^(varie|vari|diverse|ed|e)\b", d):
         return None
     if m.re is _DISCIPLINE_DASH_RE and (len(d.split()) > 6 or re.match(r"(?i)^(il|la|lo|le|gli|i|un|una|presente|dei|del|della|dell|nella|nel)\b", d)):
@@ -400,6 +419,7 @@ def _valid_profile(profile: str | None) -> str | None:
     """Scarta estratti senza un nome di profilo ("Oggetto di selezione", "Da rivestire", frasi di testo)."""
     if not profile:
         return None
+    profile = balance_parens(profile)
     words = profile.split()
     while words and words[-1].lower() in _SMALL | {"nella", "nel", "nei", "negli", "nelle", "al", "alla", "ai"}:
         words.pop()  # "Medici del", "Dirigenti Veterinari nella": preposizione rimasta in coda
@@ -408,7 +428,7 @@ def _valid_profile(profile: str | None) -> str | None:
         return None
     if re.search(r"(?i)\b(approvat\w*|contro|progetto|denominat\w*)\b", profile):
         return None
-    if not _PROFILE_OK_RE.search(profile) or re.match(r"(?i)^(oggetto|da |il |la |lo |le |gli |in |è |e |per |che |con )", profile):
+    if not _PROFILE_OK_RE.search(profile) or re.match(r"(?i)^(oggetto|da |il |la |lo |le |gli |in |è |e |per |che |con |del |della |dei |degli |delle |dello |dell')", profile):
         return None
     return profile
 

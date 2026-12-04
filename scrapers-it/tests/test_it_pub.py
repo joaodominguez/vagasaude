@@ -176,3 +176,26 @@ def test_titles_fit_site_limit_and_dedupe_survives_site_truncation():
     assert len(set(P.norm(t) for t in titles)) == 3
     assert all(len(t) <= P.TITLE_MAX for t in titles)
     assert titles[1].count("(scad. 10/12)") == 1 and "[" in titles[2]
+
+
+def test_parentesi_bilanciate_nel_titolo_04_12():
+    """04/12: «Dirigente Fisico – Fisica Sanitaria)» (CRO Aviano) e «Pediatri di Libera Scelta)» (inPA)."""
+    from sources._it_pub import balance_parens, build_title, extract_discipline, extract_profile
+
+    text = "CONCORSO PUBBLICO, PER TITOLI ED ESAMI, PER LA COPERTURA DI UN POSTO DI DIRIGENTE FISICO (DISCIPLINA: FISICA SANITARIA) A TEMPO INDETERMINATO"
+    disc = extract_discipline(text)
+    assert disc == "Fisica Sanitaria"
+    title = build_title("Concorso pubblico", extract_profile(text), disc, "CRO Aviano", 1)
+    assert title.count("(") == title.count(")")
+    assert title == "Concorso pubblico per 1 posto di Dirigente Fisico – Fisica Sanitaria — CRO Aviano"
+    assert balance_parens("Medici di Assistenza Primaria e Pediatri di Libera Scelta)") == "Medici di Assistenza Primaria e Pediatri di Libera Scelta"
+    assert balance_parens("Dirigente Medico (Cardiologia") == "Dirigente Medico Cardiologia"
+    assert balance_parens("Dirigente (Area Sanità)") == "Dirigente (Area Sanità)"
+
+
+def test_profilo_che_comincia_con_preposizione_scartato_04_12():
+    """«Del Ruolo Tecnico del Personale Comparto Sanità)» non è un profilo (De Bellis, inPA)."""
+    from sources._it_pub import _valid_profile
+
+    assert _valid_profile("Del Ruolo Tecnico del Personale Comparto Sanità)") is None
+    assert _valid_profile("Dirigente Fisico") == "Dirigente Fisico"
