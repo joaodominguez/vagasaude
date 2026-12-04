@@ -10,7 +10,13 @@ import { SITE_NAME, SITE_URL } from "@/lib/seo";
  * O md tem frontmatter YAML + corpo Markdown com marcadores {{var}}, {{#each portals}}, {{#if}} e componentes.
  * Este módulo não tem React: marcadores + frontmatter. O render para JSX está em cms-pages-render.tsx.
  */
-export const PAGE_SLUGS: readonly string[] = ["como-funciona", "privacidade", "contacto", "sobre-nos"];
+export const PAGE_SLUGS: readonly string[] = [
+  "como-funciona",
+  "privacidade",
+  "contacto",
+  "sobre-nos",
+  "como-recolhemos-as-vagas",
+];
 
 export type CmsPageRaw = { slug: string; md: string };
 export type PageFrontmatter = {
@@ -179,6 +185,8 @@ export type Vars = Record<string, string>;
 
 /** Componentes embutidos: o marcador vira este token e o render troca-o pelo componente real. */
 export const COMPONENT_TOKENS: Record<string, string> = {
+  /** L2: lista das fontes de hoje por tipo (parágrafo sozinho no Markdown); fornecida pela página. */
+  sources_list: "CMSCOMPsourceslistEND",
   cookie_settings_button: "CMSCOMPcookiesettingsbuttonEND",
 };
 
