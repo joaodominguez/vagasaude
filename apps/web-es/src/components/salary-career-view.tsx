@@ -30,9 +30,12 @@ function sourceOf(key: SourceKey): SalarySource {
 
 /** «4 de diciembre de 2026» */
 function longDateES(iso: string) {
-  return new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
-    new Date(`${iso}T00:00:00Z`),
-  );
+  return new Intl.DateTimeFormat("es-ES", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${iso}T00:00:00Z`));
 }
 
 function sourceDate(source: SalarySource) {
@@ -43,9 +46,17 @@ function sourceDate(source: SalarySource) {
 }
 
 /** Importes de las tablas: siempre con separador de miles (1.199,52), sin «€» (va en la leyenda), cifras tabulares. */
-const NUM2 = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" });
-const NUM0 = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0, useGrouping: "always" });
-const amount = (value: number | null) => (value === null ? "—" : NUM2.format(value));
+const NUM2 = new Intl.NumberFormat("es-ES", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  useGrouping: "always",
+});
+const NUM0 = new Intl.NumberFormat("es-ES", {
+  maximumFractionDigits: 0,
+  useGrouping: "always",
+});
+const amount = (value: number | null) =>
+  value === null ? "—" : NUM2.format(value);
 const amount0 = (value: number) => NUM0.format(value);
 
 /** L5 (04/12): fuente(s) oficial(es) de la tabla, una por línea, con la fecha y la última verificación. */
@@ -54,14 +65,21 @@ function TableSources({ keys }: { keys: SourceKey[] }) {
     <div className="mt-4 border-t border-border pt-3 text-xs leading-5 text-muted">
       <p className="font-semibold text-foreground">
         {keys.length > 1 ? "Fuentes oficiales" : "Fuente oficial"}{" "}
-        <span className="font-normal text-muted">· verificado el {formatDateES(SALARY_CHECKED_AT)}</span>
+        <span className="font-normal text-muted">
+          · verificado el {formatDateES(SALARY_CHECKED_AT)}
+        </span>
       </p>
       <ul className="mt-1 space-y-0.5">
         {keys.map((key) => {
           const source = sourceOf(key);
           return (
             <li key={key}>
-              <a href={source.url} className="underline" rel="noopener" target="_blank">
+              <a
+                href={source.url}
+                className="underline"
+                rel="noopener"
+                target="_blank"
+              >
                 {source.label}
               </a>
               {sourceDate(source)}
@@ -103,7 +121,14 @@ export function buildCareerSalaryMetadata(career: Career): Metadata {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website", siteName: SITE_NAME, locale: "es_ES" },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: "website",
+      siteName: SITE_NAME,
+      locale: "es_ES",
+    },
   };
 }
 
@@ -129,7 +154,9 @@ function RowCells({ row }: { row: PayRow }) {
         {row.estimated ? "≈ " : ""}
         {amount0(row.annual)}
       </td>
-      <td className={`${NUM_CELL} font-semibold text-primary`}>{amount0(net)}</td>
+      <td className={`${NUM_CELL} font-semibold text-primary`}>
+        {amount0(net)}
+      </td>
     </>
   );
 }
@@ -168,7 +195,9 @@ export function SalaryCareerView({
         "@type": "CreativeWork",
         name: source.label,
         url: source.url,
-        ...(source.date && source.dateKind !== "vigor" ? { datePublished: source.date } : {}),
+        ...(source.date && source.dateKind !== "vigor"
+          ? { datePublished: source.date }
+          : {}),
       };
     }),
   };
@@ -213,12 +242,20 @@ export function SalaryCareerView({
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
               {career.intro} La tabla pública verificada más baja equivale a{" "}
-              <strong className="text-foreground">{formatEurRound(entry.monthlyEquivalent)} brutos</strong> al mes
-              (unos <strong className="text-foreground">{formatEurRound(entryNet.netMonthlyEquivalent)} netos</strong>).
+              <strong className="text-foreground">
+                {formatEurRound(entry.monthlyEquivalent)} brutos
+              </strong>{" "}
+              al mes (unos{" "}
+              <strong className="text-foreground">
+                {formatEurRound(entryNet.netMonthlyEquivalent)} netos
+              </strong>
+              ).
             </p>
             <p className="mt-3 text-xs text-muted">
               Tablas oficiales de {SALARY_YEAR} · fuentes verificadas el{" "}
-              <time dateTime={SALARY_CHECKED_AT}>{longDateES(SALARY_CHECKED_AT)}</time>
+              <time dateTime={SALARY_CHECKED_AT}>
+                {longDateES(SALARY_CHECKED_AT)}
+              </time>
             </p>
           </div>
         </section>
@@ -226,117 +263,194 @@ export function SalaryCareerView({
         <div className="page-container space-y-6 py-10">
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="content-card p-5">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-muted">Mínimo verificado</p>
-              <p className="mt-2 text-2xl font-extrabold">{formatEurRound(entry.monthlyEquivalent)}</p>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-muted">
+                Mínimo verificado
+              </p>
+              <p className="mt-2 text-2xl font-extrabold">
+                {formatEurRound(entry.monthlyEquivalent)}
+              </p>
               <p className="mt-1 text-sm text-muted">
-                bruto/mes (anual ÷ 12) · {formatEurRound(entryNet.netMonthlyEquivalent)} neto
+                bruto/mes (anual ÷ 12) ·{" "}
+                {formatEurRound(entryNet.netMonthlyEquivalent)} neto
               </p>
             </div>
             <div className="content-card p-5">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-muted">Tablas públicas</p>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-muted">
+                Tablas públicas
+              </p>
               <p className="mt-2 text-2xl font-extrabold">
                 {formatEurRound(range.min)} – {formatEurRound(range.max)}
               </p>
-              <p className="mt-1 text-sm text-muted">bruto/mes (anual ÷ 12) · según servicio de salud</p>
+              <p className="mt-1 text-sm text-muted">
+                bruto/mes (anual ÷ 12) · según servicio de salud
+              </p>
             </div>
             <div className="content-card p-5">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-muted">En ofertas privadas</p>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-muted">
+                En ofertas privadas
+              </p>
               <p className="mt-2 text-2xl font-extrabold">
                 {privateData ? formatEurRound(privateData.median) : "—"}
               </p>
               <p className="mt-1 text-sm text-muted">
-                {privateData ? `mediana de ${privateData.count} ofertas` : "pocas ofertas con sueldo"}
+                {privateData
+                  ? `mediana de ${privateData.count} ofertas`
+                  : "pocas ofertas con sueldo"}
               </p>
             </div>
           </div>
 
           {hasAds && privateData && (
             <section className="content-card p-5">
-              <h2 className="text-lg font-extrabold">Ofertas abiertas con sueldo</h2>
+              <h2 className="text-lg font-extrabold">
+                Ofertas abiertas con sueldo
+              </h2>
               <ul className="mt-3 divide-y divide-border">
                 {privateData.recent.map((ad) => (
-                  <li key={ad.slug} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
+                  <li
+                    key={ad.slug}
+                    className="flex flex-wrap items-baseline justify-between gap-2 py-3"
+                  >
                     <span className="min-w-0">
-                      <Link href={`/empleo/${ad.slug}`} className="font-semibold hover:text-primary">
+                      <Link
+                        href={`/empleo/${ad.slug}`}
+                        className="font-semibold hover:text-primary"
+                      >
                         {ad.title}
                       </Link>
                       <span className="block text-sm text-muted">
                         {ad.company} · {ad.district}
                       </span>
                     </span>
-                    <span className="text-sm font-bold text-primary">{ad.salaryText}</span>
+                    <span className="text-sm font-bold text-primary">
+                      {ad.salaryText}
+                    </span>
                   </li>
                 ))}
               </ul>
-              <Link href={jobsHref} className="button button-secondary mt-4 inline-flex">
+              <Link
+                href={jobsHref}
+                className="button button-secondary mt-4 inline-flex"
+              >
                 Ver todas las ofertas de {career.label}
               </Link>
             </section>
           )}
 
           {career.tables.map((table) => (
-            <section key={table.name} className="content-card overflow-x-auto p-5">
+            <section key={table.name} className="content-card min-w-0 p-5">
               <h2 className="text-lg font-extrabold">{table.name}</h2>
-              <table className="mt-4 w-full min-w-[52rem] text-left text-sm tabular-nums">
-                <thead className="text-[0.7rem] uppercase tracking-wider text-muted">
-                  <tr className="border-b border-border">
-                    <th className="sticky left-0 z-10 bg-surface shadow-[1px_0_0_var(--border)] sm:static sm:shadow-none w-[9.5rem] min-w-[9.5rem] pb-2 pr-4 align-bottom font-extrabold sm:w-auto">Servicio de salud / convenio</th>
-                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">Sueldo base</th>
-                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">C. destino</th>
-                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">C. específico</th>
-                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">Mensual</th>
-                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">Paga extra</th>
-                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">Anual bruto</th>
-                    <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">Neto/mes</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {table.rows.map((row) => (
-                    <tr key={`${row.service}-${row.year}-${row.monthly}`} className="border-b border-border last:border-0">
-                      <RowCells row={row} />
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="mt-3 text-xs leading-5 text-muted">
-                Importes en euros brutos. Mensual: paga ordinaria (12 al año). Anual bruto: 14 pagas
-                {table.rows.some((row) => row.estimated) ? " («≈» = estimado: la fuente solo da el mensual)" : ""}.
-                Neto/mes: neto anual entre 12, para soltero/a sin hijos con contrato indefinido. «C. específico»
-                incluye productividad fija y otros complementos fijos.
+              <p className="mt-1 text-xs text-muted sm:hidden">
+                Desliza la tabla para ver todas las columnas →
               </p>
-              <TableSources keys={[...new Set(table.rows.map((row) => row.source))]} />
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[52rem] text-left text-sm tabular-nums">
+                  <thead className="text-[0.7rem] uppercase tracking-wider text-muted">
+                    <tr className="border-b border-border">
+                      <th className="sticky left-0 z-10 bg-surface shadow-[1px_0_0_var(--border)] sm:static sm:shadow-none w-[9.5rem] min-w-[9.5rem] pb-2 pr-4 align-bottom font-extrabold sm:w-auto">
+                        Servicio de salud / convenio
+                      </th>
+                      <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">
+                        Sueldo base
+                      </th>
+                      <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">
+                        C. destino
+                      </th>
+                      <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">
+                        C. específico
+                      </th>
+                      <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">
+                        Mensual
+                      </th>
+                      <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">
+                        Paga extra
+                      </th>
+                      <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">
+                        Anual bruto
+                      </th>
+                      <th className="whitespace-nowrap pb-2 pl-5 text-right align-bottom font-extrabold">
+                        Neto/mes
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {table.rows.map((row) => (
+                      <tr
+                        key={`${row.service}-${row.year}-${row.monthly}`}
+                        className="border-b border-border last:border-0"
+                      >
+                        <RowCells row={row} />
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-xs leading-5 text-muted">
+                Importes en euros brutos. Mensual: paga ordinaria (12 al año).
+                Anual bruto: 14 pagas
+                {table.rows.some((row) => row.estimated)
+                  ? " («≈» = estimado: la fuente solo da el mensual)"
+                  : ""}
+                . Neto/mes: neto anual entre 12, para soltero/a sin hijos con
+                contrato indefinido. «C. específico» incluye productividad fija
+                y otros complementos fijos.
+              </p>
+              <TableSources
+                keys={[...new Set(table.rows.map((row) => row.source))]}
+              />
             </section>
           ))}
 
           {!hasAds && (
-            <Link href={jobsHref} className="button button-secondary inline-flex">
+            <Link
+              href={jobsHref}
+              className="button button-secondary inline-flex"
+            >
               Ver ofertas de {career.label}
             </Link>
           )}
 
           <section className="content-card p-5">
-            <h2 className="text-lg font-extrabold">Cómo calculamos el sueldo neto</h2>
+            <h2 className="text-lg font-extrabold">
+              Cómo calculamos el sueldo neto
+            </h2>
             <p className="mt-2 text-sm leading-6 text-muted">
-              Neto estimado = bruto anual (14 pagas) − cotización a la Seguridad Social − retención de IRPF, para un/a
-              soltero/a sin hijos con contrato indefinido. La cotización del trabajador es del 6,50 % (contingencias
-              comunes 4,70 %, MEI 0,15 %, formación profesional 0,10 % y desempleo 1,55 %; 1,60 % con contrato
-              temporal), con una base máxima de {amount(MAX_CONTRIBUTION_BASE)} € al mes, según la{" "}
-              <a href={SALARY_SOURCES.cotizacion.url} className="underline" rel="noopener" target="_blank">
+              Neto estimado = bruto anual (14 pagas) − cotización a la Seguridad
+              Social − retención de IRPF, para un/a soltero/a sin hijos con
+              contrato indefinido. La cotización del trabajador es del 6,50 %
+              (contingencias comunes 4,70 %, MEI 0,15 %, formación profesional
+              0,10 % y desempleo 1,55 %; 1,60 % con contrato temporal), con una
+              base máxima de {amount(MAX_CONTRIBUTION_BASE)} € al mes, según la{" "}
+              <a
+                href={SALARY_SOURCES.cotizacion.url}
+                className="underline"
+                rel="noopener"
+                target="_blank"
+              >
                 Orden PJC/297/2026
               </a>
               . La retención sigue el{" "}
-              <a href={SALARY_SOURCES.irpf.url} className="underline" rel="noopener" target="_blank">
+              <a
+                href={SALARY_SOURCES.irpf.url}
+                className="underline"
+                rel="noopener"
+                target="_blank"
+              >
                 procedimiento general de la AEAT para 2026
               </a>{" "}
-              (escala del art. 101.1 de la Ley del IRPF, reducción por rendimientos del trabajo, 2.000 € de otros
-              gastos y mínimo personal de 5.550 €). El neto mensual equivalente es el neto anual entre 12. No incluye
-              trienios, carrera profesional, guardias ni deducciones autonómicas: es una estimación de la retención,
-              no la cuota final de la declaración de la renta.
+              (escala del art. 101.1 de la Ley del IRPF, reducción por
+              rendimientos del trabajo, 2.000 € de otros gastos y mínimo
+              personal de 5.550 €). El neto mensual equivalente es el neto anual
+              entre 12. No incluye trienios, carrera profesional, guardias ni
+              deducciones autonómicas: es una estimación de la retención, no la
+              cuota final de la declaración de la renta.
             </p>
           </section>
 
           <section>
-            <h2 className="mb-3 text-lg font-extrabold">Calcula tu sueldo neto</h2>
+            <h2 className="mb-3 text-lg font-extrabold">
+              Calcula tu sueldo neto
+            </h2>
             <NetSalarySimulator initialAnnual={entry.annual} />
           </section>
 
@@ -353,13 +467,20 @@ export function SalaryCareerView({
           </section>
 
           <section className="text-xs leading-5 text-muted">
-            <h2 className="text-sm font-extrabold text-foreground">Fuentes oficiales</h2>
+            <h2 className="text-sm font-extrabold text-foreground">
+              Fuentes oficiales
+            </h2>
             <ul className="mt-2 space-y-1">
               {footerSources.map((key) => {
                 const source = sourceOf(key);
                 return (
                   <li key={key}>
-                    <a href={source.url} className="underline" rel="noopener" target="_blank">
+                    <a
+                      href={source.url}
+                      className="underline"
+                      rel="noopener"
+                      target="_blank"
+                    >
                       {source.label}
                     </a>
                     {sourceDate(source)}
@@ -368,15 +489,19 @@ export function SalaryCareerView({
               })}
             </ul>
             <p className="mt-3">
-              Importes brutos, sin trienios, carrera profesional, guardias ni turnicidad. «≈» indica un anual
-              estimado (12 × mensual + 2 pagas extra de sueldo base y complemento de destino) cuando la fuente solo da
-              el mensual. El neto es una estimación para soltero/a sin hijos con contrato indefinido.
+              Importes brutos, sin trienios, carrera profesional, guardias ni
+              turnicidad. «≈» indica un anual estimado (12 × mensual + 2 pagas
+              extra de sueldo base y complemento de destino) cuando la fuente
+              solo da el mensual. El neto es una estimación para soltero/a sin
+              hijos con contrato indefinido.
             </p>
           </section>
         </div>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
       </main>
       <Footer />
