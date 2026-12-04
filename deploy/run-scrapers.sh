@@ -60,9 +60,18 @@ fi
 
 # IndexNow (Bing e, por arrasto, o ChatGPT) — chave própria do PT (https://vagasaude.pt/<chave>.txt,
 # apps/web/public). Só avisa do que mudou no sitemap de vagas desde a última execução.
+# Desde 04/12 (D19, OK do utilizador «sim, avança com o 2 no saude PT») também as páginas que não são vagas
+# (estado próprio; a 1.ª vez envia a base uma só vez).
 python3 "/var/www/vagasaude/scrapers/tools/indexnow_notify.py" \
   --sitemap http://127.0.0.1:3010/sitemap/jobs.xml \
-  --state /var/www/vagasaude/data/indexnow-state.json || true
+  --state /var/www/vagasaude/data/indexnow-state.json \
+  --extra-state /var/www/vagasaude/data/indexnow-pages-state.json \
+  --extra-sitemap http://127.0.0.1:3010/sitemap/pages.xml \
+  --extra-sitemap http://127.0.0.1:3010/sitemap/categories.xml \
+  --extra-sitemap http://127.0.0.1:3010/sitemap/concursos.xml \
+  --extra-sitemap http://127.0.0.1:3010/sitemap/salarios.xml \
+  --extra-sitemap http://127.0.0.1:3010/sitemap/noticias.xml \
+  --extra-sitemap http://127.0.0.1:3010/sitemap/empresas.xml || true
 
 # Envia digest de novas vagas aos subscritores (se Resend estiver configurado).
 if [[ -n "${RESEND_API_KEY:-}" && -n "${SCRAPER_API_TOKEN:-}" ]]; then
