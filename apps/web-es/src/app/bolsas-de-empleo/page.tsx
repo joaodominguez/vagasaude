@@ -55,7 +55,7 @@ export default async function BolsasDeEmpleoPage() {
     return { service, open, calls, href: region ? categoryPath(null, region) : null };
   });
   const totalOpen = rows.reduce((sum, row) => sum + row.open, 0);
-  const sources = [...BOLSA_SERVICES.map((s) => ({ label: `${s.acronym} — ${s.linkLabel}`, url: s.url })), BOLSA_LEGAL_SOURCE];
+  const sources = [...BOLSA_SERVICES.map((s) => ({ label: `${s.label} (${s.acronym}) — ${s.linkLabel}`, url: s.url })), BOLSA_LEGAL_SOURCE];
   const pageUrl = `${SITE_URL}${PATH}`;
   const jsonLd = {
     "@context": "https://schema.org",
