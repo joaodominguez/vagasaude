@@ -9,7 +9,6 @@ import { SalaryOfficialTables } from "@/components/salary-official-tables";
 import { SITE_NAME, SITE_URL, truncateMeta } from "@/lib/seo";
 import {
   formatBRL2,
-  formatDateBR,
   INSS_CEILING,
   IRRF_SIMPLIFIED_DISCOUNT,
   OFFICIAL_TABLES,
@@ -338,17 +337,9 @@ export function SalaryPageView({
           </section>
 
           <p className="text-xs leading-5 text-muted">
-            Fontes oficiais:{" "}
-            {sources.map((source, index) => (
-              <span key={source.url}>
-                {index > 0 && "; "}
-                <a href={source.url} className="underline" rel="noopener" target="_blank">
-                  {source.label}
-                </a>
-                {source.date && ` (${formatDateBR(source.date)})`}
-              </span>
-            ))}
-            . Salários dos anúncios: vagas reais agregadas pelo VagaSaúde; valores brutos mensais.
+            Salários dos anúncios: vagas reais agregadas pelo VagaSaúde; valores brutos mensais. As fontes oficiais de
+            cada tabela, com a data, estão abaixo dela; as do cálculo do líquido, em «Como calculamos o salário
+            líquido».
           </p>
         </div>
         <script
