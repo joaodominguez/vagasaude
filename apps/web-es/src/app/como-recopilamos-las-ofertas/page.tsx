@@ -42,7 +42,7 @@ function SourcesList({ groups }: { groups: SourceGroup[] }) {
           <h3>
             {group.label} ({nf.format(group.total)} {group.total === 1 ? "oferta" : "ofertas"})
           </h3>
-          <ul>
+          <ul className="list-disc space-y-1 pl-5">
             {group.items.map((item) => (
               <li key={item.id}>
                 <a href={item.url} rel="nofollow">
