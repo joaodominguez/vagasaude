@@ -121,7 +121,8 @@ export default async function AboutPage() {
             Buscamos los anuncios en las fuentes oficiales, los hacemos fáciles de comparar (profesión, comunidad,
             sector) y retiramos los que ya han caducado. No escribimos los anuncios, no seleccionamos candidatos ni
             recibimos currículums: la solicitud se hace siempre en la web de la entidad, que es la referencia para
-            requisitos y plazos. Más detalles en <Link href="/como-funciona">Cómo funciona</Link>.
+            requisitos y plazos. Más detalles en <Link href="/como-funciona">Cómo funciona</Link> y en{" "}
+            <Link href="/como-recopilamos-las-ofertas">Cómo recopilamos las ofertas</Link>.
           </p>
 
           <h2>Los ocho portales de Quase</h2>
