@@ -178,7 +178,7 @@ def parse_job(job: dict, stats: dict | None = None) -> JobPayload | None:
         skip("thin")
         return None
     head = summary_lines(job)
-    description = "\n".join(head) + ("\n\n" if head else "") + body + "\n\nAnnuncio pubblicato su Ninacare."
+    description = "\n".join(head) + ("\n\n" if head else "") + body
     contract = next(iter(_labels(job.get("contract"), _CONTRACT)), None) or guess_contract(f"{title}\n{body[:800]}")
     return JobPayload(
         title=P.pretty_title(title),

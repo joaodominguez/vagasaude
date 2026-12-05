@@ -54,7 +54,7 @@ class NinacareTest(unittest.TestCase):
         self.assertEqual(job.application_url, "https://ninacare.it/annunci-di-lavoro/" + JOB["slug_id"])
         self.assertEqual(job.source_id, "ninacare-" + JOB["id"])
         self.assertNotIn("@", job.description)  # contatti fuori dal testo
-        self.assertTrue(job.description.endswith("Annuncio pubblicato su Ninacare."))
+        self.assertNotIn("Ninacare", job.description)
 
     def test_summary(self) -> None:
         lines = summary_lines(JOB)
