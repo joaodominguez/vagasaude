@@ -14,8 +14,8 @@
 # Rollback: apontar current para a release anterior (impressa como prev=) e reiniciar.
 set -euo pipefail
 site=$1; rel=$2; tgz=$3; sess=$4; port=$5; shift 5
-H="${DEPLOY_HOST:-portal@91.99.167.243}"
-ROOT_H="${DEPLOY_ROOT_HOST:-root@91.99.167.243}"
+H="${DEPLOY_HOST:-portal@62.83.172.119}"
+ROOT_H="${DEPLOY_ROOT_HOST:-root@62.83.172.119}"
 
 scp -q "$tgz" "$H:/tmp/"
 ssh "$H" "set -e; R=/var/www/$site/releases/$rel; CUR=\$(readlink -f /var/www/$site/current); echo prev=\$(basename \$CUR)
