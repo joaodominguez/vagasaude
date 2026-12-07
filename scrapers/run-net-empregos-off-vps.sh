@@ -34,6 +34,10 @@ set +a
 
 echo "[$(date '+%F %T')] net_empregos off-VPS (detalhe: $NET_EMPREGOS_DETAIL_CACHE)"
 
+# Fase 0: anúncios em espera lidos num Brave sem janela (desde 04/12 o detalhe tem
+# verificação JS que o httpx não passa). Só vagas sem cache, ao ritmo de uma pessoa.
+caffeinate -i "$PY" tools/net_empregos_browser.py --max 40 2>&1 | grep -E "^\[net_empregos-browser\]" || true
+
 # Fase 1: detalhe para a cache (sem ingestão).
 caffeinate -i "$PY" run.py --source net_empregos --dry-run | grep -E "^\[net_empregos\]" || true
 if [[ "${1:-}" == "--dry-run" ]]; then
