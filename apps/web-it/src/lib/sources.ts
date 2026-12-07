@@ -18,6 +18,16 @@ export type JobSourceMeta = {
  *     url: "https://example.org/", sector: "Pubblico" }
  */
 export const JOB_SOURCES: JobSourceMeta[] = [
+  // Partner (07/12/2026): feed XML ufficiale dato da Ninacare; logo ufficiale da ninacare.it. Primo della lista
+  // per comparire subito nella striscia delle fonti in homepage.
+  {
+    id: "ninacare",
+    name: "Ninacare - Annunci di lavoro socio-sanitari",
+    shortName: "Ninacare",
+    url: "https://ninacare.it/annunci-di-lavoro?utm_source=offerte_sanita",
+    sector: "Privato",
+    logo: "/partners/ninacare.svg",
+  },
   {
     id: "veneto-concorsi",
     name: "Veneto - Concorsi, Avvisi e Incarichi (Azienda Zero)",
