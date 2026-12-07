@@ -865,7 +865,7 @@ class PandapeSaudeScraper(PandapeBoardScraper):
         ("dasa", "Dasa", "privado"),
         ("unimedcuritiba", "Unimed Curitiba", "privado"),
         ("unimedcampos", "Unimed de Campos", "privado"),
-        ("careplus", "Care Plus", "privado"),
+        # ("careplus", "Care Plus", "privado"),  # 07/12/2026: board 404 no Pandapé (saiu da plataforma)
         ("odontoprev", "Odontoprev", "privado"),
     ]
 
