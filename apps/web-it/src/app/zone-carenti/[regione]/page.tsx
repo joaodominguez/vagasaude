@@ -8,7 +8,9 @@ import { REGIONI, TIPO_SHORT, getRegione, int, regionTotals, zcRegionPath } from
 
 export const dynamic = "force-static";
 export const revalidate = 3600;
-export const dynamicParams = false;
+// true (07/12/2026): com false o Next devolvia 404 (NoFallbackError) nas 4 regiões quando a entrada ISR
+// expirava; regiões desconhecidas continuam a dar 404 pelo notFound() abaixo.
+export const dynamicParams = true;
 
 type Params = Promise<{ regione: string }>;
 
