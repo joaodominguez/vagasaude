@@ -1,29 +1,28 @@
-"""Diaverum Portugal — clínicas de hemodiálise (SAP SuccessFactors, career site clássico).
+"""Diaverum Portugal — clínicas de hemodiálise.
 
-* Listagem: ``https://careers.diaverum.com/search/?q=&locationsearch=Portugal&startrow=N``
-  (25 por página): ``a.jobTitle-link`` + ``.jobLocation`` ("Queluz, PT, 2745-225").
-* Detalhe: ``[itemprop=description]`` e ``[itemprop=datePosted]``.
-* robots.txt: só bloqueia /applybutton/, /talentcommunity/, /services/, /preapply/…
-Os títulos vêm em inglês ("Hemodialysis Nurse"), tal como a Diaverum os publica.
-Adicionado 2026-11-12 (levantamento de fontes novas). Pedidos com ≥1 s de intervalo.
+07/12/2026: a Diaverum trocou o SAP SuccessFactors (careers.diaverum.com/search/…, agora 404) pela Teamtailor,
+com um site por país. Portugal: https://careersportugal.diaverum.com — lista em /jobs e feed RSS em /jobs.rss
+(title, link, description HTML, pubDate, tt:locations/tt:location com tt:city). Lemos o RSS (um pedido).
+Quando o feed vem vazio e a página /jobs diz «não há vagas em aberto», a listagem conta como completa e as vagas
+antigas (links do SuccessFactors, mortos) expiram; noutros casos de feed vazio não se expira nada.
+Os títulos podem vir em inglês ("Hemodialysis Nurse"), tal como a Diaverum os publica.
 """
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
-from html import unescape
-
-import httpx
-from bs4 import BeautifulSoup
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 
 from common.http import HttpClient
 from common.models import BaseScraper, JobPayload
 from common.normalize import guess_contract, html_to_text
 from sources._farmacia_pt import resolve_place
 
-BASE = "https://careers.diaverum.com"
+BASE = "https://careersportugal.diaverum.com"
+FEED_URL = f"{BASE}/jobs.rss"
 COMPANY = "Diaverum"
-PAGE_SIZE = 25
+TT_NS = "https://teamtailor.com/locations"
+_EMPTY_RE = re.compile(r"n[ãa]o h[áa] vagas em aberto|no open (positions|jobs)", re.I)
 
 _PROFESSIONS = [
     (re.compile(r"nurse|enferm", re.I), "Enfermagem"),
@@ -40,88 +39,75 @@ def profession_for(title: str) -> str | None:
     return None
 
 
+def parse_feed(xml_text: str) -> list[dict]:
+    root = ET.fromstring(xml_text.encode("utf-8") if isinstance(xml_text, str) else xml_text)
+    items: list[dict] = []
+    for item in root.iter("item"):
+        cities = [(c.text or "").strip() for c in item.iter(f"{{{TT_NS}}}city") if (c.text or "").strip()]
+        names = [(c.text or "").strip() for c in item.iter(f"{{{TT_NS}}}name") if (c.text or "").strip()]
+        items.append({
+            "title": re.sub(r"\s+", " ", item.findtext("title") or "").strip(),
+            "link": (item.findtext("link") or "").strip(),
+            "guid": (item.findtext("guid") or "").strip(),
+            "description": item.findtext("description") or "",
+            "pubDate": (item.findtext("pubDate") or "").strip(),
+            "city": (cities or names or [""])[0],
+        })
+    return items
+
+
+def _iso(pub: str) -> str | None:
+    try:
+        return parsedate_to_datetime(pub).isoformat() if pub else None
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_item(item: dict) -> JobPayload | None:
+    title = item["title"]
+    profession = profession_for(title)
+    if not title or not item["link"] or not profession or _NOT_HEALTH.search(title):
+        return None
+    place = resolve_place(item["city"].split(",")[0].strip()) if item["city"] else None
+    if not place:
+        return None
+    district, concelho = place
+    description = html_to_text(item["description"]).strip()
+    m = re.search(r"/jobs/(\d+)", item["link"])
+    source_id = m.group(1) if m else (item["guid"] or item["link"])
+    return JobPayload(
+        title=title,
+        company=COMPANY,
+        location_district=district,
+        location_concelho=concelho,
+        profession=profession,
+        specialty="Hemodiálise",
+        sector="privado",
+        contract_type=guess_contract(f"{title} {description[:600]}"),
+        description=(description or title)[:8000],
+        requirements=None,
+        salary=None,
+        application_url=item["link"],
+        source=DiaverumScraper.slug,
+        source_id=f"tt-{source_id}",
+        published_at=_iso(item["pubDate"]),
+    )
+
+
 class DiaverumScraper(BaseScraper):
     slug = "diaverum"
     name = "Diaverum (hemodiálise)"
+    last_listings_complete = False
 
     def fetch(self) -> list[JobPayload]:
         client = HttpClient(min_interval=1.0)
-        jobs: list[JobPayload] = []
         try:
-            rows: list[dict] = []
-            for page in range(10):
-                html = client.get_text(f"{BASE}/search/?q=&locationsearch=Portugal&startrow={page * PAGE_SIZE}")
-                found = _parse_listing(html)
-                known = {r["id"] for r in rows}
-                new = [r for r in found if r["id"] not in known]
-                rows.extend(new)
-                if len(found) < PAGE_SIZE or not new:
-                    break
-            for row in rows:
-                profession = profession_for(row["title"])
-                if not profession or _NOT_HEALTH.search(row["title"]):
-                    continue
-                city = row["location"].split(",")[0].strip()
-                place = resolve_place(city)
-                if not place:
-                    continue
-                url = BASE + row["path"]
-                try:
-                    description, posted = _parse_detail(client.get_text(url))
-                except httpx.HTTPError:
-                    description, posted = "", None
-                district, concelho = place
-                jobs.append(
-                    JobPayload(
-                        title=row["title"],
-                        company=COMPANY,
-                        location_district=district,
-                        location_concelho=concelho,
-                        profession=profession,
-                        specialty="Hemodiálise",
-                        sector="privado",
-                        contract_type=guess_contract(f"{row['title']} {description[:600]}"),
-                        description=(description or row["title"])[:8000],
-                        requirements=None,
-                        salary=None,
-                        application_url=url,
-                        source=self.slug,
-                        source_id=row["id"],
-                        published_at=posted,
-                    )
-                )
+            items = parse_feed(client.get_text(FEED_URL))
+            if items:
+                self.last_listings_complete = True
+            else:
+                # Feed vazio: só é «completo» se a página confirmar que não há vagas.
+                self.last_listings_complete = bool(_EMPTY_RE.search(client.get_text(f"{BASE}/jobs")))
         finally:
             client.close()
-        return jobs
-
-
-def _parse_listing(html: str) -> list[dict]:
-    soup = BeautifulSoup(html, "html.parser")
-    rows: list[dict] = []
-    for link in soup.select("a.jobTitle-link"):
-        href = link.get("href") or ""
-        m = re.search(r"/job/[^/]+/(\d+)/?", href)
-        if not m or any(r["id"] == m.group(1) for r in rows):
-            continue
-        row = link.find_parent("tr") or link.find_parent("li") or link.parent
-        loc = row.select_one(".jobLocation") if row else None
-        rows.append({
-            "id": m.group(1),
-            "path": href,
-            "title": re.sub(r"\s+", " ", unescape(link.get_text(" "))).strip(),
-            "location": re.sub(r"\s+", " ", loc.get_text(" ")).strip() if loc else "",
-        })
-    return rows
-
-
-def _parse_detail(html: str) -> tuple[str, str | None]:
-    soup = BeautifulSoup(html, "html.parser")
-    node = soup.select_one('[itemprop="description"]') or soup.select_one(".jobdescription")
-    description = html_to_text(str(node)).strip() if node else ""
-    meta = soup.select_one('[itemprop="datePosted"]')
-    try:
-        posted = datetime.strptime(((meta.get("content") if meta else "") or "").strip(),
-                                   "%a %b %d %H:%M:%S UTC %Y").replace(tzinfo=timezone.utc).isoformat()
-    except ValueError:
-        posted = None
-    return description, posted
+        return [job for job in (parse_item(item) for item in items) if job]
