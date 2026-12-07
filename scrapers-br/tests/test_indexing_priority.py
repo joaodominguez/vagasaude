@@ -48,3 +48,14 @@ def test_under_72h_is_not_eligible():
 
 def test_meta_url_next_to_sitemap():
     assert ix.meta_url_for("http://127.0.0.1:3011/sitemap/jobs.xml") == "http://127.0.0.1:3011/sitemap/jobs-meta.json"
+
+
+def test_reserva_para_os_lotes_seguintes():
+    from datetime import datetime, timezone
+
+    # Lotes de 6 em 6 h; a quota reinicia à meia-noite do Pacífico (08:00 UTC no inverno).
+    assert ix.runs_left_in_quota_day(6, datetime(2026, 12, 7, 12, 15, tzinfo=timezone.utc)) == 3
+    assert ix.runs_left_in_quota_day(6, datetime(2026, 12, 8, 6, 45, tzinfo=timezone.utc)) == 0
+    assert ix.deletions_allowed(200, 119, 3, 40) == 0
+    assert ix.deletions_allowed(200, 30, 3, 40) == 50
+    assert ix.deletions_allowed(70, 30, 0, 40) == 40
