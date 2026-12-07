@@ -26,14 +26,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     : metadata;
 }
 
-/** /concursos/<profissão>: só existe com ≥1 edital aberto; senão 404. */
+/** /concursos/<profissão>: só existe com ≥1 edital aberto; abaixo do mínimo abre com noindex. */
 export default async function ConcursosProfessionPage({ params }: { params: Params }) {
   const { profession: slug } = await params;
   const resolved = resolveConcursoSegments(slug);
   if (!resolved?.profession) notFound();
   const all = listConcursos(await getJobs());
-  if (filterConcursos(all, resolved.profession, null).length < CONCURSOS_MIN_PROFESSION) {
-    notFound();
-  }
   return <ConcursosView all={all} profession={resolved.profession} district={null} />;
 }

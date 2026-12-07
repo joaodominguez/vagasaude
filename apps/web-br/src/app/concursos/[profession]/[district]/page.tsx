@@ -30,17 +30,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     : metadata;
 }
 
-/** /concursos/<profissão>/<estado>: só com ≥3 editais abertos; senão 404. */
+/** /concursos/<profissão>/<estado>: só com ≥3 editais abertos; abaixo do mínimo abre com noindex. */
 export default async function ConcursosComboPage({ params }: { params: Params }) {
   const { profession: p, district: d } = await params;
   const resolved = resolveConcursoSegments(p, d);
   if (!resolved?.profession || !resolved.district) notFound();
   const all = listConcursos(await getJobs());
-  if (
-    filterConcursos(all, resolved.profession, resolved.district).length < CONCURSOS_MIN_COMBO
-  ) {
-    notFound();
-  }
   return (
     <ConcursosView all={all} profession={resolved.profession} district={resolved.district} />
   );
