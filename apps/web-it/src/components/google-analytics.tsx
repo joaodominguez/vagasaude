@@ -10,7 +10,8 @@ import { CONSENT_VERSION, analyticsGranted, useConsent } from "@/lib/consent";
  * NEXT_PUBLIC_GA_MEASUREMENT_ID non è impostata, GA4 non viene caricato.
  * (NEXT_PUBLIC_* viene incorporata nel build.)
  */
-export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
+// Fallback público (07/12/2026): o build é feito no Mac; sem a variável o banner e o GTM desapareciam.
+export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "GTM-WMC7NB8Z";
 /**
  * Anche un contenitore Google Tag Manager ("GTM-XXXX") è accettato nella stessa
  * variabile: in quel caso si carica gtm.js (snippet "tag Google" del contenitore) e le

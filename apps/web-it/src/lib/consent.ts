@@ -17,10 +17,10 @@ export const OPEN_EVENT = "os-consent-open";
 
 /**
  * C'è qualcosa da consentire solo se è configurato almeno uno strumento di
- * analytics (nessun ID predefinito: senza variabili d'ambiente non si carica nulla).
+ * analytics (07/12/2026: ID GTM pubblico come predefinito, il build è fatto sul Mac senza .env).
  */
 export const ANALYTICS_CONFIGURED = Boolean(
-  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "GTM-WMC7NB8Z",
 );
 
 declare global {
