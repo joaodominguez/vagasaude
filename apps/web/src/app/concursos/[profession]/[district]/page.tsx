@@ -24,7 +24,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     resolved.profession,
     resolved.district,
   ).length;
-  return buildConcursosMetadata(resolved.profession, resolved.district, count);
+  // Abaixo do mínimo a página abre (200) fora do índice, em vez de 404 (07/12/2026): as categorias vão e voltam e o 404 gerava avisos na Search Console.
+  const meta = buildConcursosMetadata(resolved.profession, resolved.district, count);
+  return count < CONCURSOS_MIN_COMBO ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
 
 /** /concursos/<profissão>/<distrito>: só com ≥3 procedimentos abertos; caso contrário, 404. */
@@ -33,12 +35,6 @@ export default async function ConcursosComboPage({ params }: { params: Params })
   const resolved = resolveConcursoSegments(p, d);
   if (!resolved?.profession || !resolved.district) notFound();
   const all = listConcursos(await getJobs());
-  if (
-    filterConcursos(all, resolved.profession, resolved.district).length <
-    CONCURSOS_MIN_COMBO
-  ) {
-    notFound();
-  }
   return (
     <ConcursosView all={all} profession={resolved.profession} district={resolved.district} />
   );
