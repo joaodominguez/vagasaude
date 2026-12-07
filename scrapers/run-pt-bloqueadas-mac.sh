@@ -19,7 +19,10 @@ VPS="${VPS:-portal@62.83.172.119}"
 PORT="${TUNNEL_PORT:-39013}"
 PY="${SCRAPERS_PYTHON:-$HOME/Localhost/vagasaude/.venv-scrapers/bin/python}"
 ENV_FILE="${ENV_FILE:-$HOME/.config/vagasaude/pt-scraper.env}"
-SOURCES="${PT_MAC_SOURCES:-apdp cruz_vermelha irmas_hospitaleiras unisana}"
+SOURCES="${PT_MAC_SOURCES:-apdp cruz_vermelha irmas_hospitaleiras unisana ordem_enfermeiros}"
+# ordem_enfermeiros (07/12/2026): se o pedido normal do Mac também der 403 (Cloudflare), lê a página num Brave
+# com janela fora do ecrã (tools/brave_page.py). Servidor → Mac → Brave.
+export ORDEM_BRAVE=1
 FRESH_MIN="${FRESH_MIN:-120}"
 
 if [[ "${FORCE_ALL:-}" != "1" ]]; then

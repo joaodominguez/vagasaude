@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import os
 import re
 from datetime import date
 from urllib.parse import quote
 
+import httpx
 from bs4 import BeautifulSoup
 
 from common.http import HttpClient
@@ -77,7 +79,17 @@ class OrdemEnfermeirosScraper(BaseScraper):
             }
         )
         try:
-            html = client.get_text(PAGE)
+            try:
+                html = client.get_text(PAGE)
+            except httpx.HTTPStatusError as exc:
+                # Servidor → Mac → Brave (regra 07/12/2026): a página está atrás da verificação da Cloudflare (403).
+                # Só no Mac (ORDEM_BRAVE=1, run-pt-bloqueadas-mac.sh); no servidor o erro fica registado.
+                if os.environ.get("ORDEM_BRAVE") != "1" or exc.response.status_code not in (403, 429, 503):
+                    raise
+                from tools.brave_page import fetch_html
+
+                html = fetch_html(PAGE, name="ordem", port=9341, ready_text="ofertas")
+                print(f"[{self.slug}] página lida no Brave (pedido normal deu {exc.response.status_code})")
         finally:
             client.close()
         return [_to_payload(item, self.slug) for item in parse_ordem_enfermeiros(html)]
