@@ -72,7 +72,7 @@ export default async function PrivacyPage() {
                   <td>Até você apagar</td>
                 </tr>
                 <tr>
-                  <td>Cookies de análise (Google Analytics)</td>
+                  <td>Cookies de análise (Google Analytics e Microsoft Clarity)</td>
                   <td>Medir e melhorar o serviço. Ativos por padrão, com direito de recusa a qualquer momento.</td>
                   <td>Veja a tabela abaixo</td>
                 </tr>
@@ -162,6 +162,18 @@ export default async function PrivacyPage() {
                   <td>Mantém o estado da sessão.</td>
                   <td>2 anos</td>
                 </tr>
+                <tr>
+                  <td>_clck</td>
+                  <td>Microsoft Clarity</td>
+                  <td>Identifica o navegador de forma anônima entre visitas.</td>
+                  <td>1 ano</td>
+                </tr>
+                <tr>
+                  <td>_clsk</td>
+                  <td>Microsoft Clarity</td>
+                  <td>Junta as páginas vistas numa mesma sessão.</td>
+                  <td>1 dia</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -181,19 +193,34 @@ export default async function PrivacyPage() {
             . As durações são as informadas pelo fornecedor e podem mudar.
           </p>
           <p>
+            O Microsoft Clarity grava, de forma anônima, como as páginas são usadas
+            (cliques, rolagem e movimentos) para melhorarmos o site. Os textos
+            digitados em formulários, como o e-mail dos alertas, são ocultados antes
+            do envio. Mais informações na{" "}
+            <a
+              href="https://privacy.microsoft.com/privacystatement"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              declaração de privacidade da Microsoft
+            </a>
+            .
+          </p>
+          <p>
             <strong>Como recusar ou retirar a escolha:</strong> a qualquer
             momento, em <CookieSettingsButton className="link-button" />
             {" "}(também no rodapé de todas as páginas). Ao recusar, apagamos os
-            cookies do Google Analytics e deixamos de gravá-los. Sua escolha é
+            cookies do Google Analytics e do Microsoft Clarity e deixamos de gravá-los. Sua escolha é
             guardada por 13 meses. Você também pode bloquear ou apagar cookies
             nas configurações do navegador.
           </p>
           <h2>Operadores e transferências internacionais</h2>
           <ul>
-            <li>Hetzner Online (hospedagem do servidor, Alemanha, UE).</li>
+            <li>netcup (hospedagem do servidor, Alemanha, UE).</li>
             <li>Cloudflare (rede de distribuição e segurança, EUA; cláusulas contratuais-padrão).</li>
             <li>Resend (envio de e-mails, EUA; cláusulas contratuais-padrão).</li>
             <li>Google Ireland / Google LLC (Google Analytics 4), com direito de recusa.</li>
+            <li>Microsoft Ireland / Microsoft Corporation (Microsoft Clarity), com direito de recusa.</li>
           </ul>
           <h2>Seus direitos</h2>
           <p>
