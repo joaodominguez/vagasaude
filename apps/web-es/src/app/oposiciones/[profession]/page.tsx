@@ -24,17 +24,17 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     resolved.profession,
     null,
   ).length;
-  return buildOposicionesMetadata(resolved.profession, null, count);
+  // Abaixo do mínimo a página continua a abrir (200), fora do índice, em vez de 404 (07/12/2026):
+  // as categorias vão e voltam e o 404 gerava avisos na Search Console.
+  const meta = buildOposicionesMetadata(resolved.profession, null, count);
+  return count < OPOSICIONES_MIN_PROFESSION ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
 
-/** /oposiciones/<profesión>: solo existe con ≥1 convocatoria abierta; si no, 404. */
+/** /oposiciones/<profesión>: con menos de OPOSICIONES_MIN_PROFESSION convocatorias abre igual, con noindex. */
 export default async function OposicionesProfessionPage({ params }: { params: Params }) {
   const { profession: slug } = await params;
   const resolved = resolveOposicionSegments(slug);
   if (!resolved?.profession) notFound();
   const all = listOposiciones(await getJobs());
-  if (filterOposiciones(all, resolved.profession, null).length < OPOSICIONES_MIN_PROFESSION) {
-    notFound();
-  }
   return <OposicionesView all={all} profession={resolved.profession} district={null} />;
 }

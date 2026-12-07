@@ -163,14 +163,22 @@ export function OposicionesView({
             ) : (
               <div className="content-card px-6 py-14 text-center">
                 <h2 className="text-xl font-extrabold">
-                  Ahora mismo no hay convocatorias abiertas
+                  Ahora mismo no hay convocatorias abiertas {profession ? what : ""}
+                  {district ? where : ""}
                 </h2>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
                   Crea una alerta y te avisamos cuando se publique una oposición o bolsa.
                 </p>
-                <Link className="button button-primary mt-6 inline-flex" href="/alertas">
-                  Crear alerta
-                </Link>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  <Link className="button button-primary inline-flex" href="/alertas">
+                    Crear alerta
+                  </Link>
+                  {profession && (
+                    <Link className="button inline-flex" href="/oposiciones">
+                      Ver todas las oposiciones
+                    </Link>
+                  )}
+                </div>
               </div>
             )}
           </section>
