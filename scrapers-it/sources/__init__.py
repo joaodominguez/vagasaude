@@ -48,6 +48,7 @@ from .sospiro import SospiroScraper
 from .synlab import SynlabScraper
 from .coop_intervieweb import SCRAPER_CLASSES as COOP_INTERVIEWEB_SCRAPERS
 from .trasparenza_at import SCRAPER_CLASSES as TRASPARENZA_AT_SCRAPERS
+from .ninacare import NinacareScraper
 
 SCRAPERS: dict = {
     scraper.slug: scraper
@@ -70,7 +71,9 @@ SCRAPERS: dict = {
                     # Fonti nuove 2026-12-03: cooperative/fondazioni su Intervieweb pubblico (sources/coop_intervieweb.py).
                     *COOP_INTERVIEWEB_SCRAPERS,
                     # Fonti nuove 2026-12-04: Amministrazione Trasparente › Bandi di concorso (FVG + Sicilia), solo fatti + citazione (trasparenza_at.py).
-                    *TRASPARENZA_AT_SCRAPERS,)
+                    *TRASPARENZA_AT_SCRAPERS,
+                    # Ninacare (2026-12-07): feed XML ufficiale dato da Ninacare per Offerte Sanità (sources/ninacare.py).
+                    NinacareScraper,)
 }
 
 # Fonti private (settore "privato", tipo "offerta"): vedi sources/_it_priv.py.
