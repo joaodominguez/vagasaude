@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
 export PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:${PATH:-}"
-VPS="${VPS:-portal@91.99.167.243}"
+VPS="${VPS:-portal@62.83.172.119}"
 PORT="${TUNNEL_PORT:-39011}"
 PY="${SCRAPERS_PYTHON:-$HOME/Localhost/vagasaude/.venv-scrapers/bin/python}"
 ENV_FILE="${ENV_FILE:-$HOME/.config/vagasaude/br-scraper.env}"
