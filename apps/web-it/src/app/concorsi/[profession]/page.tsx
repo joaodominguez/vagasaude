@@ -24,17 +24,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     resolved.profession,
     null,
   ).length;
-  return buildConcorsiMetadata(resolved.profession, null, count);
+  // Abaixo do mínimo a página abre (200) fora do índice, em vez de 404 (07/12/2026): as categorias vão e voltam e o 404 gerava avisos na Search Console.
+  const meta = buildConcorsiMetadata(resolved.profession, null, count);
+  return count < CONCORSI_MIN_PROFESSION ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
 
-/** /concorsi/<professione>: esiste solo con almeno 1 bando aperto; altrimenti 404. */
+/** /concorsi/<professione>: esiste solo con almeno 1 bando aperto; abaixo do mínimo abre com noindex. */
 export default async function ConcorsiProfessionPage({ params }: { params: Params }) {
   const { profession: slug } = await params;
   const resolved = resolveConcorsoSegments(slug);
   if (!resolved?.profession) notFound();
   const all = listConcorsi(await getJobs());
-  if (filterConcorsi(all, resolved.profession, null).length < CONCORSI_MIN_PROFESSION) {
-    notFound();
-  }
   return <ConcorsiView all={all} profession={resolved.profession} district={null} />;
 }
