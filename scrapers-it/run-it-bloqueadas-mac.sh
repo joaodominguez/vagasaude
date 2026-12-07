@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fontes IT AUTORIZADAS que dão 403 (WAF) ao IP do VPS: Gruppo San Donato (gsd) e San Raffaele (hsr).
-# Autorização escrita do GSD/HSR a 17/11/2026; pedido de allowlist do IP do VPS (91.99.167.243) pendente.
+# Autorização escrita do GSD/HSR a 17/11/2026; pedido de allowlist do IP do VPS (62.83.172.119) pendente.
 # Enquanto o IP não for libertado, recolhe-se no Mac (mesmo user-agent OfferteSanitaBot, >=2 s entre pedidos,
 # sem proxy) e ingere-se na API IT do VPS (127.0.0.1:3014) por túnel SSH, sem passar pelo Cloudflare.
 # Chamado pelo LaunchAgent it.offertesanita.it-bloqueadas. Quando o VPS for libertado: registar gsd/hsr em
@@ -14,7 +14,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
 export PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:${PATH:-}"
-VPS="${VPS:-portal@91.99.167.243}"
+VPS="${VPS:-portal@62.83.172.119}"
 PORT="${TUNNEL_PORT:-39016}"
 PY="${SCRAPERS_PYTHON:-$HOME/Localhost/vagasaude/.venv-scrapers/bin/python}"
 ENV_FILE="${ENV_FILE:-$HOME/.config/vagasaude/it-scraper.env}"
