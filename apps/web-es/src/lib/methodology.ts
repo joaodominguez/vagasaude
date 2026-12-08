@@ -30,6 +30,7 @@ export const EXTRA_SOURCES: MethodSourceMeta[] = [
   { id: "comb", name: "Col·legi Oficial de Metges de Barcelona — Borsa de treball", shortName: "COMB", url: "https://www.comb.cat", sector: "Privado" },
   { id: "codem", name: "Colegio Oficial de Enfermería de Madrid — Tablón de empleo", shortName: "CODEM", url: "https://www.codem.es/tablon-de-anuncios-empleo", sector: "Privado" },
   { id: "vitalia", name: "Vitalia Home — Empleo", shortName: "Vitalia", url: "https://www.vitaliahome.es/vitaliaempleo/", sector: "Privado" },
+  { id: "ballesol", name: "Ballesol — Empleo", shortName: "Ballesol", url: "https://empleo.ballesol.es/", sector: "Privado" },
   { id: "fresenius", name: "Fresenius Medical Care (NephroCare) — Empleo", shortName: "Fresenius", url: "https://jobs.freseniusmedicalcare.com/", sector: "Privado" },
   { id: "ics", name: "Institut Català de la Salut — Convocatorias de trabajo temporal", shortName: "ICS", url: "https://ics.gencat.cat/ca/lics/treballeu-a-lics/treball-temporal/", sector: "Público" },
   { id: "ascires", name: "Ascires — Empleo", shortName: "Ascires", url: "https://ascires.csod.com/ux/ats/careersite/", sector: "Privado" },

@@ -57,8 +57,10 @@ from sources.cgcof import CgcofScraper
 from sources.ascires import AsciresScraper
 from sources.ics import IcsScraper
 from sources.sespa import SespaScraper
-# Ballesol (sources/ballesol.py) fora do registo: empleo.ballesol.es responde com desafio Cloudflare
-# (403 cf-mitigated) a IPs de servidor — não se contorna. O ficheiro fica (vitalia usa os helpers).
+# Ballesol: empleo.ballesol.es responde 403 da Cloudflare (cf-mitigated) ao IP do servidor — não se contorna.
+# Desde 2026-12-08 registada: no servidor falha com 403 num só pedido (o sitemap) e a reserva do Mac
+# (reserva-mac/run-reserva-mac.sh, fontes com erro no servidor) recolhe-a de lá, onde responde normalmente.
+from sources.ballesol import BallesolScraper
 # Cofares (sources/cofares.py) fora do registo: o site funciona, mas em 2026-11-17 não tinha nenhuma vaga sanitária
 # (24 ofertas de logística/administração). Registar se passar a publicar farmacêuticos.
 from sources.vitalia import VitaliaScraper
@@ -76,6 +78,7 @@ SCRAPERS: dict = {
     IcsScraper.slug: IcsScraper,
     SespaScraper.slug: SespaScraper,
     VitaliaScraper.slug: VitaliaScraper,
+    BallesolScraper.slug: BallesolScraper,
     AmavirScraper.slug: AmavirScraper,
     AnicuraScraper.slug: AnicuraScraper,
     BoeScraper.slug: BoeScraper,
