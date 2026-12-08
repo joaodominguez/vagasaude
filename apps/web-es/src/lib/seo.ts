@@ -5,7 +5,8 @@ import { employerLogo } from "@/lib/sources";
 import { mapEmploymentType } from "@/lib/employment-type";
 import { jsonLdSalary } from "@/lib/jsonld-salary";
 import type { Legal } from "@/lib/legal-data";
-import { isSneJob, sneMetaTitle, sneOfferSentence, sneRoleTitle } from "@/lib/sne";
+import { isSneJob, sneOfferSentence, sneRoleTitle } from "@/lib/sne";
+import { jobTitleTag } from "@/lib/job-title-tag";
 import { isEvergreen } from "@/lib/job-display";
 
 export const SITE_URL =
@@ -130,13 +131,11 @@ export function buildJobMetadata(
   options?: { expired?: boolean; canonicalSlug?: string },
 ): Metadata {
   const expired = Boolean(options?.expired);
-  // C3: SNE sin empresa real → «Fisioterapeuta en El Ejido (oferta vía SNE)».
-  const base = isSneJob(job) ? sneMetaTitle(job) : `${job.title} — ${job.company}`;
-  const title = expired
-    ? isSneJob(job)
-      ? `${sneMetaTitle(job)} (oferta cerrada)`
-      : `${job.title} (oferta cerrada) — ${job.company}`
-    : base;
+  // D20 (08/12): título limpio «Puesto en Ciudad — Empresa», ≤ 60 caracteres (lib/job-title-tag.ts). Las del SNE
+  // usan el puesto del SNE y no llevan «Empresa anunciante».
+  const tag = jobTitleTag(job);
+  const title = expired ? `${tag.title} (oferta cerrada)` : tag.title;
+  const titleMeta: Metadata["title"] = !expired && tag.absolute ? { absolute: title } : title;
   const description = expired
     ? truncateMeta(
         `Esta oferta de ${job.profession} ${enLugar(job.city)} ya no está activa. Explora ofertas sanitarias parecidas en ${SITE_NAME}.`,
@@ -148,7 +147,7 @@ export function buildJobMetadata(
   const canonical = jobPath(options?.canonicalSlug || job.slug);
 
   return {
-    title,
+    title: titleMeta,
     description,
     alternates: { canonical },
     robots: expired
