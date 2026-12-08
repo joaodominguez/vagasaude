@@ -1,7 +1,7 @@
 /** Correr: npx tsx --test src/lib/greves.test.ts */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildGrevesView, isHealthStrike, periodLabel, scopeLabel, strikeDays, type Greve, type GrevesFile } from "./greves";
+import { buildGrevesView, isHealthStrike, isLongNotice, periodLabel, scopeLabel, strikeDays, type Greve, type GrevesFile } from "./greves";
 
 const g = (over: Partial<Greve>): Greve => ({
   id: Math.random().toString(36).slice(2), entity: "SEP", unions: ["SEP"], period: "", scope: "Setorial (Trabalhadores de Enfermagem)",
@@ -38,4 +38,10 @@ test("vista: próximas, decorridas, desconvocadas; dias nas próximas semanas", 
   assert.deepEqual(view.recent.map((x) => x.start), ["2026-12-02"]);
   assert.deepEqual(view.cancelled.map((x) => x.start), ["2026-12-11"]);
   assert.deepEqual(strikeDays(view.upcoming, "2026-12-08"), ["2026-12-09", "2026-12-10"]);
+});
+
+test("aviso de cobertura (> 31 dias ou sem termo) conta à parte", () => {
+  assert.ok(isLongNotice({ openEnded: false, start: "2027-01-01", end: "2027-12-31" }));
+  assert.ok(isLongNotice({ openEnded: true, start: "2026-03-31", end: null }));
+  assert.ok(!isLongNotice({ openEnded: false, start: "2026-12-09", end: "2026-12-24" }));
 });

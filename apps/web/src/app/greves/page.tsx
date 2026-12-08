@@ -9,6 +9,7 @@ import {
   STATUS_LABEL,
   buildGrevesView,
   dayLabel,
+  isLongNotice,
   periodLabel,
   readGreves,
   scopeLabel,
@@ -32,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const today = todayLisbon();
   const year = Number(today.slice(0, 4));
   const view = buildGrevesView(await readGreves(), today);
-  const next = view.upcoming[0];
+  const next = view.upcoming.find((g) => !isLongNotice(g));
   const title = `Greves na saúde ${year}: médicos, enfermeiros e técnicos`;
   const base =
     "Calendário dos pré-avisos de greve de médicos, enfermeiros, técnicos e outros profissionais de saúde entregues à DGAEP, com desconvocações e suspensões, atualizado todos os dias.";
@@ -174,8 +175,11 @@ export default async function GrevesPage() {
   const today = todayLisbon();
   const year = Number(today.slice(0, 4));
   const view = buildGrevesView(await readGreves(), today);
-  const days = strikeDays(view.upcoming, today);
-  const next = view.upcoming[0];
+  // Os avisos de cobertura (> 31 dias) não contam como «dias com greve»: aparecem à parte.
+  const shortUpcoming = view.upcoming.filter((g) => !isLongNotice(g));
+  const longUpcoming = view.upcoming.length - shortUpcoming.length;
+  const days = strikeDays(shortUpcoming, today);
+  const next = shortUpcoming[0];
   const updated = updatedLabel(view.updatedAt);
 
   return (
@@ -191,11 +195,17 @@ export default async function GrevesPage() {
             <p className="mt-2 text-sm font-semibold text-primary">
               {days.length > 0
                 ? `${days.length} ${days.length === 1 ? "dia" : "dias"} com greve marcada nas próximas 8 semanas`
-                : "Sem pré-avisos de greve na saúde para as próximas semanas"}
+                : "Sem dias de greve marcados na saúde nas próximas 8 semanas"}
               {next?.start && (
                 <span className="text-muted">
                   {" "}
                   · próxima: {weekdayLabel(next.start)}, {dayLabel(next.start, year)} ({next.entity})
+                </span>
+              )}
+              {longUpcoming > 0 && (
+                <span className="text-muted">
+                  {" "}
+                  · {longUpcoming === 1 ? "1 pré-aviso" : `${longUpcoming} pré-avisos`} de longa duração (ver abaixo)
                 </span>
               )}
             </p>

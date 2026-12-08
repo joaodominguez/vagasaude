@@ -215,3 +215,13 @@ export function strikeDays(greves: Greve[], today: string, days = 60): string[] 
   }
   return [...out].sort();
 }
+
+/**
+ * Pré-aviso «de cobertura»: sem termo ou com mais de 31 dias (o STTS entrega um para o ano inteiro). Conta-se à parte
+ * no topo da página para não dizer «37 dias com greve» quando há um único aviso anual.
+ */
+export function isLongNotice(greve: Pick<Greve, "openEnded" | "start" | "end">): boolean {
+  if (greve.openEnded || !greve.start || !greve.end) return greve.openEnded;
+  const days = (Date.parse(`${greve.end}T00:00:00Z`) - Date.parse(`${greve.start}T00:00:00Z`)) / 86_400_000 + 1;
+  return days > 31;
+}
