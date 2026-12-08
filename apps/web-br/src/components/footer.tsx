@@ -158,6 +158,9 @@ export async function Footer() {
             <a className="hover:text-primary" href="https://offertesanita.it/" hrefLang="it">
               Itália
             </a>
+            <a className="hover:text-primary" href="https://medjobs.ng/" hrefLang="en-NG">
+              Nigéria
+            </a>
           </p>
           <p className="flex basis-full flex-wrap justify-center gap-x-2 gap-y-1 sm:justify-start">
             <span>
