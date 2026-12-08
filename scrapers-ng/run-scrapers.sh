@@ -44,15 +44,14 @@ fi
   python3 "$ROOT/tools/jobs_integrity.py" "$DATA_DIR" http://127.0.0.1:3018 /jobs/ || true
 ) || true
 
-# Google Indexing API: PENDING (no Google Cloud project / key for medjobs.ng yet).
-# Enable only after the lead creates the project and installs tools/indexing_notify.py for NG.
-# INDEXING_KEY="${GOOGLE_INDEXING_KEY:-/home/portal/.config/vagasaude/indexing-key-ng.json}"
-# if [[ -f "$INDEXING_KEY" && -x /home/portal/.venvs/indexing/bin/python ]]; then
-#   GOOGLE_INDEXING_KEY="$INDEXING_KEY" INDEXING_DAILY_QUOTA="${INDEXING_DAILY_QUOTA:-200}" \
-#     /home/portal/.venvs/indexing/bin/python "$ROOT/tools/indexing_notify.py" \
-#     --sitemap http://127.0.0.1:3018/sitemap/jobs.xml \
-#     --state "$DATA_DIR/indexing-state.json" || true
-# fi
+# Google Indexing API (own Google Cloud project medjobs-ng, 200 requests/day): only if the key and the venv exist.
+INDEXING_KEY="${GOOGLE_INDEXING_KEY:-/home/portal/.config/vagasaude/indexing-key-ng.json}"
+if [[ -f "$INDEXING_KEY" && -x /home/portal/.venvs/indexing/bin/python ]]; then
+  GOOGLE_INDEXING_KEY="$INDEXING_KEY" INDEXING_DAILY_QUOTA="${INDEXING_DAILY_QUOTA:-200}" \
+    /home/portal/.venvs/indexing/bin/python "$ROOT/tools/indexing_notify.py" \
+    --sitemap http://127.0.0.1:3018/sitemap/jobs.xml \
+    --state "$DATA_DIR/indexing-state.json" || true
+fi
 
 # Digest of new jobs to subscribers: only when alerts are switched on (ALERTS_ENABLED=1) and an email
 # provider key is set (Emailit with EMAIL_PROVIDER=emailit, or Resend).
