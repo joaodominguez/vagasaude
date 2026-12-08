@@ -17,3 +17,4 @@ Todas do Pexels (Pexels License: uso comercial permitido, sem atribuição obrig
 | vagas-enfermeiro-2026-estados-salarios | https://www.pexels.com/photo/woman-smiling-while-holding-a-stethoscope-6749778/ | Antoni Shkraba | Pexels License |
 | vagas-farmaceutico-2026-estados-salarios | https://www.pexels.com/photo/pharmacist-in-front-of-shelves-with-medicines-14797855/ | World Sikh Organization of Canada | Pexels License |
 | piso-enfermagem-repasses-portaria-revogada | https://www.pexels.com/photo/nurse-leaning-on-the-wall-while-reading-a-document-6129194/ | RDNE Stock project | Pexels License |
+| greve-medicos-upas-rio-de-janeiro-plantao | https://www.pexels.com/photo/man-opening-the-door-of-an-ambulance-8942050/ | Mikhail Nilov | Pexels License |
