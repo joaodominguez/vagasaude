@@ -70,11 +70,12 @@ def extract(cfg: dict, html: str) -> set[str]:
 
 
 def send_email(subject: str, body: str) -> None:
-    key, sender, to = os.environ.get("RESEND_API_KEY"), os.environ.get("EMAIL_FROM"), os.environ.get("ALERTS_TO")
+    emailit = (os.environ.get("EMAIL_PROVIDER") or "").strip().lower() == "emailit"  # por omissão: Resend
+    key, sender, to = os.environ.get("EMAILIT_API_KEY" if emailit else "RESEND_API_KEY"), os.environ.get("EMAIL_FROM"), os.environ.get("ALERTS_TO")
     if not (key and sender and to):
         return
     httpx.post(
-        "https://api.resend.com/emails",
+        "https://api.emailit.com/v2/emails" if emailit else "https://api.resend.com/emails",
         headers={"Authorization": f"Bearer {key}"},
         json={"from": sender, "to": [a.strip() for a in to.split(",") if a.strip()], "subject": subject, "text": body},
         timeout=30,
