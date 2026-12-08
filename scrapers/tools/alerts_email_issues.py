@@ -19,6 +19,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -28,21 +29,19 @@ BAD_EVENTS = {"bounced": "bounce", "complained": "complaint"}
 GOOD_EVENTS = {"delivered", "opened", "clicked"}
 
 
-def resend_key() -> str:
-    for line in open(KEY_ENV, encoding="utf-8"):
-        m = re.match(r"\s*RESEND_API_KEY=(.*)", line)
-        if m:
-            return m.group(1).strip().strip('"').strip("'")
-    sys.exit("RESEND_API_KEY em falta")
+def provider_of(env: dict) -> str:
+    return "emailit" if (env.get("EMAIL_PROVIDER") or "").strip().lower() == "emailit" else "resend"
 
 
-def fetch_emails(key: str, days: int) -> list[dict]:
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
+# Listagem de emails recentes (anti-duplicados / bounces). Resend: cursor "after"; Emailit: GET /v2/emails com page/limit
+# (exige chave "full"). Com EMAIL_PROVIDER=emailit junta também a lista da Resend (se RESEND_API_KEY existir): cobre o que
+# saiu pela Resend antes da troca; se a Emailit falhar, fica só a Resend; se falharem as duas, levanta o erro.
+def resend_recent(key: str, cutoff: str, ua: str) -> list[dict]:
     out: list[dict] = []
     after = None
     for _ in range(300):
         url = "https://api.resend.com/emails?limit=100" + (f"&after={after}" if after else "")
-        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}", "User-Agent": "vagasaude-maint"})
+        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}", "User-Agent": ua})
         try:
             data = json.load(urllib.request.urlopen(req, timeout=30))
         except urllib.error.HTTPError as err:
@@ -52,11 +51,77 @@ def fetch_emails(key: str, days: int) -> list[dict]:
             raise
         items = data.get("data", [])
         out += items
-        if not data.get("has_more") or not items or items[-1]["created_at"][:10] < cutoff:
+        if not data.get("has_more") or not items or items[-1]["created_at"][:19].replace("T", " ") < cutoff:
             break
         after = items[-1]["id"]
         time.sleep(0.6)
     return out
+
+
+def emailit_recent(key: str, cutoff: str, ua: str) -> list[dict]:
+    if not key:
+        raise RuntimeError("EMAILIT_API_KEY em falta")
+    out: list[dict] = []
+    page = 1
+    for _ in range(300):
+        qs = urllib.parse.urlencode({"limit": 100, "page": page, "date_from": cutoff[:10]})
+        req = urllib.request.Request("https://api.emailit.com/v2/emails?" + qs,
+                                     headers={"Authorization": f"Bearer {key}", "User-Agent": ua})
+        try:
+            data = json.load(urllib.request.urlopen(req, timeout=30))
+        except urllib.error.HTTPError as err:
+            if err.code == 429:
+                time.sleep(1.5)
+                continue
+            raise
+        items = data.get("data") or []
+        for it in items:
+            to = it.get("to")
+            out.append(dict(it, to=[to] if isinstance(to, str) else (to or []),
+                            created_at=(it.get("created_at") or "")[:19].replace("T", " "),
+                            last_event=it.get("last_event") or it.get("status")))
+        if not items or not data.get("next_page_url") or out[-1]["created_at"] < cutoff:
+            break
+        page += 1
+        time.sleep(0.6)
+    return out
+
+
+def recent_emails(env: dict, cutoff: str, ua: str) -> list[dict]:
+    """cutoff = "YYYY-MM-DD HH:MM:SS" (UTC)."""
+    if provider_of(env) != "emailit":
+        return resend_recent(env.get("RESEND_API_KEY", ""), cutoff, ua)
+    items: list[dict] = []
+    err: Exception | None = None
+    try:
+        items = emailit_recent(env.get("EMAILIT_API_KEY", ""), cutoff, ua)
+    except Exception as e:  # noqa: BLE001
+        err = e
+    if env.get("RESEND_API_KEY"):
+        try:
+            items = items + resend_recent(env["RESEND_API_KEY"], cutoff, ua)
+        except Exception as e:  # noqa: BLE001
+            if err is not None:
+                raise err
+    elif err is not None:
+        raise err
+    return items
+
+
+def env_vars() -> dict[str, str]:
+    out: dict[str, str] = {}
+    for line in open(KEY_ENV, encoding="utf-8"):
+        m = re.match(r"\s*(RESEND_API_KEY|EMAIL_PROVIDER|EMAILIT_API_KEY)=(.*)", line)
+        if m:
+            out[m.group(1)] = m.group(2).strip().strip('"').strip("'")
+    return out
+
+
+def fetch_emails(env: dict, days: int) -> list[dict]:
+    if provider_of(env) != "emailit" and not env.get("RESEND_API_KEY"):
+        sys.exit("RESEND_API_KEY em falta")
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
+    return recent_emails(env, cutoff + " 00:00:00", "vagasaude-maint")
 
 
 _domain_cache: dict[str, bool] = {}
@@ -84,7 +149,7 @@ def main() -> int:
     ap.add_argument("--days", type=int, default=30)
     args = ap.parse_args()
 
-    emails = fetch_emails(resend_key(), args.days)
+    emails = fetch_emails(env_vars(), args.days)
     last: dict[str, dict] = {}  # destinatário -> email mais recente
     for item in sorted(emails, key=lambda i: i["created_at"]):
         for to in item.get("to") or []:

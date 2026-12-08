@@ -368,20 +368,48 @@ def build_email(site: str, cfg: dict, alerts: list[dict]) -> dict:
 
 
 # ---------------------------------------------------------------- envio
+# Fornecedor de email: EMAIL_PROVIDER=emailit (no mesmo .env.production onde está a chave) envia pela Emailit com
+# EMAILIT_API_KEY; sem a variável continua tudo na Resend (RESEND_API_KEY). A Emailit não tem "tags": viram "meta".
+RESEND_URL = "https://api.resend.com/emails"
+EMAILIT_URL = "https://api.emailit.com/v2/emails"
+PROVIDER = "resend"
+
+
+def provider_of(env: dict) -> str:
+    return "emailit" if (env.get("EMAIL_PROVIDER") or "").strip().lower() == "emailit" else "resend"
+
+
+def api_key(env: dict) -> str:
+    global PROVIDER
+    PROVIDER = provider_of(env)
+    return env.get("EMAILIT_API_KEY", "") if PROVIDER == "emailit" else env.get("RESEND_API_KEY", "")
+
+
+def wire(payload: dict, provider: str) -> tuple[str, bytes]:
+    """Payload no formato Resend -> (url, corpo JSON) do fornecedor indicado."""
+    if provider == "emailit":
+        payload = dict(payload)
+        tags = payload.pop("tags", None)
+        if tags:
+            payload["meta"] = {str(t["name"]): str(t["value"]) for t in tags}
+        return EMAILIT_URL, json.dumps(payload).encode()
+    return RESEND_URL, json.dumps(payload).encode()
+
+
 def resend_key() -> str:
-    key = read_env(KEY_ENV).get("RESEND_API_KEY", "")
+    key = api_key(read_env(KEY_ENV))
     if not key:
-        sys.exit("RESEND_API_KEY em falta")
+        sys.exit(("EMAILIT" if PROVIDER == "emailit" else "RESEND") + "_API_KEY em falta")
     return key
 
 
 def send_one(key: str, cfg: dict, to: str, content: dict, idem: str) -> tuple[bool, str]:
-    payload = json.dumps({"from": cfg["from"], "to": [to], "subject": content["subject"],
+    url, payload = wire({"from": cfg["from"], "to": [to], "subject": content["subject"],
                           "html": content["html"], "text": content["text"],
                           "tags": [{"name": "site", "value": re.sub(r"[^A-Za-z0-9_-]", "_", urllib.parse.urlparse(cfg["site_url"]).hostname or "site")},
-                                   {"name": "campaign", "value": "alerta_ultimo_lembrete"}]}).encode()
+                                   {"name": "campaign", "value": "alerta_ultimo_lembrete"}]}, PROVIDER)
     for attempt in range(4):
-        req = urllib.request.Request("https://api.resend.com/emails", data=payload, method="POST", headers={
+        req = urllib.request.Request(url, data=payload, method="POST", headers={
             "Authorization": f"Bearer {key}", "Content-Type": "application/json",
             "User-Agent": "vagasaude-maint", "Idempotency-Key": idem})
         try:
