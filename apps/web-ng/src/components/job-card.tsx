@@ -30,7 +30,7 @@ export function JobCard({ job }: { job: Job }) {
   const meta = [job.company, job.city, published].filter(Boolean).join(" · ");
 
   return (
-    <Link href={`/offerte/${job.slug}`} className="job-card group">
+    <Link href={`/jobs/${job.slug}`} className="job-card group">
       <span className="flex min-w-0 items-start gap-3">
         <JobIcon profession={job.profession} concorso={isBando} />
         <span className="min-w-0 flex-1">
@@ -47,7 +47,7 @@ export function JobCard({ job }: { job: Job }) {
             {isPublic ? (
               <span className="tag tag-public">Pubblico</span>
             ) : (
-              <span className="tag">{job.sector === "Accreditato" ? "Accreditato" : "Privato"}</span>
+              <span className="tag">{job.sector === "NGO & International" ? "NGO & International" : "Private"}</span>
             )}
             {isBando && <span className="tag">{JOB_TYPE_LABEL[type]}</span>}
             {compact.posts && (

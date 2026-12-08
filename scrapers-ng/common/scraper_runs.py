@@ -8,10 +8,10 @@ import httpx
 
 
 def report_scraper_run(payload: dict[str, Any]) -> dict[str, Any] | None:
-    """Envía el resultado de una ejecución a la app (historial en el admin)."""
+    """Send the result of a run to the app (history in the admin)."""
     base_raw = os.environ.get("INGEST_BASE_URL")
     if not base_raw:
-        return None  # sin URL no hay a dónde reportar (no hay valor por defecto)
+        return None  # no URL, nowhere to report (no default value)
     base = base_raw.rstrip("/")
     auth = os.environ.get("SCRAPER_API_TOKEN") or ""
     if not auth:
@@ -36,5 +36,5 @@ def report_scraper_run(payload: dict[str, Any]) -> dict[str, Any] | None:
             response.raise_for_status()
             return response.json()
     except Exception as exc:  # noqa: BLE001
-        print(f"[scraper-runs] aviso: {exc}")
+        print(f"[scraper-runs] warning: {exc}")
         return None

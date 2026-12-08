@@ -10,7 +10,7 @@ export function FavoritesBadge() {
 
   return (
     <Link
-      href="/preferiti"
+      href="/saved"
       className="favorites-badge"
       aria-label={`${count} ${count === 1 ? "offerta salvata" : "offerte salvate"}`}
     >

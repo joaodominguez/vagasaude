@@ -74,7 +74,7 @@ export function truncateMeta(text: string, max = 155) {
 }
 
 export function jobPath(slug: string) {
-  return `/offerte/${slug}`;
+  return `/jobs/${slug}`;
 }
 
 export function jobUrl(slug: string) {

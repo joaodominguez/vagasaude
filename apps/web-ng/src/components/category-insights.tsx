@@ -119,7 +119,7 @@ export function CategoryInsights({
         : `Località con offerte di ${what} ${where}`;
 
   const salary =
-    category.profession && category.profession !== "Altro"
+    category.profession && category.profession !== "Other"
       ? getSalaryBenchmark(category.profession)
       : null;
   const salaryCareer = careerForProfession(category.profession ?? null);
@@ -232,7 +232,7 @@ export function CategoryInsights({
           )}
           {salaryCareer && (
             <Link
-              href={`/stipendi/${salaryCareer.slug}`}
+              href={`/salaries/${salaryCareer.slug}`}
               className="mt-5 inline-flex text-sm font-bold text-primary hover:underline"
             >
               Vedi le tabelle retributive: {salaryCareer.label} →

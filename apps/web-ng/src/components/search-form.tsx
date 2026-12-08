@@ -143,7 +143,7 @@ export function SearchForm({
     }
     if (nextDistrict) params.set("regione", nextDistrict);
     const qs = params.toString();
-    router.push(qs ? `/offerte?${qs}` : "/offerte");
+    router.push(qs ? `/jobs?${qs}` : "/jobs");
   }
 
   function applySuggestion(item: SearchSuggestion) {
@@ -152,13 +152,13 @@ export function SearchForm({
     if (item.kind === "district") {
       setDistrict(item.value);
       setQuery("");
-      router.push(item.href ?? `/offerte?regione=${encodeURIComponent(item.value)}`);
+      router.push(item.href ?? `/jobs?regione=${encodeURIComponent(item.value)}`);
       return;
     }
     if (item.kind === "profession") {
       setQuery("");
       router.push(
-        item.href ?? `/offerte?professione=${encodeURIComponent(item.value)}`,
+        item.href ?? `/jobs?professione=${encodeURIComponent(item.value)}`,
       );
       return;
     }

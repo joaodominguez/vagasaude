@@ -4,9 +4,9 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
-# Scadenze oltre questo limite non sono vere: alcune fonti mettono date fittizie per "aperto fino a esaurimento"
-# (inPA/ASUIT Trentino 31/12/2040) o refusi (anno 2926). Si mandano come "senza scadenza": la scheda non mostra
-# la data e il validThrough del JobPosting diventa ultima volta vista + 30 giorni (28/11/2026).
+# Deadlines beyond this limit are not real: some sources use placeholder dates for "open until filled"
+# or contain typos (year 2926). They are sent as "no deadline": the job page shows no date and the
+# JobPosting validThrough becomes last seen + 30 days.
 MAX_DEADLINE_DAYS = 3 * 365
 
 
@@ -31,7 +31,7 @@ class JobPayload:
     location_concelho: str | None
     profession: str
     specialty: str | None
-    sector: str  # pubblico | privato | accreditato
+    sector: str  # public | private | ngo
     contract_type: str | None
     description: str
     requirements: str | None

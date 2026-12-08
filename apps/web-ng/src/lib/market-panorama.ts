@@ -61,7 +61,7 @@ export const getMarketPanorama = cache(async () => {
     row.label === NATIONAL ? { ...row, label: "Italia (nazionale o da remoto)" } : row,
   );
   const byProfession = toRows(
-    tally(jobs, (job) => (job.profession === "Altro" ? "Altre aree" : job.profession)),
+    tally(jobs, (job) => (job.profession === "Other" ? "Altre aree" : job.profession)),
     total,
     (profession) =>
       profession !== "Altre aree" && isCategoryEligible(jobs, profession, null)

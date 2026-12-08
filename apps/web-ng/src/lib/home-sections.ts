@@ -75,7 +75,7 @@ export function listHomeAreas(jobs: Job[]): HomeArea[] {
     const count = ranked.reduce((sum, item) => sum + item.count, 0);
     const href = isCategoryEligible(jobs, top, null)
       ? categoryPath(top, null)
-      : `/offerte?professione=${encodeURIComponent(top)}`;
+      : `/jobs?professione=${encodeURIComponent(top)}`;
     return { ...area, count, href };
   }).filter((area) => area.count > 0);
 }

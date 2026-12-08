@@ -199,7 +199,7 @@ export default async function PrivacyPage() {
           </ul>
           <p>
             Maggiori dettagli su cookie e terze parti nella{" "}
-            <Link href="/cookie">cookie policy</Link>.
+            <Link href="/cookies">cookie policy</Link>.
           </p>
 
           <h2>4. Tempi di conservazione</h2>

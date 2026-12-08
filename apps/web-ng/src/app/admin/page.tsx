@@ -86,7 +86,7 @@ export default async function AdminPage() {
                   Ultime opportunità pubblicate
                 </p>
               </div>
-              <Link className="text-sm font-bold text-primary" href="/admin/offerte">
+              <Link className="text-sm font-bold text-primary" href="/admin/jobs">
                 Vedi tutte
               </Link>
             </div>

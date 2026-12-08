@@ -54,11 +54,11 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: PUBLIC_HTML_CACHE }],
       },
       {
-        source: "/offerte/:slug",
+        source: "/jobs/:slug",
         headers: [{ key: "Cache-Control", value: PUBLIC_HTML_CACHE }],
       },
       {
-        source: "/offerte/:slug/:district",
+        source: "/jobs/:slug/:district",
         headers: [{ key: "Cache-Control", value: PUBLIC_HTML_CACHE }],
       },
     ];

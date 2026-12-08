@@ -134,7 +134,7 @@ export function ComboNarrative({
               </Link>
             )}
             {career && (
-              <Link href={`/stipendi/${career.slug}`} className="hover:underline">
+              <Link href={`/salaries/${career.slug}`} className="hover:underline">
                 Stipendio {career.label} →
               </Link>
             )}

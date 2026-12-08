@@ -9,9 +9,8 @@ import {
 import { CONTRACT_UNKNOWN } from "@/lib/contracts";
 import { normalizeInlineLists } from "@/lib/format-job-text";
 import { shortenJobTitle, tidyTitleEnd } from "@/lib/shorten-job-title";
-import { isPublicJob } from "@/lib/job-type";
-import { EXPIRED_INDEXABLE_DAYS } from "@/lib/expired-concorso";
 import { cmsJobsEnabled, getCmsJobs } from "@/lib/cms-jobs";
+import { NG_OTHER_HINTS, NG_PROFESSION_RULES } from "@/lib/nigeria-geo.generated";
 
 export type StoredJob = {
   id: string;
@@ -22,7 +21,7 @@ export type StoredJob = {
   locationConcelho: string | null;
   profession: string;
   specialty: string | null;
-  sector: "pubblico" | "privato" | "accreditato";
+  sector: "public" | "private" | "ngo";
   contractType: string | null;
   description: string;
   requirements: string | null;
@@ -47,7 +46,7 @@ export type JobCardData = {
   company: string;
   district: string;
   city: string;
-  sector: "Pubblico" | "Privato" | "Accreditato";
+  sector: "Public" | "Private" | "NGO & International";
   contract: string;
   profession: string;
   publishedLabel: string;
@@ -69,9 +68,9 @@ export type JobCardData = {
 type JobsFile = StoredJobsFile<StoredJob>;
 
 const SECTOR_LABEL: Record<StoredJob["sector"], JobCardData["sector"]> = {
-  pubblico: "Pubblico",
-  privato: "Privato",
-  accreditato: "Accreditato",
+  public: "Public",
+  private: "Private",
+  ngo: "NGO & International",
 };
 
 // Dove sono salvate le offerte (jobs.json / jobs.db: vedi job-repository.ts e JOB_STORE).
@@ -125,136 +124,19 @@ export function makeDedupeHash(title: string, company: string, district: string)
     .digest("hex");
 }
 
-/** Veterinaria ha una landing propria. */
-function isVeterinaryTitle(title: string) {
-  return normalize(title).includes("veterin");
-}
+// Generated from scrapers-ng/common/normalize.py (apps/web-ng/scripts/gen-ng-geo.py): keep the two in sync.
+// First matching group wins: the order matters.
+const PROFESSION_RULES: Array<[RegExp, string]> = NG_PROFESSION_RULES.map(([pattern, label]) => [
+  new RegExp(pattern),
+  label,
+]);
 
-// Mantenere sincronizzato con scrapers-it/common/normalize.py (RULES, OTHER_HINTS).
-// Vince il primo gruppo che corrisponde: l'ordine conta.
-const PROFESSION_RULES: Array<[RegExp, string]> = [
-  [
-    new RegExp(
-      "\\bformator|\\bdocent|\\btutor didattic|e learning|\\belearning|responsabile (della )?formazione|coordinatore (della )?formazione|\\bistruttore|formazione clinica",
-    ),
-    "Formazione",
-  ],
-  [
-    new RegExp(
-      "informatore (scientifico|medico|farmaceutico)|visitatore medico|medical science liaison|\\bmsl\\b|key account|\\bsales\\b|business development|account manager|product specialist|agente di commercio|\\bcommerciale\\b",
-    ),
-    "Altro",
-  ],
-  [
-    new RegExp(
-      "\\botticc?o\\b|optometr|ottico optometrista|audioprotesist|audiometrist|tecnico audiometrista|tecnico audioprotesista",
-    ),
-    "Ottica e audiometria",
-  ],
-  [
-    new RegExp(
-      "farmacist|farmacia|farmaceutic|pharmacist|parafarmacia",
-    ),
-    "Farmacia",
-  ],
-  [
-    new RegExp(
-      "odontoiatr|dentista|odontostomatolog|ortodonzi|igienista dentale|assistente (alla poltrona|di studio odontoiatrico)|odontotecnic|\\bdental\\b",
-    ),
-    "Odontoiatria",
-  ],
-  [
-    new RegExp(
-      "\\boss\\b|operatore socio ?sanitari|operatrice socio ?sanitari|\\boperatori socio ?sanitari|\\bsocio ?sanitari[oa]\\b|ausiliario socio|\\basa\\b|addett[oa] all assistenza|assistente geriatric|assistente di base|assistenza domiciliare|\\bgeriatric[oa] assistente|\\bossa\\b",
-    ),
-    "OSS",
-  ],
-  [
-    new RegExp(
-      "infermier|\\bcaposala\\b|\\bnurse\\b|\\bnursing\\b|puericultric|assistente sanitari",
-    ),
-    "Infermieristica",
-  ],
-  [
-    new RegExp(
-      "logoped|terapista occupazional|terapista della neuro|terapista della riabilitazione|\\bterapista\\b|neuropsicomotric|psicomotricist|tecnico della riabilitazione|riabilitazione psichiatrica|ortottist|audiologo",
-    ),
-    "Logopedia e riabilitazione",
-  ],
-  [
-    new RegExp(
-      "tecnico sanitario|tecnico di laboratorio|tecnico di radiologia|\\btsrm\\b|\\btslb\\b|tecnico di neurofisiopatologia|tecnico della prevenzione|tecnico ortopedico|fisiopatologia cardiocircolatoria|perfusionist|tecnico di anatomia|tecnico di emodialisi|tecnico sanitario di|podolog|tecnico (di|in) laboratorio|tecnico di imaging|tecnico di diagnostica|tecnico di cardiologia|tecnico di radiodiagnostica|tecnico (di )?elettromedical|dosimetrist|fisico medico",
-    ),
-    "Tecnici sanitari",
-  ],
-  [
-    new RegExp(
-      "nutrizionist|\\bdietist|dietolog|nutrizione|\\bdietetic",
-    ),
-    "Nutrizione e dietistica",
-  ],
-  [
-    new RegExp(
-      "fisioterap|physiotherap|osteopat|massofisioterap|chinesiolog|posturolog",
-    ),
-    "Fisioterapia",
-  ],
-  [
-    new RegExp(
-      "psicolog|psicoterapeut|psychologist|neuropsicolog",
-    ),
-    "Psicologia",
-  ],
-  [
-    new RegExp(
-      "assistente sociale|servizio sociale|servizi sociali|operatore sociale|\\beducator|pedagogist|mediatore culturale|mediatrice culturale|case manager sociale",
-    ),
-    "Servizio sociale",
-  ],
-  [
-    new RegExp(
-      "\\bmedico\\b|\\bmedica\\b|\\bmedici\\b|dirigente medico|\\bmedicina\\b|chirurg|pediatr|anestesi|rianimator|dermatolog|ortopedic|traumatolog|urolog|oculist|oftalmolog|psichiatr|radiolog|geriatra|internista|ginecolog|neurolog|cardiolog|patolog|\\bphysician\\b|guardia medica|specializzand|specialista ambulatoriale|oncolog|ematolog|nefrolog|pneumolog|otorino|endocrinolog|reumatolog|gastroenterolog|diabetolog|neonatolog|fisiatra|infettivolog|allergolog|medico legale|anatomopatolog|neurochirurg|cure palliative|direttore sanitario|emergenza urgenza|medicina generale|\\bdoctor\\b|\\bigiene\\b|epidemiolog|sanita pubblica|neuropsichiatria|genetica medica|farmacologia clinica",
-    ),
-    "Medicina",
-  ],
-  [
-    new RegExp(
-      "ostetric|levatrice|\\bmidwife\\b",
-    ),
-    "Ostetricia",
-  ],
-  [
-    new RegExp(
-      "radiologia|radiodiagnostic|laboratorio|laboratory|diagnostica per immagini|analisi cliniche|anatomia patologica|biolog|biochim|microbiolog|biomedic|\\bchimico\\b|elettromedical",
-    ),
-    "Tecnici sanitari",
-  ],
-  [
-    new RegExp(
-      "coordinator|direttore|direttrice|vice ?direttore|\\bgestore\\b|\\bgestori\\b|\\bgestione\\b|\\bcapo\\b|\\bresponsabile\\b|risorse umane|\\bhr\\b|\\bqualita\\b|compliance|logistic|magazzin|\\bacquisti\\b|\\bprocurement\\b|manutenzion|finanziari|contabil|controller|\\bpulizi|cuoco|cuoca|cucina|sicurezza|supervisor|\\bmanager\\b",
-    ),
-    "Gestione e supporto",
-  ],
-  [
-    new RegExp(
-      "amministrativ|\\breception|\\bsegretari|customer care|servizio clienti|contact center|call center|centralinista|\\baccettazione\\b|\\bcup\\b|prenotazion|front office|back office|\\bimpiegat|addett[oa] (alla )?segreteria|documentazione clinica|\\bdata entry\\b|coadiutore amministrativo|assistente amministrativo|dirigente amministrativo",
-    ),
-    "Amministrativo",
-  ],
-];
-
-const OTHER_HINTS = ["autista", "conducente", "helpdesk", "informatic", "sistemista", "data analyst", "ingegner", "ricercator", "postdoc", "researcher", "sviluppator", "developer", "elettricista", "idraulico", "giardiniere", "manutentore"];
-
-export function guessProfession(title: string, fallback = "Altro"): string {
-  // "Infermiere/a", "Educatore/trice" -> senza il suffisso di genere.
-  const t = normalize(title.replace(/\s*\/\s*(?:a|e|i|ice|trice|essa|o)\b/gi, ""));
-  if (t.includes("veterin")) return "Veterinaria";
-  // Solo titoli che iniziano con "Formazione ..." (non il testo della descrizione).
-  if (t.length < 70 && t.startsWith("formazione ")) return "Formazione";
+export function guessProfession(title: string, fallback = "Other"): string {
+  const t = normalize(title);
   for (const [pattern, label] of PROFESSION_RULES) {
     if (pattern.test(t)) return label;
   }
-  if (OTHER_HINTS.some((needle) => t.includes(needle))) return "Altro";
+  if (NG_OTHER_HINTS.some((needle) => t.includes(needle))) return "Other";
   return fallback;
 }
 
@@ -276,14 +158,14 @@ function slugNeedsRepair(slug: string) {
 }
 
 function publishedLabel(value: string | null) {
-  if (!value) return "Recente";
+  if (!value) return "Recent";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Recente";
+  if (Number.isNaN(date.getTime())) return "Recent";
   const diffDays = Math.floor((Date.now() - date.getTime()) / 86_400_000);
-  if (diffDays <= 0) return "Oggi";
-  if (diffDays === 1) return "Ieri";
-  if (diffDays < 7) return `${diffDays} giorni fa`;
-  return date.toLocaleDateString("it-IT");
+  if (diffDays <= 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  if (diffDays < 7) return `${diffDays} days ago`;
+  return date.toLocaleDateString("en-NG");
 }
 
 function isListItem(line: string) {
@@ -505,7 +387,7 @@ export function toJobCard(job: StoredJob): JobCardData {
     city: job.locationConcelho || job.locationDistrict,
     sector: SECTOR_LABEL[job.sector],
     contract: job.contractType || CONTRACT_UNKNOWN,
-    profession: isVeterinaryTitle(job.title) ? "Veterinaria" : job.profession,
+    profession: job.profession,
     publishedLabel: publishedLabel(stablePublishedAt(job.publishedAt, job.createdAt)),
     publishedAt: stablePublishedAt(job.publishedAt, job.createdAt),
     firstSeenAt: job.createdAt,
@@ -709,7 +591,7 @@ async function getDerivedJobsCache(): Promise<DerivedJobsCache> {
     .sort((a, b) => {
       const byPublished = b.publishedAt.localeCompare(a.publishedAt);
       if (byPublished !== 0) return byPublished;
-      return a.title.localeCompare(b.title, "it");
+      return a.title.localeCompare(b.title, "en");
     });
 
   derivedJobsCache = {
@@ -903,59 +785,6 @@ export async function listClosedCards() {
   return out;
 }
 
-export type ClosedBeyondWindow = {
-  /** Chave de pesquisa (slug ou slug normalizado) tal como a página a resolve. */
-  key: string;
-  profession: string;
-  district: string;
-  closedAt: number;
-};
-
-let closedBeyondWindowCache: {
-  source: DerivedJobsCache;
-  entries: ClosedBeyondWindow[];
-} | null = null;
-
-/**
- * Concorsi/avvisi del settore pubblico chiusi da PIU' di 90 giorni (A5): la pagina fa 301 verso la
- * pagina /concorsi piu' pertinente (proxy.ts). Una sola voce per chiave di slug, quella che la pagina
- * mostra (bySlug); uno slug con una offerta viva (collisione di slug troncati) NON compare mai: si mostra la viva.
- * Privati/agenzie e avvisi senza data di chiusura (esiti, nascosti) restano fuori: comportamento invariato.
- * Riusa la cache derivata (stat + una scansione per ricostruzione, al massimo 1 volta al minuto).
- */
-export async function listClosedBeyondWindow(now: number = Date.now()): Promise<{
-  cards: JobCardData[];
-  entries: ClosedBeyondWindow[];
-  source: object;
-}> {
-  const derived = await getDerivedJobsCache();
-  if (closedBeyondWindowCache?.source === derived) {
-    return { cards: derived.cards, entries: closedBeyondWindowCache.entries, source: derived };
-  }
-  const live = new Set<string>();
-  for (const job of derived.active) {
-    live.add(job.slug);
-    const normalized = slugify(job.slug);
-    if (normalized) live.add(normalized);
-  }
-  const entries: ClosedBeyondWindow[] = [];
-  for (const [key, job] of derived.bySlug) {
-    if (live.has(key) || live.has(job.slug)) continue;
-    if (!(job.status === "expired" || (job.status === "published" && isInactive(job)))) continue;
-    if (!isPublicJob({ sector: SECTOR_LABEL[job.sector], source: job.source })) continue;
-    const closure = expiredClosure(job);
-    if (!closure || now - closure.at <= EXPIRED_INDEXABLE_DAYS * DAY_MS) continue;
-    entries.push({
-      key,
-      profession: isVeterinaryTitle(job.title) ? "Veterinaria" : job.profession,
-      district: job.locationDistrict,
-      closedAt: closure.at,
-    });
-  }
-  closedBeyondWindowCache = { source: derived, entries };
-  return { cards: derived.cards, entries, source: derived };
-}
-
 /** Giorni dopo la chiusura da cui una scheda privata/agenzia risponde 410 (N6, come il BR). */
 export const PRIVATE_GONE_DAYS = 7;
 let goneCache: { source: object; keys: Set<string> } | null = null;
@@ -978,7 +807,6 @@ export async function listGoneExpiredKeys(now: number = Date.now()): Promise<Set
   for (const [key, job] of derived.bySlug) {
     if (live.has(key) || live.has(job.slug)) continue;
     if (!(job.status === "expired" || (job.status === "published" && isInactive(job)))) continue;
-    if (isPublicJob({ sector: SECTOR_LABEL[job.sector], source: job.source })) continue;
     const closure = expiredClosure(job);
     if (!closure || now - closure.at <= PRIVATE_GONE_DAYS * DAY_MS) continue;
     keys.add(key);
@@ -994,29 +822,19 @@ export async function listJobCards() {
 
 function isClosedNoticeTitle(title: string) {
   const t = normalize(title);
-  // Titoli «Graduatoria per ...» (costruiti dai lettori degli enti): sono pubblicati di proposito per /concorsi/tipo/graduatorie
-  // (solo titolo, ente, data e link; senza JobPosting). Non vanno trattati come avvisi di esito da nascondere.
-  if (/^graduatori[ae]\b/.test(t)) return false;
   return (
-    // Avvisi di esito/procedura, non offerte: graduatorie finali, ammessi, calendari prove, revoche.
-    t.includes("graduatoria finale") ||
-    t.includes("approvazione della graduatoria") ||
-    t.includes("approvazione graduatoria") ||
-    t.includes("elenco degli ammessi") ||
-    t.includes("elenco ammessi") ||
-    t.includes("elenco dei candidati") ||
-    t.includes("calendario delle prove") ||
-    t.includes("diario delle prove") ||
-    t.includes("esito della selezione") ||
-    t.includes("esito selezione") ||
-    t.includes("rettifica del bando") ||
-    t.startsWith("revoca ") ||
-    t.startsWith("avviso di rettifica") ||
-    t.startsWith("comunicazione ") ||
-    // Titolo troncato dall'accorciatore (es. "(306 (306 posti)").
-    /^\(\d/.test(title.trim()) ||
-    // Fuori ambito: assistenza clienti in altre lingue.
-    /\bassistenza clienti\b|\bin (?:italiano|tedesco|francese)\b/.test(t)
+    // Outcome / procedure notices, not jobs: shortlists, results, corrigenda, cancellations.
+    t.includes("list of shortlisted candidates") ||
+    t.includes("shortlisted candidates") ||
+    t.includes("list of successful candidates") ||
+    t.includes("recruitment result") ||
+    t.includes("screening result") ||
+    t.includes("interview schedule") ||
+    t.includes("corrigendum") ||
+    t.startsWith("cancellation of") ||
+    t.startsWith("notice of cancellation") ||
+    // Title truncated by the shortener (e.g. "(306 (306 posts)").
+    /^\(\d/.test(title.trim())
   );
 }
 
@@ -1041,7 +859,7 @@ export type IngestJobInput = {
   location_concelho?: string | null;
   profession: string;
   specialty?: string | null;
-  sector: "pubblico" | "privato" | "accreditato";
+  sector: "public" | "private" | "ngo";
   contract_type?: string | null;
   description: string;
   requirements?: string | null;
@@ -1134,10 +952,8 @@ async function ingestJobsUnlocked(
       existingSameSource,
       cleanDescription(decodeHtmlEntities(item.description || "").trim() || title),
     );
-    const profession = isVeterinaryTitle(title)
-      ? "Veterinaria"
-      : !item.profession?.trim() || item.profession.trim() === "Altro"
-        ? guessProfession(title, item.profession?.trim() || "Altro")
+    const profession = !item.profession?.trim() || item.profession.trim() === "Other"
+        ? guessProfession(title, item.profession?.trim() || "Other")
         : item.profession.trim();
     const incomplete = !description || description.length < 40 || !profession;
 
@@ -1293,7 +1109,7 @@ async function reclassifyAltroProfessionsUnlocked() {
       continue;
     }
     // Sempre a partire dal titolo, senza ripiego sulla categoria attuale.
-    const next = guessProfession(job.title, "Altro");
+    const next = guessProfession(job.title, "Other");
     if (!next || next === job.profession) continue;
     job.profession = next;
     job.updatedAt = now;
@@ -1325,7 +1141,7 @@ async function shortenPublishedJobTitlesUnlocked() {
       job.company,
       job.locationDistrict,
     );
-    const nextProfession = guessProfession(nextTitle, job.profession || "Altro");
+    const nextProfession = guessProfession(nextTitle, job.profession || "Other");
     if (nextProfession) job.profession = nextProfession;
     job.updatedAt = now;
     changed += 1;

@@ -177,10 +177,10 @@ const SSN_RE =
 
 /** «Pubblico (SSN)», «Privato», «Privato accreditato»… */
 export function sectorLabel(job: { sector: string; company: string }): string {
-  if (job.sector === "Pubblico") {
-    return SSN_RE.test(foldText(job.company)) ? "Pubblico (SSN)" : "Pubblico";
+  if (job.sector === "Public") {
+    return SSN_RE.test(foldText(job.company)) ? "Pubblico (SSN)" : "Public";
   }
-  if (job.sector === "Accreditato") return "Privato accreditato";
+  if (job.sector === "NGO & International") return "Privato accreditato";
   return job.sector;
 }
 

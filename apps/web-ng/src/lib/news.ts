@@ -85,11 +85,11 @@ export const newsThumb = (image: string) =>
 export const newsOgImage = (image: string) =>
   image.replace(/\.webp$/, "-og.jpg");
 
-export const newsPath = (slug: string) => `/notizie/${slug}`;
+export const newsPath = (slug: string) => `/news/${slug}`;
 export const newsCategoryPath = (category: NewsCategory) =>
-  `/notizie/categoria/${category}`;
+  `/news/category/${category}`;
 export const newsPagePath = (page: number) =>
-  page <= 1 ? "/notizie" : `/notizie/pagina/${page}`;
+  page <= 1 ? "/news" : `/news/page/${page}`;
 
 function contentDir() {
   return path.join(process.cwd(), "content", "notizie");
@@ -279,7 +279,7 @@ const processor = unified()
   .use(rehypeExternalLinks, {
     target: "_blank",
     rel: ["noopener"],
-    // solo link assoluti http(s); quelli relativi (/offerte…) restano interni
+    // solo link assoluti http(s); quelli relativi (/jobs…) restano interni
     test: (node) => /^https?:\/\//i.test(String(node.properties?.href ?? "")),
   })
   .use(rehypeStringify);

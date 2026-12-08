@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   const token = readToken(request);
   const target = token
-    ? `/avvisi/gestisci?token=${encodeURIComponent(token)}`
-    : "/avvisi";
+    ? `/alerts/manage?token=${encodeURIComponent(token)}`
+    : "/alerts";
   return NextResponse.redirect(new URL(target, SITE_URL), 303);
 }

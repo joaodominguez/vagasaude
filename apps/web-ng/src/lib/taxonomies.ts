@@ -1,44 +1,36 @@
-import { regions as italyRegions } from "@/lib/italy-map";
+import { NG_STATES } from "@/lib/nigeria-geo.generated";
 
 /**
- * Aree professionali del prodotto (Italia).
+ * Professional areas of the product (Nigeria).
  *
- * - "OSS" = Operatore Socio Sanitario (la ricerca "OSS" ha molto volume,
- *   per questo l'etichetta e' la sigla).
- * - "Tecnici sanitari" raggruppa le professioni sanitarie tecniche (laboratorio
- *   biomedico, radiologia, neurofisiopatologia, ortottica...).
- * - "Logopedia e riabilitazione" include logopedisti, terapisti occupazionali
- *   e educatori professionali sanitari.
+ * - "Community Health" = CHEW / JCHEW / CHO (community health extension workers and officers).
+ * - "Public Health & Programmes" = epidemiology, M&E, MEAL and programme officers in health NGOs.
  *
- * ATTENZIONE: queste etichette devono coincidere con quelle restituite da
- * `guess_profession` in scrapers-it/common/normalize.py e con `PROFESSION_RULES`
- * in src/lib/job-store.ts. "Altro" e' il fallback (aggiunto in categories.ts).
+ * WARNING: these labels must match the ones returned by `guess_profession` in
+ * scrapers-ng/common/normalize.py and the rules in src/lib/nigeria-geo.generated.ts (generated from it).
+ * "Other" is the fallback (added in categories.ts).
  */
 export const professions = [
-  "Infermieristica",
-  "Medicina",
-  "OSS",
-  "Fisioterapia",
-  "Tecnici sanitari",
-  "Ostetricia",
-  "Farmacia",
-  "Psicologia",
-  "Nutrizione e dietistica",
-  "Odontoiatria",
-  "Logopedia e riabilitazione",
-  "Ottica e audiometria",
-  "Veterinaria",
-  "Servizio sociale",
-  "Formazione",
-  "Gestione e supporto",
-  "Amministrativo",
+  "Doctors",
+  "Nursing & Midwifery",
+  "Pharmacy",
+  "Medical Laboratory",
+  "Radiography & Imaging",
+  "Physiotherapy & Rehabilitation",
+  "Community Health",
+  "Public Health & Programmes",
+  "Dentistry",
+  "Optometry",
+  "Nutrition",
+  "Mental Health & Psychology",
+  "Health Administration & Management",
 ] as const;
 
-/** "Accreditato" = strutture private accreditate con il SSN (case di cura, RSA, enti del terzo settore...). */
-export const sectors = ["Pubblico", "Privato", "Accreditato"] as const;
+/** Sectors (internal values in the ingest: public | private | ngo). */
+export const sectors = ["Public", "Private", "NGO & International"] as const;
 
 /**
- * Le 20 regioni italiane. Il campo interno si chiama ancora `district`
- * (contratto con gli scraper: `location_district`).
+ * The 36 states + the Federal Capital Territory. The internal field is still called `district`
+ * (contract with the scrapers: `location_district`).
  */
-export const districts = [...italyRegions] as const;
+export const districts = [...NG_STATES] as const;

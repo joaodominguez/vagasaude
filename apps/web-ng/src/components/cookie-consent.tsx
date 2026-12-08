@@ -69,7 +69,7 @@ export function CookieConsent() {
         </h2>
         <p id="cookie-desc" className="mt-2 text-sm leading-6 text-muted">
           Usiamo cookie tecnici necessari e, solo se accetti, cookie di analisi di Google Analytics per misurare l&apos;uso del sito. Non usiamo cookie pubblicitari. Puoi cambiare la tua scelta in qualsiasi momento da «Impostazioni cookie» nel piè di pagina. Maggiori informazioni nella{" "}
-          <Link className="font-bold text-primary underline" href="/cookie">
+          <Link className="font-bold text-primary underline" href="/cookies">
             cookie policy
           </Link>
           .

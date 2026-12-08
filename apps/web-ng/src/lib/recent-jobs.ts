@@ -5,12 +5,12 @@ import { categoryPagePath } from "@/lib/categories";
 import { absoluteUrl, SITE_NAME, truncateMeta } from "@/lib/seo";
 
 /**
- * «Offerte di oggi» (/offerte/oggi): offerte entrate nel sito nelle ultime 48 h, paginate, con link diretto
+ * «Offerte di oggi» (/jobs/today): offerte entrate nel sito nelle ultime 48 h, paginate, con link diretto
  * a ciascuna. È il percorso di scoperta per crawling naturale delle offerte nuove (Googlebot arriva
  * da qui senza dipendere dai 200 invii/giorno della Indexing API). Entrano solo le offerte del
  * jobs.xml (stesso criterio): nessun link a pagine noindex o in scadenza.
  */
-export const RECENT_PATH = "/offerte/oggi";
+export const RECENT_PATH = "/jobs/today";
 export const RECENT_HOURS = 48;
 /**
  * In Italia le offerte nuove sono poche al giorno (~20-30, con calo nel weekend): sotto MIN_RECENT
@@ -112,7 +112,7 @@ export function buildRecentIntro(set: RecentSet) {
   const { jobs, hours } = set;
   const n = jobs.length;
   const professions = countTop(
-    jobs.map((job) => job.profession).filter((p) => p && p !== "Altro"),
+    jobs.map((job) => job.profession).filter((p) => p && p !== "Other"),
     3,
   );
   const regions = countTop(jobs.map((job) => job.district), 3);
@@ -170,7 +170,7 @@ export function buildRecentItemListJsonLd(set: RecentSet, pageJobs: Job[], page:
     itemListElement: pageJobs.map((job, index) => ({
       "@type": "ListItem",
       position: offset + index + 1,
-      url: absoluteUrl(`/offerte/${job.slug}`),
+      url: absoluteUrl(`/jobs/${job.slug}`),
       name: job.title,
     })),
   };

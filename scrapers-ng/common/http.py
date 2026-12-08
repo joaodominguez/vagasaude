@@ -6,13 +6,13 @@ from typing import Any
 import httpx
 
 DEFAULT_HEADERS = {
-    "User-Agent": "OfferteSanitaBot/1.0 (+https://offertesanita.it/bot)",
+    "User-Agent": "MedJobsNigeriaBot/1.0 (+https://medjobs.ng/how-we-collect-jobs)",
     "Accept": "application/json, text/html, */*",
 }
 
 
 class HttpClient:
-    def __init__(self, timeout: float = 30.0, min_interval: float = 0.4):
+    def __init__(self, timeout: float = 30.0, min_interval: float = 2.0):
         self.client = httpx.Client(
             timeout=timeout,
             headers=DEFAULT_HEADERS,
@@ -48,7 +48,7 @@ class HttpClient:
         extra_headers = kwargs.pop("headers", None)
         if extra_headers:
             headers.update(extra_headers)
-        # Algunos sitios piden JSON en el body con content-type form.
+        # Some sites expect a JSON body sent with a non-JSON content type.
         if headers.get("Content-Type", "").startswith("application/json"):
             response = self.client.post(url, json=payload, headers=headers, **kwargs)
         else:

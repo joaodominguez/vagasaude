@@ -17,7 +17,7 @@ export const JOBS_DATA_REVALIDATE_SECONDS = 120;
 function resolveJobs(stored: Job[]): Job[] {
   if (stored.length > 0) return stored;
   // In produzione (build ISR o runtime) non mascherare mai l'assenza di dati
-  // con le offerte demo: in passato ha portato a pubblicare home e `/offerte` con i seed.
+  // con le offerte demo: in passato ha portato a pubblicare home e `/jobs` con i seed.
   if (process.env.NODE_ENV === "production") {
     return [];
   }

@@ -16,7 +16,7 @@ export function SalaryInsight({ job }: Props) {
   const announced = job.salary?.trim() || null;
   const career = careerForProfession(job.profession);
   const entry = career ? careerEntry(career) : null;
-  const isPublic = job.sector === "Pubblico";
+  const isPublic = job.sector === "Public";
 
   if (!announced && !career) return null;
 
@@ -41,7 +41,7 @@ export function SalaryInsight({ job }: Props) {
               : " Questa offerta non è del SSN: si applicano altri contratti, con importi diversi."}
           </p>
           <Link
-            href={`/stipendi/${career.slug}`}
+            href={`/salaries/${career.slug}`}
             className="text-sm font-bold text-primary hover:underline"
           >
             Vedi la tabella completa →

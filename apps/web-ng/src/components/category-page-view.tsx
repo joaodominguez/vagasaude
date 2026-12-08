@@ -54,7 +54,7 @@ export function CategoryPageView({
   const jsonLd = buildItemListJsonLd(category, pageJobs, page);
 
   const parentLinks: Array<{ href: string; label: string }> = [
-    { href: "/offerte", label: "Tutte le offerte" },
+    { href: "/jobs", label: "Tutte le offerte" },
   ];
   if (category.kind === "combo" && category.profession) {
     parentLinks.push({
@@ -78,7 +78,7 @@ export function CategoryPageView({
 
   const crumbs: BreadcrumbItem[] = [
     { label: "Home", href: "/" },
-    { label: "Offerte", href: "/offerte" },
+    { label: "Offerte", href: "/jobs" },
   ];
   if (category.kind === "province" && category.district) {
     crumbs.push({

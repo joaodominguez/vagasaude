@@ -72,7 +72,7 @@ export function buildJobSintesi(job: Job, ctx: SintesiContext = {}): JobSintesi 
   const seatsN = seatsFromTitle(job.title);
   const seats = seatsN ? (seatsN === 1 ? "1 posto" : `${seatsN} posti`) : null;
   const specialty = specialtyFromTitle(job.title);
-  const area = job.profession && job.profession !== "Altro" ? `«${job.profession}»` : null;
+  const area = job.profession && job.profession !== "Other" ? `«${job.profession}»` : null;
   const kind = KIND_PHRASE[type];
   const kindCap = kind.charAt(0).toUpperCase() + kind.slice(1);
   const tail =

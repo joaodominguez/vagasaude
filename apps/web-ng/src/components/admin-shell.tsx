@@ -17,12 +17,12 @@ import { Logo } from "@/components/logo";
 
 const NAV: Array<{ href: string; label: string; icon: LucideIcon }> = [
   { href: "/admin", label: "Panoramica", icon: LayoutDashboard },
-  { href: "/admin/offerte", label: "Offerte", icon: BriefcaseBusiness },
-  { href: "/admin/fonti", label: "Fonti", icon: Rss },
+  { href: "/admin/jobs", label: "Offerte", icon: BriefcaseBusiness },
+  { href: "/admin/sources", label: "Fonti", icon: Rss },
   { href: "/admin/scrapers", label: "Scrapers", icon: RefreshCw },
-  { href: "/admin/avvisi", label: "Avvisi", icon: Bell },
-  { href: "/admin/statistiche", label: "Statistiche", icon: BarChart3 },
-  { href: "/admin/sistema", label: "Sistema", icon: Settings },
+  { href: "/admin/alerts", label: "Avvisi", icon: Bell },
+  { href: "/admin/stats", label: "Statistiche", icon: BarChart3 },
+  { href: "/admin/system", label: "Sistema", icon: Settings },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

@@ -4,7 +4,7 @@ export type Job = {
   company: string;
   district: string;
   city: string;
-  sector: "Pubblico" | "Privato" | "Accreditato";
+  sector: "Public" | "Private" | "NGO & International";
   contract: string;
   profession: string;
   publishedLabel: string;
@@ -27,79 +27,76 @@ export type Job = {
   featured?: boolean;
 };
 
-/** Offerte di dimostrazione (solo sviluppo; in produzione non vengono mai mostrate). Dati di fantasia. */
+/** Demo jobs (development only; never shown in production). Fictional data. */
 export const jobs: Job[] = [
   {
-    slug: "infermiere-pronto-soccorso-ospedale-di-esempio-milano",
-    title: "Infermiere — Pronto Soccorso",
-    company: "Ospedale di Esempio",
-    district: "Lombardia",
-    city: "Milano",
-    sector: "Privato",
-    contract: "Tempo indeterminato",
-    profession: "Infermieristica",
-    publishedLabel: "Oggi",
+    slug: "staff-nurse-emergency-unit-example-hospital-lagos",
+    title: "Staff Nurse, Emergency Unit",
+    company: "Example Hospital",
+    district: "Lagos",
+    city: "Ikeja",
+    sector: "Private",
+    contract: "Permanent",
+    profession: "Nursing & Midwifery",
+    publishedLabel: "Today",
     publishedAt: "2026-08-02",
     description:
-      "Offerta di esempio (dati di fantasia): si cerca un infermiere da inserire nell'équipe del Pronto Soccorso, per garantire assistenza di qualità e la sicurezza dei pazienti.",
+      "Example job (fictional data): a registered nurse is needed for the Emergency Unit, to provide safe, high-quality patient care.",
     requirements: [
-      "Laurea in Infermieristica e iscrizione all'albo professionale.",
-      "Esperienza in area critica (titolo preferenziale).",
-      "Capacità di lavorare in squadra e di gestire lo stress.",
-      "Disponibilità a lavorare su turni.",
+      "Registered Nurse (RN) with a valid NMCN licence.",
+      "Experience in emergency or critical care (an advantage).",
+      "Willingness to work shifts.",
     ],
     responsibilities: [
-      "Erogare assistenza infermieristica di qualità.",
-      "Valutare e monitorare le condizioni cliniche dei pazienti.",
-      "Somministrare le terapie ed eseguire le procedure infermieristiche.",
-      "Registrare gli interventi nella cartella clinica.",
+      "Provide nursing care to emergency patients.",
+      "Monitor patients' clinical condition and record interventions in the patient file.",
     ],
     applicationUrl: "https://example.com/",
     featured: true,
   },
   {
-    slug: "dirigente-medico-medicina-interna-asl-di-esempio-roma",
-    title: "Dirigente medico — Medicina interna",
-    company: "ASL di Esempio",
-    district: "Lazio",
-    city: "Roma",
-    sector: "Pubblico",
-    contract: "Tempo determinato",
-    profession: "Medicina",
-    publishedLabel: "Oggi",
+    slug: "medical-officer-example-teaching-hospital-abuja",
+    title: "Medical Officer",
+    company: "Example Teaching Hospital",
+    district: "Federal Capital Territory",
+    city: "Abuja",
+    sector: "Public",
+    contract: "Permanent",
+    profession: "Doctors",
+    publishedLabel: "Today",
     publishedAt: "2026-08-02",
     description:
-      "Offerta di esempio (dati di fantasia): incarico a tempo determinato per dirigente medico presso un presidio ospedaliero, con attenzione alla continuità assistenziale.",
+      "Example job (fictional data): medical officer post in a federal teaching hospital, with continuity of care across wards and outpatient clinics.",
     requirements: [
-      "Laurea in Medicina e Chirurgia e specializzazione in Medicina interna o disciplina equipollente.",
-      "Iscrizione all'albo dei medici.",
+      "MBBS or equivalent, full MDCN registration and a valid practising licence.",
+      "Completed NYSC (certificate or exemption).",
     ],
     responsibilities: [
-      "Gestire i pazienti ricoverati e le attività ambulatoriali.",
-      "Collaborare con il personale infermieristico e con i servizi sociali.",
+      "Manage admitted patients and outpatient clinics.",
+      "Work with nursing staff and other clinical teams.",
     ],
     applicationUrl: "https://example.com/",
   },
   {
-    slug: "oss-residenza-per-anziani-esempio-srl-napoli",
-    title: "OSS — Residenza per anziani",
-    company: "Esempio Srl",
-    district: "Campania",
-    city: "Napoli",
-    sector: "Accreditato",
-    contract: "Turni",
-    profession: "OSS",
-    publishedLabel: "Ieri",
+    slug: "health-programme-officer-example-ngo-maiduguri",
+    title: "Health Programme Officer",
+    company: "Example NGO",
+    district: "Borno",
+    city: "Maiduguri",
+    sector: "NGO & International",
+    contract: "Fixed-term",
+    profession: "Public Health & Programmes",
+    publishedLabel: "Yesterday",
     publishedAt: "2026-08-01",
     description:
-      "Offerta di esempio (dati di fantasia): una residenza per anziani cerca un operatore socio sanitario (OSS) per turni a rotazione, inclusi i fine settimana.",
+      "Example job (fictional data): a health NGO is looking for a programme officer to support primary health care projects in the north-east.",
     requirements: [
-      "Attestato di qualifica di Operatore Socio Sanitario.",
-      "Disponibilità su turni.",
+      "Degree in a health-related field.",
+      "Experience with health programmes (an advantage).",
     ],
     responsibilities: [
-      "Supportare gli ospiti nell'igiene personale, nella mobilizzazione e nell'alimentazione.",
-      "Collaborare con il personale infermieristico.",
+      "Support project implementation and reporting.",
+      "Coordinate with health facilities and local partners.",
     ],
     applicationUrl: "https://example.com/",
   },

@@ -108,7 +108,7 @@ export default async function Home() {
                 {professions.slice(0, 6).map((profession) => {
                   const href = isCategoryEligible(jobs, profession, null)
                     ? categoryPath(profession, null)
-                    : `/offerte?professione=${encodeURIComponent(profession)}`;
+                    : `/jobs?professione=${encodeURIComponent(profession)}`;
                   return (
                     <Link prefetch={false} key={profession} href={href}>
                       {profession}
@@ -127,7 +127,7 @@ export default async function Home() {
                 <span className="section-kicker">Per area</span>
                 <h2 className="section-title">Che area cerchi?</h2>
               </div>
-              <Link href="/offerte" className="home-more">
+              <Link href="/jobs" className="home-more">
                 Tutte le professioni <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
@@ -174,13 +174,13 @@ export default async function Home() {
                 Al momento non ci sono offerte pubblicate. Crea un avviso e ti
                 scriviamo appena arrivano le prime.
               </p>
-              <Link className="button button-primary mt-6 inline-flex" href="/avvisi">
+              <Link className="button button-primary mt-6 inline-flex" href="/alerts">
                 Crea avviso
               </Link>
             </div>
           )}
           <p className="mt-5 text-sm">
-            <Link href="/offerte" className="home-more">
+            <Link href="/jobs" className="home-more">
               Vedi tutte le {nf.format(jobs.length)} offerte <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </p>
@@ -208,7 +208,7 @@ export default async function Home() {
                 <span className="section-kicker">Per regione</span>
                 <h2 className="section-title">Offerte in Italia</h2>
               </div>
-              <Link href="/offerte" className="home-more">
+              <Link href="/jobs" className="home-more">
                 Tutte le regioni <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
@@ -239,7 +239,7 @@ export default async function Home() {
                     ))}
                   </div>
                 )}
-                <Link href="/concorsi" className="home-more">
+                <Link href="/recruitment" className="home-more">
                   Vedi i concorsi aperti <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
@@ -257,7 +257,7 @@ export default async function Home() {
                     ))}
                   </div>
                 )}
-                <Link href="/aziende" className="home-more">
+                <Link href="/employers" className="home-more">
                   Vedi tutte le aziende <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
@@ -279,7 +279,7 @@ export default async function Home() {
                   , con link alla fonte ufficiale.
                 </p>
               </div>
-              <Link href="/concorsi" className="home-more">
+              <Link href="/recruitment" className="home-more">
                 Vedi tutti i concorsi <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
@@ -290,7 +290,7 @@ export default async function Home() {
             </div>
             {concorsoRefs.length > 0 && (
               <div className="explore-links mt-5">
-                <Link prefetch={false} href="/concorsi/in-scadenza">
+                <Link prefetch={false} href="/recruitment/closing-soon">
                   Concorsi in scadenza
                 </Link>
                 <Link prefetch={false} href="/concorsi-infermieri-2026">
@@ -316,7 +316,7 @@ export default async function Home() {
                 <span className="section-kicker">Mercato del lavoro</span>
                 <h2 className="section-title">Ultime notizie</h2>
               </div>
-              <Link href="/notizie" className="home-more">
+              <Link href="/news" className="home-more">
                 Tutte le notizie <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>

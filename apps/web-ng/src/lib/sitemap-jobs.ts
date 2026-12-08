@@ -76,7 +76,7 @@ export function buildJobsMeta(jobs: Job[], siteUrl: string, now: number = Date.n
     sources.set(source, (sources.get(source) ?? 0) + 1);
   }
   return jobs.map((job) => ({
-    url: `${siteUrl}/offerte/${job.slug}`,
+    url: `${siteUrl}/jobs/${job.slug}`,
     lastmod: (jobLastmod(job, now) ?? new Date(now)).toISOString(),
     publishedAt: job.publishedAt,
     firstSeenAt: job.firstSeenAt ?? null,
@@ -102,6 +102,6 @@ export async function listExpiredIndexableUrls(siteUrl: string, now: number = Da
   const closed = await listClosedCards();
   return closed
     .filter(({ job, closure }) => expiredConcorsoClosure(job, closure, now) != null)
-    .map(({ job }) => `${siteUrl}/offerte/${job.slug}`)
+    .map(({ job }) => `${siteUrl}/jobs/${job.slug}`)
     .sort();
 }

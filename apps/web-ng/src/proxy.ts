@@ -44,12 +44,12 @@ async function expiredConcorsoRedirect(request: NextRequest) {
 }
 
 const GONE_LINKS: Array<[string, string]> = [
-  ["/offerte/infermieristica", "Infermieri"],
-  ["/offerte/oss", "OSS"],
-  ["/offerte/medicina", "Medici"],
-  ["/offerte/lombardia", "Lombardia"],
-  ["/offerte/lazio", "Lazio"],
-  ["/concorsi", "Concorsi aperti"],
+  ["/jobs/infermieristica", "Infermieri"],
+  ["/jobs/oss", "OSS"],
+  ["/jobs/medicina", "Medici"],
+  ["/jobs/lombardia", "Lombardia"],
+  ["/jobs/lazio", "Lazio"],
+  ["/recruitment", "Concorsi aperti"],
 ];
 
 // Pagina leggera (senza JS) per le offerte chiuse da tempo: ricerca, scorciatoie e avvisi, per chi arriva da Google.
@@ -84,14 +84,14 @@ button,.btn{padding:.75rem 1.1rem;border:0;border-radius:12px;background:#0f766e
 <main class="wrap">
 <h1>Questa offerta non è più disponibile</h1>
 <p>L'annuncio è chiuso da tempo. Cerca tra le offerte e i concorsi aperti nella sanità:</p>
-<form action="/offerte" method="get" role="search">
+<form action="/jobs" method="get" role="search">
 <input type="search" name="q" placeholder="Professione, ente o città" aria-label="Cerca offerte">
 <button type="submit">Cerca</button>
 </form>
 <ul class="chips">
 ${GONE_LINKS.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("")}
 </ul>
-<a class="btn" href="/offerte">Tutte le offerte</a> <a class="btn sec" href="/avvisi">Crea un avviso</a>
+<a class="btn" href="/jobs">Tutte le offerte</a> <a class="btn sec" href="/alerts">Crea un avviso</a>
 </main>
 </body>
 </html>`;
@@ -146,5 +146,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/offerte/:slug"],
+  matcher: ["/admin/:path*", "/jobs/:slug"],
 };

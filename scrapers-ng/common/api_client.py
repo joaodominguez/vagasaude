@@ -17,10 +17,10 @@ def ingest_jobs(
     expire_missing: bool = True,
     authoritative: bool = False,
 ) -> dict[str, Any]:
-    # Sin valor por defecto: el 3010 es el puerto del sitio PT en el servidor.
+    # No default value on purpose: every market has its own port on the server.
     base_raw = base_url or os.environ.get("INGEST_BASE_URL")
     if not base_raw:
-        raise RuntimeError("Define INGEST_BASE_URL (URL de la app web-es, sin valor por defecto).")
+        raise RuntimeError("Set INGEST_BASE_URL (URL of the web-ng app, no default value).")
     base = base_raw.rstrip("/")
     auth = token or os.environ.get("SCRAPER_API_TOKEN") or ""
     payload = {
@@ -36,5 +36,31 @@ def ingest_jobs(
 
     with httpx.Client(timeout=60.0) as client:
         response = client.post(f"{base}/api/ingest", json=payload, headers=headers)
+        response.raise_for_status()
+        return response.json()
+
+
+def ingest_notices(
+    source: str,
+    notices: list[dict[str, Any]],
+    *,
+    base_url: str | None = None,
+    token: str | None = None,
+    expire_missing: bool = False,
+) -> dict[str, Any]:
+    """POST recruitment notices (aggregated adverts, not jobs) to /api/recruitment/ingest."""
+    base_raw = base_url or os.environ.get("INGEST_BASE_URL")
+    if not base_raw:
+        raise RuntimeError("Set INGEST_BASE_URL (URL of the web-ng app, no default value).")
+    base = base_raw.rstrip("/")
+    auth = token or os.environ.get("SCRAPER_API_TOKEN") or ""
+    payload: dict[str, Any] = {"source": source, "notices": notices}
+    if expire_missing:
+        payload["expireMissing"] = True
+    headers = {"Content-Type": "application/json"}
+    if auth:
+        headers["Authorization"] = f"Bearer {auth}"
+    with httpx.Client(timeout=60.0) as client:
+        response = client.post(f"{base}/api/recruitment/ingest", json=payload, headers=headers)
         response.raise_for_status()
         return response.json()

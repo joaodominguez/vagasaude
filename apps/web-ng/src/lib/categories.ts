@@ -3,13 +3,7 @@ import {
   districts as categoryDistricts,
   professions as taxonomyProfessions,
 } from "@/lib/taxonomies";
-import { inRegione, inProvincia } from "@/lib/it-locative";
-import {
-  PROVINCES_BY_REGION,
-  jobProvince,
-  provinceFromSlug,
-  provinceSlug,
-} from "@/lib/provinces";
+import { inState } from "@/lib/locative";
 import { absoluteUrl, SITE_NAME, truncateMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -25,9 +19,9 @@ export function isCategoryIndexable(count: number) {
   return count >= CATEGORY_INDEX_MIN_JOBS;
 }
 
-const PROFESSION_LABELS = [...taxonomyProfessions, "Altro"] as const;
+const PROFESSION_LABELS = [...taxonomyProfessions, "Other"] as const;
 
-/** Le 20 regioni italiane valide per le landing. */
+/** The 36 states + FCT valid for landing pages. */
 export const CATEGORY_DISTRICTS = categoryDistricts;
 
 function normalizeKey(text: string) {
@@ -40,10 +34,15 @@ function normalizeKey(text: string) {
     .replace(/^-|-$/g, "");
 }
 
-/** Slug espliciti per le etichette lunghe (devono coincidere con scrapers-it PROFESSION_SLUGS). */
+/** Explicit slugs for long labels (must match scrapers-ng PROFESSION_SLUGS). */
 const SLUG_OVERRIDES: Record<string, string> = {
-  "Nutrizione e dietistica": "nutrizione-dietistica",
-  "Logopedia e riabilitazione": "logopedia-riabilitazione",
+  Doctors: "doctors",
+  "Nursing & Midwifery": "nursing-midwifery",
+  "Physiotherapy & Rehabilitation": "physiotherapy-rehab",
+  "Public Health & Programmes": "public-health-programmes",
+  "Mental Health & Psychology": "mental-health-psychology",
+  "Health Administration & Management": "health-admin-management",
+  "Radiography & Imaging": "radiography-imaging",
 };
 
 export function toCategorySlug(label: string) {
@@ -77,14 +76,12 @@ export function isReservedCategorySlug(slug: string) {
   return PROFESSION_BY_SLUG.has(slug) || DISTRICT_BY_SLUG.has(slug);
 }
 
-export type CategoryKind = "profession" | "district" | "combo" | "province";
+export type CategoryKind = "profession" | "district" | "combo";
 
 export type CategoryRef = {
   kind: CategoryKind;
   profession: string | null;
   district: string | null;
-  /** Solo nelle landing di provincia (/offerte/<regione>/<provincia>). */
-  province?: string | null;
   path: string;
   title: string;
 };
@@ -96,32 +93,27 @@ export function categoryTotalPages(count: number) {
   return Math.max(1, Math.ceil(count / CATEGORY_PAGE_SIZE));
 }
 
-/** Pagina 1 = URL base; le successive in /pagina-N (self-canonical). */
+/** Page 1 = base URL; the next ones at /page-N (self-canonical). */
 export function categoryPagePath(path: string, page: number) {
-  return page > 1 ? `${path}/pagina-${page}` : path;
+  return page > 1 ? `${path}/page-${page}` : path;
 }
 
-/** "pagina-2" -> 2. La pagina 1 non ha un segmento proprio (restituisce null). */
+/** "page-2" -> 2. Page 1 has no segment of its own (returns null). */
 export function parseCategoryPageSegment(segment: string | undefined) {
-  const match = segment?.match(/^pagina-(\d{1,4})$/);
+  const match = segment?.match(/^page-(\d{1,4})$/);
   if (!match) return null;
   const page = Number(match[1]);
   return page >= 2 ? page : null;
 }
 
-/** "pagina-1" -> redirect all'URL base della landing. */
+/** "page-1" -> redirect to the landing base URL. */
 export function isFirstPageSegment(segment: string | undefined) {
-  return Boolean(segment && /^pagina-0*1$/.test(segment));
+  return Boolean(segment && /^page-0*1$/.test(segment));
 }
 
 export function sliceCategoryPage<T>(jobs: T[], page: number) {
   const start = (page - 1) * CATEGORY_PAGE_SIZE;
   return jobs.slice(start, start + CATEGORY_PAGE_SIZE);
-}
-
-/** /offerte/<regione>/<provincia> */
-export function provincePath(district: string, province: string) {
-  return `/offerte/${toCategorySlug(district)}/${provinceSlug(province)}`;
 }
 
 export function categoryPath(
@@ -130,32 +122,28 @@ export function categoryPath(
 ) {
   const p = profession ? toCategorySlug(profession) : null;
   const d = district ? toCategorySlug(district) : null;
-  if (p && d) return `/offerte/${p}/${d}`;
-  if (p) return `/offerte/${p}`;
-  if (d) return `/offerte/${d}`;
-  return "/offerte";
+  if (p && d) return `/jobs/${p}/${d}`;
+  if (p) return `/jobs/${p}`;
+  if (d) return `/jobs/${d}`;
+  return "/jobs";
 }
 
-/** Titolo H1 / SEO della landing (professione, regione o combinazione). */
+/** H1 / SEO title of the landing (profession, state or combination). */
 export function categoryHeading(
   kind: CategoryKind,
   profession: string | null,
   district: string | null,
-  province: string | null = null,
 ) {
   if (kind === "combo" && profession && district) {
-    return `Offerte di ${profession} ${inRegione(district)}`;
+    return `${profession} jobs ${inState(district)}`;
   }
   if (kind === "profession" && profession) {
-    return `Offerte di ${profession} in Italia`;
-  }
-  if (kind === "province" && province) {
-    return `Offerte di lavoro nella sanità ${inProvincia(province)}`;
+    return `${profession} jobs in Nigeria`;
   }
   if (district) {
-    return `Offerte di lavoro nella sanità ${inRegione(district)}`;
+    return `Healthcare jobs ${inState(district)}`;
   }
-  return "Offerte di lavoro nella sanità";
+  return "Healthcare jobs in Nigeria";
 }
 
 export function resolveCategoryFromSegments(
@@ -163,19 +151,6 @@ export function resolveCategoryFromSegments(
   b?: string,
 ): CategoryRef | null {
   if (b) {
-    const regionOfA = districtFromSlug(a);
-    if (regionOfA) {
-      const province = provinceFromSlug(regionOfA, b);
-      if (!province) return null;
-      return {
-        kind: "province",
-        profession: null,
-        district: regionOfA,
-        province,
-        path: provincePath(regionOfA, province),
-        title: categoryHeading("province", null, regionOfA, province),
-      };
-    }
     const profession = professionFromSlug(a);
     const district = districtFromSlug(b);
     if (!profession || !district) return null;
@@ -217,12 +192,10 @@ export function filterJobsForCategory(
   jobs: Job[],
   profession: string | null,
   district: string | null,
-  province: string | null = null,
 ) {
   return jobs.filter((job) => {
     if (profession && job.profession !== profession) return false;
     if (district && job.district !== district) return false;
-    if (province && jobProvince(job) !== province) return false;
     return true;
   });
 }
@@ -243,14 +216,14 @@ function topCounts(
 ): Array<{ name: string; count: number }> {
   const map = new Map<string, number>();
   for (const value of values) {
-    const key = value.trim() || "Altro";
+    const key = value.trim() || "Other";
     map.set(key, (map.get(key) || 0) + 1);
   }
   return [...map.entries()]
     .map(([name, count]) => ({ name, count }))
     .sort(
       (a, b) =>
-        b.count - a.count || a.name.localeCompare(b.name, "it"),
+        b.count - a.count || a.name.localeCompare(b.name, "en"),
     )
     .slice(0, limit);
 }
@@ -329,31 +302,13 @@ export function listEligibleCategories(jobs: Job[]): CategoryRef[] {
     }
   }
 
-  // Secondo livello: province delle regioni con piu di una provincia.
-  for (const [district, provinces] of Object.entries(PROVINCES_BY_REGION)) {
-    const inRegion = jobs.filter((job) => job.district === district);
-    if (inRegion.length < CATEGORY_MIN_JOBS) continue;
-    for (const province of provinces) {
-      const subset = filterJobsForCategory(inRegion, null, district, province);
-      if (subset.length < CATEGORY_MIN_JOBS) continue;
-      refs.push({
-        kind: "province",
-        profession: null,
-        district,
-        province,
-        path: provincePath(district, province),
-        title: categoryHeading("province", null, district, province),
-      });
-    }
-  }
-
   return refs
     .filter((ref) => {
       // Garantisce che il path si risolva nella rotta (evita chip 404).
-      const segments = ref.path.replace(/^\/offerte\//, "").split("/");
+      const segments = ref.path.replace(/^\/jobs\//, "").split("/");
       return Boolean(resolveCategoryFromSegments(segments[0], segments[1]));
     })
-    .sort((a, b) => a.path.localeCompare(b.path, "it"));
+    .sort((a, b) => a.path.localeCompare(b.path, "en"));
 }
 
 /** Chip per home/elenco: solo categorie con pagina reale, per volume. */
@@ -366,7 +321,7 @@ export function listCategoryChips(jobs: Job[], limit = 10): CategoryRef[] {
     }))
     .sort(
       (a, b) =>
-        b.count - a.count || a.item.path.localeCompare(b.item.path, "it"),
+        b.count - a.count || a.item.path.localeCompare(b.item.path, "en"),
     )
     .slice(0, limit)
     .map(({ item }) => item);
@@ -376,10 +331,9 @@ export function isCategoryEligible(
   jobs: Job[],
   profession: string | null,
   district: string | null,
-  province: string | null = null,
 ) {
   return (
-    filterJobsForCategory(jobs, profession, district, province).length >=
+    filterJobsForCategory(jobs, profession, district).length >=
     CATEGORY_MIN_JOBS
   );
 }
@@ -554,7 +508,7 @@ export function buildItemListJsonLd(ref: CategoryRef, jobs: Job[], page = 1) {
     itemListElement: jobs.slice(0, CATEGORY_PAGE_SIZE).map((job, index) => ({
       "@type": "ListItem",
       position: offset + index + 1,
-      url: absoluteUrl(`/offerte/${job.slug}`),
+      url: absoluteUrl(`/jobs/${job.slug}`),
       name: job.title,
     })),
   };
@@ -640,5 +594,5 @@ export function fallbackCategoryPath(
     if (isCategoryEligible(jobs, profession, null)) return categoryPath(profession, null);
     if (isCategoryEligible(jobs, null, district)) return categoryPath(null, district);
   }
-  return "/offerte";
+  return "/jobs";
 }

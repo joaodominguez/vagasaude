@@ -1,5 +1,5 @@
 /**
- * Pagine azienda (/aziende/[slug]) per i professionisti della sanità.
+ * Pagine azienda (/employers/[slug]) per i professionisti della sanità.
  *
  * Raggruppa le offerte attive per azienda (nome già normalizzato nelle card). Genera una pagina
  * solo per i datori di lavoro con almeno EMPLOYER_MIN_JOBS offerte; gli annunci anonimi
@@ -24,7 +24,7 @@ export type Employer = {
 };
 
 export function employerPath(slug: string) {
-  return `/aziende/${slug}`;
+  return `/employers/${slug}`;
 }
 
 const cache = new WeakMap<Job[], Employer[]>();

@@ -26,17 +26,17 @@ export async function Footer() {
             <p className="text-[0.7rem] font-extrabold uppercase tracking-wider text-muted">Offerte</p>
             <ul className="mt-3 space-y-0.5">
               <li>
-                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/concorsi/in-scadenza">
+                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/recruitment/closing-soon">
                   Concorsi in scadenza
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/concorsi/calendario">
+                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/recruitment/calendar">
                   Calendario concorsi
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/strumenti/calcolo-punteggio-concorso">
+                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/tools/calcolo-punteggio-concorso">
                   Calcolo punteggio
                 </Link>
               </li>
@@ -56,7 +56,7 @@ export async function Footer() {
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/stipendi">
+                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/salaries">
                   Stipendi
                 </Link>
               </li>
@@ -66,17 +66,17 @@ export async function Footer() {
             <p className="text-[0.7rem] font-extrabold uppercase tracking-wider text-muted">Su Offerte Sanità</p>
             <ul className="mt-3 space-y-0.5">
               <li>
-                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/chi-siamo">
+                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/about">
                   Chi siamo
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/come-raccogliamo-le-offerte">
+                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/how-we-collect-jobs">
                   Come raccogliamo le offerte
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/contatti">
+                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/contact">
                   Contatti
                 </Link>
               </li>
@@ -91,12 +91,12 @@ export async function Footer() {
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/note-legali">
+                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/terms">
                   Note legali
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/cookie">
+                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/cookies">
                   Cookie
                 </Link>
               </li>
@@ -114,17 +114,17 @@ export async function Footer() {
             </summary>
             <ul className="space-y-0.5 pb-3 text-center">
                 <li>
-                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/concorsi/in-scadenza">
+                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/recruitment/closing-soon">
                     Concorsi in scadenza
                   </Link>
                 </li>
                 <li>
-                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/concorsi/calendario">
+                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/recruitment/calendar">
                     Calendario concorsi
                   </Link>
                 </li>
                 <li>
-                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/strumenti/calcolo-punteggio-concorso">
+                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/tools/calcolo-punteggio-concorso">
                     Calcolo punteggio
                   </Link>
                 </li>
@@ -144,7 +144,7 @@ export async function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/stipendi">
+                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/salaries">
                     Stipendi
                   </Link>
                 </li>
@@ -157,17 +157,17 @@ export async function Footer() {
             </summary>
             <ul className="space-y-0.5 pb-3 text-center">
                 <li>
-                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/chi-siamo">
+                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/about">
                     Chi siamo
                   </Link>
                 </li>
                 <li>
-                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/come-raccogliamo-le-offerte">
+                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/how-we-collect-jobs">
                     Come raccogliamo le offerte
                   </Link>
                 </li>
                 <li>
-                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/contatti">
+                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/contact">
                     Contatti
                   </Link>
                 </li>
@@ -185,12 +185,12 @@ export async function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/note-legali">
+                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/terms">
                     Note legali
                   </Link>
                 </li>
                 <li>
-                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/cookie">
+                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/cookies">
                     Cookie
                   </Link>
                 </li>

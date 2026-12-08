@@ -1,5 +1,5 @@
 /**
- * Arricchimento delle pagine azienda (/aziende/[slug]): tipo di ente, regione, link ufficiale
+ * Arricchimento delle pagine azienda (/employers/[slug]): tipo di ente, regione, link ufficiale
  * "lavora con noi / bandi", archivio dei bandi scaduti di recente e scadenze imminenti.
  * Tutto deriva dalle offerte e dalle fonti note: niente dati inventati.
  */
@@ -34,7 +34,7 @@ const TYPES: Record<EntityKind, EntityType> = {
   REGIONALE: { kind: "REGIONALE", short: "Ente regionale", label: "Ente o azienda regionale di coordinamento sanitario" },
   RSA: { kind: "RSA", short: "RSA", label: "Residenza per anziani / servizi alla persona" },
   AGENZIA: { kind: "AGENZIA", short: "Agenzia", label: "Agenzia per il lavoro" },
-  PRIVATO: { kind: "PRIVATO", short: "Privato", label: "Struttura sanitaria privata" },
+  PRIVATO: { kind: "PRIVATO", short: "Private", label: "Struttura sanitaria privata" },
 };
 
 const RSA_PRIVATE_RE = /\bkos\b|anni azzurri|santo stefano|clariane|korian|\brsa\b|residenz/i;
@@ -90,7 +90,7 @@ export function officialJobsLink(jobs: Job[]): { url: string; label: string } | 
   if (!meta) return null;
   return {
     url: meta.url,
-    label: meta.sector === "Pubblico" ? "Concorsi e avvisi sul sito ufficiale" : "Lavora con noi sul sito ufficiale",
+    label: meta.sector === "Public" ? "Concorsi e avvisi sul sito ufficiale" : "Lavora con noi sul sito ufficiale",
   };
 }
 
@@ -124,8 +124,8 @@ export const getEmployerArchive = cache(async (slug: string): Promise<{ items: A
       city: job.locationConcelho,
       district: job.locationDistrict,
     });
-    const kind = job.sector === "pubblico"
-      ? JOB_TYPE_LABEL[classifyJob({ title: job.title, description: job.description, sector: "Pubblico", source: job.source })]
+    const kind = job.sector === "public"
+      ? JOB_TYPE_LABEL[classifyJob({ title: job.title, description: job.description, sector: "Public", source: job.source })]
       : "Offerta di lavoro";
     rows.push({
       slug: job.slug,

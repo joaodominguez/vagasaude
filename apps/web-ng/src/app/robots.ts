@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: "/",
         // /offerte?... = ricerca/filtri (noindex): non sprecare crawl budget.
-        disallow: ["/admin/", "/api/", "/offerte?"],
+        disallow: ["/admin/", "/api/", "/jobs?"],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

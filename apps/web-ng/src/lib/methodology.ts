@@ -7,7 +7,7 @@
 export type MethodSourceMeta = { id: string; name: string; shortName: string; url: string; sector: string };
 export type MethodJob = { source?: string | null; company?: string | null };
 
-export type SourceGroupKind = "pubblico" | "privato" | "agenzia";
+export type SourceGroupKind = "public" | "private" | "agenzia";
 export type SourceGroup = {
   kind: SourceGroupKind;
   label: string;
@@ -25,7 +25,7 @@ const LABELS: Record<SourceGroupKind, string> = {
 
 export function sourceKind(meta: MethodSourceMeta): SourceGroupKind {
   if (AGENCY_RE.test(`${meta.name} ${meta.shortName}`)) return "agenzia";
-  return meta.sector === "Pubblico" ? "pubblico" : "privato";
+  return meta.sector === "Public" ? "public" : "private";
 }
 
 /** Fonti con almeno un'offerta oggi, per gruppo e in ordine di numero di offerte. */
@@ -45,7 +45,7 @@ export function sourceGroups(jobs: MethodJob[], sources: MethodSourceMeta[]): So
     group.items.push({ id: meta.id, name: meta.name, url: meta.url, count });
     group.total += count;
   }
-  const order: SourceGroupKind[] = ["pubblico", "privato", "agenzia"];
+  const order: SourceGroupKind[] = ["public", "private", "agenzia"];
   return order
     .map((kind) => groups.get(kind))
     .filter((g): g is SourceGroup => !!g)

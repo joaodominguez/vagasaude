@@ -112,11 +112,11 @@ function trackedUrl(pathOrUrl: string, campaign: Campaign) {
 }
 
 function manageUrl(token: string) {
-  return `${SITE_URL}/avvisi/gestisci?token=${encodeURIComponent(token)}`;
+  return `${SITE_URL}/alerts/manage?token=${encodeURIComponent(token)}`;
 }
 
 function confirmUrl(token: string) {
-  return `${SITE_URL}/avvisi/conferma?token=${encodeURIComponent(token)}`;
+  return `${SITE_URL}/alerts/confirm?token=${encodeURIComponent(token)}`;
 }
 
 function unsubscribeUrl(token: string) {
@@ -147,7 +147,7 @@ export function alertJobsPath(alert: StoredAlert, jobs: JobCardData[]) {
   if (profession) params.set("professione", profession);
   if (sector) params.set("settore", sector);
   const query = params.toString();
-  return query ? `/offerte?${query}` : "/offerte";
+  return query ? `/jobs?${query}` : "/jobs";
 }
 
 // ---------------------------------------------------------------------------
@@ -339,7 +339,7 @@ function jobView(job: JobCardData) {
   const chips: Array<[string, ChipTone]> = [];
   if (shift) chips.push([shift, "primary"]);
   else if (specialty) chips.push([specialty, "primary"]);
-  chips.push([isPublicJob(job) ? "Pubblico" : job.sector === "Accreditato" ? "Accreditato" : "Privato", "plain"]);
+  chips.push([isPublicJob(job) ? "Public" : job.sector === "NGO & International" ? "NGO & International" : "Private", "plain"]);
   if (isBando) chips.push([JOB_TYPE_LABEL[type], "plain"]);
   if (compact.posts) chips.push([compact.posts === 1 ? "1 posto" : `${compact.posts} posti`, "plain"]);
   if (contract) chips.push([contract, "plain"]);
@@ -349,7 +349,7 @@ function jobView(job: JobCardData) {
 }
 
 function jobCard(job: JobCardData, campaign: Campaign) {
-  const href = trackedUrl(`/offerte/${job.slug}`, campaign);
+  const href = trackedUrl(`/jobs/${job.slug}`, campaign);
   const view = jobView(job);
   const chips = view.chips.map(([value, tone]) => chipHtml(value, tone)).join("");
   return `<tr><td style="padding:0 0 12px;">
@@ -375,7 +375,7 @@ ${jobs.map((job) => jobCard(job, campaign)).join("\n")}
 function jobText(job: JobCardData, campaign: Campaign) {
   const view = jobView(job);
   const meta = [...view.meta, ...view.chips.map(([value]) => value)].join(" · ");
-  return `• ${view.title}\n  ${meta}\n  ${trackedUrl(`/offerte/${job.slug}`, campaign)}`;
+  return `• ${view.title}\n  ${meta}\n  ${trackedUrl(`/jobs/${job.slug}`, campaign)}`;
 }
 
 // ---------------------------------------------------------------------------

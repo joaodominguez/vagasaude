@@ -37,6 +37,6 @@ export async function POST(request: Request) {
   if (process.env.CMS_PAGES === "1") await getCmsSettings();
   revalidatePath("/", "layout");
   // il feed RSS è un route handler statico: non rientra nel layout, va rigenerato a parte
-  if (cmsArticlesEnabled()) revalidatePath("/notizie/rss.xml");
+  if (cmsArticlesEnabled()) revalidatePath("/news/rss.xml");
   return NextResponse.json({ ok: true, at: new Date().toISOString() });
 }

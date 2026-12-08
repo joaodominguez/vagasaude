@@ -7,7 +7,7 @@ import { buildAlertConfirmEmail } from "@/lib/alert-digest";
 import { isEmailConfigured, sendEmail } from "@/lib/email";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const SECTORS = new Set(["Pubblico", "Privato", "Accreditato"]);
+const SECTORS = new Set(["Public", "Private", "NGO & International"]);
 
 function readFilter(value: unknown) {
   if (typeof value !== "string") return null;

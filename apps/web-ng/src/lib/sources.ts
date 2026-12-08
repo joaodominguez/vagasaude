@@ -3,7 +3,7 @@ export type JobSourceMeta = {
   name: string;
   shortName: string;
   url: string;
-  sector: "Pubblico" | "Privato" | "Accreditato";
+  sector: "Public" | "Private" | "NGO & International";
   /** Senza logo, la scheda partner mostra il nome. */
   logo?: string;
 };
@@ -15,7 +15,7 @@ export type JobSourceMeta = {
  * d'uso. Esempio:
  *
  *   { id: "esempio", name: "Esempio - Concorsi ASL", shortName: "Esempio",
- *     url: "https://example.org/", sector: "Pubblico" }
+ *     url: "https://example.org/", sector: "Public" }
  */
 export const JOB_SOURCES: JobSourceMeta[] = [
   // Partner (07/12/2026): feed XML ufficiale dato da Ninacare; logo ufficiale da ninacare.it. Primo della lista
@@ -25,7 +25,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Ninacare - Annunci di lavoro socio-sanitari",
     shortName: "Ninacare",
     url: "https://ninacare.it/annunci-di-lavoro?utm_source=offerte_sanita",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/ninacare.svg",
   },
   {
@@ -33,7 +33,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Veneto - Concorsi, Avvisi e Incarichi (Azienda Zero)",
     shortName: "Veneto Concorsi",
     url: "https://aziendazero.concorsieavvisi.it/",
-    sector: "Pubblico",
+    sector: "Public",
     logo: "/partners/azienda-zero-veneto.png",
   },
   {
@@ -41,14 +41,14 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "inPA - Portale del Reclutamento",
     shortName: "inPA",
     url: "https://www.inpa.gov.it/bandi-e-avvisi/",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "gu-s4",
     name: "Gazzetta Ufficiale - 4ª Serie Speciale Concorsi ed esami",
     shortName: "Gazzetta Ufficiale",
     url: "https://www.gazzettaufficiale.it/",
-    sector: "Pubblico",
+    sector: "Public",
     // Logo ufficiale (resources/img/logo.png, pensato per sfondo scuro) su riquadro blu scuro.
     logo: "/partners/gazzetta-ufficiale.svg",
   },
@@ -57,7 +57,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Humanitas - Lavora con noi",
     shortName: "Humanitas",
     url: "https://jobs.humanitas.it/",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/humanitas.svg",
   },
   {
@@ -65,7 +65,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Clariane Italia (Korian) - Carriere",
     shortName: "Clariane",
     url: "https://carriere.clariane.it/",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/clariane.svg",
   },
   {
@@ -73,7 +73,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "AniCura Italia - Lavora con noi",
     shortName: "AniCura",
     url: "https://jobs.anicura.it/",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/anicura.svg",
   },
   {
@@ -81,7 +81,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Cerba HealthCare Italia - Lavora con noi",
     shortName: "Cerba HealthCare",
     url: "https://cerbahealthcare-career.talent-soft.com/offre-de-emploi/liste-toutes-offres.aspx?LCID=1040",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/cerba.png",
   },
   {
@@ -89,7 +89,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "NephroCare - Fresenius Medical Care Italia",
     shortName: "NephroCare",
     url: "https://jobs.freseniusmedicalcare.com/it/",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/fresenius.svg",
   },
   {
@@ -97,7 +97,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Affidea Italia - Lavora con noi",
     shortName: "Affidea",
     url: "https://affideaitaly.recruitee.com/",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/affidea.png",
   },
   {
@@ -105,7 +105,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "ICS Maugeri - Lavora con noi",
     shortName: "ICS Maugeri",
     url: "https://carriere.icsmaugeri.it/",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/maugeri.svg",
   },
   {
@@ -113,7 +113,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Istituto Auxologico Italiano - Lavora con noi",
     shortName: "Auxologico",
     url: "https://www.auxologico.it/lavora-con-noi/posizioni-aperte",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/auxologico.svg",
   },
   {
@@ -121,7 +121,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Fatebenefratelli - Lavora con noi",
     shortName: "Fatebenefratelli",
     url: "https://www.fatebenefratelli.it/lavora-con-noi",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/fatebenefratelli.png",
   },
   {
@@ -129,7 +129,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Bianalisi - Ricerca personale sanitario",
     shortName: "Bianalisi",
     url: "https://bianalisi.it/ricerca-personale-sanitario",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/bianalisi.png",
   },
   {
@@ -137,7 +137,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "IEO - Istituto Europeo di Oncologia",
     shortName: "IEO",
     url: "https://www.ieo.it/it/CHI-SIAMO/Lo-IEO/Lavora-con-noi/",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/ieo.png",
   },
   {
@@ -145,7 +145,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Habilita - Lavora con noi",
     shortName: "Habilita",
     url: "https://habilita.it/posizioni/",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/habilita.svg",
   },
   {
@@ -153,21 +153,21 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Azienda USL di Ferrara — Concorsi e avvisi",
     shortName: "AUSL Ferrara",
     url: "https://www.ausl.fe.it/",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "ausl-romagna",
     name: "Azienda USL della Romagna — Concorsi e selezioni",
     shortName: "AUSL Romagna",
     url: "https://www.auslromagna.it/",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "ausl-modena",
     name: "Azienda USL di Modena — Concorsi",
     shortName: "AUSL Modena",
     url: "https://www.ausl.mo.it/",
-    sector: "Pubblico",
+    sector: "Public",
     logo: "/partners/ausl-modena.png",
   },
   {
@@ -175,14 +175,14 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Azienda Ospedaliero-Universitaria di Ferrara — Bandi di concorso",
     shortName: "AOU Ferrara",
     url: "https://www.ospfe.it/",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "ares-sardegna",
     name: "ARES Sardegna — Bandi di concorso e selezione",
     shortName: "ARES Sardegna",
     url: "https://www.aressardegna.it/albo-pretorio/bandi-di-concorso-e-selezione/",
-    sector: "Pubblico",
+    sector: "Public",
     logo: "/partners/ares-sardegna.svg",
   },
   {
@@ -190,14 +190,14 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "ESTAR Toscana — Concorsi e selezioni",
     shortName: "ESTAR Toscana",
     url: "https://www.estar.toscana.it/index.php/concorsi/",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "arcs-fvg",
     name: "ARCS Friuli-Venezia Giulia — Concorsi e avvisi",
     shortName: "ARCS FVG",
     url: "https://arcs.sanita.fvg.it/professionisti-e-fornitori/concorsi-avvisi-incarichi/concorsi-e-avvisi",
-    sector: "Pubblico",
+    sector: "Public",
     logo: "/partners/arcs-fvg.png",
   },
   {
@@ -205,7 +205,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "ASL Roma 1 — Concorsi e Avvisi",
     shortName: "ASL Roma 1",
     url: "https://www.aslroma1.it/concorsi-e-avvisi",
-    sector: "Pubblico",
+    sector: "Public",
     logo: "/partners/asl-roma-1.svg",
   },
   {
@@ -213,7 +213,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "ASL Roma 2 — Concorsi",
     shortName: "ASL Roma 2",
     url: "https://www.aslroma2.it/external/concorsi/",
-    sector: "Pubblico",
+    sector: "Public",
     logo: "/partners/asl-roma-2.svg",
   },
   {
@@ -221,7 +221,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "ASL Roma 3 — Concorsi e Avvisi",
     shortName: "ASL Roma 3",
     url: "https://www.aslroma3.it/concorsi-e-avvisi/",
-    sector: "Pubblico",
+    sector: "Public",
     logo: "/partners/asl-roma-3.png",
   },
   // Fonti nuove 2026-12-03 (scrapers-it/sources/asl_latina.py e coop_intervieweb.py): senza logo finché non è verificata la licenza.
@@ -230,7 +230,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "ASL Latina — Concorsi",
     shortName: "ASL Latina",
     url: "https://www.ausl.latina.it/concorsi",
-    sector: "Pubblico",
+    sector: "Public",
   },
   // Fonti nuove 2026-12-04 (scrapers-it/sources/trasparenza_at.py): sezione «Amministrazione Trasparente › Bandi di concorso»
   // (art. 19 D.Lgs. 33/2013), solo i fatti dell'atto con citazione della fonte (art. 7). Senza logo.
@@ -239,91 +239,91 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "ASUFC — Amministrazione Trasparente, Bandi di concorso (Azienda sanitaria universitaria Friuli Centrale)",
     shortName: "ASUFC",
     url: "https://asufc.sanita.fvg.it/it/amministrazione_trasparente/trasparenza_ASUFC/index.html",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "at-asfo",
     name: "ASFO — Amministrazione Trasparente, Bandi di concorso (Azienda sanitaria Friuli Occidentale)",
     shortName: "ASFO",
     url: "https://asfo.sanita.fvg.it/it/amministrazione_trasparente/05_bandi_concorso/",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "at-asugi",
     name: "ASUGI — Amministrazione Trasparente, Bandi di concorso (Azienda sanitaria universitaria Giuliano Isontina)",
     shortName: "ASUGI",
     url: "https://asugi.sanita.fvg.it/it/amm_trasp_asugi/",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "at-cro-aviano",
     name: "CRO Aviano — Amministrazione Trasparente, Bandi di concorso (Centro di Riferimento Oncologico di Aviano IRCCS)",
     shortName: "CRO Aviano",
     url: "https://www.cro.sanita.fvg.it/it/amministrazione-trasparente/05_bandi_concorso/",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "at-burlo",
     name: "Burlo Garofolo — Amministrazione Trasparente, Bandi di concorso (IRCCS materno infantile Burlo Garofolo)",
     shortName: "Burlo Garofolo",
     url: "https://www.burlo.trieste.it/content/bandi-concorso",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "at-asp-agrigento",
     name: "ASP Agrigento — Amministrazione Trasparente, Bandi di concorso (Azienda Sanitaria Provinciale di Agrigento)",
     shortName: "ASP Agrigento",
     url: "https://trasparenza.aspag.it/openweb/pratiche/registri.php?sezione=concorsi",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "at-asp-trapani",
     name: "ASP Trapani — Amministrazione Trasparente, Bandi di concorso (Azienda Sanitaria Provinciale di Trapani)",
     shortName: "ASP Trapani",
     url: "https://servizi.asptrapani.it/openweb/pratiche/registri.php?sezione=concorsi",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "at-asp-caltanissetta",
     name: "ASP Caltanissetta — Amministrazione Trasparente, Bandi di concorso (Azienda Sanitaria Provinciale di Caltanissetta)",
     shortName: "ASP Caltanissetta",
     url: "https://www.asp.cl.it/it/amministrazione-trasparente/bandi-di-concorso",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "at-asp-palermo",
     name: "ASP Palermo — Amministrazione Trasparente, Bandi di concorso (Azienda Sanitaria Provinciale di Palermo)",
     shortName: "ASP Palermo",
     url: "https://www.asppalermo.org/trasparenza/bandi-di-concorso/",
-    sector: "Pubblico",
+    sector: "Public",
   },
   {
     id: "sacra-famiglia",
     name: "Fondazione Sacra Famiglia — Lavora con noi",
     shortName: "Sacra Famiglia",
     url: "https://zinrec.intervieweb.it/sacrafamiglia/it/career",
-    sector: "Accreditato",
+    sector: "NGO & International",
   },
   {
     id: "cadiai",
     name: "CADIAI Cooperativa Sociale — Lavora con noi",
     shortName: "CADIAI",
     url: "https://zinrec.intervieweb.it/cadiai/it/career",
-    sector: "Privato",
+    sector: "Private",
   },
   {
     id: "coopselios",
     name: "Coopselios Cooperativa Sociale — Lavora con noi",
     shortName: "Coopselios",
     url: "https://coopselios.intervieweb.it/app.php?module=career&lang=it",
-    sector: "Privato",
+    sector: "Private",
   },
   {
     id: "asl-roma-5",
     name: "ASL Roma 5 — Bandi di concorso",
     shortName: "ASL Roma 5",
     url: "https://www.aslroma5.it/amministrazione-trasparente/concorsi-e-selezioni/",
-    sector: "Pubblico",
+    sector: "Public",
     logo: "/partners/asl-roma-5.svg",
   },
   {
@@ -331,7 +331,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "ASL Napoli 3 Sud — Concorsi",
     shortName: "ASL Napoli 3 Sud",
     url: "https://www.aslnapoli3sud.it/concorsi",
-    sector: "Pubblico",
+    sector: "Public",
     logo: "/partners/asl-napoli-3-sud.png",
   },
   {
@@ -339,7 +339,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "AORN Ospedali dei Colli — Concorsi",
     shortName: "AORN dei Colli",
     url: "https://www.ospedalideicolli.it/concorsi",
-    sector: "Pubblico",
+    sector: "Public",
     logo: "/partners/aorn-colli.png",
   },
   {
@@ -347,7 +347,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Randstad Healthcare (agenzia per il lavoro)",
     shortName: "Randstad Healthcare",
     url: "https://www.randstad.it/offerte-lavoro/",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/randstad.svg",
   },
   {
@@ -355,7 +355,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "GVM Care & Research",
     shortName: "GVM",
     url: "https://jobgvm.intervieweb.it/app.php?module=career",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/gvm.png",
   },
   {
@@ -363,7 +363,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Gruppo KOS (Anni Azzurri, Santo Stefano) — Posizioni aperte",
     shortName: "Gruppo KOS",
     url: "https://kosgroup.com/it/lavorare-in-kos/posizioni-aperte",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/kos-group.svg",
   },
   {
@@ -371,7 +371,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Mater Olbia Hospital — Lavora con noi",
     shortName: "Mater Olbia",
     url: "https://materolbia.com/lavora-con-noi/",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/mater-olbia.png",
   },
   {
@@ -379,7 +379,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Casa Sollievo della Sofferenza — Posizioni aperte",
     shortName: "Casa Sollievo",
     url: "https://www.operapadrepio.it/it/posizioni-aperte",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/casa-sollievo.png",
   },
   {
@@ -387,7 +387,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Ospedale Israelitico — Lavora con noi",
     shortName: "Ospedale Israelitico",
     url: "https://ospedaleisraelitico.it/lavora-con-noi/",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/israelitico.svg",
   },
   {
@@ -395,7 +395,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Ca' Zampa — Lavora con noi",
     shortName: "Ca' Zampa",
     url: "https://www.cazampa.it/lavora-con-noi/",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/cazampa.png",
   },
   {
@@ -403,7 +403,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Fondazione Sospiro — Lavora con noi",
     shortName: "Fondazione Sospiro",
     url: "https://www.fondazionesospiro.it/lavora-con-noi/",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/sospiro.png",
   },
   {
@@ -411,7 +411,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Apoteca Natura — Offerte di lavoro",
     shortName: "Apoteca Natura",
     url: "https://job.apotecanatura.it/offerte",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/apoteca-natura.png",
   },
   {
@@ -419,14 +419,14 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Sereni Orizzonti — Posizioni aperte",
     shortName: "Sereni Orizzonti",
     url: "https://sereniorizzonti.it/it/posizioni-aperte/",
-    sector: "Privato",
+    sector: "Private",
   },
   {
     id: "synlab",
     name: "Synlab Italia",
     shortName: "Synlab",
     url: "https://inrecruiting.intervieweb.it/app.php?module=career&LAC=synlabitalia",
-    sector: "Privato",
+    sector: "Private",
     logo: "/partners/synlab.png",
   },
   {
@@ -434,7 +434,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Fondazione Policlinico Universitario A. Gemelli IRCCS",
     shortName: "Gemelli",
     url: "https://policlinicogemelli.intervieweb.it/app.php?module=career",
-    sector: "Accreditato",
+    sector: "NGO & International",
     logo: "/partners/gemelli.png",
   },
 ];

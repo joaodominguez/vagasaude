@@ -84,7 +84,7 @@ export function NewsListView({
         {categories.length > 0 && (
           <nav aria-label="Categorie di notizie" className="mt-6 flex flex-wrap gap-2">
             <Link
-              href="/notizie"
+              href="/news"
               className={activeCategory ? "filter-chip" : "filter-chip filter-chip-active"}
             >
               Tutte
@@ -106,7 +106,7 @@ export function NewsListView({
         {articles.length === 0 ? (
           <div className="content-card mt-8 p-6">
             <p className="text-sm leading-6 text-muted">{emptyText}</p>
-            <Link href="/offerte" className="button button-primary mt-4">
+            <Link href="/jobs" className="button button-primary mt-4">
               Vedi le offerte attive
             </Link>
           </div>

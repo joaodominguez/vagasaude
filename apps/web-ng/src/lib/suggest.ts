@@ -97,7 +97,7 @@ export function buildSuggestions(
         value: profession,
         kind: "profession",
         hint: "Professione",
-        href: `/offerte?professione=${encodeURIComponent(profession)}`,
+        href: `/jobs?professione=${encodeURIComponent(profession)}`,
       },
       12,
     );
@@ -110,7 +110,7 @@ export function buildSuggestions(
         value: district,
         kind: "district",
         hint: "Regione",
-        href: `/offerte?regione=${encodeURIComponent(district)}`,
+        href: `/jobs?regione=${encodeURIComponent(district)}`,
       },
       8,
     );
@@ -124,7 +124,7 @@ export function buildSuggestions(
           value: province,
           kind: "province",
           hint: `Provincia · ${region}`,
-          href: `/offerte?q=${encodeURIComponent(province)}`,
+          href: `/jobs?q=${encodeURIComponent(province)}`,
         },
         6,
       );
@@ -138,7 +138,7 @@ export function buildSuggestions(
         value: role,
         kind: "role",
         hint: "Ruolo",
-        href: `/offerte?q=${encodeURIComponent(role)}`,
+        href: `/jobs?q=${encodeURIComponent(role)}`,
       },
       10,
     );
@@ -181,7 +181,7 @@ export function buildSuggestions(
       value: label,
       kind: "role",
       hint: "Ruolo",
-      href: `/offerte?q=${encodeURIComponent(label)}`,
+      href: `/jobs?q=${encodeURIComponent(label)}`,
     });
   }
 
@@ -192,7 +192,7 @@ export function buildSuggestions(
       value: company,
       kind: "company",
       hint: "Azienda",
-      href: `/offerte?q=${encodeURIComponent(company)}`,
+      href: `/jobs?q=${encodeURIComponent(company)}`,
     });
   }
 

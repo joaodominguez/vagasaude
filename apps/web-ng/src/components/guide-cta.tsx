@@ -54,7 +54,7 @@ export function GuideCta({
   sector?: string;
 }) {
   const order: GuideKey[] =
-    sector === "Pubblico"
+    sector === "Public"
       ? ["bando", "curriculum", "lettera", "avvisi"]
       : profession && REGULATED.has(profession)
         ? ["curriculum", "lettera", "avvisi", "bando"]
@@ -62,7 +62,7 @@ export function GuideCta({
   const primary = order.map((key) => GUIDES[key]).find((g) => getArticle(g.slug));
   if (!primary) return null;
   const hasGuidesCategory = listNewsCategories().includes("guide");
-  const allHref = hasGuidesCategory ? newsCategoryPath("guide") : "/notizie";
+  const allHref = hasGuidesCategory ? newsCategoryPath("guide") : "/news";
 
   if (variant === "inline") {
     return (

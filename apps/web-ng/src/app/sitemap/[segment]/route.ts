@@ -78,18 +78,18 @@ async function buildPagesSitemap() {
   const latest = newestPublished(await getJobs(), STATIC_PAGES_UPDATED);
   const entries = [
     urlEntry(`${SITE_URL}/`, latest, "weekly", "1.0"),
-    urlEntry(`${SITE_URL}/offerte`, latest, "daily", "0.9"),
+    urlEntry(`${SITE_URL}/jobs`, latest, "daily", "0.9"),
     urlEntry(`${SITE_URL}${RECENT_PATH}`, latest, "hourly", "0.9"),
-    urlEntry(`${SITE_URL}/avvisi`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
-    urlEntry(`${SITE_URL}/come-funziona`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
-    urlEntry(`${SITE_URL}/chi-siamo`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
-    urlEntry(`${SITE_URL}/come-raccogliamo-le-offerte`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
-    urlEntry(`${SITE_URL}/dati`, latest, "daily", "0.7"),
-    urlEntry(`${SITE_URL}/strumenti/calcolo-punteggio-concorso`, new Date("2026-11-20T00:00:00Z"), "monthly", "0.7"),
+    urlEntry(`${SITE_URL}/alerts`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
+    urlEntry(`${SITE_URL}/how-it-works`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
+    urlEntry(`${SITE_URL}/about`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
+    urlEntry(`${SITE_URL}/how-we-collect-jobs`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
+    urlEntry(`${SITE_URL}/data`, latest, "daily", "0.7"),
+    urlEntry(`${SITE_URL}/tools/calcolo-punteggio-concorso`, new Date("2026-11-20T00:00:00Z"), "monthly", "0.7"),
     urlEntry(`${SITE_URL}/privacy`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
-    urlEntry(`${SITE_URL}/note-legali`, STATIC_PAGES_UPDATED, "monthly", "0.3"),
-    urlEntry(`${SITE_URL}/cookie`, STATIC_PAGES_UPDATED, "monthly", "0.3"),
-    urlEntry(`${SITE_URL}/contatti`, STATIC_PAGES_UPDATED, "monthly", "0.3"),
+    urlEntry(`${SITE_URL}/terms`, STATIC_PAGES_UPDATED, "monthly", "0.3"),
+    urlEntry(`${SITE_URL}/cookies`, STATIC_PAGES_UPDATED, "monthly", "0.3"),
+    urlEntry(`${SITE_URL}/contact`, STATIC_PAGES_UPDATED, "monthly", "0.3"),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -104,7 +104,7 @@ async function buildJobsSitemap() {
   // fuori dal sitemap = fuori da Indexing API e IndexNow (che lo leggono). Le scadute escono qui.
   const jobs = await listSitemapJobs();
   const entries = jobs.map((job) =>
-    urlEntry(`${SITE_URL}/offerte/${job.slug}`, jobLastmod(job) ?? now, "daily", "0.8"),
+    urlEntry(`${SITE_URL}/jobs/${job.slug}`, jobLastmod(job) ?? now, "daily", "0.8"),
   );
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -157,7 +157,7 @@ async function buildConcorsiSitemap() {
   // Hub solo con bandi; sotto-landing solo con almeno 1 (professione) / 3 (regione).
   const paths = items.length
     ? [
-        "/concorsi",
+        "/recruitment",
         // a) 03/12: solo /concorsi/<professione>; professione × regione e' noindex (lib/index-policy.ts).
         ...listEligibleConcorsi(items).filter((ref) => !ref.district).map((ref) => ref.path),
       ]
@@ -166,13 +166,13 @@ async function buildConcorsiSitemap() {
     ? new Date(Math.min(Date.parse(items[0].job.publishedAt) || Date.now(), Date.now()))
     : now;
   const entries = paths.map((path) =>
-    urlEntry(`${SITE_URL}${path}`, latest, "daily", path === "/concorsi" ? "0.85" : "0.75"),
+    urlEntry(`${SITE_URL}${path}`, latest, "daily", path === "/recruitment" ? "0.85" : "0.75"),
   );
   // a) 03/12: restano solo calendario e /concorsi/in-scadenza; hub perenni (/concorsi-*-2026), in scadenza
   // per professione e per tipo sono noindex,follow e fuori dal sitemap (lib/index-policy.ts).
   const soon = expiringItems(items, EXPIRING_LONG_DAYS);
   if (items.length > 0) {
-    entries.push(urlEntry(`${SITE_URL}/concorsi/calendario`, itemsLastmod(items), "daily", "0.8"));
+    entries.push(urlEntry(`${SITE_URL}/recruitment/calendar`, itemsLastmod(items), "daily", "0.8"));
   }
   if (soon.length > 0) {
     entries.push(urlEntry(`${SITE_URL}${EXPIRING_PATH}`, itemsLastmod(soon), "daily", "0.85"));
@@ -192,8 +192,8 @@ function buildSalariesSitemap() {
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n`;
   }
   const paths = [
-    "/stipendi",
-    ...CAREERS.map((career) => `/stipendi/${career.slug}`),
+    "/salaries",
+    ...CAREERS.map((career) => `/salaries/${career.slug}`),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -230,14 +230,14 @@ ${entries.join("\n")}
 `;
 }
 
-/** Pagine azienda (/aziende e /aziende/[slug]); lastmod = offerta piu recente. */
+/** Pagine azienda (/employers e /aziende/[slug]); lastmod = offerta piu recente. */
 async function buildEmployersSitemap() {
   const employers = listEmployers(await getJobs());
   const fallback = new Date("2026-11-09T00:00:00Z");
   const lastmods = employers.map((employer) => employerLastmod(employer, fallback));
   const newest = lastmods.reduce((a, b) => (b > a ? b : a), fallback);
   const entries = [
-    urlEntry(`${SITE_URL}/aziende`, newest, "daily", "0.7"),
+    urlEntry(`${SITE_URL}/employers`, newest, "daily", "0.7"),
     ...employers.map((employer, i) => urlEntry(`${SITE_URL}${employer.path}`, lastmods[i], "daily", "0.7")),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -288,7 +288,7 @@ export async function GET(
         expiredIndexable: await listExpiredIndexableUrls(SITE_URL),
         // Concorsi pubblici scaduti da > 90 giorni: la pagina fa 301 (A5); il Google segue il 301, niente URL_DELETED.
         expiredRedirected: [...(await listExpiredRedirectTargets()).keys()]
-          .map((slug) => `${SITE_URL}/offerte/${slug}`)
+          .map((slug) => `${SITE_URL}/jobs/${slug}`)
           .sort(),
       }),
       {

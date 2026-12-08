@@ -9,19 +9,19 @@ import { SocialLinks } from "./social-links";
 import { ThemeToggle } from "./theme-toggle";
 
 const NAV_ITEMS = [
-  { href: "/offerte", label: "Offerte" },
-  { href: "/offerte/oggi", label: "Offerte di oggi" },
-  { href: "/concorsi", label: "Concorsi" },
-  { href: "/aziende", label: "Aziende" },
-  { href: "/dati", label: "Dati" },
-  { href: "/notizie", label: "Notizie" },
-  { href: "/preferiti", label: "Preferiti" },
-  { href: "/avvisi", label: "Crea avviso" },
+  { href: "/jobs", label: "Offerte" },
+  { href: "/jobs/today", label: "Offerte di oggi" },
+  { href: "/recruitment", label: "Concorsi" },
+  { href: "/employers", label: "Aziende" },
+  { href: "/data", label: "Dati" },
+  { href: "/news", label: "Notizie" },
+  { href: "/saved", label: "Preferiti" },
+  { href: "/alerts", label: "Crea avviso" },
 ] as const;
 
-const NEWS_HREF = "/notizie";
-const ALERT_HREF = "/avvisi";
-const RECENT_HREF = "/offerte/oggi";
+const NEWS_HREF = "/news";
+const ALERT_HREF = "/alerts";
+const RECENT_HREF = "/jobs/today";
 
 export function HeaderClient({
   showNews,

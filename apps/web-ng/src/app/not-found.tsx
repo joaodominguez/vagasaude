@@ -14,7 +14,7 @@ export default function NotFound() {
         <p className="mt-3 max-w-md text-muted">
           L’offerta potrebbe essere scaduta oppure l’indirizzo potrebbe non essere corretto.
         </p>
-        <Link href="/offerte" className="button button-primary mt-7">
+        <Link href="/jobs" className="button button-primary mt-7">
           Vedi le offerte attive
         </Link>
       </main>

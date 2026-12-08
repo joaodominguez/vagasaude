@@ -5,7 +5,7 @@ import { ingestJobs, type IngestJobInput } from "@/lib/job-store";
 
 export const dynamic = "force-dynamic";
 
-const SECTORS = new Set(["pubblico", "privato", "accreditato"]);
+const SECTORS = new Set(["public", "private", "ngo"]);
 
 function unauthorized() {
   return NextResponse.json({ error: "Non autorizzato." }, { status: 401 });

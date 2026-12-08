@@ -44,7 +44,7 @@ export function RecentJobsView({
             <Breadcrumbs
               items={[
                 { label: "Home", href: "/" },
-                { label: "Offerte", href: "/offerte" },
+                { label: "Offerte", href: "/jobs" },
                 { label: "Offerte di oggi", href: RECENT_PATH },
                 ...(page > 1 ? [{ label: `Pagina ${page}` }] : []),
               ]}
