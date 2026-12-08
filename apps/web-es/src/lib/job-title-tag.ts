@@ -91,6 +91,15 @@ function cutAtWord(text: string, max: number): string {
   return `${base}…`;
 }
 
+/** Nombres de ciudad que algunas fuentes dan en inglés o en otra forma. */
+const CITY_ALIASES: Record<string, string> = {
+  seville: "sevilla",
+  saragossa: "zaragoza",
+  "la coruna": "a coruna",
+  corunna: "a coruna",
+  majorca: "mallorca",
+};
+
 export type JobTitleTag = { title: string; absolute: boolean };
 
 export function jobTitleTag(job: {
@@ -108,8 +117,13 @@ export function jobTitleTag(job: {
   let role = cleanRole(base, { company: job.company ?? undefined, city });
   // El H1 ya viene de MAYÚSCULAS convertidas por displayTitle: corregir las palabras catalanas cortas.
   if (mostlyCaps(job.title)) role = role.replace(CA_SMALL_RE, (word) => word.toLowerCase());
-  const hasCity = Boolean(city) && !fold(role).includes(fold(city));
-  const withCity = (r: string) => (hasCity && !fold(r).includes(fold(city)) ? `${r} en ${city}` : r);
+  // La ciudad ya está en el puesto (también con su nombre en inglés: «Seville»), o solo tenemos la comunidad
+  // (city = district) y el puesto ya lleva un lugar («… - A Coruña (La Coruña)»): no repetir.
+  const names = [fold(city), CITY_ALIASES[fold(city)] ?? ""].filter(Boolean);
+  const regionOnly = Boolean(city) && fold(city) === fold(job.district || "");
+  const mentions = (r: string) => names.some((name) => fold(r).includes(name)) || (regionOnly && /\s[-–—]\s|\(/.test(r));
+  const hasCity = Boolean(city) && !mentions(role);
+  const withCity = (r: string) => (hasCity && !mentions(r) ? `${r} en ${city}` : r);
   const withCompany = (text: string, r: string) =>
     company && !fold(r).includes(fold(company)) ? `${text} — ${company}` : text;
 

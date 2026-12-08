@@ -59,3 +59,12 @@ test("catalán en MAYÚSCULAS: «amb», «per» en minúscula", () => {
   assert.ok(!/\bAMB\b|\bIVA\b/.test(t.title), t.title);
   assert.ok(full(t).length <= 60, t.title);
 });
+
+test("sin ciudad repetida: nombre en inglés y comunidad con lugar en el puesto", () => {
+  const a = jobTitleTag({ title: "Óptico en Sevilla", company: "Multiópticas", city: "Seville", district: "Andalucía" });
+  assert.ok(!/Seville/.test(a.title), a.title);
+  const b = jobTitleTag({ title: "Farmacéutico/a adjunto/a - A Coruña (La Coruña)", company: "Oferta vía Consejo General de Colegios Farmacéuticos", city: "Galicia", district: "Galicia" });
+  assert.ok(!/en Galicia/.test(b.title), b.title);
+  const c = jobTitleTag({ title: "Enfermero/a", company: "Sergas", city: "Galicia", district: "Galicia" });
+  assert.match(c.title, /en Galicia/);
+});
