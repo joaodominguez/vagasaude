@@ -29,6 +29,8 @@ const SITE_DIRS: Record<string, string> = {
   "vagaeducacao.com.br": "vagaeducacaobr",
   "vacanteseducacion.es": "vacanteseducacion",
   "offertescuola.it": "offertescuola",
+  "medjobs.ng": "medjobs",
+  "schooljobs.ng": "schooljobs",
 };
 
 const WWW_ROOT = process.env.EMAIL_EVENTS_ROOT ?? "/var/www";
@@ -65,6 +67,85 @@ export function verifySvix(
     if (given.length === expected.length && timingSafeEqual(given, expected)) return true;
   }
   return false;
+}
+
+/**
+ * Webhook da Emailit: X-Emailit-Signature = hex(HMAC-SHA256(secret, `${timestamp}.${body}`)),
+ * com o segredo completo (incluindo o prefixo whsec_) como chave.
+ */
+export function verifyEmailit(
+  secret: string,
+  headers: { timestamp: string | null; signature: string | null },
+  body: string,
+  nowS = Math.floor(Date.now() / 1000),
+): boolean {
+  const { timestamp, signature } = headers;
+  if (!secret || !timestamp || !signature) return false;
+  const ts = Number(timestamp);
+  if (!Number.isFinite(ts) || Math.abs(nowS - ts) > TOLERANCE_S) return false;
+  const expected = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest();
+  const given = Buffer.from(signature.trim().toLowerCase(), "hex");
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+const EMAILIT_TYPES: Record<string, string> = {
+  "email.accepted": "email.sent",
+  "email.delivered": "email.delivered",
+  "email.loaded": "email.opened",
+  "email.clicked": "email.clicked",
+  "email.bounced": "email.bounced",
+  "email.complained": "email.complained",
+  "email.attempted": "email.delivery_delayed",
+};
+
+type EmailitRecord = {
+  id?: string;
+  email_id?: string;
+  from?: string;
+  to?: string | string[];
+  subject?: string;
+  meta?: Record<string, string> | null;
+  created_at?: string;
+  timestamp?: string;
+  link?: { url?: string } | null;
+  email?: {
+    id?: string;
+    mail_from?: string;
+    rcpt_to?: string;
+    from?: string;
+    to?: string | string[];
+    subject?: string;
+    meta?: Record<string, string> | null;
+  } | null;
+};
+
+/** Converte um evento da Emailit para o formato da Resend que o toLine já sabe gravar. */
+export function fromEmailit(event: {
+  type?: string;
+  object?: EmailitRecord;
+  data?: { object?: EmailitRecord };
+}): Payload | null {
+  const type = event?.type ? EMAILIT_TYPES[event.type] : undefined;
+  const o = event?.object ?? event?.data?.object;
+  if (!type || !o) return null;
+  const e = o.email ?? {};
+  const emailId =
+    (typeof o.id === "string" && o.id.startsWith("em_") ? o.id : undefined) ??
+    o.email_id ??
+    e.id;
+  const meta = o.meta ?? e.meta ?? undefined;
+  return {
+    type,
+    created_at: o.created_at ?? o.timestamp,
+    data: {
+      email_id: emailId,
+      from: o.from ?? e.from ?? e.mail_from,
+      to: o.to ?? e.to ?? e.rcpt_to,
+      subject: o.subject ?? e.subject,
+      tags: meta ?? undefined,
+      click: o.link?.url ? { link: o.link.url } : undefined,
+    },
+  };
 }
 
 export function siteDirFromFrom(from: unknown): string | null {
