@@ -68,6 +68,10 @@ def _title_from_post(title: str) -> str:
 
 def parse_post(html: str, url: str, list_title: str = "", list_date: str | None = None) -> list[JobPayload]:
     soup = BeautifulSoup(html, "lxml")
+    if not list_title:
+        og = soup.find("meta", property="og:title")
+        raw = (og.get("content") if og else None) or (soup.title.get_text() if soup.title else "")
+        list_title = re.split(r"\s+[|\u2013-]\s+", raw)[0].strip()
     content = soup.select_one("article .entry-content") or soup.select_one("article")
     if content is None:
         return []

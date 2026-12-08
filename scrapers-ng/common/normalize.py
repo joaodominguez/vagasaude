@@ -122,7 +122,7 @@ def html_to_text(html: str | None) -> str:
     text = re.sub(r"(?i)<li[^>]*>", "- ", text)
     text = re.sub(r"<[^>]+>", " ", text)
     text = html_unescape(text)
-    # &nbsp; e caratteri a larghezza zero (frequenti negli ATS italiani)
+    # &nbsp; and zero-width characters (common in ATS output)
     text = text.replace("\xa0", " ").replace("\u200b", "").replace("\ufeff", "")
     # Puntini elenco alternativi -> "- "
     text = re.sub(r"(?m)^[ \t]*[▪●■◦·–—][ \t]+", "- ", text)
@@ -251,7 +251,9 @@ RULES: list[tuple[re.Pattern, str]] = [
     (_r(r"\bsales\b", r"business development", r"account manager", r"key account", r"\bmarketing\b", r"software", r"\bdeveloper\b",
         r"\bict\b", r"\bit (officer|support|manager)\b", r"data analyst", r"\bdriver\b", r"\bsecurity (officer|guard)\b",
         r"electrician", r"plumber", r"\bgardener\b", r"\bcleaner\b", r"\bchef\b", r"\bcook\b", r"engineer", r"graphic design",
-        r"web design", r"social media", r"content creator", r"customer care", r"call cent"), "Other"),
+        r"web design", r"social media", r"content creator", r"customer care", r"call cent",
+        # added by the scrapers (08/12/2026)
+        r"anaesth\w* (technician|technologist)", r"anesth\w* (technician|technologist)", r"digital market", r"media manager", r"\bcashier\b"), "Other"),
     (_r(r"\bdent(al|ist|istry)\b", r"orthodont", r"oral (health|surgeon)", r"maxillofacial", r"periodont", r"dentist"), "Dentistry"),
     (_r(r"optometr", r"\boptician", r"ophthalmic (nurse|technician|assistant)"), "Optometry"),
     (_r(r"pharmacist", r"pharmacy", r"pharmaceutical", r"pharmacovigilance", r"pharm tech"), "Pharmacy"),
@@ -282,7 +284,9 @@ RULES: list[tuple[re.Pattern, str]] = [
         r"\bconsultant\b.{0,40}(medicine|surgery|paediatric|anaesthe|radiolog|patholog|obstetric|gynaecolog|ophthalm|psychiat|cardiolog|neurolog|urolog|orthop|dermat|oncolog|ent)",
         r"orthopaedic", r"orthopedic", r"public health physician", r"medical specialist", r"clinician", r"medical (lead|advisor|adviser)",
         r"clinical (lead|officer|advisor|adviser)"), "Doctors"),
-    (_r(r"epidemiolog", r"public health", r"\bm ?& ?e\b", r"\bmeal\b", r"\bmel\b", r"monitoring (and|&) evaluation", r"\bmonitoring\b.{0,20}\blearning\b",
+    # Added by the scrapers (08/12/2026): corporate roles that contain "project manager"/"manager".
+    (_r(r"corporate relations", r"company secretary", r"corporate governance"), "Health Administration & Management"),
+    (_r(r"epidemiolog", r"public health", r"maternal", r"newborn", r"\bmnh\b", r"\bmnch\b", r"\bm ?& ?e\b", r"\bmeal\b", r"\bmel\b", r"monitoring (and|&) evaluation", r"\bmonitoring\b.{0,20}\blearning\b",
         r"programme (officer|manager|assistant|coordinator|director|lead|specialist|analyst|associate)",
         r"program (officer|manager|assistant|coordinator|director|lead|specialist|analyst|associate)",
         r"project (officer|manager|assistant|coordinator|director|lead|specialist|associate)",
@@ -294,7 +298,7 @@ RULES: list[tuple[re.Pattern, str]] = [
     (_r(r"administrat", r"\badmin\b", r"manager", r"director", r"coordinator", r"supervisor", r"\bhead\b", r"\bchief\b", r"\bhr\b", r"human resource",
         r"finance", r"account", r"auditor", r"audit", r"procurement", r"logistic", r"supply chain", r"store ?keeper", r"\bstores\b", r"records",
         r"receptionist", r"secretar", r"operations", r"\bofficer\b", r"assistant", r"\bclerk", r"\bhmo\b", r"billing", r"quality", r"compliance",
-        r"facilit(y|ies)", r"fleet", r"legal", r"communications", r"\bpr\b", r"\bfundrais", r"\bgrants?\b", r"\blead\b", r"\bspecialist\b"), "Health Administration & Management"),
+        r"facilit(y|ies)", r"fleet", r"legal", r"communications", r"\bpr\b", r"\bfundrais", r"\bgrants?\b", r"\blead\b", r"\bspecialist\b", r"compensation", r"\banalyst\b"), "Health Administration & Management"),
 ]
 
 OTHER_HINTS = ("helpdesk", "technician", "mechanic", "artisan", "welder", "carpenter", "painter", "tailor", "laundry")

@@ -25,7 +25,7 @@ if str(ROOT) not in sys.path:
 
 from common.api_client import ingest_jobs, ingest_notices
 from common.scraper_runs import report_scraper_run
-from sources import SCRAPERS
+from sources import DISABLED_SCRAPERS, SCRAPERS
 
 
 def source_kind(scraper) -> str:
@@ -53,7 +53,7 @@ def dump_items(dump_dir: Path, slug: str, kind: str, items: list) -> Path:
 
 
 def run_source(slug: str, dry_run: bool = False, dump_dir: Path | None = None) -> dict:
-    scraper_cls = SCRAPERS[slug]
+    scraper_cls = SCRAPERS.get(slug) or DISABLED_SCRAPERS[slug]
     scraper = scraper_cls()
     kind = source_kind(scraper)
     noun = "notices" if kind == "notices" else "jobs"
@@ -136,9 +136,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="MedJobs Nigeria scrapers")
     parser.add_argument(
         "--source",
-        choices=sorted(SCRAPERS.keys()) + ["all"],
+        choices=sorted(SCRAPERS.keys()) + sorted(DISABLED_SCRAPERS.keys()) + ["all"],
         default="all",
-        help="Source to run",
+        help="Source to run ('all' skips DISABLED_SCRAPERS: irc, fhi360)",
     )
     parser.add_argument(
         "--dry-run",

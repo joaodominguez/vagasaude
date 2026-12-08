@@ -88,7 +88,7 @@ def parse_job(html: str, url: str, fallback_org: str | None = None) -> JobPayloa
         for h in how_el.select("h2"):
             h.decompose()
         how = html_to_text(str(how_el))
-    text = strip_contacts(description).strip()
+    text = clip(strip_contacts(description).strip(), 7000)
     if how:
         text += "\n\nHow to apply (from the posting):\n" + strip_contacts(how)
     keywords = ", ".join(data.get("keywords") or [])
@@ -105,7 +105,7 @@ def parse_job(html: str, url: str, fallback_org: str | None = None) -> JobPayloa
         specialty=None,
         sector="ngo",
         contract_type=guess_contract(title),
-        description=clip(text, 8000),
+        description=text,
         requirements=None,
         salary=None,
         application_url=url,

@@ -17,6 +17,8 @@ if [[ -f "$APP_DIR/.env.production" ]]; then
   source "$APP_DIR/.env.production"
   set +a
 fi
+# Jhpiego: remember the non-Nigeria posts of the global sitemap (saves ~60 requests per run).
+export JHPIEGO_CACHE="${JHPIEGO_CACHE:-$DATA_DIR/jhpiego-cache.json}"
 # Set AFTER the .env (which may define PORT) so nothing overrides it.
 export INGEST_BASE_URL="http://127.0.0.1:3018"
 
@@ -37,7 +39,7 @@ fi
 (
   export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://medjobs.ng}"
   # Sources where 0 open jobs is normal for days (small careers pages, IHVN-style boards).
-  export HEALTH_ALLOW_EMPTY="${HEALTH_ALLOW_EMPTY:-fhi360,lily-hospitals,nohil,cedarcrest,garki-hospital,fcc-recruitment}"
+  export HEALTH_ALLOW_EMPTY="${HEALTH_ALLOW_EMPTY:-lily-hospitals,nohil,cedarcrest,garki-hospital,fcc-recruitment,reliefweb,jhpiego,kelina}"
   python3 "$ROOT/tools/scraper_health.py" "$DATA_DIR/scraper-runs.json"
   python3 "$ROOT/tools/jobs_integrity.py" "$DATA_DIR" http://127.0.0.1:3018 /jobs/ || true
 ) || true
