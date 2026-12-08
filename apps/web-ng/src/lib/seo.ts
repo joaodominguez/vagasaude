@@ -83,35 +83,24 @@ export function jobMetaDescription(job: Job) {
 }
 
 /**
- * Giorni di validita dall'ultima volta che la fonte ha restituito l'offerta (offerte senza scadenza
- * futura). Uguale al TTL del job-store (MAX_UNSEEN_DAYS = 7): dopo quel momento la pagina diventa
- * noindex, quindi il validThrough non lo supera mai. Si rinnova a ogni raccolta (ogni 6 h).
+ * validThrough: ONLY the employer's explicit closing date, when it is still in the future. With no stated
+ * deadline the field is omitted: we never invent or estimate a deadline for structured data. A job that
+ * disappears from its source is closed by the job store (MAX_UNSEEN_DAYS), and its page then drops the JobPosting.
  */
-const VALID_THROUGH_DAYS_AFTER_SEEN = 7; // = MAX_UNSEEN_DAYS do job-store (não importado: traria node:fs)
-
-/**
- * validThrough: data di scadenza della fonte se futura; altrimenti ultima volta
- * vista dallo scraper + 7 giorni (TTL). Un'offerta che sparisce dalla fonte scade
- * ed esce dal JobPosting, quindi non resta mai con date passate.
- */
-export function jobValidThrough(job: Job) {
+export function jobValidThrough(job: Job): string | null {
   if (job.expiresAt) {
     const expires = new Date(job.expiresAt);
     if (!Number.isNaN(expires.getTime()) && expires.getTime() > Date.now()) {
       return expires.toISOString();
     }
   }
-  const seen = new Date(job.lastSeenAt || Date.now());
-  const base = Number.isNaN(seen.getTime()) || seen.getTime() > Date.now() ? new Date() : seen;
-  const expires = new Date(base);
-  expires.setUTCDate(expires.getUTCDate() + VALID_THROUGH_DAYS_AFTER_SEEN);
-  return expires.toISOString();
+  return null;
 }
 
 /**
- * datePosted do JobPosting: a data original estável. publishedAt já vem do job-store como o mais
- * antigo entre a data da fonte e a 1.ª vez vista; o min com firstSeenAt é só cinto e suspensórios.
- * Nunca avança quando a fonte «republica» o anúncio, nunca é a hora do pedido.
+ * datePosted of the JobPosting: the stable original date. publishedAt already comes from the job store as the
+ * earliest of the source date and the first time seen; the min with firstSeenAt is belt and braces.
+ * It never moves when the source "republishes" the advert and is never the request time.
  */
 export function safeDatePosted(value: string, firstSeen?: string | null) {
   const times = [value, firstSeen]

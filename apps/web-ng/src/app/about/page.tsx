@@ -26,7 +26,7 @@ const FALLBACK_METADATA: Metadata = {
 };
 
 export function generateMetadata(): Metadata {
-  return cmsPageMetadata("chi-siamo", FALLBACK_METADATA);
+  return cmsPageMetadata("about", FALLBACK_METADATA);
 }
 
 // Daily figures: the page regenerates every hour (the build-time prerender has no data, see package-web-ng.sh).
@@ -64,7 +64,7 @@ export default async function AboutPage() {
     },
   };
 
-  const cms = await renderCmsPage("chi-siamo", { jsonLd });
+  const cms = await renderCmsPage("about", { jsonLd });
   if (cms) {
     return (
       <>

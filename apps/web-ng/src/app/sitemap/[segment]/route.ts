@@ -57,10 +57,10 @@ function xmlResponse(body: string) {
   });
 }
 
-/** Data di riserva delle pagine fisse (ultima modifica reale dei contenuti). */
+/** Fallback date for fixed pages (real last modification of the content). */
 const STATIC_PAGES_UPDATED = new Date("2026-11-12T00:00:00Z");
 
-/** Pubblicazione piu' recente (non futura) tra le offerte; senza offerte, la data di riserva. */
+/** Most recent (non-future) publication among the jobs; with no jobs, the fallback date. */
 function newestPublished(jobs: Array<{ publishedAt: string }>, fallback: Date): Date {
   const now = Date.now();
   let best = 0;
@@ -72,7 +72,7 @@ function newestPublished(jobs: Array<{ publishedAt: string }>, fallback: Date): 
 }
 
 async function buildPagesSitemap() {
-  // lastmod = ultima pubblicazione reale (non «adesso»): Google/Bing si fidano del lastmod solo se riflette cambi veri.
+  // lastmod = last real publication (not "now"): Google/Bing trust lastmod only if it reflects real changes.
   const latest = newestPublished(await getJobs(), STATIC_PAGES_UPDATED);
   const entries = [
     urlEntry(`${SITE_URL}/`, latest, "weekly", "1.0"),
@@ -97,8 +97,8 @@ ${entries.join("\n")}
 
 async function buildJobsSitemap() {
   const now = new Date();
-  // Solo offerte attive, con scadenza oltre 72 h e che resteranno attive tra 72 h (lib/indexable.ts):
-  // fuori dal sitemap = fuori da Indexing API e IndexNow (che lo leggono). Le scadute escono qui.
+  // Only active jobs, with a deadline beyond 72 h that will still be active in 72 h (lib/indexable.ts):
+  // out of the sitemap = out of the Indexing API and IndexNow (which read it). Expired jobs leave here.
   const jobs = await listSitemapJobs();
   const entries = jobs.map((job) =>
     urlEntry(`${SITE_URL}/jobs/${job.slug}`, jobLastmod(job) ?? now, "daily", "0.8"),
@@ -125,10 +125,10 @@ async function buildCategoriesSitemap() {
       category.profession,
       category.district,
     );
-    // Landing con meno di 5 offerte: noindex (piano N2), quindi fuori dalla sitemap.
+    // Landing with fewer than 5 jobs: noindex, so out of the sitemap.
     if (!isCategoryIndexable(categoryJobs.length)) return [];
-    // Solo la pagina 1: le /pagina-N restano accessibili e self-canonical, collegate
-    // dalla paginazione, ma fuori dalla sitemap (erano oltre meta' delle voci e consumavano crawl budget).
+    // Page 1 only: /page-N stay reachable and self-canonical, linked from the pagination,
+    // but out of the sitemap (they would eat crawl budget).
     return Array.from(
       { length: Math.min(1, categoryTotalPages(categoryJobs.length)) },
       (_, index) =>
@@ -230,7 +230,7 @@ export async function GET(
     return xmlResponse(await buildJobsSitemap());
   }
   if (segment === "jobs-meta.json") {
-    // Coda della Indexing API/IndexNow (tools/indexing_notify.py): le stesse offerte del jobs.xml + metadati.
+    // Queue for the Indexing API/IndexNow: the same jobs as jobs.xml plus metadata.
     const jobs = await listSitemapJobs();
     return new Response(
       JSON.stringify({

@@ -23,11 +23,11 @@ const FALLBACK_METADATA: Metadata = {
 };
 
 export function generateMetadata(): Metadata {
-  return cmsPageMetadata("note-legali", FALLBACK_METADATA);
+  return cmsPageMetadata("terms", FALLBACK_METADATA);
 }
 
 export default async function LegalNoticePage() {
-  const cms = await renderCmsPage("note-legali");
+  const cms = await renderCmsPage("terms");
   if (cms) {
     return (
       <>

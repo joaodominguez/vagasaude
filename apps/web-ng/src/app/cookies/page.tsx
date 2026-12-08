@@ -23,11 +23,11 @@ const FALLBACK_METADATA: Metadata = {
 };
 
 export function generateMetadata(): Metadata {
-  return cmsPageMetadata("cookie", FALLBACK_METADATA);
+  return cmsPageMetadata("cookies", FALLBACK_METADATA);
 }
 
 export default async function CookiesPage() {
-  const cms = await renderCmsPage("cookie");
+  const cms = await renderCmsPage("cookies");
   if (cms) {
     return (
       <>

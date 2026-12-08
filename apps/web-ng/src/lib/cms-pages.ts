@@ -11,13 +11,13 @@ import { SITE_NAME, SITE_URL } from "@/lib/seo";
  * This module has no React: placeholders + front matter. Rendering to JSX is in cms-pages-render.tsx.
  */
 export const PAGE_SLUGS: readonly string[] = [
-  "chi-siamo",
+  "about",
   "privacy",
-  "cookie",
-  "note-legali",
-  "come-funziona",
-  "contatti",
-  "come-raccogliamo-le-offerte",
+  "cookies",
+  "terms",
+  "how-it-works",
+  "contact",
+  "how-we-collect-jobs",
 ];
 
 export type CmsPageRaw = { slug: string; md: string };

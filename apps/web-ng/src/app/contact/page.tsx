@@ -23,11 +23,11 @@ const FALLBACK_METADATA: Metadata = {
 };
 
 export function generateMetadata(): Metadata {
-  return cmsPageMetadata("contatti", FALLBACK_METADATA);
+  return cmsPageMetadata("contact", FALLBACK_METADATA);
 }
 
 export default async function ContactPage() {
-  const cms = await renderCmsPage("contatti");
+  const cms = await renderCmsPage("contact");
   if (cms) {
     return (
       <>

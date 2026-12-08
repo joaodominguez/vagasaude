@@ -6,6 +6,8 @@ export type JobSourceMeta = {
   sector: "Public" | "Private" | "NGO & International";
   /** What we read from the source (shown on /how-we-collect-jobs). */
   how: string;
+  /** "paused": the source blocks automated access today; we do not bypass it, so no jobs are collected from it. */
+  status?: "active" | "paused";
   /** Optional logo path in /public. None are used yet: no logo licences have been verified. */
   logo?: string;
 };
@@ -17,6 +19,7 @@ export type JobSourceMeta = {
 export const JOB_SOURCES: JobSourceMeta[] = [
   {
     id: "irc",
+    status: "paused",
     name: "International Rescue Committee (IRC), Nigeria jobs",
     shortName: "IRC",
     url: "https://careers.rescue.org/",
@@ -25,6 +28,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
   },
   {
     id: "fhi360",
+    status: "paused",
     name: "FHI 360, Nigeria jobs",
     shortName: "FHI 360",
     url: "https://fhi.wd1.myworkdayjobs.com/FHI_360_External_Career_Portal",
@@ -64,7 +68,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     how: "The hospital's public careers page (read at no more than one request every 10 seconds, as its robots.txt asks).",
   },
   {
-    id: "lily",
+    id: "lily-hospitals",
     name: "Lily Hospitals, careers",
     shortName: "Lily Hospitals",
     url: "https://lilyhospitals.com/careers/",
@@ -72,7 +76,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     how: "The hospital group's public careers page.",
   },
   {
-    id: "garki",
+    id: "garki-hospital",
     name: "Garki Hospital Abuja, vacancies",
     shortName: "Garki Hospital",
     url: "https://garkihospital.com/category/vacancies/",

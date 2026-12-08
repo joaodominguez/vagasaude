@@ -6,12 +6,10 @@ import { isLowValueSource } from "@/lib/index-policy";
 import { isEvergreen } from "@/lib/job-display";
 
 /**
- * Offerte del jobs.xml (e, per trascinamento, di Indexing API e IndexNow, che leggono questo sitemap).
- * Le graduatorie non sono offerte di lavoro (la pagina non ha JobPosting): restano fuori dal sitemap e quindi dalla
- * Indexing API, che Google riserva ai JobPosting. Sono raggiungibili da /concorsi/tipo/graduatorie.
+ * Jobs in jobs.xml (and, by extension, the Indexing API and IndexNow, which read this sitemap).
  */
 export async function listSitemapJobs(now: number = Date.now()): Promise<Job[]> {
-  // Uma voce per slug (A3): prima si deduplica sull'insieme completo (e' la scheda che la pagina mostra), poi si filtra.
+  // One entry per slug: dedupe on the full set first (it is the card the page shows), then filter.
   return dedupeBySlug(await getJobs()).filter(
     (job) => isSitemapJob(job, now) && !isLowValueSource(job),
   );
@@ -55,9 +53,9 @@ const normalizeKey = (value: string) =>
     .trim();
 
 /**
- * Metadati per la coda della Indexing API/IndexNow (tools/indexing_notify.py): solo dati gia' pubblici
- * nella pagina. siblings = n. di offerte del sitemap con stessa azienda+titolo+citta' (1 = unica);
- * sourceCount = offerte del sitemap della stessa fonte; sector = pubblico/privato; agency = agenzia.
+ * Metadata for the Indexing API/IndexNow queue: only data already public on the page. siblings = number of
+ * sitemap jobs with the same company+title+city (1 = unique); sourceCount = sitemap jobs from the same source;
+ * sector = public/private/ngo; agency = staffing agency.
  */
 export function buildJobsMeta(jobs: Job[], siteUrl: string, now: number = Date.now()) {
   const keyOf = (job: Job) =>

@@ -24,7 +24,7 @@ const FALLBACK_METADATA: Metadata = {
 };
 
 export function generateMetadata(): Metadata {
-  return cmsPageMetadata("come-raccogliamo-le-offerte", FALLBACK_METADATA);
+  return cmsPageMetadata("how-we-collect-jobs", FALLBACK_METADATA);
 }
 
 // Daily figures: the page regenerates every hour (like /about).
@@ -55,7 +55,11 @@ function SourcesList({ counts }: { counts: Map<string, number> }) {
                     <a href={item.url} rel="nofollow noopener" target="_blank">
                       {item.name}
                     </a>
-                    {count > 0 ? `: ${nf.format(count)} open ${count === 1 ? "job" : "jobs"}` : ""}
+                    {item.status === "paused"
+                      ? ": currently paused (the site blocks automated access, and we do not work around that)"
+                      : count > 0
+                        ? `: ${nf.format(count)} open ${count === 1 ? "job" : "jobs"}`
+                        : ""}
                   </li>
                 );
               })}
@@ -85,7 +89,7 @@ export default async function MethodologyPage() {
     publisher: { "@type": "Organization", name: legal.parentBrand.name, url: legal.parentBrand.url },
   };
 
-  const cms = await renderCmsPage("come-raccogliamo-le-offerte", { jsonLd, components: { sources_list: list } });
+  const cms = await renderCmsPage("how-we-collect-jobs", { jsonLd, components: { sources_list: list } });
   if (cms) {
     return (
       <>

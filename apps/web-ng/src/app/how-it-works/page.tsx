@@ -21,7 +21,7 @@ const FALLBACK_METADATA: Metadata = {
 };
 
 export function generateMetadata(): Metadata {
-  return cmsPageMetadata("come-funziona", FALLBACK_METADATA);
+  return cmsPageMetadata("how-it-works", FALLBACK_METADATA);
 }
 
 const FAQ = [
@@ -56,7 +56,7 @@ const FAQ = [
 ] as const;
 
 export default async function HowItWorksPage() {
-  const cms = await renderCmsPage("come-funziona");
+  const cms = await renderCmsPage("how-it-works");
   if (cms) {
     return (
       <>

@@ -1,22 +1,22 @@
 /**
- * Archiviazione delle offerte (uguale sui siti PT, BR, ES e IT).
+ * Storage of job listings.
  *
- * Il job-store lavora sempre sull'elenco completo in memoria; questo modulo sa solo
- * leggere e scrivere quell'elenco. Implementazioni:
- *  - JSON   (data/jobs.json)  — il formato storico; resta quello predefinito.
- *  - SQLite (data/jobs.db)    — una riga per offerta (record JSON completo + colonne
- *    indicizzate), nella stessa posizione dell'elenco; ogni scrittura salva solo le righe
- *    cambiate, in una transazione.
+ * The job-store always works on the full list in memory; this module only knows how to
+ * read and write that list. Implementations:
+ *  - JSON   (data/jobs.json)  — the historic format; remains the default.
+ *  - SQLite (data/jobs.db)    — one row per job (full JSON record + indexed columns),
+ *    in the same position as in the list; each write saves only the rows that
+ *    changed, in a single transaction.
  *
- * JOB_STORE sceglie la combinazione (senza variabile = "json", comportamento di sempre):
- *   json        legge/scrive solo jobs.json
- *   dual        legge jobs.json; scrive jobs.json e replica su jobs.db (un errore nella replica
- *               non pregiudica il sito, viene solo registrato)
- *   sqlite-dual legge jobs.db; scrive jobs.db e mantiene jobs.json (strumenti Python)
- *   sqlite      legge/scrive solo jobs.db
+ * JOB_STORE chooses the combination (no variable = "json", the behaviour as always):
+ *   json        reads/writes jobs.json only
+ *   dual        reads jobs.json; writes jobs.json and replicates to jobs.db (an error in the replica
+ *               does not affect the site, it is only logged)
+ *   sqlite-dual reads jobs.db; writes jobs.db and keeps jobs.json (Python tools)
+ *   sqlite      reads/writes jobs.db only
  *
- * Resta autosufficiente (solo moduli di Node) in modo che gli strumenti da riga di
- * comando possano importarlo direttamente con Node 24.
+ * It stays self-contained (Node modules only) so that command-line
+ * tools can import it directly with Node 24.
  */
 import {
   chmod,
@@ -40,22 +40,22 @@ export type JobsFile<J = unknown> = {
 
 export interface JobRepository<J = unknown> {
   readonly kind: string;
-  /** Marcatore che cambia a ogni scrittura. Lancia un errore con code "ENOENT" se non ci sono ancora dati. */
+  /** Marker that changes on every write. Throws an error with code "ENOENT" if there is no data yet. */
   version(): Promise<number>;
-  /** Legge tutto (l'ordine dell'elenco è preservato). */
+  /** Reads everything (list order is preserved). */
   load(): Promise<JobsFile<J>>;
-  /** Scrive l'elenco completo (atomico). */
+  /** Writes the full list (atomic). */
   save(file: JobsFile<J>): Promise<void>;
 }
 
-// ---------------------------------------------------------------- só leitura (J6)
+// ---------------------------------------------------------------- read-only (J6)
 
 /**
- * SITE_JOBS_READONLY=1 (J6): o CMS é o único escritor das vagas e gera ele próprio DATA_DIR/jobs.json (espelho só de
- * leitura). O site não pode gravar NADA nos ficheiros de vagas (jobs.json, jobs.db, temporários, cópias diárias).
- * Guard único: assertJobsWritable() é chamado no início de TODAS as funções de escrita deste módulo (save de cada
- * repositório, cópias diárias, criação da base) e de writeJobsFile() no job-store. Desligado por omissão.
- * Em modo só leitura createJobRepository() devolve sempre o JSON (o jobs.db deixa de ser atualizado).
+ * SITE_JOBS_READONLY=1 (J6): the CMS is the only writer of jobs and generates DATA_DIR/jobs.json itself (read-only
+ * mirror). The site must not write ANYTHING to the job files (jobs.json, jobs.db, temporary files, daily copies).
+ * Single guard: assertJobsWritable() is called at the start of ALL write functions in this module (save of each
+ * repository, daily copies, database creation) and of writeJobsFile() in the job-store. Off by default.
+ * In read-only mode createJobRepository() always returns the JSON one (jobs.db is no longer updated).
  */
 export function siteJobsReadonly() {
   return process.env.SITE_JOBS_READONLY === "1";
@@ -64,18 +64,18 @@ export function siteJobsReadonly() {
 export class JobsReadOnlyError extends Error {
   readonly code = "JOBS_READONLY";
   constructor(operation: string) {
-    super(`só leitura (J6): escrita de vagas bloqueada (${operation})`);
+    super(`read-only (J6): job writes blocked (${operation})`);
   }
 }
 
-/** Lança JobsReadOnlyError se SITE_JOBS_READONLY=1; regista no log no máximo uma vez por minuto. */
+/** Throws JobsReadOnlyError if SITE_JOBS_READONLY=1; logs at most once a minute. */
 export function assertJobsWritable(operation: string) {
   if (!siteJobsReadonly()) return;
   const store = globalThis as { __jobsReadonlyLastLog?: number };
   const now = Date.now();
   if (now - (store.__jobsReadonlyLastLog ?? 0) >= 60_000) {
     store.__jobsReadonlyLastLog = now;
-    console.warn(`[jobs-readonly] SITE_JOBS_READONLY=1: escrita de vagas bloqueada (${operation})`);
+    console.warn(`[jobs-readonly] SITE_JOBS_READONLY=1: job writes blocked (${operation})`);
   }
   throw new JobsReadOnlyError(operation);
 }
@@ -85,7 +85,7 @@ export function dataDir() {
 }
 
 function notFound(what: string) {
-  const error = new Error(`${what} non esiste`) as NodeJS.ErrnoException;
+  const error = new Error(`${what} does not exist`) as NodeJS.ErrnoException;
   error.code = "ENOENT";
   return error;
 }
@@ -94,7 +94,7 @@ function today() {
   return new Date().toISOString().slice(0, 10);
 }
 
-/** Copie giornaliere (le più recenti): rete di sicurezza contro le perdite. */
+/** Daily copies (the most recent ones): safety net against data loss. */
 const DAILY_BACKUPS_KEPT = 7;
 
 async function pruneDailyBackups(filePath: string) {
@@ -134,7 +134,7 @@ export class JsonJobRepository<J = unknown> implements JobRepository<J> {
     try {
       await copyFile(this.filePath, backup);
     } catch {
-      return; // jobs.json non esiste ancora (prima scrittura)
+      return; // jobs.json does not exist yet (first write)
     }
     await pruneDailyBackups(this.filePath);
   }
@@ -144,8 +144,8 @@ export class JsonJobRepository<J = unknown> implements JobRepository<J> {
     const filePath = this.filePath;
     await mkdir(path.dirname(filePath), { recursive: true });
     await this.backupDaily();
-    // Scrittura atomica (temporaneo + rename): nessuna lettura trova il file a metà.
-    // Mantiene proprietario e permessi del file precedente (l'app gira come root).
+    // Atomic write (temporary file + rename): no read ever finds a half-written file.
+    // Keeps the owner and permissions of the previous file (the app runs as root).
     const before = await stat(filePath).catch(() => null);
     const tmpPath = `${filePath}.tmp-${process.pid}-${Date.now()}`;
     await writeFile(tmpPath, JSON.stringify(file, null, 2), { mode: 0o600 });
@@ -159,7 +159,7 @@ export class JsonJobRepository<J = unknown> implements JobRepository<J> {
 
 // ---------------------------------------------------------------- SQLite
 
-/** Il minimo dell'API node:sqlite (Node ≥ 22.13) usato qui. */
+/** The minimum of the node:sqlite API (Node ≥ 22.13) used here. */
 type SqliteStatement = {
   run(...params: unknown[]): unknown;
   get(...params: unknown[]): Record<string, unknown> | undefined;
@@ -175,12 +175,12 @@ type SqliteModule = {
 };
 
 function loadSqlite(): SqliteModule {
-  // getBuiltinModule invece di import: la build (Node 20 su Mac) non prova mai a risolvere
-  // node:sqlite; viene caricato solo a runtime quando JOB_STORE lo richiede.
+  // getBuiltinModule instead of import: the build (Node 20 on Mac) never tries to resolve
+  // node:sqlite; it is loaded only at runtime when JOB_STORE requires it.
   const get = (process as unknown as { getBuiltinModule?: (id: string) => unknown })
     .getBuiltinModule;
   const mod = get?.call(process, "node:sqlite") as SqliteModule | undefined;
-  if (!mod) throw new Error(`node:sqlite non disponibile in questo Node (${process.version})`);
+  if (!mod) throw new Error(`node:sqlite not available in this Node (${process.version})`);
   return mod;
 }
 
@@ -216,7 +216,7 @@ export class SqliteJobRepository<J = unknown> implements JobRepository<J> {
   readonly kind = "sqlite";
   private readonly filePath: string;
   private db: SqliteDatabase | null = null;
-  /** Corpo (JSON) di ogni posizione nell'ultima versione letta/scritta: per scrivere solo ciò che è cambiato. */
+  /** Body (JSON) of each position in the last version read/written: to write only what has changed. */
   private bodies: string[] | null = null;
   private bodiesVersion = -1;
 
@@ -230,9 +230,9 @@ export class SqliteJobRepository<J = unknown> implements JobRepository<J> {
     if (!existed && !create) throw notFound(this.filePath);
     if (!existed) assertJobsWritable("sqlite:create");
     const { DatabaseSync } = loadSqlite();
-    // Só leitura (J6): abre a base em readOnly e não executa o SCHEMA (CREATE IF NOT EXISTS é uma escrita).
+    // Read-only (J6): opens the database readOnly and does not run the SCHEMA (CREATE IF NOT EXISTS is a write).
     const readonly = siteJobsReadonly();
-    // (sem 2.º argumento quando desligado: node:sqlite lança erro com `undefined`; chamada igual à de sempre)
+    // (no second argument when off: node:sqlite throws with `undefined`; the call is the same as always)
     const db = readonly ? new DatabaseSync(this.filePath, { readOnly: true }) : new DatabaseSync(this.filePath);
     db.exec("PRAGMA busy_timeout = 5000;");
     if (!readonly) db.exec(SCHEMA);
@@ -241,14 +241,14 @@ export class SqliteJobRepository<J = unknown> implements JobRepository<J> {
     return db;
   }
 
-  /** Base nuova: stesso proprietario/permessi del jobs.json accanto (l'app gira come root). */
+  /** New database: same owner/permissions as the jobs.json next to it (the app runs as root). */
   private matchOwner() {
     try {
       const ref = statSync(path.join(path.dirname(this.filePath), "jobs.json"));
       chmodSync(this.filePath, ref.mode & 0o777);
       chownSync(this.filePath, ref.uid, ref.gid);
     } catch {
-      // nessun riferimento: resta com'è stato creato
+      // no reference: stays as it was created
     }
   }
 
@@ -339,7 +339,7 @@ export class SqliteJobRepository<J = unknown> implements JobRepository<J> {
     }
   }
 
-  /** Copia consistente del giorno (VACUUM INTO), prima della prima scrittura di ogni giorno. */
+  /** Consistent copy of the day (VACUUM INTO), before the first write of each day. */
   private async backupDaily() {
     assertJobsWritable("sqlite:backup-daily");
     if (!existsSync(this.filePath)) return;
@@ -352,15 +352,15 @@ export class SqliteJobRepository<J = unknown> implements JobRepository<J> {
       chmodSync(backup, ref.mode & 0o777);
       chownSync(backup, ref.uid, ref.gid);
     } catch {
-      // resta com'è stato creato
+      // stays as it was created
     }
     await pruneDailyBackups(this.filePath);
   }
 }
 
-// ---------------------------------------------------------------- combinazioni
+// ---------------------------------------------------------------- combinations
 
-/** Legge dal principale; scrive sul principale e poi sul secondario. */
+/** Reads from the primary; writes to the primary and then to the secondary. */
 class MirroredJobRepository<J> implements JobRepository<J> {
   readonly kind: string;
   private readonly primary: JobRepository<J>;
@@ -390,7 +390,7 @@ class MirroredJobRepository<J> implements JobRepository<J> {
     } catch (cause) {
       if (this.secondaryIsCritical) throw cause;
       console.warn(
-        `[job-store] ATTENZIONE: copia su ${this.secondary.kind} non scritta: ${(cause as Error).message}`,
+        `[job-store] WARNING: copy to ${this.secondary.kind} not written: ${(cause as Error).message}`,
       );
     }
   }
@@ -399,7 +399,7 @@ class MirroredJobRepository<J> implements JobRepository<J> {
 export function createJobRepository<J = unknown>(
   mode = process.env.JOB_STORE || "json",
 ): JobRepository<J> {
-  // Só leitura (J6): a fonte de reserva é o jobs.json (espelho do CMS), nunca o jobs.db (já não é atualizado).
+  // Read-only (J6): the fallback source is jobs.json (CMS mirror), never jobs.db (it is no longer updated).
   if (siteJobsReadonly()) return new JsonJobRepository<J>();
   switch (mode) {
     case "json":
@@ -411,7 +411,7 @@ export function createJobRepository<J = unknown>(
         false,
       );
     case "sqlite-dual":
-      // Gli strumenti Python leggono ancora jobs.json: se questa copia fallisce, segnalarlo con decisione.
+      // The Python tools still read jobs.json: if this copy fails, report it clearly.
       return new MirroredJobRepository<J>(
         new SqliteJobRepository<J>(),
         new JsonJobRepository<J>(),
@@ -420,6 +420,6 @@ export function createJobRepository<J = unknown>(
     case "sqlite":
       return new SqliteJobRepository<J>();
     default:
-      throw new Error(`JOB_STORE sconosciuto: ${mode}`);
+      throw new Error(`unknown JOB_STORE: ${mode}`);
   }
 }

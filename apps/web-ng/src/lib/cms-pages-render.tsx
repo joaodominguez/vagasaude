@@ -38,13 +38,13 @@ type HastNode = {
 type Layout = { article: string; externalBlank: boolean; robotsExplicit: boolean; howto?: boolean };
 const NARROW = "prose-page mx-auto max-w-3xl";
 const LAYOUT: Record<string, Layout> = {
-  "chi-siamo": { article: NARROW, externalBlank: false, robotsExplicit: false },
-  "come-funziona": { article: NARROW, externalBlank: false, robotsExplicit: false, howto: true },
+  "about": { article: NARROW, externalBlank: false, robotsExplicit: false },
+  "how-it-works": { article: NARROW, externalBlank: false, robotsExplicit: false, howto: true },
   privacy: { article: "prose-page", externalBlank: true, robotsExplicit: true },
-  cookie: { article: "prose-page", externalBlank: true, robotsExplicit: true },
-  "note-legali": { article: "prose-page", externalBlank: true, robotsExplicit: true },
-  contatti: { article: "prose-page", externalBlank: true, robotsExplicit: true },
-  "come-raccogliamo-le-offerte": { article: NARROW, externalBlank: false, robotsExplicit: false },
+  cookies: { article: "prose-page", externalBlank: true, robotsExplicit: true },
+  "terms": { article: "prose-page", externalBlank: true, robotsExplicit: true },
+  contact: { article: "prose-page", externalBlank: true, robotsExplicit: true },
+  "how-we-collect-jobs": { article: NARROW, externalBlank: false, robotsExplicit: false },
 };
 
 /** Class of the embedded cookie settings button (each site's JSX uses its own). */

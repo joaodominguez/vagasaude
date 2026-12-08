@@ -1252,7 +1252,7 @@ select {
 
 /* =====================================================================
    Redesign 2026-11 (maquetas aprovadas): cartão de vaga, página de vaga,
-   homepage. Base: guia VagaEducação; tokens OfferteSanità.
+   homepage. Base: shared portal guide; MedJobs tokens.
    ===================================================================== */
 
 .tag-public,
