@@ -17,3 +17,4 @@ Tutte da Pexels (Pexels License: uso commerciale consentito, attribuzione non ob
 | legge-di-bilancio-2027-sanita-infermieri-medici | https://www.pexels.com/photo/a-woman-in-yellow-shirt-using-a-stethoscope-on-a-man-in-a-white-shirt-7345465/ | Antoni Shkraba | Pexels License |
 | concorsi-sanita-aperti-dicembre-2026 | https://www.pexels.com/photo/team-of-doctors-having-a-diagnostic-discussion-5452193/ | Tima Miroshnichenko | Pexels License |
 | manovra-2027-emendamenti-sanita-assunzioni-indennita | https://www.pexels.com/photo/healthcare-professionals-looking-at-the-document-on-the-clipboard-7446988/ | Gustavo Fring | Pexels License |
+| contratto-sanita-2025-2027-via-libera-governo-infermieri-oss | https://www.pexels.com/photo/putting-blood-vials-into-laboratory-centrifuge-6627690/ | Kaboompics.com | Pexels License |
