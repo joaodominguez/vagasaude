@@ -63,3 +63,23 @@ export function effectiveSince(
   if (Number.isNaN(carried)) return sinceMs;
   return Math.max(Math.min(sinceMs, carried), floorMs);
 }
+
+/**
+ * «Artigo da semana» (08/12): só no resumo do fim do dia de terça-feira (dia dos artigos semanais), com o artigo mais
+ * recente publicado desde a quarta anterior (`day`-6 … `day`). Nos outros dias/janelas, ou sem artigo novo, null.
+ */
+export function weeklyArticleFor<T extends { date: string; draft?: boolean }>(
+  articles: T[],
+  day: string,
+  evening: boolean,
+): T | null {
+  if (!evening) return null;
+  const d = new Date(`${day}T12:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.getUTCDay() !== 2) return null;
+  d.setUTCDate(d.getUTCDate() - 6);
+  const from = d.toISOString().slice(0, 10);
+  const fresh = articles
+    .filter((a) => !a.draft && a.date.slice(0, 10) >= from && a.date.slice(0, 10) <= day)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  return fresh[0] ?? null;
+}
