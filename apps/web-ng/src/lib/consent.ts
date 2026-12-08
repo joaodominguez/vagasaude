@@ -19,7 +19,7 @@ export const OPEN_EVENT = "os-consent-open";
  * (NEXT_PUBLIC_GA_MEASUREMENT_ID; empty by default: nothing loads without an ID and consent).
  */
 export const ANALYTICS_CONFIGURED = Boolean(
-  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "GTM-NMHVTX5Z", // GTM do medjobs.ng (08/12/2026)
 );
 
 declare global {

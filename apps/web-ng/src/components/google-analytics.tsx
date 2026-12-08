@@ -10,7 +10,7 @@ import { CONSENT_VERSION, analyticsGranted, useConsent } from "@/lib/consent";
  * GA4/GTM is never loaded (and the cookie banner stays hidden).
  * (NEXT_PUBLIC_* is inlined at build time.)
  */
-export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
+export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "GTM-NMHVTX5Z"; // GTM do medjobs.ng (08/12/2026): predefinido, o build no Mac corre sem a variável
 /**
  * A Google Tag Manager container ("GTM-XXXX") is also accepted in the same variable: in that case
  * gtm.js is loaded (the container's "Google tag" snippet) and client-side navigation page views are
