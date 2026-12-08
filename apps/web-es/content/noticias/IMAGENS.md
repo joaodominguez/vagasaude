@@ -16,3 +16,4 @@ Todas de Pexels (Pexels License: uso comercial permitido, sin atribución obliga
 | subida-salarial-sanitarios-2027 | https://www.pexels.com/photo/doctors-in-white-coats-in-hospital-corridor-10827916/ | Max Mishin | Pexels License |
 | empleo-farmacia-2026 | https://www.pexels.com/photo/pharmacists-in-a-pharmacy-8657287/ | cottonbro studio | Pexels License |
 | huelga-medicos-estatuto-marco-2026 | https://www.pexels.com/photo/doctor-crossed-arms-5452204/ | Tima Miroshnichenko | Pexels License |
+| oposiciones-red-sanitaria-militar-defensa-2026 | https://www.pexels.com/photo/doctor-checking-the-heart-of-a-woman-5214992/ | Antoni Shkraba | Pexels License |
