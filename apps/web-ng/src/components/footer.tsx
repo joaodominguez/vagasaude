@@ -111,11 +111,35 @@ export async function Footer() {
           <p>
             © {new Date().getFullYear()} MedJobs Nigeria. Applications are made on the employers&apos; own websites. We never charge job seekers.
           </p>
-          <p className="flex flex-wrap justify-center gap-x-2 gap-y-1 sm:justify-start">
-            <span>Education jobs:</span>
-            <a className="hover:text-primary" href={SISTER_SITE.url}>
-              {SISTER_SITE.name}
+          <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 sm:justify-start">
+            <span>Also in</span>
+            <a className="hover:text-primary" href="https://vagasaude.pt/" hrefLang="pt-PT">
+              Portugal
             </a>
+            <a className="hover:text-primary" href="https://vagasaude.com.br/" hrefLang="pt-BR">
+              Brazil
+            </a>
+            <a className="hover:text-primary" href="https://vacantessalud.es/" hrefLang="es">
+              Spain
+            </a>
+            <a className="hover:text-primary" href="https://offertesanita.it/" hrefLang="it">
+              Italy
+            </a>
+          </p>
+          <p className="flex basis-full flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:justify-start">
+            <span>
+              A portal by{" "}
+              <a className="hover:text-primary" href="https://quase.pt/">
+                Quase
+              </a>
+              .
+            </span>
+            <span>
+              Education jobs:{" "}
+              <a className="hover:text-primary" href={SISTER_SITE.url}>
+                {SISTER_SITE.name}
+              </a>
+            </span>
           </p>
         </div>
       </div>
