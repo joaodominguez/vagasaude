@@ -11,7 +11,8 @@ import {
   newJobsDigestEmail,
   sendEmail,
 } from "@/lib/email";
-import { effectiveSince, weeklySentEmails } from "@/lib/alert-digest-rules";
+import { effectiveSince, weeklySentEmails, weeklyArticleFor } from "@/lib/alert-digest-rules";
+import { listArticles, newsPath } from "@/lib/news";
 import { listJobCards, type JobCardData } from "@/lib/job-store";
 
 /** Email de confirmação, com o nº de vagas ativas hoje para o filtro. */
@@ -163,6 +164,14 @@ export async function sendNewJobsDigest(limit = 10) {
   const carryIn = state.carryOver ?? {};
   const carryOver = { ...carryIn };
   // Fim do dia: quem recebeu hoje o resumo de domingo salta (1 email por dia por endereço).
+  // «Artigo da semana»: só no resumo do fim do dia de terça (ver weeklyArticleFor).
+  let weeklyArticle: { title: string; description: string; path: string } | null = null;
+  try {
+    const article = weeklyArticleFor(listArticles(), clock.day, evening);
+    if (article) weeklyArticle = { title: article.title, description: article.description, path: newsPath(article.slug) };
+  } catch (error) {
+    console.error("[alert-digest] weekly article", error);
+  }
   const weeklyToday = evening
     ? weeklySentEmails(
         await readWeeklyDigestState(),
@@ -221,6 +230,7 @@ export async function sendNewJobsDigest(limit = 10) {
       matching.slice(0, limit),
       matching.length,
       jobs,
+      weeklyArticle,
     );
     let result = await sendEmail({ to: alert.email, ...email });
     if (!result.ok && result.status === 429) {

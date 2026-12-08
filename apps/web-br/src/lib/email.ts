@@ -95,7 +95,7 @@ export async function sendEmail(
 // ---------------------------------------------------------------------------
 // Ligações
 
-type Campaign = "alerta_confirmacao" | "alerta_ativo" | "alerta_diario";
+type Campaign = "alerta_confirmacao" | "alerta_ativo" | "alerta_diario" | "artigo_semana";
 
 /** URL absoluto com UTM (para medir no GA4 o tráfego que vem dos alertas). */
 function trackedUrl(pathOrUrl: string, campaign: Campaign) {
@@ -493,11 +493,32 @@ ${button(listHref, ctaLabel)}`,
 }
 
 /** Resumo diário. `jobs` = vagas a mostrar; `totalNew` = todas as novas (pode ser maior). */
+/** Artigo da semana no resumo do fim do dia de terça (08/12): só o publicado nessa semana (ver alert-digest.ts). */
+export type DigestArticle = { title: string; description: string; path: string };
+
+function articleBlock(article: DigestArticle) {
+  const href = trackedUrl(article.path, "artigo_semana");
+  const text = article.description.length > 200 ? `${article.description.slice(0, 197).trimEnd()}…` : article.description;
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 18px;">
+  <tr><td bgcolor="${C.primarySoft}" style="padding:16px 18px;border-radius:12px;font-family:${FONT};">
+    <p style="margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:${C.primary};">Artigo da semana</p>
+    <p style="margin:0 0 6px;font-size:16px;line-height:1.4;font-weight:800;"><a href="${href}" style="color:${C.text};text-decoration:none;">${escapeHtml(article.title)}</a></p>
+    <p style="margin:0 0 8px;font-size:14px;line-height:1.55;color:${C.muted};">${escapeHtml(text)}</p>
+    <a href="${href}" style="font-size:14px;font-weight:700;color:${C.primary};text-decoration:none;">Leia o artigo →</a>
+  </td></tr>
+</table>`;
+}
+
+function articleText(article: DigestArticle) {
+  return `Artigo da semana: ${article.title}\n${trackedUrl(article.path, "artigo_semana")}\n\n`;
+}
+
 export function newJobsDigestEmail(
   alert: StoredAlert,
   jobs: JobCardData[],
   totalNew: number,
   allJobs: JobCardData[],
+  article: DigestArticle | null = null,
 ): EmailContent {
   const summary = alertSummary(alert);
   const listHref = trackedUrl(alertJobsPath(alert, allJobs), "alerta_diario");
@@ -518,6 +539,9 @@ export function newJobsDigestEmail(
     more > 0
       ? paragraph(`<a href="${listHref}" style="color:${C.primary};font-weight:700;text-decoration:none;">+ mais ${moreLabel} →</a>`, "margin:4px 0 0;")
       : "";
+  // O artigo vai no topo, antes da 1.ª vaga: entra no início de `jobs_html`/`jobs_text`, que todos os modelos do CMS têm.
+  const jobsHtml = (article ? articleBlock(article) : "") + jobList(jobs, "alerta_diario");
+  const jobsText = (article ? articleText(article) : "") + jobs.map((job) => jobText(job, "alerta_diario")).join("\n");
 
   const base: EmailContent = {
     campaign: "alerta_diario",
@@ -527,7 +551,7 @@ export function newJobsDigestEmail(
       preheader,
       title: headline,
       body: `${paragraph(`${escapeHtml(capitalize(summary))}, publicadas desde o último email.`)}
-${jobList(jobs, "alerta_diario")}
+${jobsHtml}
 ${moreHtml}
 ${button(listHref, "Ver todas as vagas deste alerta")}`,
       footer: alertFooter(alert),
@@ -535,7 +559,7 @@ ${button(listHref, "Ver todas as vagas deste alerta")}`,
     text: [
       `${totalNew === 1 ? "1 vaga nova" : `${totalNew} vagas novas`} — ${summary}`,
       "",
-      ...jobs.map((job) => jobText(job, "alerta_diario")),
+      jobsText,
       ...(more > 0 ? ["", `+ mais ${moreLabel}`] : []),
       "",
       `Ver todas: ${listHref}`,
@@ -551,8 +575,8 @@ ${button(listHref, "Ver todas as vagas deste alerta")}`,
     count_headline: totalNew === 1 ? "1 vaga nova" : `${totalNew} vagas novas`,
     alert_summary: summary,
     alert_summary_capitalized: capitalize(summary),
-    jobs_html: jobList(jobs, "alerta_diario"),
-    jobs_text: jobs.map((job) => jobText(job, "alerta_diario")).join("\n"),
+    jobs_html: jobsHtml,
+    jobs_text: jobsText,
     more_html: moreHtml,
     more_text: more > 0 ? `\n\n+ mais ${moreLabel}` : "",
     more_label: moreLabel,

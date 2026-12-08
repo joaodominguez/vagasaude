@@ -6,7 +6,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { effectiveSince, localDay, weeklySentEmails } from "./alert-digest-rules";
+import { effectiveSince, localDay, weeklySentEmails, weeklyArticleFor } from "./alert-digest-rules";
 
 const LISBON = "Europe/Lisbon";
 const SAO_PAULO = "America/Sao_Paulo";
@@ -69,4 +69,17 @@ test("effectiveSince: carryOver recua a janela, com limite do máximo de recuo",
   assert.equal(effectiveSince(since, carry, "velho@exemplo.pt", floor), floor);
   assert.equal(effectiveSince(since, carry, "mau@exemplo.pt", floor), since);
   assert.equal(effectiveSince(since, undefined, "ana@exemplo.pt", floor), since);
+});
+
+test("weeklyArticleFor: só terça à noite, artigo da última semana", () => {
+  const arts = [
+    { date: "2026-12-08", slug: "novo" },
+    { date: "2026-12-01", slug: "antigo" },
+    { date: "2026-12-08", slug: "rascunho", draft: true },
+  ];
+  assert.equal(weeklyArticleFor(arts, "2026-12-08", true)?.slug, "novo");
+  assert.equal(weeklyArticleFor(arts, "2026-12-08", false), null);
+  assert.equal(weeklyArticleFor(arts, "2026-12-09", true), null);
+  assert.equal(weeklyArticleFor([arts[1]], "2026-12-08", true), null);
+  assert.equal(weeklyArticleFor([{ date: "2026-12-03", slug: "q" }], "2026-12-08", true)?.slug, "q");
 });
