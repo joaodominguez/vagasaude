@@ -30,7 +30,6 @@ export default function OpenGraphImage() {
           </svg>
           <div style={{ display: "flex", fontSize: 52, fontWeight: 800, letterSpacing: "-0.04em" }}>
             Med<span style={{ color: "#3fc9c9" }}>Jobs</span>
-            <span style={{ color: "#94a3b8" }}>.ng</span>
           </div>
         </div>
 

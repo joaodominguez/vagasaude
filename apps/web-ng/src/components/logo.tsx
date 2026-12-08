@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND_NAME_A, BRAND_NAME_B, BRAND_SUFFIX, MARK_CROSS, MARK_VIEWBOX } from "./brand";
+import { BRAND_NAME_A, BRAND_NAME_B, MARK_CROSS, MARK_VIEWBOX } from "./brand";
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
@@ -17,7 +17,6 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         <span className="text-[1.22rem] font-extrabold leading-none tracking-[-0.04em] text-[#10221d] dark:text-white sm:text-[1.32rem]">
           {BRAND_NAME_A}
           <span className="text-[#0f766e] dark:text-[#2dd4bf]">{BRAND_NAME_B}</span>
-          <span className="font-bold text-muted">{BRAND_SUFFIX}</span>
         </span>
       )}
     </Link>
