@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Alerta de disponibilidade dos 4 sites VagaSaúde (PT, BR, ES, IT) — 2026-11-14.
+"""Alerta de disponibilidade dos 10 portais (saúde e educação: PT, BR, ES, IT, NG) — 2026-11-14.
 
 Motivo: no dia 14/11 o Apache ficou em baixo ~2h40 depois das atualizações automáticas e ninguém
 foi avisado. Este check corre no servidor de 5 em 5 minutos (cron do root) e pede cada site
@@ -8,8 +8,8 @@ ATRAVÉS DO CLOUDFLARE (como um visitante), por isso apanha Apache em baixo (521
 
 - Alerta à 2.ª falha seguida (evita falsos alarmes) e um único email por incidente.
 - Email de recuperação quando volta, com a duração.
-- Usa o Resend da conta VagaSaúde (RESEND_API_KEY, EMAIL_FROM, ALERTS_TO lidos de ENV_FILE;
-  nada é impresso).
+- Envia pela Emailit quando EMAIL_PROVIDER=emailit (EMAILIT_API_KEY), senão pela Resend
+  (RESEND_API_KEY); EMAIL_FROM e ALERTS_TO também vêm de ENV_FILE. Nada é impresso.
 - Não cobre o servidor inteiro desligado (aí o próprio check não corre): para isso seria
   preciso um monitor externo.
 
@@ -18,6 +18,7 @@ Uso: uptime_check.py [--dry-run]
 from __future__ import annotations
 
 import json
+import time
 import os
 import subprocess
 import sys
@@ -27,10 +28,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 SITES = {
-    "vagasaude.pt": "https://vagasaude.pt/robots.txt",
-    "vagasaude.com.br": "https://vagasaude.com.br/robots.txt",
-    "vacantessalud.es": "https://vacantessalud.es/robots.txt",
-    "offertesanita.it": "https://offertesanita.it/robots.txt",
+    "vagasaude.pt": "https://vagasaude.pt/",
+    "vagasaude.com.br": "https://vagasaude.com.br/",
+    "vacantessalud.es": "https://vacantessalud.es/",
+    "offertesanita.it": "https://offertesanita.it/",
+    "vagaeducacao.pt": "https://vagaeducacao.pt/",
+    "vagaeducacao.com.br": "https://vagaeducacao.com.br/",
+    "vacanteseducacion.es": "https://vacanteseducacion.es/",
+    "offertescuola.it": "https://offertescuola.it/",
+    "medjobs.ng": "https://medjobs.ng/",
+    "schooljobs.ng": "https://schooljobs.ng/",
 }
 STATE = Path(os.environ.get("UPTIME_STATE", "/var/www/vagasaude/data/uptime-state.json"))
 ENV_FILE = Path(os.environ.get("UPTIME_ENV_FILE", "/var/www/vacantessalud/.env.production"))
@@ -39,6 +46,8 @@ UA = "VagaSaudeUptime/1.0"
 
 
 def check(url: str) -> tuple[bool, str]:
+    # parâmetro único: obriga o Cloudflare a ir à app (o robots.txt em cache escondeu 4,5 h de queda a 26/11)
+    url = f"{url}?uptime={int(time.time())}"
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Cache-Control": "no-cache"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
@@ -63,19 +72,23 @@ def send(subject: str, body: str, dry: bool) -> None:
     if dry:
         print(f"[uptime] (simulação) email: {subject}")
         return
-    key, sender, to = env_value("RESEND_API_KEY"), env_value("EMAIL_FROM"), env_value("ALERTS_TO")
+    emailit = env_value("EMAIL_PROVIDER").lower() == "emailit"
+    key = env_value("EMAILIT_API_KEY") if emailit else env_value("RESEND_API_KEY")
+    sender, to = env_value("EMAIL_FROM"), env_value("ALERTS_TO")
     if not (key and sender and to):
-        print("[uptime] sem configuração Resend — email não enviado")
+        print(f"[uptime] sem configuração {'Emailit' if emailit else 'Resend'} — email não enviado")
         return
     data = json.dumps({"from": sender, "to": [a.strip() for a in to.split(",") if a.strip()],
                        "subject": subject, "text": body}).encode()
-    req = urllib.request.Request("https://api.resend.com/emails", data=data, method="POST",
-                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    endpoint = "https://api.emailit.com/v2/emails" if emailit else "https://api.resend.com/emails"
+    req = urllib.request.Request(endpoint, data=data, method="POST",
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                                          "User-Agent": "VagaSaude-uptime/1.0"})
     try:
         urllib.request.urlopen(req, timeout=30).read()
         print(f"[uptime] email enviado: {subject}")
     except Exception as e:  # noqa: BLE001
-        print(f"[uptime] falha ao enviar email: {type(e).__name__}")
+        print(f"[uptime] falha ao enviar email: {type(e).__name__} {getattr(e, "code", "")}")
 
 
 def apache_state() -> str:
