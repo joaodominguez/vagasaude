@@ -80,9 +80,8 @@ export default async function PrivacyPage() {
               <tbody>
                 <tr>
                   <td>
-                    Email job alerts (a planned feature that is not yet
-                    available): confirming your subscription and sending the
-                    jobs that match the filters you choose.
+                    Email job alerts: confirming your subscription and sending
+                    the jobs that match the filters you choose.
                   </td>
                   <td>
                     Email address, chosen filters (state, profession, sector),
@@ -173,10 +172,10 @@ export default async function PrivacyPage() {
               outside Nigeria, with appropriate safeguards.
             </li>
             <li>
-              <strong>Our email delivery provider:</strong> sends transactional
-              emails and alerts once that feature is available. Emails measure
-              opens and clicks to improve the service. Data may be transferred
-              outside Nigeria, with appropriate safeguards.
+              <strong>Emailit (FunFirst s.r.o., Czech Republic, EU):</strong>{" "}
+              sends transactional emails and job alerts. Emails measure opens
+              and clicks to improve the service. Data may be transferred outside
+              Nigeria, with appropriate safeguards.
             </li>
             <li>
               <strong>Google (Google Analytics and Google Tag Manager):</strong>{" "}
