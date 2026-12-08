@@ -2,9 +2,8 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
 /**
- * Eventos de email (webhook da Resend, gravado pela app PT em
- * data/email-events.jsonl de cada site). Leitura e agregação para o admin.
- * Formato: ver docs-estrategia/email-events-contrato.md.
+ * Email events (webhook from the email provider, written to data/email-events.jsonl of each site).
+ * Reading and aggregation for the admin.
  */
 
 export type EmailEventType =
@@ -38,7 +37,7 @@ function eventsFilePath() {
 type Cache = { at: number; mtime: number; events: EmailEventLine[] };
 const g = globalThis as unknown as { __emailEventsCache?: Cache };
 
-/** Todas as linhas válidas do ficheiro atual (cache de 60 s). */
+/** All valid lines of the current file (60 s cache). */
 export async function readEmailEvents(): Promise<EmailEventLine[]> {
   const file = eventsFilePath();
   try {
@@ -56,7 +55,7 @@ export async function readEmailEvents(): Promise<EmailEventLine[]> {
         const e = JSON.parse(line) as EmailEventLine;
         if (e && e.type && e.email_id && e.created_at) events.push(e);
       } catch {
-        // linha truncada: ignorar
+        // truncated line: ignore
       }
     }
     g.__emailEventsCache = { at: Date.now(), mtime: st.mtimeMs, events };
@@ -76,7 +75,7 @@ export type CampaignRow = {
   complained: number;
 };
 
-/** Contagem por emails distintos (email_id) por campanha, nos últimos `days` dias. */
+/** Count of distinct emails (email_id) per campaign, in the last `days` days. */
 export function summarizeCampaigns(
   events: EmailEventLine[],
   days: number,
@@ -86,7 +85,7 @@ export function summarizeCampaigns(
   const sets = new Map<string, Record<Exclude<keyof CampaignRow, "campaign">, Set<string>>>();
   for (const e of events) {
     if (Date.parse(e.created_at) < since) continue;
-    const key = e.campaign || "outro";
+    const key = e.campaign || "other";
     let row = sets.get(key);
     if (!row) {
       row = {
@@ -125,7 +124,7 @@ export type RecipientActivity = {
   clickedLink: string | null;
 };
 
-/** Último email de cada destinatário e se foi aberto / clicado (e onde). */
+/** Latest email of each recipient and whether it was opened / clicked (and where). */
 export function lastByRecipient(events: EmailEventLine[]): Map<string, RecipientActivity> {
   const latestId = new Map<string, { id: string; at: string }>();
   for (const e of events) {

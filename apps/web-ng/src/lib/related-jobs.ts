@@ -1,12 +1,11 @@
 import type { Job } from "@/lib/jobs";
 
 /**
- * "Offerte simili": stesso risultato di un filter + sort per punteggio + slice(0, 6) su tutte le
- * offerte, ma senza ordinare l'intero elenco né spezzare i titoli a ogni confronto: parole dei
- * titoli e indici per professione/regione sono calcolati una sola volta per elenco (l'elenco cambia
- * solo quando cambiano i dati).
+ * "Similar jobs": same result as a filter + sort by score + slice(0, 6) over all jobs, but without
+ * sorting the whole list or splitting titles at every comparison: title words and indexes by
+ * profession/state are computed once per list (the list only changes when the data changes).
  */
-const LOCALE = "it";
+const LOCALE = "en";
 
 type RelatedIndex = {
   words: string[][];
@@ -61,7 +60,7 @@ export function relatedJobs(job: Job, allJobs: Job[], limit = 6): Job[] {
     if (candidate.company === job.company) score += 1;
     scored.push([score, i]);
   }
-  // A parità di punteggio vale la posizione nell'elenco (ordinamento stabile).
+  // On equal scores the position in the list decides (stable ordering).
   scored.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
   return scored.slice(0, limit).map(([, i]) => allJobs[i]);
 }

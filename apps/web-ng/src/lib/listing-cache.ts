@@ -4,18 +4,19 @@ import { isCategoryEligible } from "@/lib/categories";
 import { contractBucket } from "@/lib/contracts";
 
 /**
- * Cache dell'elenco con ricerca, per versione dei dati: l'elenco delle offerte è lo stesso array (e
- * gli stessi oggetti) finché la base non cambia, quindi basta una WeakMap: quando arriva un ingest,
- * il nuovo elenco ha una cache nuova e quella vecchia viene rilasciata. I risultati non cambiano; si
- * evita solo di ricalcolarli a ogni richiesta (il pannello filtri viene disegnato 2 volte per richiesta).
+ * Cache for the searchable list, per data version: the job list is the same array (and the same
+ * objects) until the data changes, so a WeakMap is enough: when an ingest arrives, the new list
+ * gets a new cache and the old one is released. Results do not change; this only avoids recomputing
+ * them on every request (the filter panel is rendered twice per request).
  */
 const haystacks = new WeakMap<Job, string>();
 
 /**
- * Texto onde a pesquisa procura (título, entidade, profissão, descrição), sem acentos e reduzido a
- * radicais — a descrição só com o plural normalizado (ver search-text.ts) —, para a pesquisa ignorar maiúsculas, acentos, género e plural.
+ * Text the search looks in (title, employer, profession, description), without accents and reduced
+ * to stems (the description only with the plural normalised, see search-text.ts), so that search
+ * ignores case, accents and plurals.
  */
-export function searchHaystack(job: Job, lang: SearchLang) {
+export function searchHaystack(job: Job, lang: SearchLang = "en") {
   let value = haystacks.get(job);
   if (value === undefined) {
     value = stemmedText(`${job.title} ${job.company} ${job.profession}`, lang) + lightText(job.description, lang);
@@ -37,7 +38,7 @@ function bump(map: Map<string, number>, key: string) {
   map.set(key, (map.get(key) ?? 0) + 1);
 }
 
-/** N. di offerte per regione, professione, settore e tipo di contratto (un solo passaggio). */
+/** Number of jobs per state, profession, sector and contract type (single pass). */
 export function facetCounts(jobs: Job[]): FacetCounts {
   let counts = facets.get(jobs);
   if (!counts) {
@@ -55,7 +56,7 @@ export function facetCounts(jobs: Job[]): FacetCounts {
 
 const eligible = new WeakMap<Job[], Map<string, boolean>>();
 
-/** isCategoryEligible con cache per versione dei dati. */
+/** isCategoryEligible cached per data version. */
 export function categoryEligibleCached(
   jobs: Job[],
   profession: string | null,

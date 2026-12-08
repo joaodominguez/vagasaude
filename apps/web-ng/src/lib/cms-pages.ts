@@ -5,10 +5,10 @@ import { QUASE_PORTALS } from "@/lib/legal";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
 /**
- * Páginas fixas e portais lidos do CMS (só com CMS_PAGES=1; desligado = o site usa o JSX do código).
+ * Fixed pages and portals read from the CMS (only with CMS_PAGES=1; off = the site uses the JSX in the code).
  * Contrato: GET {CMS_URL}/api/site-content/pages?tenant= -> { updatedAt, version, pages: [{ slug, md, updatedAt }] }.
- * O md tem frontmatter YAML + corpo Markdown com marcadores {{var}}, {{#each portals}}, {{#if}} e componentes.
- * Este módulo não tem React: marcadores + frontmatter. O render para JSX está em cms-pages-render.tsx.
+ * The md has YAML front matter + a Markdown body with {{var}}, {{#each portals}}, {{#if}} placeholders and components.
+ * This module has no React: placeholders + front matter. Rendering to JSX is in cms-pages-render.tsx.
  */
 export const PAGE_SLUGS: readonly string[] = [
   "chi-siamo",
@@ -43,27 +43,27 @@ function str(v: unknown) {
 
 export function parsePageMd(file: string, raw: string): { fm: PageFrontmatter; body: string } {
   const match = raw.replace(/^﻿/, "").match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-  if (!match) fail(`${file}: falta o frontmatter YAML (---)`);
+  if (!match) fail(`${file}: YAML front matter (---) is missing`);
   let data: Record<string, unknown>;
   try {
     data = (parseYaml(match[1], { schema: "core" }) ?? {}) as Record<string, unknown>;
   } catch (error) {
-    return fail(`${file}: YAML inválido (${(error as Error).message})`);
+    return fail(`${file}: invalid YAML (${(error as Error).message})`);
   }
   const slug = str(data.slug);
   const expected = file.replace(/\.md$/, "");
-  if (slug !== expected) fail(`${file}: "slug" tem de coincidir com o nome do ficheiro (${expected})`);
-  if (!PAGE_SLUGS.includes(slug)) fail(`${file}: página desconhecida neste site: ${slug}`);
+  if (slug !== expected) fail(`${file}: "slug" must match the file name (${expected})`);
+  if (!PAGE_SLUGS.includes(slug)) fail(`${file}: unknown page on this site: ${slug}`);
   const title = str(data.title);
   const metaTitle = str(data.metaTitle);
   const metaDescription = str(data.metaDescription);
-  if (!title) fail(`${file}: falta "title"`);
-  if (!metaTitle) fail(`${file}: falta "metaTitle"`);
-  if (!metaDescription) fail(`${file}: falta "metaDescription"`);
+  if (!title) fail(`${file}: "title" is missing`);
+  if (!metaTitle) fail(`${file}: "metaTitle" is missing`);
+  if (!metaDescription) fail(`${file}: "metaDescription" is missing`);
   const route = str(data.route) || `/${slug}`;
-  if (route !== `/${slug}`) fail(`${file}: "route" tem de ser /${slug}`);
+  if (route !== `/${slug}`) fail(`${file}: "route" must be /${slug}`);
   const body = match[2];
-  if (!body.trim()) fail(`${file}: corpo vazio`);
+  if (!body.trim()) fail(`${file}: empty body`);
   return {
     fm: {
       slug,
@@ -81,16 +81,16 @@ export function parsePageMd(file: string, raw: string): { fm: PageFrontmatter; b
 }
 
 // ---------------------------------------------------------------------------
-// Portais Quase (para {{#each portals}} e para qualquer outro sítio que liste os portais)
+// Partner portals (for {{#each portals}} and anywhere else that lists the portals)
 
 export type Portal = { area: string; country: string; name: string; url: string; vertical?: string; market?: string };
 
-const AREA: Record<string, string> = { saude: "Sanità", educacao: "Scuola" };
-const COUNTRY: Record<string, string> = { it: "Italia", pt: "Portogallo", br: "Brasile", es: "Spagna" };
+const AREA: Record<string, string> = { saude: "Health", educacao: "Education" };
+const COUNTRY: Record<string, string> = { it: "Italy", pt: "Portugal", br: "Brazil", es: "Spain" };
 
 function parsePortals(body: unknown): Portal[] {
   const list = (body as { portals?: unknown } | null)?.portals;
-  if (!Array.isArray(list)) throw new Error("lista de portais inválida");
+  if (!Array.isArray(list)) throw new Error("portal list invalid");
   const items = (list as Array<Record<string, unknown>>)
     .filter((p) => p && p.public === true)
     .map((p) => ({ p, order: typeof p.order === "number" ? p.order : 0 }))
@@ -100,10 +100,10 @@ function parsePortals(body: unknown): Portal[] {
       const country = COUNTRY[String(p.market)];
       const name = str(p.brandName);
       const url = str(p.url);
-      if (!area || !country || !name || !/^https:\/\//.test(url)) throw new Error(`portal inválido: ${str(p.slug) || "?"}`);
+      if (!area || !country || !name || !/^https:\/\//.test(url)) throw new Error(`invalid portal: ${str(p.slug) || "?"}`);
       return { area, country, name, url, vertical: String(p.vertical), market: String(p.market) };
     });
-  if (items.length === 0) throw new Error("nenhum portal público");
+  if (items.length === 0) throw new Error("no public portal");
   return items;
 }
 
@@ -115,21 +115,21 @@ const portalsSource = createCmsSource<Portal[]>({
   flag: cmsPagesFlag,
 });
 
-/** Portais Quase: CMS (memória -> disco) com CMS_PAGES=1, senão (ou sem cópia) QUASE_PORTALS do código. */
+/** Portals: CMS (memory -> disk) with CMS_PAGES=1, otherwise (or without a copy) QUASE_PORTALS from the code. */
 export function getPortals(): readonly Portal[] {
   const cms = portalsSource.read();
   return cms ? orderForSite(cms) : QUASE_PORTALS;
 }
 
 /**
- * A lista do CMS tem uma só ordem para todos os sites. No código cada site lista, em cada país, primeiro o seu
- * próprio vertical (Saúde: sanità, scuola; Educação: scuola, sanità). Reproduz isso: países pela ordem do CMS e,
- * dentro de cada país, o vertical do portal atual (url === SITE_URL) primeiro; o país do site vem à frente.
+ * The CMS list has a single order for all sites. In the code each site lists, within each country, its own
+ * vertical first (Health first for the health site, Education first for the education site). This reproduces that: countries in CMS order and,
+ * within each country, the vertical of the current portal (url === SITE_URL) first; the site's own country comes first.
  */
 function orderForSite(list: Portal[]): Portal[] {
   const current = list.find((p) => p.url === SITE_URL);
   if (!current?.vertical) return list;
-  // o país do próprio site primeiro (como no QUASE_PORTALS do código), depois os outros pela ordem do CMS
+  // the site's own country first (as in QUASE_PORTALS in the code), then the others in CMS order
   const markets = [...new Set([current.market, ...list.map((p) => p.market)])];
   return markets.flatMap((m) => {
     const inMarket = list.filter((p) => p.market === m);
@@ -139,18 +139,18 @@ function orderForSite(list: Portal[]): Portal[] {
 export const refreshPortals = portalsSource.refresh;
 
 // ---------------------------------------------------------------------------
-// Páginas
+// Pages
 
 function parsePages(body: unknown): CmsPageRaw[] {
   const list = (body as { pages?: unknown } | null)?.pages;
-  if (!Array.isArray(list) || list.length === 0) throw new Error("lista de páginas vazia ou inválida");
+  if (!Array.isArray(list) || list.length === 0) throw new Error("page list empty or invalid");
   const seen = new Set<string>();
   const out: CmsPageRaw[] = [];
   for (const item of list as Array<Record<string, unknown>>) {
     const slug = item?.slug;
     const md = item?.md;
-    if (typeof slug !== "string" || typeof md !== "string" || !slug || !md) throw new Error("página sem slug/md");
-    if (seen.has(slug)) throw new Error(`slug duplicado: ${slug}`);
+    if (typeof slug !== "string" || typeof md !== "string" || !slug || !md) throw new Error("page without slug/md");
+    if (seen.has(slug)) throw new Error(`duplicate slug: ${slug}`);
     seen.add(slug);
     out.push({ slug, md });
   }
@@ -168,21 +168,21 @@ const pagesSource = createCmsSource<CmsPageRaw[]>({
 export const refreshPages = pagesSource.refresh;
 export const cmsPagesEnabled = pagesSource.enabled;
 
-/** md bruto de uma página do CMS (memória -> disco) ou null. */
+/** Raw md of a CMS page (memory -> disk) or null. */
 export function cmsPageRaw(slug: string): CmsPageRaw | null {
   return pagesSource.read()?.find((p) => p.slug === slug) ?? null;
 }
 export const logPages = pagesSource.log;
 
 // ---------------------------------------------------------------------------
-// Marcadores
+// Placeholders
 
 export type Vars = Record<string, string>;
 
-/** Componentes embutidos: o marcador vira este token e o render troca-o pelo componente real. */
+/** Built-in components: the placeholder becomes this token and the render swaps it for the real component. */
 export const COMPONENT_TOKENS: Record<string, string> = {
   cookie_settings_button: "CMSCOMPcookiesettingsbuttonEND",
-  /** L2: elenco delle fonti di oggi per tipo (paragrafo da solo nel Markdown); lo fornisce la pagina. */
+  /** L2: list of today's sources by type (a paragraph on its own in the Markdown); supplied by the page. */
   sources_list: "CMSCOMPsourceslistEND",
 };
 
@@ -213,21 +213,21 @@ export function siteVars(counts: { jobs: string; sources: string; regions: strin
   return vars;
 }
 
-/** Os valores entram no Markdown como texto literal: escapa o que o Markdown interpretaria. */
+/** Values go into the Markdown as literal text: escape whatever Markdown would interpret. */
 function mdEscape(value: string) {
   return value.replace(/[\\`*_[\]<>&~|]/g, "\\$&");
 }
 
 function lookup(vars: Vars, name: string): string {
-  if (!Object.prototype.hasOwnProperty.call(vars, name)) throw new Error(`marcador desconhecido: {{${name}}}`);
+  if (!Object.prototype.hasOwnProperty.call(vars, name)) throw new Error(`unknown placeholder: {{${name}}}`);
   return vars[name];
 }
 
 function expandScalar(text: string, vars: Vars): string {
-  // {{#if x}} ... {{else}} ... {{/if}} numa linha só dela (apaga as linhas das etiquetas)
+  // {{#if x}} ... {{else}} ... {{/if}} on a line of its own (removes the tag lines)
   const standalone = /^[ \t]*\{\{#if ([\w.]+)\}\}[ \t]*\n([\s\S]*?)^[ \t]*\{\{\/if\}\}[ \t]*(?:\n|$)/gm;
   text = text.replace(standalone, (_m, name: string, inner: string) => (lookup(vars, name) ? inner : ""));
-  // {{#if x}}a{{else}}b{{/if}} dentro de uma linha
+  // {{#if x}}a{{else}}b{{/if}} within a line
   const inline = /\{\{#if ([\w.]+)\}\}([\s\S]*?)(?:\{\{else\}\}([\s\S]*?))?\{\{\/if\}\}/g;
   text = text.replace(inline, (_m, name: string, a: string, b?: string) => (lookup(vars, name) ? a : (b ?? "")));
   return text.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_m, name: string) => {
@@ -236,7 +236,7 @@ function expandScalar(text: string, vars: Vars): string {
   });
 }
 
-/** Resolve {{#each portals}}, {{#if}} e {{var}}. Lança em marcador desconhecido ou sintaxe por fechar. */
+/** Resolves {{#each portals}}, {{#if}} and {{var}}. Throws on an unknown placeholder or an unclosed syntax. */
 export function expandTemplate(body: string, vars: Vars, portals: readonly Portal[]): string {
   const each = /^[ \t]*\{\{#each portals\}\}[ \t]*\n([\s\S]*?)^[ \t]*\{\{\/each\}\}[ \t]*(?:\n|$)/gm;
   let out = body.replace(each, (_m, inner: string) =>
@@ -255,6 +255,6 @@ export function expandTemplate(body: string, vars: Vars, portals: readonly Porta
   );
   out = expandScalar(out, vars);
   const leftover = /\{\{[^}]*\}?\}?/.exec(out);
-  if (leftover) throw new Error(`marcador ou bloco inválido: ${leftover[0]}`);
+  if (leftover) throw new Error(`invalid placeholder or block: ${leftover[0]}`);
   return out;
 }

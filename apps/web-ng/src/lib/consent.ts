@@ -3,24 +3,23 @@
 import { useMemo, useSyncExternalStore } from "react";
 
 /**
- * Consenso ai cookie (gestione propria, senza CMP di terze parti).
- * Cookie tecnico proprio `os_consent` con { v, t, analytics }.
- * Il consenso viene richiesto di nuovo se cambia la versione o dopo 13 mesi
- * (le Linee guida del Garante del 10 giugno 2021 indicano almeno 6 mesi per
- * chi ha rifiutato; qui si usa un'unica durata prudente e semplice).
+ * Cookie consent (own implementation, no third-party CMP).
+ * Own technical cookie `os_consent` with { v, t, analytics }.
+ * Consent is asked again when the version changes or after 13 months
+ * (one simple, cautious duration for both accept and decline).
  */
 export const CONSENT_COOKIE = "os_consent";
-export const CONSENT_VERSION = 2; // v2 (GDPR opt-in): tutti rivedono il banner
-const CONSENT_MAX_AGE_DAYS = 395; // ~13 mesi
+export const CONSENT_VERSION = 2; // v2 (opt-in): everyone sees the banner again
+const CONSENT_MAX_AGE_DAYS = 395; // ~13 months
 const CHANGE_EVENT = "os-consent-change";
 export const OPEN_EVENT = "os-consent-open";
 
 /**
- * C'è qualcosa da consentire solo se è configurato almeno uno strumento di
- * analytics (07/12/2026: ID GTM pubblico come predefinito, il build è fatto sul Mac senza .env).
+ * There is something to consent to only if an analytics tool is configured
+ * (NEXT_PUBLIC_GA_MEASUREMENT_ID; empty by default: nothing loads without an ID and consent).
  */
 export const ANALYTICS_CONFIGURED = Boolean(
-  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "GTM-WMC7NB8Z",
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
 );
 
 declare global {
@@ -72,25 +71,25 @@ export function saveConsent(analytics: boolean) {
       JSON.stringify(value),
     )}; Max-Age=${CONSENT_MAX_AGE_DAYS * 86_400}; Path=/; SameSite=Lax${secure}`;
   } catch {
-    // Nessun archivio disponibile: la scelta vale solo per questo caricamento.
+    // No storage available: the choice only applies to this page load.
   }
-  // Consent Mode v2: la pubblicità resta sempre negata, cambia solo analytics_storage.
+  // Consent Mode v2: advertising stays denied, only analytics_storage changes.
   try {
     window.gtag?.("consent", "update", {
       analytics_storage: analytics ? "granted" : "denied",
     });
   } catch {
-    // ignora
+    // ignore
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-/** Lettura sincrona della scelta salvata (senza hook): true solo se accettato. */
+/** Synchronous read of the saved choice (no hook): true only if accepted. */
 export function analyticsGranted(): boolean {
   return parse(readRaw())?.analytics === true;
 }
 
-/** Elimina i cookie di analytics (GA4) dal dominio corrente e dal dominio radice. */
+/** Deletes analytics (GA4) cookies from the current domain and the root domain. */
 export function clearAnalyticsCookies() {
   try {
     const names = document.cookie
@@ -112,7 +111,7 @@ export function clearAnalyticsCookies() {
       }
     }
   } catch {
-    // ignora
+    // ignore
   }
 }
 
@@ -127,7 +126,7 @@ function subscribe(callback: () => void) {
 
 const SERVER_SNAPSHOT = "__server__";
 
-/** `ready` è false fino all'idratazione (evita lo sfarfallio del banner). */
+/** `ready` is false until hydration (avoids banner flicker). */
 export function useConsent() {
   const raw = useSyncExternalStore(subscribe, readRaw, () => SERVER_SNAPSHOT);
   return useMemo(() => {

@@ -1,6 +1,6 @@
 /**
- * Formatta il testo delle offerte: trasforma gli elenchi incollati su una riga
- * (es. "- A...- B...;- C") in blocchi leggibili (paragrafi / elenchi puntati).
+ * Formats the job text: turns lists pasted on one line
+ * (e.g. "- A...- B...;- C") into readable blocks (paragraphs / bullet lists).
  */
 
 export type JobTextBlock =
@@ -9,7 +9,7 @@ export type JobTextBlock =
   | { type: "list"; items: string[] };
 
 const HEADING_RE =
-  /^(requisiti(?:\s+(?:richiesti|di\s+ammissione|minimi))?|mansioni|attivit[aà]|responsabilit[aà]|compiti|profilo(?:\s+ricercato)?|cosa\s+offriamo|offriamo|si\s+offre|condizioni\s+offerte|sede\s+di\s+lavoro|descrizione(?:\s+della\s+posizione|\s+del\s+ruolo)?|titoli\s+(?:di\s+studio|richiesti)|come\s+candidarsi|scadenza)\s*:?\s*$/i;
+  /^(requirements?(?:\s+(?:for\s+the\s+(?:role|job|position)|and\s+qualifications?))?|(?:minimum\s+|essential\s+|academic\s+)?qualifications?(?:\s+and\s+(?:experience|requirements?))?|(?:key\s+)?responsibilit(?:y|ies)|(?:key\s+|main\s+)?dut(?:y|ies)|(?:job\s+)?(?:description|summary|purpose)|about\s+the\s+(?:role|job|position)|role\s+overview|skills(?:\s+and\s+(?:experience|competenc(?:y|ies)))?|(?:candidate\s+)?profile|experience|what\s+we\s+offer|we\s+offer|benefits|(?:remuneration|salary)(?:\s+and\s+benefits)?|(?:place|location)\s+of\s+work|how\s+to\s+apply|application\s+(?:procedure|process|deadline)|deadline)\s*:?\s*$/i;
 
 export function formatJobDescriptionText(raw: string): JobTextBlock[] {
   const normalized = normalizeInlineLists(raw);
@@ -53,19 +53,19 @@ function matchBullet(line: string): string | null {
   return null;
 }
 
-/** Separa gli elenchi puntati incollati nello stesso paragrafo. */
+/** Splits bullet lists pasted into the same paragraph. */
 export function normalizeInlineLists(text: string): string {
   let out = text.replace(/\r/g, "");
   // ";- Item" / "; - Item"
   out = out.replace(/;\s*-\s+/g, "\n- ");
-  // Fine frase/parola + punto elenco senza a capo: "infermiere- Assistere" / "igiene.- Preparare"
+  // End of sentence/word + bullet with no line break: "nurse- Assist" / "hygiene.- Prepare"
   out = out.replace(
     /([a-zàáâãäåæçèéêëìíîïñòóôõöùúûüýÿ0-9)\]])\s*-\s+(?=[A-ZÁÀÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ])/gu,
     "$1\n- ",
   );
-  // "testo: - Voce" in mezzo al paragrafo
+  // "text: - Item" in the middle of a paragraph
   out = out.replace(/:\s+-\s+/g, ":\n- ");
-  // Spazio prima di un punto elenco già a inizio riga relativo
+  // Space before a bullet already at the start of a relative line
   out = out.replace(/\s+-\s+(?=[A-ZÁÀÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ])/gu, "\n- ");
   return out;
 }

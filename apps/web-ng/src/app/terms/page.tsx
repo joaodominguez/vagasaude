@@ -7,14 +7,14 @@ import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
 import { getLegal } from "@/lib/legal-data";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
-const DESCRIPTION = `Note legali di ${SITE_NAME}: titolare del sito, condizioni d'uso, proprietà intellettuale, limitazioni di responsabilità e legge applicabile.`;
+const DESCRIPTION = `Terms of use and legal notice of ${SITE_NAME}: who runs the site, conditions of use, intellectual property, limits of liability and applicable law.`;
 
 const FALLBACK_METADATA: Metadata = {
-  title: "Note legali",
+  title: "Terms of use and legal notice",
   description: DESCRIPTION,
   alternates: { canonical: "/terms" },
   openGraph: {
-    title: `Note legali | ${SITE_NAME}`,
+    title: `Terms of use | ${SITE_NAME}`,
     description: DESCRIPTION,
     url: "/terms",
     type: "website",
@@ -45,137 +45,125 @@ export default async function LegalNoticePage() {
       <Header />
       <main className="page-container py-14">
         <article className="prose-page">
-          <p className="section-kicker">Informazioni legali</p>
-          <h1>Note legali</h1>
-          <p>Ultimo aggiornamento: {LEGAL_LAST_UPDATED}.</p>
+          <p className="section-kicker">Legal information</p>
+          <h1>Terms of use and legal notice</h1>
+          <p>Last updated: {LEGAL_LAST_UPDATED}.</p>
 
-          <h2>1. Titolare del sito</h2>
+          <h2>1. Who runs the site</h2>
           <p>
-            Ai sensi dell&apos;art. 7 del D.Lgs. 70/2003 (attuazione della
-            direttiva 2000/31/CE sul commercio elettronico), si informa che il
-            sito {SITE_URL.replace("https://", "")} (di seguito, «il Sito») è
-            gestito da:
+            The website {SITE_URL.replace("https://", "")} (&quot;the Site&quot;) is
+            run by:
           </p>
           <LegalOwnerList />
           <p>
-            {SITE_NAME} è un marchio di Quase (
-            <a href="https://quase.pt" target="_blank" rel="noopener noreferrer">
-              quase.pt
-            </a>
-            ), di proprietà di {LEGAL_OWNER.name}. Contatto: l&apos;email
-            indicata sopra.
+            {SITE_NAME} is operated by {LEGAL_OWNER.name}, a company established
+            in Portugal. To contact us, use the email address given above.
           </p>
 
-          <h2>2. Natura del servizio</h2>
+          <h2>2. What the service is</h2>
           <p>
-            {SITE_NAME} è un aggregatore di offerte di lavoro e di concorsi nel
-            settore sanitario in Italia. Raccogliamo e organizziamo annunci
-            pubblicati da terzi (aziende sanitarie, ospedali, strutture
-            private e accreditate, enti pubblici e altre fonti) per renderne
-            più semplice la consultazione.
+            {SITE_NAME} is a free healthcare jobs portal for Nigeria. We collect
+            and organise job adverts published by third parties (hospitals,
+            health employers, NGOs and international organisations, public
+            bodies and other sources) to make them easier to browse.
           </p>
           <ul>
             <li>
-              Le offerte appartengono ai rispettivi editori, che sono gli unici
-              responsabili di contenuto, veridicità e validità degli annunci.
+              Jobs belong to the employers and publishers that post them. They
+              alone are responsible for the content, accuracy and validity of
+              their adverts.
             </li>
             <li>
-              {SITE_NAME} non è un&apos;agenzia per il lavoro né una società di
-              selezione del personale, non partecipa alle procedure di
-              selezione e non garantisce l&apos;ottenimento di un impiego.
+              {SITE_NAME} is not a recruitment agency or an employer, takes no
+              part in selection and does not guarantee that you will get a job.
             </li>
             <li>
-              La candidatura avviene sempre sul sito dell&apos;ente o
-              dell&apos;azienda che ha pubblicato l&apos;annuncio. Il Sito non
-              riceve, non conserva e non gestisce curriculum.
+              You always apply on the website of the employer that published the
+              advert. The Site does not receive, keep or handle CVs.
             </li>
             <li>
-              Pur aggiornando le fonti con regolarità, un&apos;offerta può
-              essere scaduta o aver cambiato condizioni: verifica sempre il
-              bando o l&apos;annuncio originale, in particolare le scadenze dei
-              concorsi.
+              We never charge candidates and never ask for payment. If anyone
+              asks you to pay to apply, to be shortlisted or to get a job, do
+              not pay, and tell us.
+            </li>
+            <li>
+              Although we refresh our sources regularly, a job may have closed or
+              changed its conditions: always check the original advert, in
+              particular the closing date.
             </li>
           </ul>
 
-          <h2>3. Condizioni d&apos;uso</h2>
+          <h2>3. Conditions of use</h2>
           <p>
-            L&apos;accesso e l&apos;uso del Sito sono gratuiti. Utilizzando il
-            Sito accetti di farlo nel rispetto della legge, della buona fede e
-            delle presenti note legali. È vietato:
+            Using the Site is free. By using it you agree to do so lawfully, in
+            good faith and in line with these terms. You must not:
           </p>
           <ul>
+            <li>use the Site for unlawful purposes or in a way that harms others;</li>
             <li>
-              usare il Sito per scopi illeciti o lesivi dei diritti di terzi;
+              extract the content in bulk or by automated means (scraping), or
+              copy or reuse it commercially, without our prior written
+              permission;
             </li>
             <li>
-              estrarre in modo massivo o automatizzato i contenuti (scraping),
-              riprodurli o riutilizzarli a fini commerciali senza previa
-              autorizzazione scritta;
+              introduce viruses or do anything that damages, overloads or
+              impairs the Site;
             </li>
             <li>
-              introdurre virus o compiere azioni che danneggino, sovraccarichino
-              o compromettano il funzionamento del Sito;
-            </li>
-            <li>
-              iscrivere indirizzi email di terzi agli avvisi senza il loro
-              consenso.
+              sign up other people&apos;s email addresses for alerts without their
+              consent.
             </li>
           </ul>
 
-          <h2>4. Proprietà intellettuale e industriale</h2>
+          <h2>4. Intellectual property</h2>
           <p>
-            Grafica, codice, struttura, testi originali, loghi e marchio di{" "}
-            {SITE_NAME} sono di titolarità del gestore del Sito o utilizzati su
-            licenza e sono tutelati dalla normativa su diritto d&apos;autore e
-            proprietà industriale. Marchi, loghi e contenuti degli enti e delle
-            aziende che pubblicano le offerte appartengono ai rispettivi
-            titolari e sono mostrati a solo scopo informativo e di rinvio
-            all&apos;annuncio originale. Se sei titolare di diritti e ritieni
-            che un contenuto li violi, scrivici all&apos;indirizzo indicato
-            sopra: valuteremo la segnalazione con tempestività.
+            The design, code, structure, original texts, logos and brand of{" "}
+            {SITE_NAME} belong to the Site&apos;s owner or are used under licence,
+            and are protected by copyright and trademark law. Names, logos and
+            content of the employers that publish jobs belong to their owners
+            and are shown only for information and to point to the original
+            advert. If you own rights and believe that some content infringes
+            them, write to the address above and we will look at your report
+            promptly.
           </p>
 
-          <h2>5. Limitazione di responsabilità</h2>
+          <h2>5. Limits of liability</h2>
           <ul>
             <li>
-              Non garantiamo la disponibilità continua del Sito né l&apos;assenza
-              di errori, e possiamo sospenderlo o modificarlo senza preavviso.
+              We do not guarantee that the Site will always be available or free
+              of errors, and we may suspend or change it without notice.
             </li>
             <li>
-              Non rispondiamo dell&apos;esattezza, dell&apos;aggiornamento o
-              della liceità delle offerte di terzi, né dei danni derivanti dal
-              loro utilizzo o dalle procedure di selezione.
+              We are not responsible for the accuracy, currency or lawfulness of
+              third-party adverts, or for any loss arising from using them or
+              from selection processes.
             </li>
             <li>
-              Il Sito contiene link a siti di terzi sui cui contenuti e
-              politiche non abbiamo alcun controllo e di cui non ci assumiamo
-              responsabilità.
+              The Site links to third-party websites whose content and policies
+              we do not control and for which we take no responsibility.
             </li>
           </ul>
 
-          <h2>6. Protezione dei dati e cookie</h2>
+          <h2>6. Data protection and cookies</h2>
           <p>
-            Il trattamento dei dati personali è descritto
-            nell&apos;<Link href="/privacy">informativa sulla privacy</Link> e
-            l&apos;uso dei cookie nella <Link href="/cookies">cookie policy</Link>.
+            How personal data is handled is described in the{" "}
+            <Link href="/privacy">privacy policy</Link>, and the use of cookies
+            in the <Link href="/cookies">cookie policy</Link>.
           </p>
 
-          <h2>7. Legge applicabile e foro competente</h2>
+          <h2>7. Applicable law</h2>
           <p>
-            Le presenti note legali sono regolate dalla legge italiana. Per
-            qualsiasi controversia è competente il foro determinato secondo le
-            norme applicabili; se l&apos;utente riveste la qualifica di
-            consumatore, resta ferma la competenza inderogabile del foro del
-            luogo di residenza o di domicilio. Per richieste o reclami puoi
-            scriverci all&apos;indirizzo indicato al punto 1 o consultare la
-            pagina <Link href="/contact">Contatti</Link>.
+            These terms are governed by the laws that apply to the Site&apos;s
+            operator, without affecting any mandatory consumer rights you may
+            have under the laws of Nigeria. For requests or complaints, write to
+            the address in section 1 or see the{" "}
+            <Link href="/contact">contact page</Link>.
           </p>
 
-          <h2>8. Modifiche</h2>
+          <h2>8. Changes</h2>
           <p>
-            Possiamo aggiornare queste note legali per adeguarle a cambiamenti
-            normativi o del servizio. Fa fede la versione pubblicata in questa
-            pagina.
+            We may update these terms to reflect changes in the law or in the
+            service. The version published on this page is the one that applies.
           </p>
         </article>
       </main>

@@ -74,7 +74,7 @@ function referrerHost(raw: unknown, ownHost: string) {
   }
 }
 
-/** Slug delle offerte attive (cache di 5 minuti: la route non deve rileggere il catalogo a ogni hit). */
+/** Slugs of active jobs (5-minute cache: the route must not re-read the catalogue on every hit). */
 const jobCache = globalThis as unknown as { __activeJobSlugs?: { at: number; slugs: Set<string> } };
 async function activeJobSlugs(): Promise<Set<string>> {
   const c = jobCache.__activeJobSlugs;
@@ -133,10 +133,10 @@ export async function POST(request: Request) {
     const country = /^[A-Z]{2}$/.test(cc) ? cc : "XX";
     const host = request.headers.get("host") ?? "";
 
-    // Contatore pubblico delle schede (D12): solo pageview umane dall'Italia (i bot con JS arrivano soprattutto da
-    // fuori mercato), solo offerte attive, al massimo 1 per visitatore/offerta/giorno (ricaricare non conta).
+    // Public view counter for job pages: human pageviews from Nigeria only (JS-running bots mostly come from
+    // outside the market), active jobs only, at most 1 per visitor/job/day (reloads do not count).
     let jobView: string | null = null;
-    const jobMatch = kind === "pageview" && country === "IT" ? /^\/offerte\/([a-z0-9-]{3,200})$/.exec(path) : null;
+    const jobMatch = kind === "pageview" && country === "NG" ? /^\/jobs\/([a-z0-9-]{3,200})$/.exec(path) : null;
     if (jobMatch && state.jobSeen.size < MAX_TRACKED_VISITORS * 3) {
       const key = `${hash}|${jobMatch[1]}`;
       if (!state.jobSeen.has(key) && (await activeJobSlugs()).has(jobMatch[1])) {
@@ -163,7 +163,7 @@ export async function POST(request: Request) {
       jobView,
     });
   } catch {
-    // Payload non valido: ignora in silenzio.
+    // Invalid payload: ignore silently.
   }
   return done();
 }

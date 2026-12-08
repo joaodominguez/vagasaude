@@ -11,9 +11,9 @@ import {
 } from "@/lib/consent";
 
 /**
- * Banner opt-in (GDPR): compare finche' non c'e' una scelta valida. «Accetta» e
- * «Rifiuta» hanno lo stesso risalto; nessuna casella preselezionata. Il link nel
- * piè di pagina («Impostazioni cookie») lo riapre per cambiare idea.
+ * Opt-in banner (NDPA 2023): shown until a valid choice is stored. "Accept" and
+ * "Reject" have the same prominence; no pre-ticked boxes. Nothing from Google loads
+ * before consent. The "Cookie settings" link in the footer reopens it to change the choice.
  */
 export function CookieConsent() {
   const { ready, stored } = useConsent();
@@ -43,7 +43,7 @@ export function CookieConsent() {
 
   function decide(analytics: boolean) {
     saveConsent(analytics);
-    // Rifiuto o revoca: elimina i cookie di analisi gia' presenti.
+    // Rejection or withdrawal: delete any analytics cookies already present.
     if (!analytics) clearAnalyticsCookies();
     close();
   }
@@ -65,12 +65,16 @@ export function CookieConsent() {
     >
       <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-surface-raised p-4 shadow-[var(--shadow)] sm:p-5">
         <h2 id="cookie-title" className="text-base font-extrabold">
-          La tua privacy
+          Your privacy
         </h2>
         <p id="cookie-desc" className="mt-2 text-sm leading-6 text-muted">
-          Usiamo cookie tecnici necessari e, solo se accetti, cookie di analisi di Google Analytics per misurare l&apos;uso del sito. Non usiamo cookie pubblicitari. Puoi cambiare la tua scelta in qualsiasi momento da «Impostazioni cookie» nel piè di pagina. Maggiori informazioni nella{" "}
+          We use strictly necessary cookies and, only if you accept, analytics cookies (Google Analytics) to measure how the site is used. We do not use advertising cookies. You can change your choice at any time from &ldquo;Cookie settings&rdquo; in the footer. Read more in our{" "}
           <Link className="font-bold text-primary underline" href="/cookies">
-            cookie policy
+            Cookie Policy
+          </Link>{" "}
+          and{" "}
+          <Link className="font-bold text-primary underline" href="/privacy">
+            Privacy Policy
           </Link>
           .
         </p>
@@ -80,14 +84,14 @@ export function CookieConsent() {
             className="button button-primary"
             onClick={() => decide(true)}
           >
-            Accetta
+            Accept
           </button>
           <button
             type="button"
             className="button button-primary"
             onClick={() => decide(false)}
           >
-            Rifiuta
+            Reject
           </button>
           {reopened && stored ? (
             <button
@@ -95,7 +99,7 @@ export function CookieConsent() {
               className="button button-secondary col-span-2 sm:col-span-1"
               onClick={close}
             >
-              Chiudi
+              Close
             </button>
           ) : null}
         </div>

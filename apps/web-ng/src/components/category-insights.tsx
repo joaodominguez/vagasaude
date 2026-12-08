@@ -7,20 +7,9 @@ import {
   type CategoryRef,
 } from "@/lib/categories";
 import { articlesForCategory, newsPath } from "@/lib/news";
-import { inRegione } from "@/lib/it-locative";
-import { isConcorsoJob } from "@/lib/job-type";
-import { concorsiPath } from "@/lib/concorsi";
-import {
-  formatEuro,
-  formatEuroRange,
-  getSalaryBenchmark,
-} from "@/lib/salary-benchmarks";
-import { careerForProfession } from "@/lib/salary-tables";
+import { inState, stateShort } from "@/lib/locative";
 
 const DAY_MS = 86_400_000;
-
-const professionLabel = (profession: string) =>
-  profession === "OSS" ? "OSS" : profession.toLowerCase();
 
 function countBy(values: string[], limit: number) {
   const counts = new Map<string, number>();
@@ -29,11 +18,11 @@ function countBy(values: string[], limit: number) {
     counts.set(value, (counts.get(value) ?? 0) + 1);
   }
   return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "it"))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en"))
     .slice(0, limit);
 }
 
-/** Offerte pubblicate negli ultimi `days` giorni (pagina statica: calcolato in build/ISR). */
+/** Jobs published in the last `days` days (static page: computed at build/ISR time). */
 function countRecentJobs(jobs: Job[], days: number) {
   const since = Date.now() - days * DAY_MS;
   return jobs.filter((job) => {
@@ -43,8 +32,9 @@ function countRecentJobs(jobs: Job[], days: number) {
 }
 
 /**
- * Contenuto proprio della landing (pagina 1): dove si trovano le offerte (con link
- * alle landing professione × regione), chi assume, retribuzione di riferimento e FAQ.
+ * Own content of the landing page (page 1): where the jobs are (with links to the
+ * profession x state landings), who is hiring, and an FAQ. No salary benchmarks:
+ * only salaries printed in the adverts are counted.
  */
 export function CategoryInsights({
   category,
@@ -70,23 +60,17 @@ export function CategoryInsights({
     jobs.map((job) => job.company),
     8,
   );
-  const what = category.profession
-    ? category.profession.toLowerCase()
-    : "sanitarie";
-  const where = category.province
-    ? inRegione(category.province)
-    : category.district
-      ? inRegione(category.district)
-      : "in Italia";
+  const what = category.profession ? `${category.profession} jobs` : "healthcare jobs";
+  const where = category.district ? inState(category.district) : "in Nigeria";
 
-  // Dove sono: professione → regioni; regione → professioni; combo → località.
+  // Where they are: profession -> states; state -> professions; combo -> towns.
   const places =
     category.kind === "profession"
       ? countBy(
           jobs.map((job) => job.district).filter(isKnownDistrict),
-          30,
+          40,
         ).map(([name, count]) => ({
-          name,
+          name: stateShort(name),
           count,
           href: linkIfEligible(category.profession, name),
         }))
@@ -111,22 +95,11 @@ export function CategoryInsights({
             }));
   const placesTitle =
     category.kind === "profession"
-      ? `Offerte di ${what} per regione`
+      ? `${category.profession} jobs by state`
       : category.kind === "district"
-        ? `Professioni con offerte ${where}`
-        : category.kind === "province"
-        ? `Località con offerte ${where}`
-        : `Località con offerte di ${what} ${where}`;
+        ? `Professions hiring ${where}`
+        : `Towns with ${what} ${where}`;
 
-  const salary =
-    category.profession && category.profession !== "Other"
-      ? getSalaryBenchmark(category.profession)
-      : null;
-  const salaryCareer = careerForProfession(category.profession ?? null);
-  const concorsiCount =
-    category.kind === "profession" && category.profession
-      ? jobs.filter(isConcorsoJob).length
-      : 0;
   const topEmployers = employers
     .slice(0, 3)
     .map(([name]) => name)
@@ -134,24 +107,22 @@ export function CategoryInsights({
 
   const faq = [
     {
-      q: `Quante offerte di ${what} ci sono ${where}?`,
-      a: `In questo momento ci sono ${jobs.length.toLocaleString("it-IT")} ${jobs.length === 1 ? "offerta attiva" : "offerte attive"}${recent ? `, di cui ${recent} ${recent === 1 ? "pubblicata" : "pubblicate"} negli ultimi 7 giorni` : ""}. L'elenco viene aggiornato più volte al giorno a partire dai siti degli enti e delle aziende.`,
+      q: `How many ${what} are there ${where}?`,
+      a: `There ${jobs.length === 1 ? "is" : "are"} currently ${jobs.length.toLocaleString("en-NG")} open ${jobs.length === 1 ? "job" : "jobs"}${recent ? `, ${recent} of which ${recent === 1 ? "was" : "were"} published in the last 7 days` : ""}. The list is updated several times a day from the websites of employers and recruiters.`,
     },
     topEmployers && {
-      q: `Chi sta assumendo ${category.profession ? `per ${what}` : "nella sanità"} ${where}?`,
-      a: `Gli enti con più offerte aperte sono ${topEmployers}.`,
-    },
-    salary && {
-      q: `Qual è la retribuzione di riferimento per ${what}?`,
-      a: `${
-        salary.kind === "floor"
-          ? `La retribuzione base minima prevista dal contratto è di ${formatEuro(salary.average)} lordi al mese`
-          : `L'intervallo di riferimento è ${formatEuroRange(salary.low, salary.high)} lordi al mese, con un valore medio di ${formatEuro(salary.average)}`
-      } (${salary.label}; importi lordi, totale annuo diviso per 12 mensilità, esclusi indennità e anzianità). Si basa su tabelle retributive pubbliche e non corrisponde alla retribuzione della singola offerta. ${withSalary ? `${withSalary} ${withSalary === 1 ? "offerta indica" : "offerte indicano"} la retribuzione nell'annuncio.` : "La maggior parte degli annunci non indica la retribuzione."}`,
+      q: `Who is hiring ${category.profession ? `in ${category.profession}` : "in healthcare"} ${where}?`,
+      a: `The employers with the most open jobs are ${topEmployers}.`,
     },
     {
-      q: "Come mi candido?",
-      a: "Apri l'offerta e premi «Candidati»: la candidatura si invia direttamente sul sito dell'ente o dell'azienda, senza costi. Puoi anche creare un avviso per ricevere le nuove offerte via email.",
+      q: "Do these jobs show a salary?",
+      a: withSalary
+        ? `${withSalary} ${withSalary === 1 ? "job states" : "jobs state"} the pay in the advert. We only show the salary printed by the employer and never estimate one. Federal government jobs normally follow the CONMESS and CONHESS salary scales.`
+        : "Most adverts do not state the pay, and we never estimate it. Federal government jobs normally follow the CONMESS and CONHESS salary scales.",
+    },
+    {
+      q: "How do I apply?",
+      a: "Open the job and press Apply: applications are made directly on the employer's or recruiter's website. MedJobs never charges candidates, and no genuine employer asks for payment to be considered for a job.",
     },
   ].filter(Boolean) as Array<{ q: string; a: string }>;
 
@@ -183,7 +154,7 @@ export function CategoryInsights({
           )}
           {employers.length > 0 && (
             <>
-              <h2 className="text-xl font-extrabold">Chi sta assumendo</h2>
+              <h2 className="text-xl font-extrabold">Who is hiring</h2>
               <ul className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
                 {employers.map(([name, count]) => (
                   <li key={name} className="flex justify-between gap-3">
@@ -196,7 +167,7 @@ export function CategoryInsights({
           )}
         </div>
         <div>
-          <h2 className="text-xl font-extrabold">Domande frequenti</h2>
+          <h2 className="text-xl font-extrabold">Frequently asked questions</h2>
           <div className="mt-4 space-y-5">
             {faq.map((item) => (
               <div key={item.q}>
@@ -205,20 +176,9 @@ export function CategoryInsights({
               </div>
             ))}
           </div>
-          {concorsiCount > 0 && category.profession && (
-            <Link
-              href={concorsiPath(category.profession)}
-              className="mt-5 block text-sm font-bold text-primary hover:underline"
-            >
-              {concorsiCount === 1
-                ? "Vedi il concorso o l'avviso aperto"
-                : `Vedi i ${concorsiCount} concorsi e avvisi aperti`}{" "}
-              per {professionLabel(category.profession)} →
-            </Link>
-          )}
           {news.length > 0 && (
             <div className="mt-6">
-              <h2 className="text-xl font-extrabold">Notizie correlate</h2>
+              <h2 className="text-xl font-extrabold">Related guides and news</h2>
               <ul className="mt-3 space-y-2 text-sm">
                 {news.map((article) => (
                   <li key={article.slug}>
@@ -230,14 +190,12 @@ export function CategoryInsights({
               </ul>
             </div>
           )}
-          {salaryCareer && (
-            <Link
-              href={`/salaries/${salaryCareer.slug}`}
-              className="mt-5 inline-flex text-sm font-bold text-primary hover:underline"
-            >
-              Vedi le tabelle retributive: {salaryCareer.label} →
-            </Link>
-          )}
+          <Link
+            href="/salaries"
+            className="mt-5 inline-flex text-sm font-bold text-primary hover:underline"
+          >
+            See the CONMESS/CONHESS salary tables →
+          </Link>
         </div>
       </div>
     </section>

@@ -1,33 +1,33 @@
 import { getRecentDays, type DayStats } from "@/lib/site-stats";
 
-export const dynamic = "force-dynamic";
+import { LOCALE } from "@/lib/format";
 
-const LOCALE = "it-IT";
+export const dynamic = "force-dynamic";
 const L = {
-  kicker: "Utilizzo",
-  title: "Statistiche",
-  subtitle: "Ultimi 30 giorni · senza cookie, dati aggregati (UTC)",
-  pageviews: "Pagine viste",
-  uniques: "Visitatori unici",
-  applyClicks: "Clic su candidatura",
-  applyRate: "Tasso di candidatura",
-  applyRateHint: "clic ÷ visitatori unici",
-  daily: "Pagine viste al giorno",
-  topPages: "Pagine più viste",
-  referrers: "Origini del traffico",
-  countries: "Paesi",
-  devices: "Dispositivi",
-  topJobs: "Offerte con più clic su candidatura",
-  campaigns: "Campagne UTM",
-  sourceMedium: "Origine / mezzo",
-  empty: "Ancora nessun dato.",
-  direct: "Diretto / sconosciuto",
-  other: "Altri",
+  kicker: "Usage",
+  title: "Statistics",
+  subtitle: "Last 30 days · cookie-free, aggregated data (UTC)",
+  pageviews: "Page views",
+  uniques: "Unique visitors",
+  applyClicks: "Apply clicks",
+  applyRate: "Apply rate",
+  applyRateHint: "clicks ÷ unique visitors",
+  daily: "Page views per day",
+  topPages: "Top pages",
+  referrers: "Traffic sources",
+  countries: "Countries",
+  devices: "Devices",
+  topJobs: "Jobs with the most apply clicks",
+  campaigns: "UTM campaigns",
+  sourceMedium: "Source / medium",
+  empty: "No data yet.",
+  direct: "Direct / unknown",
+  other: "Other",
   mobile: "Mobile",
   tablet: "Tablet",
   desktop: "Desktop",
-  views: "visualizzazioni",
-  unknownCountry: "Sconosciuto",
+  views: "views",
+  unknownCountry: "Unknown",
   jobPath: "/jobs/",
 };
 
@@ -48,7 +48,7 @@ const REFERRER_GROUPS: Array<[string, RegExp]> = [
 ];
 
 function groupReferrer(host: string) {
-  if (host === "(altri)") return L.other;
+  if (host === "(altri)" || host === "(other)") return L.other;
   for (const [label, re] of REFERRER_GROUPS) if (re.test(host)) return label;
   return host;
 }

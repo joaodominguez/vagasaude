@@ -3,9 +3,9 @@
 import { analyticsGranted } from "@/lib/consent";
 
 /**
- * Eventi di misurazione: GA4/GTM (via dataLayer) solo dopo l'accettazione dei
- * cookie di analisi (opt-in, cookie os_consent) + contatore interno senza
- * cookie (/api/stats, solo conteggi per giorno).
+ * Measurement events: GA4/GTM (via dataLayer) only after the analytics cookies have been
+ * accepted (opt-in, os_consent cookie) + an internal cookieless counter
+ * (/api/stats, daily counts only).
  */
 
 export type TrackEventName =
@@ -15,7 +15,7 @@ export type TrackEventName =
   | "favorite_add"
   | "search"
   | "share"
-  // Ritorno dopo «Candidati» (E15) e utilità dell'offerta (D14): con slug e fonte per sapere quali fonti rendono.
+  // Return after "Apply" and job usefulness: with slug and source to know which sources perform.
   | "apply_return"
   | "applied_yes"
   | "applied_no"

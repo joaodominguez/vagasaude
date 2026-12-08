@@ -20,7 +20,7 @@ export function MobileFilterSheet({
         onClick={() => setOpen(true)}
       >
         <SlidersHorizontal size={16} />
-        Filtri
+        Filters
         {activeCount > 0 && (
           <span className="filter-sheet-badge">{activeCount}</span>
         )}
@@ -33,12 +33,12 @@ export function MobileFilterSheet({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="filter-sheet-header">
-              <span className="font-extrabold">Filtri</span>
+              <span className="font-extrabold">Filters</span>
               <button
                 type="button"
                 className="icon-button"
                 style={{ minHeight: "2.25rem", minWidth: "2.25rem" }}
-                aria-label="Chiudi i filtri"
+                aria-label="Close filters"
                 onClick={() => setOpen(false)}
               >
                 <X size={18} />

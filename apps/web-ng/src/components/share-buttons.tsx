@@ -13,9 +13,9 @@ type SaveShareRowProps = {
 };
 
 /**
- * Riga «Salva» + «Condividi» della colonna laterale. «Condividi» apre (nella colonna,
- * senza pop-up che la barra laterale taglierebbe) le opzioni: condivisione nativa
- * se disponibile, WhatsApp, LinkedIn e copia link.
+ * "Save" + "Share" row of the side column. "Share" opens the options in the column
+ * (no pop-up, which the sidebar would clip): native share if available, WhatsApp,
+ * LinkedIn and copy link.
  */
 export function SaveShareRow({ slug, url, title, summary }: SaveShareRowProps) {
   const [open, setOpen] = useState(false);
@@ -56,7 +56,7 @@ export function SaveShareRow({ slug, url, title, summary }: SaveShareRowProps) {
       await navigator.share({ title, text: summary, url });
       trackEvent("share", { method: "native" });
     } catch {
-      // annullato dall'utente
+      // cancelled by the user
     }
   }
 
@@ -77,15 +77,15 @@ export function SaveShareRow({ slug, url, title, summary }: SaveShareRowProps) {
           onClick={() => setOpen((value) => !value)}
         >
           <Share2 size={18} aria-hidden="true" />
-          Condividi
+          Share
         </button>
       </div>
       {open && (
-        <div id={panelId} className="share-panel" role="group" aria-label="Condividi offerta">
+        <div id={panelId} className="share-panel" role="group" aria-label="Share this job">
           {canNativeShare && (
             <button type="button" className="share-chip" onClick={nativeShare}>
               <Share2 size={15} aria-hidden="true" />
-              Condividi…
+              Share…
             </button>
           )}
           <a href={whatsappHref} onClick={() => trackEvent("share", { method: "whatsapp" })} target="_blank" rel="noopener noreferrer" className="share-chip">
@@ -97,7 +97,7 @@ export function SaveShareRow({ slug, url, title, summary }: SaveShareRowProps) {
           </a>
           <button type="button" className="share-chip" onClick={copyLink} aria-live="polite">
             {copied ? <Check size={15} aria-hidden="true" /> : <Link2 size={15} aria-hidden="true" />}
-            {copied ? "Copiato" : "Copia link"}
+            {copied ? "Copied" : "Copy link"}
           </button>
         </div>
       )}

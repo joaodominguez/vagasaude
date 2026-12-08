@@ -41,7 +41,7 @@ export function FavoritesClient() {
   if (loading) {
     return (
       <p className="py-12 text-center text-sm text-muted">
-        Caricamento dei preferiti...
+        Loading your saved jobs...
       </p>
     );
   }
@@ -50,12 +50,12 @@ export function FavoritesClient() {
     return (
       <div className="content-card px-6 py-14 text-center">
         <Heart size={36} className="mx-auto text-muted" strokeWidth={1.4} />
-        <h2 className="mt-4 text-xl font-extrabold">Ancora nessun preferito</h2>
+        <h2 className="mt-4 text-xl font-extrabold">No saved jobs yet</h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
-          Premi il cuore su un’offerta per salvarla qui.
+          Tap the heart on a job to save it here.
         </p>
         <Link className="button button-primary mt-6 inline-flex" href="/jobs">
-          Vedi le offerte
+          Browse jobs
         </Link>
       </div>
     );
@@ -65,18 +65,18 @@ export function FavoritesClient() {
     <>
       <div className="mb-5 flex items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          {jobs.length} {jobs.length !== 1 ? "offerte salvate" : "offerta salvata"}
+          {jobs.length} saved {jobs.length !== 1 ? "jobs" : "job"}
         </p>
         <button
           type="button"
           className="inline-flex items-center gap-1.5 text-sm font-bold text-danger hover:underline"
           onClick={() => {
-            if (confirm("Eliminare tutti i preferiti?")) {
+            if (confirm("Remove all saved jobs?")) {
               for (const slug of slugs) toggle(slug);
             }
           }}
         >
-          <Trash2 size={14} /> Elimina tutto
+          <Trash2 size={14} /> Remove all
         </button>
       </div>
       <div className="space-y-3">
@@ -86,8 +86,8 @@ export function FavoritesClient() {
         {slugs.length > jobs.length && (
           <p className="mt-4 text-sm text-muted">
             {slugs.length - jobs.length === 1
-              ? "1 offerta salvata non è più disponibile."
-              : `${slugs.length - jobs.length} offerte salvate non sono più disponibili.`}
+              ? "1 saved job is no longer available."
+              : `${slugs.length - jobs.length} saved jobs are no longer available.`}
           </p>
         )}
       </div>

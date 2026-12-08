@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/site-link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { LOCALE } from "@/lib/format";
 import { getJobs } from "@/lib/jobs-data";
 import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
 import { getLegal } from "@/lib/legal-data";
@@ -9,18 +10,15 @@ import { getPortals } from "@/lib/cms-pages";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import { districts } from "@/lib/taxonomies";
 
-/**
- * Chi siamo (piano N7/L1, 01/12/2026): chi c'è dietro il sito. Segnale di fiducia (E-E-A-T) che mancava:
- * Offerte Sanità è un portale di Quase (quase.pt), marchio di Truecode, Lda. Numeri calcolati dai dati del giorno.
- */
-const DESCRIPTION = `${SITE_NAME} è uno degli otto portali di Quase: offerte di lavoro e concorsi nella sanità in Italia, raccolti ogni giorno dalle fonti ufficiali. Chi siamo, come lavoriamo e come contattarci.`;
+/** About page: who is behind the site (trust signal). Figures are computed from today's data. */
+const DESCRIPTION = `${SITE_NAME} is a free, English-language healthcare jobs portal for Nigeria. Each job links to the employer\'s own application page. Who we are, how we work and how to contact us.`;
 
 const FALLBACK_METADATA: Metadata = {
-  title: "Chi siamo",
+  title: "About us",
   description: DESCRIPTION,
   alternates: { canonical: "/about" },
   openGraph: {
-    title: `Chi siamo | ${SITE_NAME}`,
+    title: `About us | ${SITE_NAME}`,
     description: DESCRIPTION,
     url: "/about",
     type: "website",
@@ -31,28 +29,30 @@ export function generateMetadata(): Metadata {
   return cmsPageMetadata("chi-siamo", FALLBACK_METADATA);
 }
 
-// Numeri del giorno: la pagina si rigenera ogni ora (il prerender del build non ha i dati, vedi package-web-it.sh).
+// Daily figures: the page regenerates every hour (the build-time prerender has no data, see package-web-ng.sh).
 export const revalidate = 3600;
 
-const nf = new Intl.NumberFormat("it-IT");
+const SISTER_URL = "https://schooljobs.ng";
+
+const nf = new Intl.NumberFormat(LOCALE);
 
 export default async function AboutPage() {
   const legal = getLegal();
   const LEGAL_OWNER = legal.owner;
   const PARENT_BRAND = legal.parentBrand;
-  const QUASE_PORTALS = getPortals();
+  const PORTALS = getPortals().filter((portal) => portal.url !== SITE_URL && portal.url !== SISTER_URL);
   const jobs = await getJobs();
   const sources = new Set(jobs.map((job) => job.source).filter(Boolean)).size;
-  // Solo le 20 regioni (le offerte nazionali hanno «Italia» come luogo).
+  // Only real states (some jobs have "Nigeria" as a national location).
   const known = new Set<string>(districts);
-  const regions = new Set(jobs.map((job) => job.district).filter((d): d is string => !!d && known.has(d))).size;
+  const states = new Set(jobs.map((job) => job.district).filter((d): d is string => !!d && known.has(d))).size;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
-    name: `Chi siamo | ${SITE_NAME}`,
+    name: `About us | ${SITE_NAME}`,
     url: `${SITE_URL}/about`,
-    inLanguage: "it-IT",
+    inLanguage: "en-NG",
     about: { "@id": `${SITE_URL}/#organization` },
     publisher: {
       "@type": "Organization",
@@ -83,71 +83,71 @@ export default async function AboutPage() {
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
           />
-          <p className="section-kicker">Chi siamo</p>
-          <h1>Un portale di Quase</h1>
+          <p className="section-kicker">About us</p>
+          <h1>About {SITE_NAME}</h1>
           <p>
-            {SITE_NAME} raccoglie ogni giorno le offerte di lavoro e i concorsi
-            nella sanità in Italia: aziende sanitarie, ospedali, strutture
-            private e accreditate, enti pubblici. Fa parte di{" "}
-            <a href={PARENT_BRAND.url}>Quase</a>, un progetto che riunisce otto
-            portali di lavoro nella sanità e nella scuola in Italia, Portogallo,
-            Brasile e Spagna.
+            {SITE_NAME} is a free healthcare jobs portal for Nigeria, in plain
+            English. It gathers vacancies from hospitals, public bodies, NGOs
+            and international organisations, and every job links to the
+            employer&apos;s own application page. It is a sister site of{" "}
+            <a href={SISTER_URL}>SchoolJobs Nigeria</a>, which does the same for
+            education jobs. Both are part of{" "}
+            <a href={PARENT_BRAND.url}>{PARENT_BRAND.name}</a>.
           </p>
 
-          <h2>Oggi su {SITE_NAME}</h2>
+          <h2>{SITE_NAME} today</h2>
           <ul>
             <li>
               <strong>{nf.format(jobs.length)}</strong>
-              {" offerte e concorsi attivi"}
+              {" open jobs"}
             </li>
             <li>
               <strong>{nf.format(sources)}</strong>
-              {" fonti controllate"}
+              {" sources checked"}
             </li>
             <li>
-              <strong>{nf.format(regions)}</strong>
-              {" regioni con almeno un’offerta"}
+              <strong>{nf.format(states)}</strong>
+              {" states and the FCT with at least one job"}
             </li>
           </ul>
 
-          <h2>Cosa facciamo e cosa non facciamo</h2>
+          <h2>What we do and what we do not do</h2>
           <p>
-            Cerchiamo gli annunci nelle fonti ufficiali, li rendiamo facili da
-            confrontare (professione, regione, scadenza) e rimuoviamo quelli
-            scaduti. Non scriviamo gli annunci, non selezioniamo candidati e non
-            riceviamo curriculum: la candidatura si fa sempre sul sito
-            dell&apos;ente o dell&apos;azienda, che resta il riferimento per
-            requisiti e scadenze. I dettagli sono in{" "}
-            <Link href="/how-it-works">Come funziona</Link> e in{" "}
-            <Link href="/how-we-collect-jobs">Come raccogliamo le offerte</Link>.
+            We look for adverts on official and employer websites, make them
+            easy to compare (profession, state, sector, closing date) and remove
+            the ones that have closed. We do not write the adverts, do not select
+            candidates and do not receive CVs: you always apply on the
+            employer&apos;s own page, which stays the reference for requirements
+            and deadlines. We never charge candidates and never ask for payment.
+            Details are in <Link href="/how-it-works">How it works</Link> and{" "}
+            <Link href="/how-we-collect-jobs">How we collect jobs</Link>.
           </p>
 
-          <h2>Gli otto portali Quase</h2>
-          <ul>
-            {QUASE_PORTALS.map((portal) => (
-              <li key={portal.url}>
-                {portal.area}, {portal.country}:{" "}
-                {portal.url === SITE_URL ? (
-                  <strong>{portal.name}</strong>
-                ) : (
-                  <a href={portal.url}>{portal.name}</a>
-                )}
-              </li>
-            ))}
-          </ul>
+          {PORTALS.length > 0 ? (
+            <>
+              <h2>Other portals in the group</h2>
+              <ul>
+                {PORTALS.map((portal) => (
+                  <li key={portal.url}>
+                    <a href={portal.url}>{portal.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
 
-          <h2>Chi c&apos;è dietro</h2>
+          <h2>Who is behind it</h2>
           <p>
-            Quase è un marchio di {LEGAL_OWNER.name} (codice fiscale portoghese{" "}
-            {PARENT_BRAND.taxId}), con sede in {LEGAL_OWNER.address}.
+            {PARENT_BRAND.name} is a brand of {LEGAL_OWNER.name} (Portuguese tax
+            number {PARENT_BRAND.taxId}), based at {LEGAL_OWNER.address}.
           </p>
           <p>
-            Per segnalare un errore in un annuncio o per qualsiasi domanda:{" "}
-            <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a>{" "}
-            oppure la pagina <Link href="/contact">Contatti</Link>. Le
-            informazioni legali sono in{" "}
-            <Link href="/terms">Note legali</Link> e{" "}
-            <Link href="/privacy">Privacy</Link>.
+            To report a mistake in an advert, a suspicious advert, or for any
+            other question, write to{" "}
+            <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a> or see
+            the <Link href="/contact">contact page</Link>. Legal information is
+            in the <Link href="/terms">terms of use</Link> and the{" "}
+            <Link href="/privacy">privacy policy</Link>.
           </p>
         </article>
       </main>

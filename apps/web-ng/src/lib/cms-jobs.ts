@@ -6,30 +6,30 @@ import path from "node:path";
 import type { StoredJob } from "@/lib/job-store";
 
 /**
- * Offerte lette dal CMS (cms.quase.pt), fase J4 del piano «vagas IT a vir do CMS» (02/12/2026).
+ * Jobs read from the CMS (phase J4: job listings served from the CMS).
  *
- * - Spento di default: serve CMS_JOBS=1 + CMS_URL + CMS_TENANT + CMS_INGEST_TOKEN (chiave di lettura, solo per questa API). Altrimenti il job-store legge jobs.json/jobs.db come sempre.
- * - Si usa solo in lettura: job-store.ts li chiama da readJobsSource(); la scrittura (/api/ingest) resta sul file.
- * - Stesso schema di cms-settings.ts: node:http, stato in globalThis, copia su disco, CMS via localhost.
- * - GET {CMS_URL}/api/site-jobs/records?tenant=… (Bearer CMS_INGEST_TOKEN) → {updatedAt, version, jobs[]}: i record ESATTI di jobs.json,
- *   già nel formato StoredJob (nessuna conversione). ETag "v<version>": con If-None-Match il CMS risponde 304 e si riusa la copia.
- * - Cache 60 s con una sola richiesta in volo. Se il CMS non risponde: ultima versione buona in memoria,
- *   poi DATA_DIR/cms-jobs-last.json, poi (decide il chiamante) il file jobs.json. Mai zero offerte per un guasto del CMS.
- * - Solo lato server (usa fs/http).
+ * - Off by default: needs CMS_JOBS=1 + CMS_URL + CMS_TENANT + CMS_INGEST_TOKEN (read key, for this API only). Otherwise the job-store reads jobs.json/jobs.db as usual.
+ * - Used for reading only: job-store.ts calls it from readJobsSource(); writing (/api/ingest) stays on the file.
+ * - Same design as cms-settings.ts: node:http, state in globalThis, disk copy, CMS via localhost.
+ * - GET {CMS_URL}/api/site-jobs/records?tenant=… (Bearer CMS_INGEST_TOKEN) → {updatedAt, version, jobs[]}: the EXACT records of jobs.json,
+ *   already in the StoredJob format (no conversion). ETag "v<version>": with If-None-Match the CMS answers 304 and the copy is reused.
+ * - 60 s cache with a single request in flight. If the CMS does not respond: last good version in memory,
+ *   then DATA_DIR/cms-jobs-last.json, then (the caller decides) the jobs.json file. Never zero jobs because of a CMS fault.
+ * - Server side only (uses fs/http).
  */
 export type CmsJobsFile = { updatedAt: string; jobs: StoredJob[] };
 export type CmsJobsSnapshot = {
   file: CmsJobsFile;
-  /** Cambia solo quando cambia il contenuto (hash): la cache derivata del job-store non si ricostruisce per niente. */
+  /** Changes only when the content changes (hash): the job-store derived cache is not rebuilt for nothing. */
   version: number;
   source: "cms" | "memory" | "disk";
 };
 
 const TTL_MS = 60_000;
 const RETRY_AFTER_FAIL_MS = 15_000;
-const TIMEOUT_MS = 8_000; // socket inattivo
-const DEADLINE_MS = 15_000; // tempo totale del pedido
-const MAX_BYTES = 60_000_000; // il catalogo IT pesa ~6 MB (2 200 offerte)
+const TIMEOUT_MS = 8_000; // idle socket
+const DEADLINE_MS = 15_000; // total request time
+const MAX_BYTES = 60_000_000; // the catalogue weighs a few MB (thousands of jobs)
 
 type Store = {
   at: number;
@@ -37,7 +37,7 @@ type Store = {
   snapshot: (CmsJobsSnapshot & { hash: string }) | null;
   inflight: Promise<CmsJobsSnapshot | null> | null;
   generation: number;
-  /** ETag dell'ultima risposta 200 del CMS (non si conserva su disco: dopo un riavvio si scarica per intero). */
+  /** ETag of the last 200 response from the CMS (not kept on disk: after a restart it is downloaded in full). */
   etag: string | null;
   lastLog: Record<string, number>;
 };
@@ -57,7 +57,7 @@ export function cmsJobsEnabled() {
   );
 }
 
-/** Log con limite (una volta al minuto per tipo) per non riempire il journal se il CMS resta giù. */
+/** Rate-limited log (once a minute per type) so the journal does not fill up if the CMS stays down. */
 function logOnce(key: string, message: string) {
   const now = Date.now();
   if (now - (store.lastLog[key] ?? 0) < 60_000) return;
@@ -88,7 +88,7 @@ function writeDisk(body: string) {
     fs.writeFileSync(tmp, body);
     fs.renameSync(tmp, file);
   } catch {
-    // disco non scrivibile: si continua con la memoria
+    // disk not writable: carry on with memory only
   }
 }
 
@@ -117,7 +117,7 @@ function getBody(url: string, etag: string | null): Promise<Fetched> {
       }
       if (res.statusCode !== 200) {
         res.resume();
-        logOnce("status", `CMS ha risposto ${res.statusCode}`);
+        logOnce("status", `CMS responded ${res.statusCode}`);
         done(null);
         return;
       }
@@ -126,7 +126,7 @@ function getBody(url: string, etag: string | null): Promise<Fetched> {
       res.on("data", (chunk: Buffer) => {
         size += chunk.length;
         if (size > MAX_BYTES) {
-          logOnce("size", `risposta oltre ${MAX_BYTES} byte: scartata`);
+          logOnce("size", `response over ${MAX_BYTES} bytes: discarded`);
           req.destroy();
           done(null);
           return;
@@ -140,13 +140,13 @@ function getBody(url: string, etag: string | null): Promise<Fetched> {
       res.on("error", () => done(null));
     });
     const deadline = setTimeout(() => {
-      logOnce("deadline", `pedido oltre ${DEADLINE_MS} ms`);
+      logOnce("deadline", `request over ${DEADLINE_MS} ms`);
       req.destroy();
       done(null);
     }, DEADLINE_MS);
     req.on("timeout", () => req.destroy());
     req.on("error", (error) => {
-      logOnce("error", `CMS non raggiungibile: ${error.message}`);
+      logOnce("error", `CMS unreachable: ${error.message}`);
       done(null);
     });
   });
@@ -154,7 +154,7 @@ function getBody(url: string, etag: string | null): Promise<Fetched> {
 
 const STATUSES = new Set(["published", "pending_review", "hidden", "expired", "duplicate"]);
 
-/** I record del CMS sono già StoredJob: si controlla solo la forma minima (id, slug, status). */
+/** CMS records are already StoredJob: only the minimal shape is checked (id, slug, status). */
 function validShape(raw: unknown): raw is StoredJob {
   if (!raw || typeof raw !== "object") return false;
   const r = raw as Record<string, unknown>;
@@ -169,10 +169,10 @@ function parseBody(body: string): CmsJobsFile | null {
     const parsed = JSON.parse(body) as { updatedAt?: unknown; jobs?: unknown };
     if (!parsed || !Array.isArray(parsed.jobs)) return null;
     const jobs = parsed.jobs;
-    // Record non validi = dati strani: meglio la riserva che un catalogo incompleto.
+    // Invalid records = odd data: better the fallback than an incomplete catalogue.
     const bad = jobs.filter((job) => !validShape(job)).length;
     if (bad > 0) {
-      logOnce("invalid", `${bad} registos inválidos: resposta recusada`);
+      logOnce("invalid", `${bad} invalid records: response rejected`);
       return null;
     }
     return {
@@ -189,9 +189,9 @@ function makeSnapshot(body: string, source: CmsJobsSnapshot["source"]) {
   if (!file) return null;
   const prev = store.snapshot;
   const hash = createHash("sha1").update(body).digest("hex");
-  // Un catalogo che crolla (< metà) o vuoto è quasi certamente un guasto, non una vera cancellazione.
+  // A catalogue that collapses (< half) or is empty is almost certainly a fault, not a real deletion.
   if (file.jobs.length === 0 || (prev && prev.file.jobs.length >= 100 && file.jobs.length < prev.file.jobs.length / 2)) {
-    logOnce("shrink", `catalogo sospetto (${file.jobs.length} offerte, prima ${prev?.file.jobs.length ?? 0}): scartato`);
+    logOnce("shrink", `suspicious catalogue (${file.jobs.length} jobs, before ${prev?.file.jobs.length ?? 0}): discarded`);
     return null;
   }
   if (prev && prev.hash === hash) return { snapshot: prev, changed: false };
@@ -202,10 +202,10 @@ async function refresh(): Promise<CmsJobsSnapshot | null> {
   const base = process.env.CMS_URL!.replace(/\/$/, "");
   const tenant = process.env.CMS_TENANT!;
   const generation = store.generation;
-  // ETag solo se in memoria c'è la copia di quella stessa risposta (dopo un riavvio si scarica per intero).
+  // ETag only if memory holds the copy of that same response (after a restart it is downloaded in full).
   const sent = store.snapshot && store.etag ? store.etag : null;
   const res = await getBody(`${base}/api/site-jobs/records?tenant=${encodeURIComponent(tenant)}`, sent);
-  // revalidate chiamato nel frattempo: questa risposta può essere vecchia, non va in cache.
+  // revalidate called in the meantime: this response may be stale, it must not be cached.
   const stale = generation !== store.generation;
   if (res && res.status === 304 && store.snapshot && !stale) {
     store.snapshot = { ...store.snapshot, source: "cms" };
@@ -226,11 +226,11 @@ async function refresh(): Promise<CmsJobsSnapshot | null> {
     return store.snapshot;
   }
   if (made && stale) return made.snapshot;
-  // Il CMS ha fallito: memoria → disco → null (il chiamante usa jobs.json).
+  // The CMS failed: memory → disk → null (the caller uses jobs.json).
   store.at = Date.now();
   store.ttl = RETRY_AFTER_FAIL_MS;
   if (store.snapshot) {
-    logOnce("fallback", `CMS indisponibile: si usa l'ultima versione in memoria (${store.snapshot.file.jobs.length} offerte)`);
+    logOnce("fallback", `CMS unavailable: using the last version in memory (${store.snapshot.file.jobs.length} jobs)`);
     store.snapshot = { ...store.snapshot, source: "memory" };
     return store.snapshot;
   }
@@ -239,14 +239,14 @@ async function refresh(): Promise<CmsJobsSnapshot | null> {
   if (fromDisk) {
     store.snapshot = fromDisk.snapshot;
     store.etag = null;
-    logOnce("fallback", `CMS indisponibile: si usa la copia su disco (${fromDisk.snapshot.file.jobs.length} offerte)`);
+    logOnce("fallback", `CMS unavailable: using the disk copy (${fromDisk.snapshot.file.jobs.length} jobs)`);
     return store.snapshot;
   }
-  logOnce("fallback", "CMS indisponibile e nessuna copia: si usa jobs.json");
+  logOnce("fallback", "CMS unavailable and no copy: using jobs.json");
   return null;
 }
 
-/** Offerte del CMS (cache 60 s, una sola richiesta in volo). null = niente dati: il chiamante usa il file. */
+/** Jobs from the CMS (60 s cache, a single request in flight). null = no data: the caller uses the file. */
 export async function getCmsJobs(): Promise<CmsJobsSnapshot | null> {
   if (!cmsJobsEnabled()) return null;
   if (store.snapshot && Date.now() - store.at < store.ttl) return store.snapshot;
@@ -258,7 +258,7 @@ export async function getCmsJobs(): Promise<CmsJobsSnapshot | null> {
   return store.inflight;
 }
 
-/** Chiamato da /api/revalidate: la prossima lettura torna al CMS (la copia in memoria resta come riserva). */
+/** Called by /api/revalidate: the next read goes back to the CMS (the in-memory copy stays as a fallback). */
 export function resetCmsJobsCache() {
   store.generation += 1;
   store.at = 0;

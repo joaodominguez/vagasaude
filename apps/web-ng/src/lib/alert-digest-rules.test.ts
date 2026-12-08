@@ -1,5 +1,5 @@
 /**
- * Testes das regras do resumo de alertas. Correr (na pasta da app):
+ * Tests of the alert digest rules. Run (in the app folder):
  *   ./node_modules/.bin/tsc src/lib/alert-digest-rules.ts src/lib/alert-digest-rules.test.ts \
  *     --outDir /tmp/ad-test --module commonjs --target es2020 --skipLibCheck --esModuleInterop \
  *     && node --test /tmp/ad-test/
@@ -8,12 +8,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { effectiveSince, localDay, weeklySentEmails } from "./alert-digest-rules";
 
-const LISBON = "Europe/Lisbon";
-const SAO_PAULO = "America/Sao_Paulo";
+const LAGOS = "Africa/Lagos";
+const NEW_YORK = "America/New_York";
 const alerts = [
-  { id: "a1", email: "Ana@exemplo.pt" },
-  { id: "a2", email: "rui@exemplo.pt" },
-  { id: "a3", email: "ana@exemplo.pt" },
+  { id: "a1", email: "Ana@example.com" },
+  { id: "a2", email: "rui@example.com" },
+  { id: "a3", email: "ana@example.com" },
 ];
 const state = {
   pt: {
@@ -23,50 +23,49 @@ const state = {
   es: { a2: { date: "2026-11-22", sentAt: "2026-11-22T19:42:33+00:00" } },
 };
 
-test("salta só quem recebeu o resumo de domingo hoje (por endereço, sem distinguir maiúsculas)", () => {
-  assert.deepEqual([...weeklySentEmails(state, "pt", alerts, "2026-11-22", LISBON)], ["ana@exemplo.pt"]);
-  assert.equal(weeklySentEmails(state, "pt", alerts, "2026-11-23", LISBON).size, 0);
+test("skips only those who got the weekly digest today (by address, case-insensitive)", () => {
+  assert.deepEqual([...weeklySentEmails(state, "pt", alerts, "2026-11-22", LAGOS)], ["ana@example.com"]);
+  assert.equal(weeklySentEmails(state, "pt", alerts, "2026-11-23", LAGOS).size, 0);
 });
 
-test("usa a chave do mercado: es lê es, não pt", () => {
-  assert.deepEqual([...weeklySentEmails(state, "es", alerts, "2026-11-22", LISBON)], ["rui@exemplo.pt"]);
-  assert.equal(weeklySentEmails(state, "it", alerts, "2026-11-22", LISBON).size, 0);
+test("uses the market key: es reads es, not pt", () => {
+  assert.deepEqual([...weeklySentEmails(state, "es", alerts, "2026-11-22", LAGOS)], ["rui@example.com"]);
+  assert.equal(weeklySentEmails(state, "ng", alerts, "2026-11-22", LAGOS).size, 0);
 });
 
-test("ficheiro inexistente/inválido: ninguém saltado", () => {
+test("missing/invalid file: nobody skipped", () => {
   for (const raw of [undefined, null, {}, [], "x", 3, { pt: null }, { pt: "x" }, { pt: { a1: null } }, { es: state.es }]) {
-    assert.equal(weeklySentEmails(raw, "pt", alerts, "2026-11-22", LISBON).size, 0);
+    assert.equal(weeklySentEmails(raw, "pt", alerts, "2026-11-22", LAGOS).size, 0);
   }
 });
 
-test("sem sentAt válido: recorre a date", () => {
-  const raw = { pt: { a1: { date: "2026-11-22" }, a2: { date: "2026-11-22", sentAt: "lixo" } } };
-  assert.deepEqual([...weeklySentEmails(raw, "pt", alerts, "2026-11-22", LISBON)].sort(), ["ana@exemplo.pt", "rui@exemplo.pt"]);
+test("without a valid sentAt: falls back to date", () => {
+  const raw = { pt: { a1: { date: "2026-11-22" }, a2: { date: "2026-11-22", sentAt: "garbage" } } };
+  assert.deepEqual([...weeklySentEmails(raw, "pt", alerts, "2026-11-22", LAGOS)].sort(), ["ana@example.com", "rui@example.com"]);
 });
 
-test("BR: resumo de domingo às 22:10 em Brasília (01:10Z de segunda, date = segunda em Lisboa)", () => {
-  const raw = { br: { a1: { date: "2026-11-23", sentAt: "2026-11-23T01:10:06+00:00" } } };
-  assert.equal(localDay("2026-11-23T01:10:06+00:00", SAO_PAULO), "2026-11-22");
-  assert.equal(localDay("2026-11-23T01:10:06+00:00", LISBON), "2026-11-23");
-  // o digest do fim do dia do BR corre em Brasília: clock.day = 2026-11-22 -> salta
-  assert.deepEqual([...weeklySentEmails(raw, "br", alerts, "2026-11-22", SAO_PAULO)], ["ana@exemplo.pt"]);
-  // e na segunda de manhã em Brasília (23) já não salta
-  assert.equal(weeklySentEmails(raw, "br", alerts, "2026-11-23", SAO_PAULO).size, 0);
-  // com a regra antiga (campo date) falharia: date é segunda
-  assert.equal(raw.br.a1.date, "2026-11-23");
+test("late-evening send: sentAt in the app's time zone decides the day, not the stored date", () => {
+  // 01:10Z on the 23rd is still the 22nd in New York but already the 23rd in Lagos.
+  const raw = { ng: { a1: { date: "2026-11-23", sentAt: "2026-11-23T01:10:06+00:00" } } };
+  assert.equal(localDay("2026-11-23T01:10:06+00:00", NEW_YORK), "2026-11-22");
+  assert.equal(localDay("2026-11-23T01:10:06+00:00", LAGOS), "2026-11-23");
+  // an end-of-day digest running in New York time: clock.day = 2026-11-22 -> skipped
+  assert.deepEqual([...weeklySentEmails(raw, "ng", alerts, "2026-11-22", NEW_YORK)], ["ana@example.com"]);
+  // and the next morning (23rd) it is no longer skipped
+  assert.equal(weeklySentEmails(raw, "ng", alerts, "2026-11-23", NEW_YORK).size, 0);
 });
 
-test("BR: resumo de domingo de manhã (10:00 Brasília = 13:00Z) conta no domingo em Brasília", () => {
-  const raw = { br: { a1: { date: "2026-11-22", sentAt: "2026-11-22T13:00:00+00:00" } } };
-  assert.equal(weeklySentEmails(raw, "br", alerts, "2026-11-22", SAO_PAULO).size, 1);
+test("morning send counts on the same local day", () => {
+  const raw = { ng: { a1: { date: "2026-11-22", sentAt: "2026-11-22T13:00:00+00:00" } } };
+  assert.equal(weeklySentEmails(raw, "ng", alerts, "2026-11-22", LAGOS).size, 1);
 });
 
-test("effectiveSince: carryOver recua a janela, com limite do máximo de recuo", () => {
+test("effectiveSince: carryOver moves the window back, capped at the maximum lookback", () => {
   const since = Date.parse("2026-11-22T20:00:00Z");
   const floor = Date.parse("2026-11-19T20:00:00Z");
-  const carry = { "ana@exemplo.pt": "2026-11-22T08:00:00Z", "velho@exemplo.pt": "2026-11-01T00:00:00Z", "mau@exemplo.pt": "x" };
-  assert.equal(effectiveSince(since, carry, "ana@exemplo.pt", floor), Date.parse("2026-11-22T08:00:00Z"));
-  assert.equal(effectiveSince(since, carry, "velho@exemplo.pt", floor), floor);
-  assert.equal(effectiveSince(since, carry, "mau@exemplo.pt", floor), since);
-  assert.equal(effectiveSince(since, undefined, "ana@exemplo.pt", floor), since);
+  const carry = { "ana@example.com": "2026-11-22T08:00:00Z", "velho@example.com": "2026-11-01T00:00:00Z", "mau@example.com": "x" };
+  assert.equal(effectiveSince(since, carry, "ana@example.com", floor), Date.parse("2026-11-22T08:00:00Z"));
+  assert.equal(effectiveSince(since, carry, "velho@example.com", floor), floor);
+  assert.equal(effectiveSince(since, carry, "mau@example.com", floor), since);
+  assert.equal(effectiveSince(since, undefined, "ana@example.com", floor), since);
 });

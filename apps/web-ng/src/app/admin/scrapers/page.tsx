@@ -1,14 +1,15 @@
+import { LOCALE, TIME_ZONE } from "@/lib/format";
 import { getJobStats } from "@/lib/job-store";
 import { SOURCE_META } from "@/lib/sources";
 import { latestRunBySource, listScraperRuns } from "@/lib/scraper-runs";
 
 export const dynamic = "force-dynamic";
 
-/** Catalogo derivato dalle fonti attive (src/lib/sources.ts). */
+/** Catalogue derived from the active sources (src/lib/sources.ts). */
 const SCRAPERS = Object.entries(SOURCE_META).map(([slug, meta]) => ({
   slug,
   name: meta.name,
-  schedule: "Ogni 6 ore",
+  schedule: "Every 6 hours",
 }));
 
 export default async function AdminScrapersPage() {
@@ -22,14 +23,14 @@ export default async function AdminScrapersPage() {
     <main className="p-5 sm:p-8 lg:p-10">
       <div className="mx-auto max-w-6xl">
         <header>
-          <p className="section-kicker">Automazione</p>
+          <p className="section-kicker">Automation</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em]">
             Scrapers
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Ultimo aggiornamento dei dati:{" "}
+            Last data update:{" "}
             {stats.updatedAt
-              ? new Date(stats.updatedAt).toLocaleString("it-IT")
+              ? new Date(stats.updatedAt).toLocaleString(LOCALE, { timeZone: TIME_ZONE })
               : "—"}
           </p>
         </header>
@@ -38,7 +39,7 @@ export default async function AdminScrapersPage() {
           <div className="divide-y divide-border">
             {SCRAPERS.length === 0 ? (
               <p className="px-5 py-6 text-sm text-muted">
-                Non ci sono ancora scraper per l’Italia (le fonti verranno scelte dopo la ricerca, vedi docs/it/).
+                No scrapers are configured yet.
               </p>
             ) : null}
             {SCRAPERS.map((scraper) => {
@@ -52,10 +53,10 @@ export default async function AdminScrapersPage() {
                   <div>
                     <h2 className="text-sm font-extrabold">{scraper.name}</h2>
                     <p className="mt-1 text-xs text-muted">
-                      Cron: {scraper.schedule} · Pubblicate:{" "}
+                      Cron: {scraper.schedule} · Published:{" "}
                       {stats.bySource[scraper.slug] || 0}
                       {last
-                        ? ` · Ultima: ${new Date(last.finishedAt).toLocaleString("it-IT")} (${last.found} trovate)`
+                        ? ` · Last: ${new Date(last.finishedAt).toLocaleString(LOCALE, { timeZone: TIME_ZONE })} (${last.found} found)`
                         : ""}
                     </p>
                     {failed && last?.error ? (
@@ -65,7 +66,7 @@ export default async function AdminScrapersPage() {
                   <span
                     className={`tag w-fit ${failed ? "tag-danger" : "tag-primary"}`}
                   >
-                    {failed ? "Errore" : "Attivo"}
+                    {failed ? "Error" : "Active"}
                   </span>
                 </article>
               );
@@ -75,13 +76,13 @@ export default async function AdminScrapersPage() {
 
         <section className="mt-8">
           <h2 className="text-lg font-extrabold tracking-[-0.03em]">
-            Storico recente
+            Recent runs
           </h2>
           <div className="content-card mt-4 overflow-hidden">
             <div className="divide-y divide-border">
               {runs.length === 0 ? (
                 <p className="px-5 py-6 text-sm text-muted">
-                  Non ci sono ancora esecuzioni registrate.
+                  No runs recorded yet.
                 </p>
               ) : (
                 runs.map((run) => (
@@ -92,9 +93,9 @@ export default async function AdminScrapersPage() {
                     <div>
                       <p className="font-semibold">{run.source}</p>
                       <p className="mt-0.5 text-xs text-muted">
-                        {run.found} trovate
-                        {run.created != null ? ` · ${run.created} nuove` : ""}
-                        {run.updated != null ? ` · ${run.updated} aggiornate` : ""}
+                        {run.found} found
+                        {run.created != null ? ` · ${run.created} new` : ""}
+                        {run.updated != null ? ` · ${run.updated} updated` : ""}
                         {run.elapsed != null ? ` · ${run.elapsed}s` : ""}
                       </p>
                       {run.error ? (
@@ -109,10 +110,10 @@ export default async function AdminScrapersPage() {
                             : "font-semibold text-danger"
                         }
                       >
-                        {run.status === "ok" ? "OK" : "Errore"}
+                        {run.status === "ok" ? "OK" : "Error"}
                       </p>
                       <p className="mt-1">
-                        {new Date(run.finishedAt).toLocaleString("it-IT")}
+                        {new Date(run.finishedAt).toLocaleString(LOCALE, { timeZone: TIME_ZONE })}
                       </p>
                     </div>
                   </article>

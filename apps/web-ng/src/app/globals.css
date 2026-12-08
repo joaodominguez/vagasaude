@@ -609,21 +609,21 @@ select {
   }
 }
 
-.italy-map-panel {
+.ng-map-panel {
   display: grid;
   gap: 1.5rem;
   align-items: stretch;
 }
 
 @media (min-width: 900px) {
-  .italy-map-panel {
+  .ng-map-panel {
     grid-template-columns: minmax(0, 0.95fr) minmax(16rem, 0.85fr);
     gap: 2rem;
     align-items: center;
   }
 }
 
-.italy-map-visual {
+.ng-map-visual {
   border-radius: 1.4rem;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -631,7 +631,7 @@ select {
   background: var(--surface);
 }
 
-.italy-map-svg {
+.ng-map-svg {
   display: block;
   width: 100%;
   height: auto;
@@ -660,7 +660,7 @@ select {
   --map-marker-text: #07111a;
 }
 
-.italy-land {
+.ng-land {
   fill: var(--map-land);
   /* Confini tra le regioni nel colore di sfondo della sezione. */
   stroke: var(--surface);
@@ -703,7 +703,7 @@ select {
   stroke-width: 1.4;
 }
 
-.italy-map-list {
+.ng-map-list {
   min-width: 0;
 }
 

@@ -25,19 +25,19 @@ import {
   filterJobsForCategory,
   isCategoryEligible,
   listEligibleCategories,
-  provincePath,
   resolveCategoryFromSegments,
   fallbackCategoryPath,
 } from "@/lib/categories";
 import type { Job } from "@/lib/jobs";
 import { relatedJobs } from "@/lib/related-jobs";
 import { getJob, getJobs } from "@/lib/jobs-data";
-import { expiredConcorsoClosure, formatClosureDate, type ExpiredClosure } from "@/lib/expired-concorso";
 import { ApplyFollowUp } from "@/components/apply-follow-up";
 import { JobViews } from "@/components/job-views";
 import { buildJobMetadata, buildJobPostingJsonLd, jobUrl } from "@/lib/seo";
-import { inRegione } from "@/lib/it-locative";
-import { classifyJob, isConcorsoJob, isPublicJob, JOB_TYPE_LABEL } from "@/lib/job-type";
+import { inState, stateShort } from "@/lib/locative";
+import { formatDate } from "@/lib/format";
+import { alertsEnabled } from "@/lib/feature-flags";
+import { isPublicJob } from "@/lib/job-type";
 import { displayTitle } from "@/lib/display-title";
 import {
   announcedSalaryLabel,
@@ -52,17 +52,9 @@ import { extractSchedule, jobFullText, specialtyFromTitle } from "@/lib/job-fact
 import { splitOffering } from "@/lib/job-sections";
 import { findEmployer } from "@/lib/employers";
 import { SOURCE_META } from "@/lib/sources";
-import { jobProvince } from "@/lib/provinces";
-import {
-  filterConcorsi,
-  hasConcorsoLanding,
-  listConcorsi,
-  listEligibleConcorsi,
-  concorsiPath,
-} from "@/lib/concorsi";
 
-// force-static + revalidate: ISR on-demand (il solo revalidate non basta
-// se l'albero viene trattato come dinamico per via dell'I/O).
+// force-static + revalidate: on-demand ISR (revalidate alone is not enough
+// if the tree is treated as dynamic because of I/O).
 export const dynamic = "force-static";
 export const revalidate = 600;
 
@@ -89,16 +81,14 @@ export async function generateMetadata({
   }
 
   const found = await getJob(slug);
-  if (!found) return { title: "Offerta non trovata", robots: { index: false } };
+  if (!found) return { title: "Job not found", robots: { index: false } };
   return buildJobMetadata(found.job, {
     expired: found.expired,
     canonicalSlug: found.canonicalSlug,
-    indexableExpired:
-      found.expired && expiredConcorsoClosure(found.job, found.closure) != null,
   });
 }
 
-export default async function OffertaSlugPage({ params }: { params: Params }) {
+export default async function JobSlugPage({ params }: { params: Params }) {
   const { slug } = await params;
   const allJobs = await getJobs();
   const category = resolveCategoryFromSegments(slug);
@@ -121,7 +111,7 @@ export default async function OffertaSlugPage({ params }: { params: Params }) {
     );
   }
 
-  // Slug riservato a una categoria senza offerte sufficienti → elenco filtrato.
+  // Slug reserved for a category without enough jobs: redirect to the filtered list.
   if (category) {
     redirect(fallbackCategoryPath(allJobs, category.profession, category.district));
   }
@@ -130,8 +120,6 @@ export default async function OffertaSlugPage({ params }: { params: Params }) {
   if (!found) notFound();
 
   if (found.expired) {
-    const closure = expiredConcorsoClosure(found.job, found.closure);
-    if (closure) return <ClosedConcorsoView job={found.job} allJobs={allJobs} closure={closure} />;
     return <ExpiredJobView job={found.job} allJobs={allJobs} />;
   }
 
@@ -154,27 +142,25 @@ function ActiveJobView({
 }) {
   const related = relatedJobs(job, allJobs);
 
-  // Ripubblicazione di un'altra offerta: senza JobPosting (solo l'offerta principale).
-  // Le graduatorie non sono offerte di lavoro: niente JobPosting.
-  const jsonLd = canonicalSlug || classifyJob(job) === "graduatoria" ? null : buildJobPostingJsonLd(job);
+  // Republication of another job: no JobPosting (only the main job carries it).
+  const jsonLd = canonicalSlug ? null : buildJobPostingJsonLd(job);
   const shareUrl = jobUrl(job.slug);
   const categoryLinks = buildJobCategoryLinks(job, allJobs);
   const back = buildBackLink(job, allJobs);
   const employer = findEmployer(allJobs, toCategorySlug(job.company || ""));
 
-  const type = classifyJob(job);
   const isPublic = isPublicJob(job);
   const title = displayTitle(job.title, job);
   const contract = contractBesideType(job);
   const salary = announcedSalaryLabel(job.salary);
-  const published = isEvergreen(job) ? "Candidature sempre aperte" : publishedSentence(job.publishedAt);
+  const published = isEvergreen(job) ? "Open until filled" : publishedSentence(job.publishedAt);
   const deadline = deadlineLabel(job.expiresAt);
   const text = jobFullText(job);
   const schedule = extractSchedule(text, job.contract);
-  const shiftChip = schedule && /turni/i.test(schedule) ? "Turni" : null;
+  const shiftChip = schedule && /shift|rotat|locum/i.test(schedule) ? "Shifts" : null;
   const specialty = specialtyFromTitle(job.title);
 
-  // Descrizione una sola volta; «Cosa offriamo» a parte; requisiti/mansioni solo se aggiungono testo.
+  // Description once; "What is offered" separately; requirements/responsibilities only if they add text.
   const excerpt = trimTruncatedExcerpt(job.description);
   const { blocks, offering } = splitOffering(excerpt.text);
   const requirements = distinctItems(job.requirements, job.description);
@@ -183,16 +169,14 @@ function ActiveJobView({
     job.description,
     job.requirements,
   );
-  // Nome breve della fonte, per il rimando all'annuncio completo.
+  // Short source name, for the link to the full advert.
   const sourceName = job.source
     ? SOURCE_META[job.source]?.name?.split(/\s+[—–]\s+/)[0]
     : undefined;
   const applyLabel =
     job.company && job.company.length <= 30
-      ? `Candidati sul sito di ${job.company}`
-      : isPublic
-        ? "Candidati sul sito dell'ente"
-        : "Candidati sul sito dell'azienda";
+      ? `Apply on ${job.company}'s site`
+      : "Apply on the employer's site";
   const alertScope = [job.profession, job.district].filter(Boolean).join(" · ");
 
   return (
@@ -200,7 +184,7 @@ function ActiveJobView({
       <Header />
       <main className="pb-24 md:pb-0">
         <div className="page-container py-5 sm:py-8">
-          {/* Il breadcrumb visibile lascia il posto a un link breve; il JSON-LD resta uguale. */}
+          {/* The visible breadcrumb gives way to a short link; the JSON-LD stays the same. */}
           <BreadcrumbJsonLd items={buildJobBreadcrumbs(job, allJobs)} />
           <Link href={back.href} className="job-back">
             <ArrowLeft size={16} aria-hidden="true" />
@@ -211,7 +195,7 @@ function ActiveJobView({
             <article className="min-w-0">
               <header className="border-b border-border pb-7">
                 <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-                  <JobIcon profession={job.profession} concorso={type !== "offerta"} large />
+                  <JobIcon profession={job.profession} large />
                   <div className="min-w-0">
                     <h1 className="break-words text-2xl font-extrabold leading-tight tracking-[-0.04em] sm:text-4xl">
                       {title}
@@ -221,7 +205,7 @@ function ActiveJobView({
                     </p>
                   </div>
                 </div>
-                <ul className="mt-5 flex flex-wrap items-center gap-2" aria-label="Dati dell'offerta">
+                <ul className="mt-5 flex flex-wrap items-center gap-2" aria-label="Job details">
                   {specialty && <li className="fact-chip fact-chip-primary">{specialty}</li>}
                   {job.city && (
                     <li className="fact-chip">
@@ -232,7 +216,6 @@ function ActiveJobView({
                   <li className={isPublic ? "fact-chip fact-chip-public" : "fact-chip"}>
                     {isPublic ? "Public" : job.sector === "NGO & International" ? "NGO & International" : "Private"}
                   </li>
-                  {type !== "offerta" && <li className="fact-chip">{JOB_TYPE_LABEL[type]}</li>}
                   {contract && <li className="fact-chip">{contract}</li>}
                   {shiftChip && <li className="fact-chip">{shiftChip}</li>}
                   {deadline && <li className="fact-chip fact-chip-deadline">{deadline}</li>}
@@ -244,37 +227,37 @@ function ActiveJobView({
               <div className="job-content">
                 <JobSummary job={job} />
                 <section>
-                  <h2>Sull&apos;offerta</h2>
+                  <h2>About the job</h2>
                   <JobDescription blocks={blocks} />
                   {excerpt.truncated && (
                     <p className="job-excerpt-note">
-                      Questo è un estratto pubblicato dalla fonte.{" "}
+                      This is an excerpt published by the source.{" "}
                       <a
                         href={job.applicationUrl}
                         target="_blank"
                         rel="noopener noreferrer nofollow"
                       >
-                        Leggi l&apos;annuncio completo{sourceName ? ` su ${sourceName}` : " sulla fonte"}
+                        Read the full advert{sourceName ? ` on ${sourceName}` : " at the source"}
                       </a>
                     </p>
                   )}
                 </section>
                 {requirements.length > 0 && (
-                  <CheckList title="Profilo richiesto" items={requirements} />
+                  <CheckList title="Requirements" items={requirements} />
                 )}
                 {responsibilities.length > 0 && (
-                  <CheckList title="Di cosa ti occuperai" items={responsibilities} />
+                  <CheckList title="Responsibilities" items={responsibilities} />
                 )}
-                {offering.length > 0 && <CheckList title="Cosa offriamo" items={offering} />}
+                {offering.length > 0 && <CheckList title="What is offered" items={offering} />}
                 <section>
-                  <h2>Come candidarti</h2>
+                  <h2>How to apply</h2>
                   <ol className="apply-steps">
-                    {buildApplySteps(job, isPublic, type !== "offerta").map((step) => (
+                    {buildApplySteps(isPublic).map((step) => (
                       <li key={step}>{step}</li>
                     ))}
                   </ol>
                 </section>
-                {/* Riassunto breve (N3), dopo la descrizione: in cima spingeva giù i dati dell'offerta (03/12). */}
+                {/* Short summary, after the description: at the top it pushed the job details down. */}
                 <JobSintesi
                   job={job}
                   context={{
@@ -291,9 +274,9 @@ function ActiveJobView({
               </div>
 
               {(categoryLinks.length > 0 || employer) && (
-                <section className="mt-9 border-t border-border pt-7" aria-labelledby="altre-simili">
-                  <h2 id="altre-simili" className="text-xl font-extrabold tracking-[-0.03em]">
-                    Altre offerte simili
+                <section className="mt-9 border-t border-border pt-7" aria-labelledby="similar-jobs">
+                  <h2 id="similar-jobs" className="text-xl font-extrabold tracking-[-0.03em]">
+                    More similar jobs
                   </h2>
                   <div className="explore-links">
                     {categoryLinks.map((link) => (
@@ -303,7 +286,7 @@ function ActiveJobView({
                     ))}
                     {employer && (
                       <Link prefetch={false} href={employer.path}>
-                        Altre offerte di {employer.name} ({employer.jobs.length})
+                        More jobs at {employer.name} ({employer.jobs.length})
                       </Link>
                     )}
                   </div>
@@ -336,26 +319,39 @@ function ActiveJobView({
                 />
                 <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted">
                   <ShieldCheck size={14} className="shrink-0 text-success" aria-hidden="true" />
-                  La candidatura si invia sul sito dell&apos;ente o dell&apos;azienda.
+                  Applications are made on the employer&apos;s own website.
                 </p>
               </div>
 
-              <SalaryInsight job={job} />
+              {job.salary?.trim() ? <SalaryInsight job={job} /> : null}
 
-              <div className="alert-card">
-                <h2 className="font-extrabold">Ricevi offerte come questa</h2>
-                <p className="mt-1.5 text-sm leading-6 text-muted">
-                  {alertScope ? `${alertScope}. ` : ""}Al massimo 2 email al giorno.
+              <div
+                role="note"
+                className="content-card border-amber-500/30 bg-amber-500/5 p-4 text-sm leading-6"
+              >
+                <p className="font-extrabold">Beware of job scams</p>
+                <p className="mt-1 text-muted">
+                  Never pay to apply for a job. Apply only on the employer&apos;s
+                  official website.
                 </p>
-                <div className="mt-4">
-                  <AlertForm
-                    compact
-                    defaultDistrict={job.district}
-                    defaultProfession={job.profession}
-                  />
+              </div>
+
+              {alertsEnabled() ? (
+                <div className="alert-card">
+                  <h2 className="font-extrabold">Get jobs like this</h2>
+                  <p className="mt-1.5 text-sm leading-6 text-muted">
+                    {alertScope ? `${alertScope}. ` : ""}At most 2 emails a day.
+                  </p>
+                  <div className="mt-4">
+                    <AlertForm
+                      compact
+                      defaultDistrict={job.district}
+                      defaultProfession={job.profession}
+                    />
+                  </div>
+                  <SocialAlertLinks className="mt-3" enabled />
                 </div>
-                <SocialAlertLinks className="mt-3" />
-              </div>
+              ) : null}
 
               <GuideCta profession={job.profession} sector={job.sector} />
             </aside>
@@ -365,15 +361,15 @@ function ActiveJobView({
             <section className="mt-12 border-t border-border pt-9">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <span className="section-kicker">Nella stessa area</span>
-                  <h2 className="section-title">Offerte correlate</h2>
+                  <span className="section-kicker">In the same area</span>
+                  <h2 className="section-title">Related jobs</h2>
                 </div>
                 <Link
                   href={relatedJobsHref(job, allJobs)}
                   rel={relatedJobsHref(job, allJobs).startsWith("/jobs?") ? "nofollow" : undefined}
                   className="text-sm font-bold text-primary hover:underline"
                 >
-                  Vedi altre
+                  See more
                 </Link>
               </div>
               <div className="mt-5 grid min-w-0 gap-3 sm:grid-cols-2">
@@ -394,7 +390,7 @@ function ActiveJobView({
           className="button button-primary flex-1"
           {...applyTrackingProps(job, "mobile")}
         >
-          Candidati <ExternalLink size={16} aria-hidden="true" />
+          Apply <ExternalLink size={16} aria-hidden="true" />
         </a>
         <FavoriteButton slug={job.slug} size={20} className="detail-fav-button" />
       </div>
@@ -409,206 +405,37 @@ function ActiveJobView({
   );
 }
 
-/** Passi generici (nessun dato inventato): dipendono solo dal tipo di offerta. */
-function buildApplySteps(job: Job, isPublic: boolean, isBando: boolean): string[] {
-  if (isBando) {
-    return [
-      "Leggi il bando completo sul sito dell'ente e verifica requisiti, titoli richiesti e scadenza.",
-      "Invia la domanda con le modalità indicate dall'ente (pulsante Candidati).",
-    ];
-  }
+/** Generic steps (nothing invented): they depend only on who the employer is. */
+function buildApplySteps(isPublic: boolean): string[] {
   return [
-    "Prepara il curriculum aggiornato e, se richiesto, il numero di iscrizione all'albo o il titolo di studio.",
+    "Prepare an up-to-date CV and, if the advert asks for it, your professional licence or registration number and certificates.",
     isPublic
-      ? "Candidati sul sito dell'ente (pulsante Candidati)."
-      : "Candidati sul sito dell'azienda (pulsante Candidati).",
+      ? "Apply on the employer's official website (Apply button)."
+      : "Apply on the employer's official website (Apply button). Never pay to apply.",
   ];
 }
 
-/** Link breve di ritorno: «Concorsi: <professione>» / «<Professione> in <regione>» (landing esistente). */
+/** Short back link: "<Profession> in <state>" (existing landing page) or the full list. */
 function buildBackLink(job: Job, allJobs: Job[]): { href: string; label: string } {
-  if (
-    classifyJob(job) !== "offerta" &&
-    hasConcorsoLanding(listConcorsi(allJobs), job.profession)
-  ) {
-    return { href: concorsiPath(job.profession), label: `Concorsi: ${job.profession}` };
-  }
   if (job.district && isCategoryEligible(allJobs, job.profession, job.district)) {
     return {
       href: categoryPath(job.profession, job.district),
-      label: `${job.profession} ${inRegione(job.district)}`,
+      label: `${job.profession} jobs ${inState(job.district)}`,
     };
   }
   if (isCategoryEligible(allJobs, job.profession, null)) {
-    return { href: categoryPath(job.profession, null), label: `Offerte: ${job.profession}` };
+    return { href: categoryPath(job.profession, null), label: `${job.profession} jobs` };
   }
   if (job.district && isCategoryEligible(allJobs, null, job.district)) {
-    return { href: categoryPath(null, job.district), label: `Offerte ${inRegione(job.district)}` };
+    return { href: categoryPath(null, job.district), label: `Jobs ${inState(job.district)}` };
   }
-  return { href: "/jobs", label: "Tutte le offerte" };
-}
-
-/**
- * Concorso pubblico scaduto da <= 90 giorni: index,follow, SENZA JobPosting (solo BreadcrumbList),
- * avviso «scaduto» in alto, nessun pulsante Candidati e bandi aperti simili.
- */
-function ClosedConcorsoView({
-  job,
-  allJobs,
-  closure,
-}: {
-  job: Job;
-  allJobs: Job[];
-  closure: ExpiredClosure;
-}) {
-  const title = displayTitle(job.title, job);
-  const type = classifyJob(job);
-  const date = formatClosureDate(closure.at);
-  const notice =
-    closure.kind === "deadline"
-      ? `Bando scaduto il ${date} · Le candidature sono chiuse`
-      : `Bando scaduto (non più online dal ${date}) · Le candidature sono chiuse`;
-
-  // Bandi ABERTI della stessa professione e regione; ripiego: stessa professione in tutta Italia.
-  const open = listConcorsi(allJobs).filter(({ job: j }) => j.slug !== job.slug);
-  const sameRegion = filterConcorsi(open, job.profession, job.district || null).map((i) => i.job);
-  const sameProfession = filterConcorsi(open, job.profession, null).map((i) => i.job);
-  const similar = (sameRegion.length > 0 ? sameRegion : sameProfession).slice(0, 6);
-  const regionScoped = sameRegion.length > 0;
-
-  const refs = listEligibleConcorsi(listConcorsi(allJobs));
-  const links: Array<{ href: string; label: string }> = [];
-  if (job.district && refs.some((r) => r.profession === job.profession && r.district === job.district)) {
-    links.push({
-      href: concorsiPath(job.profession, job.district),
-      label: `Concorsi ${job.profession} ${inRegione(job.district)}`,
-    });
-  }
-  if (hasConcorsoLanding(listConcorsi(allJobs), job.profession)) {
-    links.push({ href: concorsiPath(job.profession), label: `Concorsi di ${job.profession === "OSS" ? "OSS" : job.profession.toLowerCase()}` });
-  }
-  links.push({ href: "/recruitment/closing-soon", label: "Concorsi in scadenza" });
-  links.push({ href: "/recruitment", label: "Tutti i concorsi aperti" });
-
-  const excerpt = trimTruncatedExcerpt(job.description);
-  const { blocks } = splitOffering(excerpt.text);
-
-  return (
-    <>
-      <Header />
-      <main>
-        <div className="page-container py-5 sm:py-8">
-          <BreadcrumbJsonLd items={buildJobBreadcrumbs(job, allJobs)} />
-          <Link href={buildBackLink(job, allJobs).href} className="job-back">
-            <ArrowLeft size={16} aria-hidden="true" />
-            {buildBackLink(job, allJobs).label}
-          </Link>
-
-          <div
-            role="status"
-            className="content-card mt-3 border-amber-500/30 bg-amber-500/5 p-4 sm:p-5"
-          >
-            <p className="text-sm font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-200">
-              {notice}
-            </p>
-          </div>
-
-          <div className="mt-6 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
-            <article className="min-w-0">
-              <header className="border-b border-border pb-7">
-                <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-                  <JobIcon profession={job.profession} concorso={type !== "offerta"} large />
-                  <div className="min-w-0">
-                    <h1 className="break-words text-2xl font-extrabold leading-tight tracking-[-0.04em] sm:text-4xl">
-                      {title}
-                    </h1>
-                    <p className="mt-1.5 text-base font-semibold text-muted sm:text-lg">
-                      {job.company}
-                    </p>
-                  </div>
-                </div>
-                <ul className="mt-5 flex flex-wrap items-center gap-2" aria-label="Dati del bando">
-                  {job.city && (
-                    <li className="fact-chip">
-                      <MapPin size={14} aria-hidden="true" />
-                      {job.city}
-                    </li>
-                  )}
-                  <li className="fact-chip fact-chip-public">Pubblico</li>
-                  {type !== "offerta" && <li className="fact-chip">{JOB_TYPE_LABEL[type]}</li>}
-                  <li className="fact-chip">{closure.kind === "deadline" ? "Scaduto il" : "Chiuso dal"} {date}</li>
-                </ul>
-              </header>
-
-              <div className="job-content">
-                <section>
-                  <h2>Sul bando</h2>
-                  <JobDescription blocks={blocks} />
-                </section>
-                <section>
-                  <h2>Graduatoria e prossime edizioni</h2>
-                  <p>
-                    Per esiti e graduatoria consulta il sito dell&apos;ente. Qui sotto trovi i
-                    concorsi ancora aperti per {job.profession}; con un avviso email ti
-                    segnaliamo i nuovi bandi appena escono.
-                  </p>
-                </section>
-              </div>
-
-              <section className="mt-9 border-t border-border pt-7" aria-labelledby="concorsi-simili">
-                <h2 id="concorsi-simili" className="text-xl font-extrabold tracking-[-0.03em]">
-                  Concorsi aperti simili
-                </h2>
-                {similar.length > 0 ? (
-                  <>
-                    <p className="mt-1.5 text-sm text-muted">
-                      {regionScoped
-                        ? `Bandi aperti di ${job.profession} ${inRegione(job.district)}.`
-                        : `Bandi aperti di ${job.profession} in tutta Italia.`}
-                    </p>
-                    <div className="mt-5 grid min-w-0 gap-3 sm:grid-cols-2">
-                      {similar.map((item) => (
-                        <JobCard key={item.slug} job={item} />
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <p className="mt-3 text-sm text-muted">
-                    Al momento non ci sono concorsi aperti simili.
-                  </p>
-                )}
-                <div className="explore-links mt-5">
-                  {links.map((link) => (
-                    <Link prefetch={false} key={link.href} href={link.href}>
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            </article>
-
-            <aside className="min-w-0 space-y-4">
-              <div className="alert-card">
-                <h2 className="font-extrabold">Ricevi i nuovi concorsi</h2>
-                <p className="mt-1.5 text-sm leading-6 text-muted">
-                  {[job.profession, job.district].filter(Boolean).join(" · ")}. Al massimo 2 email al giorno.
-                </p>
-                <div className="mt-4">
-                  <AlertForm compact defaultDistrict={job.district} defaultProfession={job.profession} />
-                </div>
-              </div>
-            </aside>
-          </div>
-        </div>
-      </main>
-      <Footer />
-    </>
-  );
+  return { href: "/jobs", label: "All jobs" };
 }
 
 function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
   const similar = relatedJobs(job, allJobs);
   const categoryLinks = buildJobCategoryLinks(job, allJobs);
+  const closedOn = formatDate(job.expiresAt);
 
   return (
     <>
@@ -617,20 +444,22 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
         <div className="page-container py-7 sm:py-10">
           <Breadcrumbs items={buildJobBreadcrumbs(job, allJobs)} />
 
-          <div className="content-card border-amber-500/30 bg-amber-500/5 p-5 sm:p-6">
+          <div role="status" className="content-card border-amber-500/30 bg-amber-500/5 p-5 sm:p-6">
             <p className="text-sm font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-200">
-              Offerta chiusa
+              This job has closed
             </p>
             <h1 className="mt-2 text-2xl font-extrabold tracking-[-0.04em] sm:text-3xl">
               {displayTitle(job.title, job)}
             </h1>
             <p className="mt-2 text-muted">
-              {job.company} · {job.city}
+              {[job.company, job.city].filter(Boolean).join(" · ")}
+              {closedOn ? ` · Closed ${closedOn}` : ""}
             </p>
             <p className="mt-4 text-sm leading-6 text-muted">
-              Questa offerta non è più attiva. Puoi esplorare opportunità
-              simili qui sotto o creare un avviso per {job.profession}
-              {job.district ? ` ${inRegione(job.district)}` : ""}.
+              This job is no longer open for applications. You can browse similar
+              jobs below
+              {job.profession ? ` for ${job.profession.toLowerCase()}` : ""}
+              {job.district ? ` ${inState(job.district)}` : ""}.
             </p>
             {categoryLinks.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
@@ -645,7 +474,7 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <section>
-              <h2 className="section-title">Offerte simili</h2>
+              <h2 className="section-title">Similar jobs</h2>
               {similar.length > 0 ? (
                 <div className="mt-5 space-y-3">
                   {similar.map((item) => (
@@ -654,27 +483,38 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
                 </div>
               ) : (
                 <p className="mt-4 text-sm text-muted">
-                  Al momento non ci sono offerte simili attive.{" "}
+                  There are no similar open jobs at the moment.{" "}
                   <Link href="/jobs" className="font-bold text-primary">
-                    Vedi tutte
+                    See all jobs
                   </Link>
                 </p>
               )}
             </section>
             <aside>
-              <div className="alert-card">
-                <h2 className="font-extrabold">Crea avviso</h2>
-                <p className="mt-1.5 text-sm leading-6 text-muted">
-                  Ti avvisiamo quando compaiono nuove opportunità.
-                </p>
-                <div className="mt-4">
-                  <AlertForm
-                    compact
-                    defaultDistrict={job.district}
-                    defaultProfession={job.profession}
-                  />
+              {alertsEnabled() ? (
+                <div className="alert-card">
+                  <h2 className="font-extrabold">Create an alert</h2>
+                  <p className="mt-1.5 text-sm leading-6 text-muted">
+                    We email you when new jobs are posted.
+                  </p>
+                  <div className="mt-4">
+                    <AlertForm
+                      compact
+                      defaultDistrict={job.district}
+                      defaultProfession={job.profession}
+                    />
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="content-card p-5 text-sm leading-6">
+                  <h2 className="font-extrabold">Looking for more?</h2>
+                  <p className="mt-1.5 text-muted">
+                    Browse <Link href="/jobs" className="font-bold text-primary">all open jobs</Link> or
+                    see <Link href="/recruitment" className="font-bold text-primary">recruitment notices</Link> from
+                    public employers.
+                  </p>
+                </div>
+              )}
             </aside>
           </div>
         </div>
@@ -692,70 +532,39 @@ function buildJobCategoryLinks(job: Job, allJobs: Job[]) {
       label: job.profession,
     });
   }
-  if (isCategoryEligible(allJobs, null, job.district)) {
+  if (job.district && isCategoryEligible(allJobs, null, job.district)) {
     links.push({
       href: categoryPath(null, job.district),
-      label: job.district,
+      label: stateShort(job.district),
     });
   }
-  if (isCategoryEligible(allJobs, job.profession, job.district)) {
+  if (job.district && isCategoryEligible(allJobs, job.profession, job.district)) {
     links.push({
       href: categoryPath(job.profession, job.district),
-      label: `${job.profession} ${inRegione(job.district)}`,
+      label: `${job.profession} ${inState(job.district)}`,
     });
   }
-  const province = jobProvince(job);
-  if (province && isCategoryEligible(allJobs, null, job.district, province)) {
-    links.push({
-      href: provincePath(job.district, province),
-      label: `Offerte ${inRegione(province)}`,
-    });
-  }
-  const type = classifyJob(job);
-  if (
-    type !== "offerta" &&
-    hasConcorsoLanding(listConcorsi(allJobs), job.profession)
-  ) {
-    links.push({
-      href: concorsiPath(job.profession),
-      label: `Concorsi di ${job.profession === "OSS" ? "OSS" : job.profession.toLowerCase()}`,
-    });
-  }
+  links.push({ href: "/recruitment", label: "Recruitment notices" });
+  links.push({ href: "/salaries", label: "Salaries in Nigeria" });
   return links;
 }
 
-/** Home › Offerte › professione › professione × regione › offerta (solo landing esistenti). */
+/** Home > Jobs > profession > profession x state > job (existing landing pages only). */
 function buildJobBreadcrumbs(job: Job, allJobs: Job[]): BreadcrumbItem[] {
-  // Concorsi/graduatorie/mobilità pubblici: Home › Concorsi › Professione › offerta.
-  if (isConcorsoJob(job)) {
-    if (!hasConcorsoLanding(listConcorsi(allJobs), job.profession)) {
-      return [
-        { label: "Home", href: "/" },
-        { label: "Concorsi", href: "/recruitment" },
-        { label: job.title },
-      ];
-    }
-    return [
-      { label: "Home", href: "/" },
-      { label: "Concorsi", href: "/recruitment" },
-      { label: job.profession, href: concorsiPath(job.profession) },
-      { label: job.title },
-    ];
-  }
   const items: BreadcrumbItem[] = [
     { label: "Home", href: "/" },
-    { label: "Offerte", href: "/jobs" },
+    { label: "Jobs", href: "/jobs" },
   ];
   if (isCategoryEligible(allJobs, job.profession, null)) {
     items.push({ label: job.profession, href: categoryPath(job.profession, null) });
     if (job.district && isCategoryEligible(allJobs, job.profession, job.district)) {
       items.push({
-        label: job.district,
+        label: stateShort(job.district),
         href: categoryPath(job.profession, job.district),
       });
     }
   } else if (job.district && isCategoryEligible(allJobs, null, job.district)) {
-    items.push({ label: job.district, href: categoryPath(null, job.district) });
+    items.push({ label: stateShort(job.district), href: categoryPath(null, job.district) });
   }
   items.push({ label: job.title });
   return items;
@@ -777,7 +586,7 @@ function CheckList({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-/** "Vedi altre": landing di categoria quando esiste (link interno indicizzabile). */
+/** "See more": landing di categoria quando esiste (link interno indicizzabile). */
 function relatedJobsHref(job: Job, allJobs: Job[]) {
   if (isCategoryEligible(allJobs, job.profession, job.district)) {
     return categoryPath(job.profession, job.district);
@@ -785,7 +594,7 @@ function relatedJobsHref(job: Job, allJobs: Job[]) {
   if (isCategoryEligible(allJobs, job.profession, null)) {
     return categoryPath(job.profession, null);
   }
-  const qs = new URLSearchParams({ professione: job.profession });
-  if (job.district) qs.set("regione", job.district);
+  const qs = new URLSearchParams({ profession: job.profession });
+  if (job.district) qs.set("state", job.district);
   return `/jobs?${qs.toString()}`;
 }

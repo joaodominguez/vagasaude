@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const page = resolvePage((await params).page);
   if (!page) return {};
   return {
-    title: `Notizie su lavoro e carriere nella sanità — pagina ${page}`,
+    title: `MedJobs Nigeria news and guides: page ${page}`,
     alternates: { canonical: newsPagePath(page) },
     robots: { index: true, follow: true },
   };
@@ -41,17 +41,17 @@ export default async function NewsPagedPage({ params }: { params: Params }) {
   const all = listArticles();
   return (
     <NewsListView
-      title="Notizie su lavoro e carriere nella sanità"
-      intro="Mercato del lavoro, concorsi, stipendi e guide per i professionisti sanitari in Italia."
+      title="MedJobs Nigeria news and guides"
+      intro="Guides, recruitment news, salaries and careers, and job market notes for healthcare professionals in Nigeria."
       articles={all.slice((page - 1) * NEWS_PAGE_SIZE, page * NEWS_PAGE_SIZE)}
       activeCategory={null}
       breadcrumbs={[
         { label: "Home", href: "/" },
-        { label: "Notizie", href: "/news" },
-        { label: `Pagina ${page}` },
+        { label: "News", href: "/news" },
+        { label: `Page ${page}` },
       ]}
       pagination={{ page, totalPages: newsTotalPages(all.length), pagePath: newsPagePath }}
-      emptyText="Non ci sono notizie in questa pagina."
+      emptyText="There are no articles on this page."
     />
   );
 }

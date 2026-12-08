@@ -9,9 +9,9 @@ import type { Metadata } from "next";
 
 export const CATEGORY_MIN_JOBS = 3;
 /**
- * Indicizzazione (piano N2, 01/12/2026): le landing con 3–4 offerte restano raggiungibili (200, link interni)
- * ma vanno in noindex,follow e fuori dalla sitemap. Google rifiutava molte landing «sottili» («Crawled - currently
- * not indexed»): meno pagine e piu' piene concentrano il crawl. Sotto CATEGORY_MIN_JOBS resta il redirect di sempre.
+ * Indexing: landing pages with 3-4 jobs stay reachable (200, internal links) but are noindex,follow and
+ * left out of the sitemap. Thin landing pages tend to end up "Crawled - currently not indexed": fewer,
+ * fuller pages concentrate the crawl. Below CATEGORY_MIN_JOBS the usual redirect applies.
  */
 export const CATEGORY_INDEX_MIN_JOBS = 5;
 
@@ -86,7 +86,7 @@ export type CategoryRef = {
   title: string;
 };
 
-/** Offerte per pagina nelle landing (l'HTML con migliaia di card superava i 15 MB di Googlebot). */
+/** Jobs per landing page (HTML with thousands of cards exceeded Googlebot's 15 MB limit). */
 export const CATEGORY_PAGE_SIZE = 50;
 
 export function categoryTotalPages(count: number) {
@@ -304,14 +304,14 @@ export function listEligibleCategories(jobs: Job[]): CategoryRef[] {
 
   return refs
     .filter((ref) => {
-      // Garantisce che il path si risolva nella rotta (evita chip 404).
+      // Make sure the path resolves to a route (avoids 404 chips).
       const segments = ref.path.replace(/^\/jobs\//, "").split("/");
       return Boolean(resolveCategoryFromSegments(segments[0], segments[1]));
     })
     .sort((a, b) => a.path.localeCompare(b.path, "en"));
 }
 
-/** Chip per home/elenco: solo categorie con pagina reale, per volume. */
+/** Chips for home/list: only categories with a real page, by volume. */
 export function listCategoryChips(jobs: Job[], limit = 10): CategoryRef[] {
   return listEligibleCategories(jobs)
     .filter((item) => item.kind === "profession" || item.kind === "district")
@@ -343,16 +343,16 @@ export function buildCategoryIntro(
   profession: string | null,
   district: string | null,
 ) {
-  const where = district ? inRegione(district) : "in Italia";
+  const where = district ? inState(district) : "in Nigeria";
   const what = profession
-    ? `offerte di ${profession.toLowerCase()}`
-    : "offerte di lavoro nella sanità";
+    ? `${profession.toLowerCase()} jobs`
+    : "healthcare jobs";
   const companies = stats.topCompanies
     .slice(0, 3)
     .map((item) => item.name)
     .join(", ");
   const sectors = stats.sectorCounts
-    .map((item) => `${item.count} nel settore ${item.name.toLowerCase()}`)
+    .map((item) => `${item.count} in the ${item.name.toLowerCase()} sector`)
     .join(", ");
   const contracts = stats.contractCounts
     .slice(0, 3)
@@ -361,25 +361,25 @@ export function buildCategoryIntro(
 
   const focus =
     profession && district
-      ? `Questa pagina raccoglie le opportunità di ${profession.toLowerCase()} ${where}, aggiornate a partire da fonti pubbliche e private.`
+      ? `This page lists ${profession.toLowerCase()} jobs ${where}, collected from public and private sources.`
       : profession
-        ? `Qui trovi ${what} in diverse regioni, con filtri per località e settore.`
-        : `Qui trovi ${what} ${where}, raccolte da ospedali, aziende sanitarie, laboratori e altre strutture.`;
+        ? `Here you will find ${what} across Nigeria, with filters for state and sector.`
+        : `Here you will find ${what} ${where}, collected from hospitals, clinics, laboratories, NGOs and other employers.`;
 
   const employerLine = companies
-    ? `Tra le strutture che stanno assumendo in questo momento: ${companies}.`
-    : `Le offerte provengono da strutture sanitarie di tutta Italia.`;
+    ? `Employers hiring right now include: ${companies}.`
+    : `The jobs come from healthcare employers across Nigeria.`;
 
   const mixLine = sectors
-    ? `In questo momento ci sono ${stats.count} ${stats.count === 1 ? "offerta attiva" : "offerte attive"}: ${sectors}.`
-    : `In questo momento ci sono ${stats.count} ${stats.count === 1 ? "offerta attiva" : "offerte attive"}.`;
+    ? `There ${stats.count === 1 ? "is" : "are"} currently ${stats.count} open ${stats.count === 1 ? "job" : "jobs"}: ${sectors}.`
+    : `There ${stats.count === 1 ? "is" : "are"} currently ${stats.count} open ${stats.count === 1 ? "job" : "jobs"}.`;
 
   const contractLine = contracts
-    ? `I tipi di contratto più frequenti sono: ${contracts}.`
+    ? `The most common contract types are: ${contracts}.`
     : "";
 
   const cta =
-    "Puoi candidarti direttamente sul sito della struttura oppure creare un avviso per ricevere nuove opportunità via email.";
+    "Apply directly through the employer's own website or application instructions.";
 
   const text = [focus, mixLine, employerLine, contractLine, cta]
     .filter(Boolean)
@@ -389,30 +389,26 @@ export function buildCategoryIntro(
   return truncateMeta(text, 900);
 }
 
-/** Come compare la professione nelle ricerche "lavoro ..." (GSC). */
+/** How each profession appears in search queries ("... jobs"). */
 const PROFESSION_SEARCH_PHRASE: Record<string, string> = {
-  Infermieristica: "Lavoro per infermieri",
-  Medicina: "Lavoro per medici",
-  OSS: "Lavoro per OSS",
-  Fisioterapia: "Lavoro per fisioterapisti",
-  "Tecnici sanitari": "Lavoro per tecnici sanitari",
-  Ostetricia: "Lavoro per ostetriche",
-  Farmacia: "Lavoro per farmacisti",
-  Psicologia: "Lavoro per psicologi",
-  "Nutrizione e dietistica": "Lavoro per dietisti e nutrizionisti",
-  Odontoiatria: "Lavoro per odontoiatri",
-  "Logopedia e riabilitazione": "Lavoro per logopedisti e riabilitazione",
-  "Ottica e audiometria": "Lavoro per ottici e audioprotesisti",
-  Veterinaria: "Lavoro per veterinari",
-  "Servizio sociale": "Lavoro per assistenti sociali",
-  Formazione: "Lavoro nella formazione sanitaria",
-  "Gestione e supporto": "Lavoro nella gestione sanitaria",
-  Amministrativo: "Lavoro amministrativo nella sanità",
-  Altro: "Lavoro nella sanità",
+  Doctors: "Doctor jobs",
+  "Nursing & Midwifery": "Nursing jobs",
+  Pharmacy: "Pharmacy jobs",
+  "Medical Laboratory": "Medical laboratory jobs",
+  "Radiography & Imaging": "Radiography jobs",
+  "Physiotherapy & Rehabilitation": "Physiotherapy jobs",
+  "Community Health": "Community health jobs",
+  "Public Health & Programmes": "Public health jobs",
+  Dentistry: "Dentistry jobs",
+  Optometry: "Optometry jobs",
+  Nutrition: "Nutrition and dietetics jobs",
+  "Mental Health & Psychology": "Mental health jobs",
+  "Health Administration & Management": "Health administration jobs",
+  Other: "Healthcare jobs",
 };
 
 function professionSearchPhrase(profession: string) {
-  return PROFESSION_SEARCH_PHRASE[profession] ?? `Lavoro: ${profession}`;
+  return PROFESSION_SEARCH_PHRASE[profession] ?? `${profession} jobs`;
 }
 
 const FRESH_DAYS = 7;
@@ -426,29 +422,31 @@ function countRecent(jobs: Job[] | undefined) {
   }).length;
 }
 
+function jobsCount(count: number) {
+  return count === 1 ? "1 job" : `${count} jobs`;
+}
+
 export function buildCategoryMetadata(
   ref: CategoryRef,
   count: number,
   jobs?: Job[],
   page = 1,
 ): Metadata {
-  const offerte = count === 1 ? "1 offerta" : `${count} offerte`;
+  const n = jobsCount(count);
   const baseTitle =
-    ref.kind === "province" && ref.province
-      ? `Lavoro nella sanità ${inProvincia(ref.province)}: ${offerte}`
-      : ref.kind === "combo" && ref.profession && ref.district
-      ? `${professionSearchPhrase(ref.profession)} ${inRegione(ref.district)}: ${offerte}`
+    ref.kind === "combo" && ref.profession && ref.district
+      ? `${professionSearchPhrase(ref.profession)} ${inState(ref.district)}: ${n}`
       : ref.kind === "profession" && ref.profession
-        ? `${professionSearchPhrase(ref.profession)}: ${offerte} in Italia`
-        : `Lavoro nella sanità ${ref.district ? inRegione(ref.district) : "in Italia"}: ${offerte}`;
-  const title = page > 1 ? `${baseTitle} — pagina ${page}` : baseTitle;
+        ? `${professionSearchPhrase(ref.profession)} in Nigeria: ${n}`
+        : `Healthcare jobs ${ref.district ? inState(ref.district) : "in Nigeria"}: ${n}`;
+  const title = page > 1 ? `${baseTitle} - page ${page}` : baseTitle;
   const baseDescription = professionDistrictDescription(
     ref,
     count,
     countRecent(jobs),
   );
   const description = truncateMeta(
-    page > 1 ? `Pagina ${page}. ${baseDescription}` : baseDescription,
+    page > 1 ? `Page ${page}. ${baseDescription}` : baseDescription,
     160,
   );
   const url = categoryPagePath(ref.path, page);
@@ -464,7 +462,7 @@ export function buildCategoryMetadata(
       url,
       type: "website",
       siteName: SITE_NAME,
-      locale: "it_IT",
+      locale: "en_NG",
     },
     twitter: {
       card: "summary_large_image",
@@ -479,30 +477,24 @@ function professionDistrictDescription(
   count: number,
   recent: number,
 ) {
-  const n = count === 1 ? "1 offerta" : `${count} offerte`;
-  const fresh =
-    recent > 0
-      ? ` ${recent} ${recent === 1 ? "nuova" : "nuove"} negli ultimi 7 giorni.`
-      : "";
-  if (ref.kind === "province" && ref.province) {
-    return `${n} di lavoro nella sanità ${inProvincia(ref.province)} (${ref.district}), aggiornate oggi.${fresh} Ospedali, ASL, cliniche e RSA: crea avvisi gratuiti.`;
-  }
-  if (ref.kind === "combo" && ref.district) {
-    return `${n} di ${ref.profession} ${inRegione(ref.district)}, aggiornate oggi.${fresh} Ospedali, cliniche e strutture accreditate: candidati sul sito della struttura.`;
+  const n = jobsCount(count);
+  const fresh = recent > 0 ? ` ${recent} new in the last 7 days.` : "";
+  if (ref.kind === "combo" && ref.district && ref.profession) {
+    return `${n} for ${ref.profession} ${inState(ref.district)}, updated daily.${fresh} Hospitals, clinics and NGOs: apply on the employer's own site.`;
   }
   if (ref.kind === "profession") {
-    return `${n} di ${ref.profession} in Italia, aggiornate oggi.${fresh} Pubblico, privato e accreditato in un unico posto: filtra per regione.`;
+    return `${n} for ${ref.profession} in Nigeria, updated daily.${fresh} Public, private and NGO employers in one place: filter by state.`;
   }
-  return `${n} di lavoro nella sanità ${ref.district ? inRegione(ref.district) : "in Italia"}, aggiornate oggi.${fresh} Infermieri, medici, OSS, tecnici e altro: crea avvisi gratuiti.`;
+  return `${n} in healthcare ${ref.district ? inState(ref.district) : "in Nigeria"}, updated daily.${fresh} Doctors, nurses, pharmacists, lab scientists and more.`;
 }
 
-/** `jobs` = offerte della pagina corrente. */
+/** `jobs` = jobs on the current page. */
 export function buildItemListJsonLd(ref: CategoryRef, jobs: Job[], page = 1) {
   const offset = (page - 1) * CATEGORY_PAGE_SIZE;
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: page > 1 ? `${ref.title} — pagina ${page}` : ref.title,
+    name: page > 1 ? `${ref.title} - page ${page}` : ref.title,
     url: absoluteUrl(categoryPagePath(ref.path, page)),
     numberOfItems: jobs.length,
     itemListElement: jobs.slice(0, CATEGORY_PAGE_SIZE).map((job, index) => ({
@@ -563,27 +555,10 @@ export function siblingDistrictLinks(
     .slice(0, limit);
 }
 
-/** "Per provincia": province della regione (landing di regione) o sorelle (landing di provincia). */
-export function provinceLinks(
-  all: CategoryRef[],
-  current: CategoryRef,
-  limit = 12,
-): CategoryRef[] {
-  if (current.kind !== "district" && current.kind !== "province") return [];
-  return all
-    .filter(
-      (item) =>
-        item.kind === "province" &&
-        item.district === current.district &&
-        item.path !== current.path,
-    )
-    .slice(0, limit);
-}
-
 /**
- * Destinazione di una landing senza offerte sufficienti: la landing madre idonea piu vicina
- * (professione, poi regione), altrimenti l'elenco generale. Mai /offerte?... perche' e'
- * bloccato nel robots.txt.
+ * Destination for a landing page without enough jobs: the nearest eligible parent landing
+ * (profession, then state), otherwise the general list. Never /jobs?... because it is
+ * blocked in robots.txt.
  */
 export function fallbackCategoryPath(
   jobs: Parameters<typeof isCategoryEligible>[0],

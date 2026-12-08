@@ -1,22 +1,21 @@
 /**
- * Pesquisa tolerante: ignora maiúsculas, acentos, género e plural. O texto das vagas e a pesquisa
- * passam pelo mesmo caminho — minúsculas, sem diacríticos, só letras/números — e cada palavra é
- * reduzida ao radical (stemmer leve, conservador, com mínimo de 4 letras). Uma vaga serve se TODAS as
- * palavras relevantes da pesquisa (sem palavras vazias como "de", "da", "e") aparecerem, por qualquer
- * ordem. Igual nos 4 sites (pt, es, it); cada app usa o seu idioma.
+ * Tolerant search: ignores case, accents, simple plurals and -ing/-ed endings. Job text and the
+ * search query go through the same path (lower case, no diacritics, only letters/numbers) and each
+ * word is reduced to a stem (light, conservative stemmer, minimum 4 letters). A job matches if ALL
+ * the relevant words of the query (ignoring stopwords such as "of", "the", "and") appear, in any
+ * order. A few healthcare synonyms (physician = doctor, pharmacist = pharmacy, CHEW...) are
+ * canonicalised on both sides.
  */
-export type SearchLang = "pt" | "es" | "it";
+export type SearchLang = "en";
 
 const STOPWORDS: Record<SearchLang, Set<string>> = {
-  pt: new Set(["de", "da", "do", "das", "dos", "e", "em", "para", "a", "o", "as", "os", "no", "na", "nos", "nas"]),
-  es: new Set(["de", "del", "la", "el", "los", "las", "y", "en", "para", "a", "un", "una"]),
-  it: new Set(["di", "del", "della", "dei", "delle", "e", "in", "per", "il", "la", "lo", "i", "gli", "le", "a", "da", "dello", "degli", "al", "alla"]),
+  en: new Set(["a", "an", "and", "or", "of", "the", "in", "on", "at", "for", "to", "with", "by", "from", "as", "is", "are"]),
 };
 
 const MIN_STEM = 4;
 
-/** Minúsculas, sem acentos, e tudo o que não é letra/número vira espaço. */
-export function foldText(text: string, lang: SearchLang): string {
+/** Lower case, no accents, and everything that is not a letter/number becomes a space. */
+export function foldText(text: string, lang: SearchLang = "en"): string {
   return text
     .toLocaleLowerCase(lang)
     .normalize("NFD")
@@ -25,14 +24,27 @@ export function foldText(text: string, lang: SearchLang): string {
     .trim();
 }
 
-/** IT: tira todas as vogais finais (sanitario/sanitari/sanitaria); PT/ES: só uma (enfermero ≠ enfermería). */
-function stripVowels(word: string, all: boolean): string {
-  let w = word;
-  while (w.length > MIN_STEM && /[aeiou]$/.test(w)) {
-    w = w.slice(0, -1);
-    if (!all) break;
-  }
-  return w;
+/** Synonyms useful for Nigerian healthcare jobs (applied in order, on already folded text). */
+const SYNONYMS: Array<[RegExp, string]> = [
+  [/\bphysicians?\b/g, "doctor"],
+  [/\bmedical officers?\b/g, "doctor"],
+  [/\bdr\b/g, "doctor"],
+  [/\bpharmacists?\b/g, "pharmacy"],
+  [/\blaborator(?:y|ies)\b/g, "lab"],
+  [/\b(?:medical )?lab scientists?\b/g, "lab scientist"],
+  [/\b(?:junior )?community health extension workers?\b/g, "chew"],
+  [/\bjchews?\b/g, "chew"],
+  [/\bhouse ?officers?\b|\bhousemen\b|\bhouseman\b|\bhousemanship\b/g, "house officer"],
+  [/\bmidwi(?:ves|fe|fery)\b/g, "midwife"],
+  [/\bradiograph(?:ers?|y)\b/g, "radiography"],
+  [/\bphysiotherapists?\b/g, "physiotherapy"],
+  [/\bdentists?\b/g, "dentistry"],
+];
+
+function canonical(folded: string): string {
+  let out = folded;
+  for (const [re, repl] of SYNONYMS) out = out.replace(re, repl);
+  return out;
 }
 
 function replaceEnding(word: string, ending: string, repl: string): string | null {
@@ -40,79 +52,71 @@ function replaceEnding(word: string, ending: string, repl: string): string | nul
   return word.endsWith(ending) ? word.slice(0, -ending.length) + repl : null;
 }
 
-/**
- * Forma "leve" (só plural, sem género) para a descrição: ali "médica" aparece em "assistência médica"
- * e não deve trazer todas as vagas quando se pesquisa "médico". No título/entidade/profissão usa-se o radical.
- */
-export function lightWord(word: string, lang: SearchLang): string {
-  if (word.length <= MIN_STEM || lang === "it" || /^\d+$/.test(word)) return word;
-  const plural =
-    (lang === "pt" &&
-      (replaceEnding(word, "oes", "ao") ?? replaceEnding(word, "aes", "ao") ?? replaceEnding(word, "ais", "al") ?? replaceEnding(word, "eis", "el"))) ||
-    (lang === "es" && replaceEnding(word, "ones", "on")) ||
-    replaceEnding(word, "ores", "or") ||
-    (lang === "es" && /[^aeiou]es$/.test(word) ? replaceEnding(word, "es", "") : null);
-  return plural || (word.endsWith("s") && word.length - 1 >= MIN_STEM ? word.slice(0, -1) : word);
+/** Plural only: "pharmacies" -> "pharmacy", "benches" -> "bench", "nurses" -> "nurse". */
+function singular(word: string): string {
+  const ies = replaceEnding(word, "ies", "y");
+  if (ies) return ies;
+  if (/(?:ch|sh|ss|x|z)es$/.test(word)) return replaceEnding(word, "es", "") ?? word;
+  if (word.endsWith("s") && !/(?:ss|us|is)$/.test(word) && word.length - 1 >= MIN_STEM) return word.slice(0, -1);
+  return word;
 }
 
-/** Texto da descrição na forma leve, com espaços nas pontas. */
-export function lightText(text: string, lang: SearchLang): string {
-  const folded = foldText(text, lang);
+/**
+ * "Light" form (plural only) for the description: there "nursing" appears in "nursing home visits"
+ * and must not bring every job when searching "nurse". In title/employer/profession the stem is used.
+ */
+export function lightWord(word: string, _lang: SearchLang = "en"): string {
+  if (word.length <= MIN_STEM || /^\d+$/.test(word)) return word;
+  return singular(word);
+}
+
+/** Description text in light form, with spaces at the ends. */
+export function lightText(text: string, lang: SearchLang = "en"): string {
+  const folded = canonical(foldText(text, lang));
   if (!folded) return " ";
   return ` ${folded.split(" ").map((w) => lightWord(w, lang)).join(" ")} `;
 }
 
-/** Radical de uma palavra já "dobrada" (sem acentos, minúscula). */
-export function stemWord(word: string, lang: SearchLang): string {
+/** Stem of an already folded word (no accents, lower case). */
+export function stemWord(word: string, _lang: SearchLang = "en"): string {
   if (word.length <= MIN_STEM || /^\d+$/.test(word)) return word;
-  let w = word;
-  if (lang === "it") {
-    w = replaceEnding(w, "oressa", "or") ?? replaceEnding(w, "trice", "tor") ?? replaceEnding(w, "trici", "tor") ?? w;
-    return stripVowels(w, true);
-  }
-  // PT / ES
-  const plural =
-    (lang === "pt" &&
-      (replaceEnding(w, "oes", "ao") ?? replaceEnding(w, "aes", "ao") ?? replaceEnding(w, "ais", "al") ?? replaceEnding(w, "eis", "el"))) ||
-    (lang === "es" && replaceEnding(w, "ones", "on")) ||
-    replaceEnding(w, "ores", "or") ||
-    (lang === "es" && /[^aeiou]es$/.test(w) ? replaceEnding(w, "es", "") : null);
-  w = plural || (w.endsWith("s") && w.length - 1 >= MIN_STEM ? w.slice(0, -1) : w);
-  w = replaceEnding(w, "ora", "or") ?? w;
-  return stripVowels(w, false);
+  let w = singular(word);
+  w = replaceEnding(w, "ied", "y") ?? replaceEnding(w, "ing", "") ?? replaceEnding(w, "ed", "") ?? w;
+  w = replaceEnding(w, "e", "") ?? w;
+  return w;
 }
 
-/** Texto das vagas reduzido a radicais, com espaços nas pontas: " medic enfermeir saud ". */
-export function stemmedText(text: string, lang: SearchLang): string {
-  const folded = foldText(text, lang);
+/** Job text reduced to stems, with spaces at the ends: " nurs doctor lab ". */
+export function stemmedText(text: string, lang: SearchLang = "en"): string {
+  const folded = canonical(foldText(text, lang));
   if (!folded) return " ";
   return ` ${folded.split(" ").map((w) => stemWord(w, lang)).join(" ")} `;
 }
 
 export type ParsedQuery = {
-  /** Radicais que têm de aparecer todos. */
+  /** Stems that must all appear. */
   stems: string[];
-  /** Forma leve (só plural) de cada palavra, para a descrição. */
+  /** Light form (plural only) of each word, for the description. */
   lights: string[];
-  /** Palavra inteira (dobrada) de cada radical — para a pesquisa por prefixo ao escrever. */
+  /** Whole (folded) word of each stem, for prefix search while typing. */
   words: string[];
   folded: string;
 };
 
-export function parseQuery(raw: string, lang: SearchLang): ParsedQuery {
-  const folded = foldText(raw, lang);
+export function parseQuery(raw: string, lang: SearchLang = "en"): ParsedQuery {
+  const folded = canonical(foldText(raw, lang));
   const all = folded ? folded.split(" ") : [];
   const meaningful = all.filter((w) => !STOPWORDS[lang].has(w));
   const words = meaningful.length ? meaningful : all;
   return { stems: words.map((w) => stemWord(w, lang)), lights: words.map((w) => lightWord(w, lang)), words, folded };
 }
 
-/** Todas as palavras da pesquisa aparecem (como radical, ou na forma leve) no texto já reduzido? */
+/** Do all the query words appear (as stem, or in light form) in the already reduced text? */
 export function stemmedHasAll(stemmed: string, q: ParsedQuery): boolean {
   for (let i = 0; i < q.stems.length; i++) {
     const stem = q.stems[i];
     if (stemmed.includes(` ${stem} `) || stemmed.includes(` ${q.lights[i]} `)) continue;
-    // Palavra sem terminação reconhecida (ex. "enferm", "enfermag"): aceita como prefixo.
+    // Word without a recognised ending (e.g. "physiother"): accepted as a prefix.
     if (q.words[i] === stem && stem.length >= 6 && stemmed.includes(` ${stem}`)) continue;
     return false;
   }

@@ -8,7 +8,7 @@ export function ThemeToggle() {
       ? "light"
       : "dark";
     document.documentElement.classList.toggle("dark", next === "dark");
-    localStorage.setItem("offertesanita-theme", next);
+    localStorage.setItem("medjobs-theme", next);
   }
 
   return (
@@ -16,8 +16,8 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       className="icon-button"
-      aria-label="Passa dal tema chiaro a quello scuro"
-      title="Cambia tema"
+      aria-label="Switch between light and dark theme"
+      title="Change theme"
     >
       <Moon size={18} className="dark:hidden" />
       <Sun size={18} className="hidden dark:block" />

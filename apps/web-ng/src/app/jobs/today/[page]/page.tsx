@@ -13,12 +13,12 @@ import {
 export const dynamic = "force-static";
 export const revalidate = 600;
 
-/** /offerte/oggi/pagina-N */
+/** /jobs/today/page-N */
 type Params = Promise<{ page: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const page = parseCategoryPageSegment((await params).page);
-  if (!page) return { title: "Pagina non trovata" };
+  if (!page) return { title: "Page not found" };
   return buildRecentMetadata(listRecentJobs(await getJobs()), page);
 }
 

@@ -5,7 +5,7 @@ import { pushAlertsToCms } from "@/lib/cms-subscribers";
 
 export type AlertStatus = "pending_confirm" | "active" | "unsubscribed";
 
-/** Problema de entrega do email (marcado por scrapers/tools/alerts_email_issues.py a partir da Resend). */
+/** Email delivery problem (flagged by an external tool from the email provider's events). */
 export type EmailIssue = {
   type: "bounce" | "complaint" | "invalid_domain";
   at: string;
@@ -97,7 +97,7 @@ async function readAlertsFile(): Promise<StoredAlert[]> {
       .map(normalizeAlert)
       .filter((alert): alert is StoredAlert => Boolean(alert));
 
-    // Salva token/stato per le righe legacy così i link di gestione restano stabili.
+    // Persist token/status for legacy rows so management links stay stable.
     const needsPersist = list.some(
       (item) => item.email && (!item.token || !item.status || !item.id),
     );
@@ -107,8 +107,8 @@ async function readAlertsFile(): Promise<StoredAlert[]> {
 
     return alerts;
   } catch (error) {
-    // 02/12/2026: só «ficheiro inexistente» é lista vazia. Antes qualquer erro (EACCES, JSON a meio de uma
-    // escrita) devolvia [] e a escrita seguinte gravava só a nova inscrição por cima de todas as outras.
+    // Only "file does not exist" means an empty list. Any other error (EACCES, JSON caught halfway through a
+    // write) must not return [] or the next write would save only the new signup over all the others.
     if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return [];
     throw error;
   }
@@ -121,7 +121,7 @@ async function writeAlertsFile(alerts: StoredAlert[]) {
   const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
   await writeFile(tmp, JSON.stringify(alerts, null, 2), { mode: 0o600 });
   await rename(tmp, file);
-  // Inscrições nos 2 lados (S2): espelho no CMS em segundo plano; nunca atrasa nem falha o pedido.
+  // Mirror to the CMS in the background; it never delays or fails the request.
   pushAlertsToCms(alerts);
 }
 
@@ -217,7 +217,7 @@ export async function updateAlertPreferences(
   alert.filters = normalizeFilters(filters);
   alert.updatedAt = new Date().toISOString();
   if (alert.status === "pending_confirm") {
-    // resta in attesa finché non confermano tramite il link nell'email
+    // stays pending until confirmed through the link in the email
   }
   await writeAlertsFile(alerts);
   return alert;
@@ -252,5 +252,5 @@ export function describeAlertFilters(alert: StoredAlert) {
     alert.filters.district,
     alert.filters.sector,
   ].filter(Boolean);
-  return parts.length > 0 ? parts.join(" · ") : "Tutte le offerte di lavoro sanitarie";
+  return parts.length > 0 ? parts.join(" · ") : "All healthcare jobs";
 }

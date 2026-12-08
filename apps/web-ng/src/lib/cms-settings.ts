@@ -4,21 +4,21 @@ import https from "node:https";
 import path from "node:path";
 
 /**
- * Impostazioni del sito lette dal CMS (cms.quase.pt), fase 2 del roteiro CMS (02/12/2026).
+ * Site settings read from the CMS.
  *
- * - Spento di default: senza CMS_URL e CMS_TENANT restituisce null e il sito usa i valori del codice.
- * - Il CMS si legge sempre via localhost (CMS_URL=http://127.0.0.1:3030): https://cms.quase.pt ha
- *   password Apache e Cloudflare davanti.
- * - node:http e non fetch: un fetch no-store renderebbe dinamiche le pagine statiche/ISR.
- * - Cache in memoria 5 min; se il CMS non risponde si usa l'ultima versione buona (memoria o copia su
- *   disco in DATA_DIR/cms-settings-last.json) e, in mancanza, null → valori del codice.
- * - Solo lato server (usa fs/http): non importare da componenti client.
+ * - Off by default: without CMS_URL and CMS_TENANT it returns null and the site uses the values in the code.
+ * - The CMS is always read through localhost (CMS_URL=http://127.0.0.1:3030): the public CMS address is behind
+ *   Apache basic auth and Cloudflare.
+ * - node:http and not fetch: a no-store fetch would make static/ISR pages dynamic.
+ * - In-memory cache for 5 min; if the CMS does not respond, the last good version is used (memory or disk copy in
+ *   DATA_DIR/cms-settings-last.json) and, failing that, null → values in the code.
+ * - Server side only (uses fs/http): do not import from client components.
  */
 export type CmsSettings = {
   updatedAt?: string;
   brand?: { name?: string | null; contactEmail?: string | null; privacyEmail?: string | null } | null;
   social?: Partial<Record<"instagram" | "facebook" | "telegram" | "whatsapp" | "linkedin", string | null>> | null;
-  /** Dados legais (fonte única, substitui lib/legal.ts quando CMS_PAGES=1). Os campos vazios vêm a null. */
+  /** Legal details (single source, replaces lib/legal.ts when CMS_PAGES=1). Empty fields come as null. */
   legal?: unknown;
 };
 
@@ -44,13 +44,13 @@ const RETRY_AFTER_FAIL_MS = 30_000;
 const TIMEOUT_MS = 2_500;
 const MAX_BYTES = 200_000;
 
-// Stato in globalThis e non a livello di modulo: in Next il route handler /api/revalidate e le pagine possono
-// avere copie diverse di questo modulo nel bundle, e un `let cache` locale non verrebbe svuotato dal revalidate
-// (02/12/2026: il valore nuovo arrivava solo dopo i 5 min di TTL).
+// State in globalThis and not at module level: in Next the /api/revalidate route handler and the pages may
+// have different copies of this module in the bundle, and a local `let cache` would not be cleared by revalidate
+// (the new value only arrived after the 5 min TTL).
 type Store = {
   cache: { at: number; ttl: number; value: CmsSettings | null } | null;
   inflight: Promise<CmsSettings | null> | null;
-  /** Última versão boa vista (memória) para a leitura síncrona dos dados legais. */
+  /** Last good version seen (memory) for the synchronous read of the legal details. */
   lastValue?: CmsSettings | null;
   diskTried?: boolean;
 };
@@ -82,7 +82,7 @@ function writeDisk(value: CmsSettings) {
     fs.writeFileSync(tmp, JSON.stringify(value));
     fs.renameSync(tmp, file);
   } catch {
-    // disco non scrivibile: si continua solo con la memoria
+    // disk not writable: carry on with memory only
   }
 }
 
@@ -142,11 +142,11 @@ export function resetCmsSettingsCache() {
   store.cache = null;
 }
 
-/** Valore del CMS solo se è un URL https valido; altrimenti null (si usa quello del codice). */
+/** CMS value only if it is a valid https URL; otherwise null (the one in the code is used). */
 export function safeHttpsUrl(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 300) return null;
   try {
-    // devolve il valore tale e quale (non normalizzato) per non cambiare l'HTML quando è uguale al codice
+    // returns the value as it is (not normalised) so the HTML does not change when it equals the code value
     return new URL(value).protocol === "https:" ? value : null;
   } catch {
     return null;
@@ -158,7 +158,7 @@ function strOrEmpty(v: unknown): string | null {
   return typeof v === "string" ? v.trim() : null;
 }
 
-/** Valida o bloco `legal` das definições. Devolve null se a forma não for a esperada (o site usa a reserva). */
+/** Validates the `legal` block of the settings. Returns null if the shape is not the expected one (the site uses the fallback). */
 export function parseCmsLegal(raw: unknown): CmsLegal | null {
   if (!raw || typeof raw !== "object") return null;
   const l = raw as Record<string, unknown>;
@@ -181,7 +181,7 @@ export function parseCmsLegal(raw: unknown): CmsLegal | null {
   const unconfirmedRetention = strOrEmpty(l.unconfirmedRetention);
   if (Object.values(owner).some((v) => v === null) || Object.values(parent).some((v) => v === null)) return null;
   if (lastUpdated === null || logRetention === null || unconfirmedRetention === null) return null;
-  // sem estes o texto legal não faz sentido: recusa e o site usa a reserva
+  // without these the legal text makes no sense: reject and the site uses the fallback
   if (!owner.name || !owner.taxId || !owner.address || !owner.email || !parent.url || !lastUpdated) return null;
   if (!/^https:\/\//.test(parent.url)) return null;
   return {
@@ -194,8 +194,8 @@ export function parseCmsLegal(raw: unknown): CmsLegal | null {
 }
 
 /**
- * Dados legais do CMS, leitura SÍNCRONA (só com CMS_PAGES=1): memória -> cópia em disco das definições
- * (DATA_DIR/cms-settings-last.json) -> null. Lança refresh em segundo plano quando a cópia é velha.
+ * Legal details from the CMS, SYNCHRONOUS read (only with CMS_PAGES=1): memory -> disk copy of the settings
+ * (DATA_DIR/cms-settings-last.json) -> null. Starts a background refresh when the copy is old.
  */
 export function cmsLegalSync(): CmsLegal | null {
   if (process.env.CMS_PAGES !== "1" || !process.env.CMS_URL || !process.env.CMS_TENANT) return null;

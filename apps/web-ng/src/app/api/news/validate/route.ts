@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   if (!sameToken(auth, `Bearer ${expected}`)) return NextResponse.json({ ok: false }, { status: 401 });
   const text = await request.text().catch(() => "");
   if (text.length > MAX_BYTES) {
-    return NextResponse.json({ ok: false, error: "articolo troppo grande" }, { status: 413 });
+    return NextResponse.json({ ok: false, error: "article too large" }, { status: 413 });
   }
   let body: { md?: unknown; file?: unknown } | null = null;
   try {
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   const md = typeof body?.md === "string" ? body.md : "";
   const file = typeof body?.file === "string" ? body.file : "";
   if (!md || !FILE_RE.test(file)) {
-    return NextResponse.json({ ok: false, error: "richiesta non valida: servono md e file (<slug>.md)" }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "invalid request: md and file (<slug>.md) are required" }, { status: 400 });
   }
   const error = validateArticleMd(file, md);
   if (error) return NextResponse.json({ ok: false, error }, { status: 422 });

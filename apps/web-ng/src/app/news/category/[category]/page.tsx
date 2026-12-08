@@ -16,7 +16,7 @@ export const revalidate = 3600;
 
 type Params = Promise<{ category: string }>;
 
-/** Esistono solo categorie con almeno 1 articolo pubblicato. */
+/** Only categories with at least one published article exist. */
 function resolve(raw: string) {
   return isNewsCategory(raw) && listNewsCategories().includes(raw) ? raw : null;
 }
@@ -31,16 +31,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const label = newsCategoryLabel(category);
   const description = NEWS_CATEGORIES[category].description;
   return {
-    title: `${label}: notizie sul lavoro nella sanità`,
+    title: `${label}: healthcare jobs news and guides in Nigeria`,
     description,
     alternates: { canonical: newsCategoryPath(category) },
     robots: { index: true, follow: true },
     openGraph: {
-      title: `${label} | Notizie ${SITE_NAME}`,
+      title: `${label} | ${SITE_NAME} news`,
       description,
       url: newsCategoryPath(category),
       type: "website",
-      locale: "it_IT",
+      locale: "en_NG",
     },
   };
 }
@@ -57,10 +57,10 @@ export default async function NewsCategoryPage({ params }: { params: Params }) {
       activeCategory={category}
       breadcrumbs={[
         { label: "Home", href: "/" },
-        { label: "Notizie", href: "/news" },
+        { label: "News", href: "/news" },
         { label },
       ]}
-      emptyText="Non ci sono notizie in questa categoria."
+      emptyText="There are no articles in this category."
     />
   );
 }

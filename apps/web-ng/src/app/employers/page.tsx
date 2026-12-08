@@ -4,24 +4,23 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { listEmployers } from "@/lib/employers";
-import { employerRegions, entityType } from "@/lib/employer-info";
-import { isPublicJob } from "@/lib/job-type";
 import { getJobs } from "@/lib/jobs-data";
 import { SITE_NAME } from "@/lib/seo";
+import { employerSector, employerStates } from "./helpers";
 
 export const dynamic = "force-static";
 export const revalidate = 600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const employers = listEmployers(await getJobs());
-  const title = "Aziende sanitarie che assumono: offerte per datore di lavoro";
-  const description = `Ospedali, cliniche, RSA e gruppi sanitari con offerte di lavoro: ${employers.length} datori di lavoro con offerte aggiornate ogni giorno su ${SITE_NAME}.`;
+  const title = "Healthcare employers hiring in Nigeria: jobs by employer";
+  const description = `Hospitals, clinics, NGOs and international organisations with healthcare jobs in Nigeria: ${employers.length} employers with open jobs on ${SITE_NAME}.`;
   return {
     title,
     description,
     alternates: { canonical: "/employers" },
     robots: { index: true, follow: true },
-    openGraph: { title, description, url: "/employers", type: "website", siteName: SITE_NAME, locale: "it_IT" },
+    openGraph: { title, description, url: "/employers", type: "website", siteName: SITE_NAME, locale: "en_NG" },
   };
 }
 
@@ -33,20 +32,22 @@ export default async function EmployersIndexPage() {
       <main className="min-h-[70vh]">
         <section className="border-b border-border bg-surface py-8">
           <div className="page-container">
-            <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Aziende", href: "/employers" }]} />
+            <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Employers", href: "/employers" }]} />
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">
-              Aziende sanitarie che assumono
+              Healthcare employers hiring in Nigeria
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
-              {employers.length} ospedali, cliniche, RSA, ottiche e gruppi sanitari con offerte
-              attive. Per ogni azienda trovi le offerte attuali, le aree e le regioni in cui
-              assume e le retribuzioni pubblicate.
+              {employers.length} hospitals, clinics, NGOs and international organisations with open
+              jobs. For each employer you can see its current jobs and the professions and states
+              it is hiring in.
             </p>
           </div>
         </section>
         <div className="page-container py-10">
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {employers.map((employer) => (
+            {employers.map((employer) => {
+              const states = employerStates(employer.jobs);
+              return (
               <li key={employer.slug}>
                 <Link
                   href={employer.path}
@@ -56,14 +57,15 @@ export default async function EmployersIndexPage() {
                   <span className="min-w-0">
                     <span className="block font-semibold">{employer.name}</span>
                     <span className="block text-xs text-muted">
-                      {entityType(employer.name, employer.jobs.some(isPublicJob)).short}
-                      {employerRegions(employer.jobs).main ? ` · ${employerRegions(employer.jobs).main}` : ""}
+                      {employerSector(employer.jobs)}
+                      {states.main ? ` · ${states.main}` : ""}
                     </span>
                   </span>
-                  <span className="shrink-0 text-sm text-muted">{employer.jobs.length} offerte</span>
+                  <span className="shrink-0 text-sm text-muted">{employer.jobs.length} {employer.jobs.length === 1 ? "job" : "jobs"}</span>
                 </Link>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       </main>

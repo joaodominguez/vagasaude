@@ -1,7 +1,7 @@
 /**
- * Arricchimento delle pagine azienda (/employers/[slug]): tipo di ente, regione, link ufficiale
- * "lavora con noi / bandi", archivio dei bandi scaduti di recente e scadenze imminenti.
- * Tutto deriva dalle offerte e dalle fonti note: niente dati inventati.
+ * Enrichment of the employer pages (/employers/[slug]): type of organisation, state, official
+ * "careers / vacancies" link, archive of recently closed jobs and upcoming deadlines.
+ * Everything derives from the jobs and the known sources: no invented data.
  */
 import { cache } from "react";
 import type { Job } from "@/lib/jobs";
@@ -9,74 +9,53 @@ import { toCategorySlug } from "@/lib/categories";
 import { displayTitle } from "@/lib/display-title";
 import { daysUntilDeadline } from "@/lib/job-display";
 import { decodeHtmlEntities, listAllStoredJobs } from "@/lib/job-store";
-import { classifyJob, JOB_TYPE_LABEL } from "@/lib/job-type";
+import { JOB_TYPE_LABEL, type JobType } from "@/lib/job-type";
 import { JOB_SOURCES } from "@/lib/sources";
 
 export type EntityKind =
-  | "ASL"
-  | "ASST"
-  | "AO"
-  | "AOU"
-  | "IRCCS"
-  | "REGIONALE"
-  | "RSA"
-  | "AGENZIA"
-  | "PRIVATO";
+  | "TEACHING"
+  | "FMC"
+  | "GOVERNMENT"
+  | "NGO"
+  | "AGENCY"
+  | "PRIVATE";
 
 export type EntityType = { kind: EntityKind; short: string; label: string };
 
 const TYPES: Record<EntityKind, EntityType> = {
-  ASL: { kind: "ASL", short: "ASL", label: "Azienda sanitaria locale (ASL/AUSL/ULSS/ASP/AST)" },
-  ASST: { kind: "ASST", short: "ASST", label: "Azienda socio-sanitaria territoriale (ASST)" },
-  AO: { kind: "AO", short: "AO", label: "Azienda ospedaliera (AO/ARNAS)" },
-  AOU: { kind: "AOU", short: "AOU", label: "Azienda ospedaliero-universitaria (AOU)" },
-  IRCCS: { kind: "IRCCS", short: "IRCCS", label: "Istituto di ricovero e cura a carattere scientifico (IRCCS)" },
-  REGIONALE: { kind: "REGIONALE", short: "Ente regionale", label: "Ente o azienda regionale di coordinamento sanitario" },
-  RSA: { kind: "RSA", short: "RSA", label: "Residenza per anziani / servizi alla persona" },
-  AGENZIA: { kind: "AGENZIA", short: "Agenzia", label: "Agenzia per il lavoro" },
-  PRIVATO: { kind: "PRIVATO", short: "Private", label: "Struttura sanitaria privata" },
+  TEACHING: { kind: "TEACHING", short: "Teaching hospital", label: "Teaching hospital or university health service" },
+  FMC: { kind: "FMC", short: "Federal medical centre", label: "Federal medical centre or federal specialist hospital" },
+  GOVERNMENT: { kind: "GOVERNMENT", short: "Government", label: "Government ministry, agency or hospital board" },
+  NGO: { kind: "NGO", short: "NGO", label: "NGO or international organisation" },
+  AGENCY: { kind: "AGENCY", short: "Agency", label: "Recruitment agency" },
+  PRIVATE: { kind: "PRIVATE", short: "Private", label: "Private healthcare provider" },
 };
 
-const RSA_PRIVATE_RE = /\bkos\b|anni azzurri|santo stefano|clariane|korian|\brsa\b|residenz/i;
-
-/** Tipo di ente dal nome e dal settore (euristica su sigle e denominazioni ufficiali). */
+/** Type of organisation from the name and the sector (heuristic on common names). */
 export function entityType(name: string, publicSector: boolean): EntityType {
   const n = name.toLowerCase();
-  if (/agenzia per il lavoro/.test(n) || /randstad/.test(n)) return TYPES.AGENZIA;
-  if (!publicSector) {
-    if (/irccs/.test(n)) return TYPES.IRCCS;
-    return RSA_PRIVATE_RE.test(n) ? TYPES.RSA : TYPES.PRIVATO;
-  }
-  if (/\bares\b|estar|\barcs\b|azienda zero|governo della sanit|coordinamento per la salute|azienda regionale della salute/.test(n)) {
-    return TYPES.REGIONALE;
-  }
-  if (/casa di riposo|casa di soggiorno|ipab|i\.p\.a\.b|pensionato|centro servizi|centro residenziale|casa albergo|servizi alla persona|c\.a\.s\.a|altavita|la quiete|istituto bon bozzolla|asp\b/.test(n) && !/azienda sanitaria provinciale/.test(n)) {
-    return TYPES.RSA;
-  }
-  if (/irccs|istituto di ricovero e cura a carattere scientifico|istituto giannina gaslini|istituto nazionale dei tumori/.test(n)) return TYPES.IRCCS;
-  if (/socio[- ]sanitaria territoriale|\basst\b/.test(n)) return TYPES.ASST;
-  if (/ospedaliero[- ]universitaria|ospedaliera universitaria|\baou\b|policlinico universitario/.test(n)) return TYPES.AOU;
-  if (/azienda ospedaliera|\barnas\b|a\.r\.n\.a\.s|ospedali riuniti|ospedale|azienda ospedaliera/.test(n)) return TYPES.AO;
-  if (/sanitaria|sanit[aà] locale|usl|ulss|unit[aà] (locale )?socio|unit[aà] sanitaria|agenzia di tutela della salute|\bats\b|\basl\b|\basp\b/.test(n)) {
-    return TYPES.ASL;
-  }
-  return TYPES.AO;
+  if (/recruitment\s+(?:agency|firm|consult)|staffing|headhunt|talent\s+(?:acquisition|solutions)/.test(n)) return TYPES.AGENCY;
+  if (/foundation|international|\bngo\b|jhpiego|fhi\s?360|\birc\b|unicef|\bwho\b|world health|m[eé]decins|\bmsf\b|save the children|clinton health|\bpathfinder\b|\bpact\b|\bintrahealth\b/.test(n)) return TYPES.NGO;
+  if (/teaching hospital|university|\b(?:uth|luth|uch|oauthc|aku?th|unth)\b|college of medicine/.test(n)) return TYPES.TEACHING;
+  if (/federal medical cent(?:re|er)|\bfmc\b|federal neuro|national orthopaedic|national eye centre|federal teaching/.test(n)) return TYPES.FMC;
+  if (publicSector || /ministry|agency|\bboard\b|commission|state hospital|general hospital|primary health care/.test(n)) return TYPES.GOVERNMENT;
+  return TYPES.PRIVATE;
 }
 
-/** Regione principale (la più frequente) e numero di regioni coperte. */
+/** Main state (the most frequent) and number of states covered. */
 export function employerRegions(jobs: Job[]) {
   const counts = new Map<string, number>();
   for (const job of jobs) if (job.district) counts.set(job.district, (counts.get(job.district) ?? 0) + 1);
-  const list = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "it"));
+  const list = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en"));
   return { main: list[0]?.[0] ?? null, count: list.length };
 }
 
-/** Fonti che aggregano molti enti: non sono il sito dell'azienda. */
-const AGGREGATOR_SOURCES = new Set(["inpa", "gu-s4", "randstad", "veneto-concorsi"]);
+/** Sources that aggregate many employers: they are not the employer's own site. */
+const AGGREGATOR_SOURCES = new Set(["reliefweb", "fcc-recruitment"]);
 
 /**
- * Pagina ufficiale "lavora con noi / bandi" dell'ente, quando la conosciamo dalle nostre fonti
- * (solo fonti proprie dell'ente, mai aggregatori). Altrimenti null.
+ * Official "careers / vacancies" page of the employer, when we know it from our sources
+ * (only the employer's own sources, never aggregators). Otherwise null.
  */
 export function officialJobsLink(jobs: Job[]): { url: string; label: string } | null {
   const counts = new Map<string, number>();
@@ -90,7 +69,7 @@ export function officialJobsLink(jobs: Job[]): { url: string; label: string } | 
   if (!meta) return null;
   return {
     url: meta.url,
-    label: meta.sector === "Public" ? "Concorsi e avvisi sul sito ufficiale" : "Lavora con noi sul sito ufficiale",
+    label: meta.sector === "Public" ? "Vacancies on the official website" : "Careers on the official website",
   };
 }
 
@@ -105,7 +84,7 @@ export type ArchiveItem = {
 export const ARCHIVE_DAYS = 120;
 export const ARCHIVE_SHOWN = 12;
 
-/** Bandi scaduti di recente (stesso ente): solo titolo, date e link; mai JobPosting. */
+/** Recently closed jobs (same employer): title, dates and link only; never JobPosting. */
 export const getEmployerArchive = cache(async (slug: string): Promise<{ items: ArchiveItem[]; total: number }> => {
   const stored = await listAllStoredJobs();
   const cutoff = Date.now() - ARCHIVE_DAYS * 86_400_000;
@@ -113,8 +92,8 @@ export const getEmployerArchive = cache(async (slug: string): Promise<{ items: A
   for (const job of stored) {
     if (job.status !== "expired") continue;
     if (toCategorySlug(decodeHtmlEntities(job.company || "")) !== slug) continue;
-    // Solo bandi con scadenza realmente passata (o senza scadenza, chiusi per mancata riconferma dalla fonte):
-    // una scadenza futura su un bando ritirato dalla fonte non è un «bando scaduto».
+    // Only jobs whose deadline has really passed (or without a deadline, closed because the source stopped
+    // returning them): a future deadline on a job withdrawn by the source is not an "expired job".
     const deadline = job.expiresAt ? Date.parse(job.expiresAt) : NaN;
     if (!Number.isNaN(deadline) && deadline > Date.now()) continue;
     const closed = Date.parse(job.expiresAt || job.lastSeenAt || job.updatedAt || "");
@@ -124,9 +103,7 @@ export const getEmployerArchive = cache(async (slug: string): Promise<{ items: A
       city: job.locationConcelho,
       district: job.locationDistrict,
     });
-    const kind = job.sector === "public"
-      ? JOB_TYPE_LABEL[classifyJob({ title: job.title, description: job.description, sector: "Public", source: job.source })]
-      : "Offerta di lavoro";
+    const kind = JOB_TYPE_LABEL.job;
     rows.push({
       slug: job.slug,
       title,
@@ -140,7 +117,7 @@ export const getEmployerArchive = cache(async (slug: string): Promise<{ items: A
   return { items: rows.slice(0, ARCHIVE_SHOWN).map(({ sort: _s, ...item }) => item), total: rows.length };
 });
 
-/** Offerte attive con scadenza entro `days` giorni, dalla più vicina. */
+/** Open jobs with a deadline within `days` days, nearest first. */
 export function upcomingDeadlines(jobs: Job[], days = 30, now = Date.now()) {
   return jobs
     .filter((job) => {
@@ -150,9 +127,7 @@ export function upcomingDeadlines(jobs: Job[], days = 30, now = Date.now()) {
     .sort((a, b) => Date.parse(a.expiresAt as string) - Date.parse(b.expiresAt as string));
 }
 
-/** Procedure pubbliche aperte (concorso, avviso, mobilità...) come ConcorsoItem, per typeBreakdownText. */
-export function employerProcedures(jobs: Job[]) {
-  return jobs
-    .map((job) => ({ job, type: classifyJob(job) }))
-    .filter((item) => item.type !== "offerta");
+/** Kept for compatibility: Nigerian adverts are single jobs, so there are no multi-post procedures. */
+export function employerProcedures(_jobs: Job[]): Array<{ job: Job; type: JobType }> {
+  return [];
 }

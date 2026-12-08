@@ -1,19 +1,19 @@
 import { cmsEmailsFlag, createCmsSource } from "@/lib/cms-content";
 
 /**
- * Modelos de email lidos do CMS (só com CMS_EMAILS=1; desligado = modelos do código).
+ * Email templates read from the CMS (only with CMS_EMAILS=1; off = code templates).
  * Contrato: GET {CMS_URL}/api/site-content/emails?tenant= -> { updatedAt, version, emails: [{ key, subject, html, text, ... }] }
- * com as chaves confirm, confirmed e digest. Memória -> disco (DATA_DIR/cms-emails-last.json) -> modelo do código.
- * O render é só a substituição de {{var}}: os blocos (jobs_html, more_*, linha opcional do confirm) e as variantes
- * (subject_line, intro, preheader, cta_label, headline) continuam a ser gerados no código.
- * Um marcador desconhecido faz esse email cair no modelo do código (com log).
+ * with the keys confirm, confirmed and digest. Memory -> disk (DATA_DIR/cms-emails-last.json) -> code template.
+ * Rendering is just {{var}} substitution: the blocks (jobs_html, more_*, optional confirm line) and the variants
+ * (subject_line, intro, preheader, cta_label, headline) are still generated in code.
+ * An unknown placeholder makes that email fall back to the code template (with a log).
  */
 export type EmailKey = "confirm" | "confirmed" | "digest";
 type Template = { subject: string; html: string; text: string };
 
 const KEYS: EmailKey[] = ["confirm", "confirmed", "digest"];
 
-/** Marcadores aceites em cada email (fora disto: modelo inválido -> modelo do código). */
+/** Placeholders accepted in each email (anything else: invalid template -> code template). */
 const ALLOWED: Record<EmailKey, string[]> = {
   confirm: ["alert_summary", "alert_summary_capitalized", "confirm_url", "matching_row_html", "matching_row_text"],
   confirmed: ["alert_summary", "intro", "preheader", "jobs_html", "jobs_text", "cta_label", "list_url", "manage_url"],
@@ -33,7 +33,7 @@ const ALLOWED: Record<EmailKey, string[]> = {
   ],
 };
 
-/** No HTML estes valores entram tal e qual (URLs e blocos já em HTML); todos os outros passam por escapeHtml, como hoje. */
+/** In the HTML these values go in as they are (URLs and blocks already in HTML); all others go through escapeHtml, as before. */
 const RAW_IN_HTML = new Set(["confirm_url", "manage_url", "list_url", "jobs_html", "more_html", "matching_row_html"]);
 
 export function escapeHtml(value: string) {
@@ -47,18 +47,18 @@ export function escapeHtml(value: string) {
 
 function parseEmails(body: unknown): Partial<Record<EmailKey, Template>> {
   const list = (body as { emails?: unknown } | null)?.emails;
-  if (!Array.isArray(list) || list.length === 0) throw new Error("lista de emails vazia ou inválida");
+  if (!Array.isArray(list) || list.length === 0) throw new Error("email list empty or invalid");
   const out: Partial<Record<EmailKey, Template>> = {};
   for (const item of list as Array<Record<string, unknown>>) {
     const key = item?.key as EmailKey;
     if (!KEYS.includes(key)) continue;
     if (typeof item.subject !== "string" || typeof item.html !== "string" || typeof item.text !== "string") {
-      throw new Error(`email ${key}: faltam subject/html/text`);
+      throw new Error(`email ${key}: subject/html/text missing`);
     }
-    if (!item.subject || !item.html || !item.text) throw new Error(`email ${key}: campo vazio`);
+    if (!item.subject || !item.html || !item.text) throw new Error(`email ${key}: empty field`);
     out[key] = { subject: item.subject, html: item.html, text: item.text };
   }
-  if (Object.keys(out).length === 0) throw new Error("nenhum email conhecido");
+  if (Object.keys(out).length === 0) throw new Error("no known email");
   return out;
 }
 
@@ -72,15 +72,15 @@ const source = createCmsSource<Partial<Record<EmailKey, Template>>>({
 
 export const refreshEmails = source.refresh;
 
-/** Erro de validação de um modelo (marcadores desconhecidos ou sintaxe estranha) ou null. */
+/** Validation error for a template (unknown placeholders or odd syntax) or null. */
 export function templateError(key: EmailKey, tpl: Template): string | null {
   const allowed = new Set(ALLOWED[key]);
   for (const [field, text] of Object.entries(tpl)) {
     const stripped = text.replace(/\{\{(\w+)\}\}/g, (_m, name: string) => {
-      if (!allowed.has(name)) throw new Error(`marcador desconhecido em ${field}: {{${name}}}`);
+      if (!allowed.has(name)) throw new Error(`unknown placeholder in ${field}: {{${name}}}`);
       return "";
     });
-    if (/\{\{|\}\}/.test(stripped)) return `sintaxe de marcador inválida em ${field}`;
+    if (/\{\{|\}\}/.test(stripped)) return `invalid placeholder syntax in ${field}`;
   }
   return null;
 }
@@ -90,14 +90,14 @@ const checked = new Map<string, string | null>();
 function render(text: string, vars: Record<string, string>, html: boolean) {
   return text.replace(/\{\{(\w+)\}\}/g, (_m, name: string) => {
     const value = vars[name];
-    if (value === undefined) throw new Error(`marcador em falta: {{${name}}}`);
+    if (value === undefined) throw new Error(`missing placeholder: {{${name}}}`);
     return html && !RAW_IN_HTML.has(name) ? escapeHtml(value) : value;
   });
 }
 
 /**
- * Email renderizado com o modelo do CMS, ou null (desligado, sem cópia, modelo inválido): o chamador usa o
- * modelo do código. `getVars` só corre se houver modelo (poupa trabalho com o CMS desligado); os valores são em texto simples; o HTML escapa-os aqui, exceto URLs e blocos HTML.
+ * Email rendered with the CMS template, or null (off, no copy, invalid template): the caller uses the
+ * code template. `getVars` only runs if there is a template (saves work when the CMS is off); values are plain text; the HTML escapes them here, except URLs and HTML blocks.
  */
 export function renderCmsEmail(key: EmailKey, getVars: () => Record<string, string>): Template | null {
   const tpl = source.read()?.[key];
@@ -122,7 +122,7 @@ export function renderCmsEmail(key: EmailKey, getVars: () => Record<string, stri
       text: render(tpl.text, vars, false),
     };
   } catch (error) {
-    source.log(`email "${key}" recusado, usa-se o modelo do código (${(error as Error).message})`);
+    source.log(`email "${key}" rejected, using the code template (${(error as Error).message})`);
     return null;
   }
 }

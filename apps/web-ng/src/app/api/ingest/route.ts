@@ -8,14 +8,14 @@ export const dynamic = "force-dynamic";
 const SECTORS = new Set(["public", "private", "ngo"]);
 
 function unauthorized() {
-  return NextResponse.json({ error: "Non autorizzato." }, { status: 401 });
+  return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 }
 
 export async function POST(request: Request) {
   const expected = process.env.SCRAPER_API_TOKEN;
   if (!expected) {
     return NextResponse.json(
-      { error: "SCRAPER_API_TOKEN non configurato." },
+      { error: "SCRAPER_API_TOKEN is not configured." },
       { status: 503 },
     );
   }
@@ -25,21 +25,21 @@ export async function POST(request: Request) {
     return unauthorized();
   }
 
-  // J6 (SITE_JOBS_READONLY=1): o site não grava vagas; o lote segue byte a byte para o CMS e a resposta dele é devolvida.
+  // SITE_JOBS_READONLY=1: the site does not store jobs; the batch is forwarded byte for byte to the CMS and its response is returned.
   if (siteJobsReadonly()) {
     const raw = Buffer.from(await request.arrayBuffer().catch(() => new ArrayBuffer(0)));
     const proxied = await proxyIngestToCms(raw, request.headers.get("content-type"));
     if (proxied.kind === "unconfigured") {
-      return NextResponse.json({ error: "CMS non configurato (CMS_URL/CMS_TENANT/CMS_INGEST_TOKEN)." }, { status: 503 });
+      return NextResponse.json({ error: "CMS is not configured (CMS_URL/CMS_TENANT/CMS_INGEST_TOKEN)." }, { status: 503 });
     }
     if (proxied.kind === "failed") {
-      return NextResponse.json({ error: "CMS non raggiungibile o risposta non valida.", detail: proxied.reason }, { status: 502 });
+      return NextResponse.json({ error: "CMS unreachable or invalid response.", detail: proxied.reason }, { status: 502 });
     }
     if (proxied.status === 204 || proxied.status === 304) return new Response(null, { status: proxied.status });
     return NextResponse.json(proxied.json, { status: proxied.status });
   }
 
-  // Texto em bruto: o mesmo corpo, byte a byte, é reencaminhado para o CMS na J3.
+  // Raw text: the same body is forwarded byte for byte to the CMS mirror.
   const rawBody = await request.text().catch(() => "");
   let body: {
     source?: unknown;
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   const source = typeof body?.source === "string" ? body.source.trim() : "";
   if (!source || !Array.isArray(body?.jobs)) {
     return NextResponse.json(
-      { error: "Richiesta non valida. Atteso { source, jobs[] }." },
+      { error: "Invalid request. Expected { source, jobs[] }." },
       { status: 400 },
     );
   }
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
       location_district: String(row.location_district || ""),
       location_concelho:
         row.location_concelho == null ? null : String(row.location_concelho),
-      profession: String(row.profession || "Otros"),
+      profession: String(row.profession || "Other"),
       specialty: row.specialty == null ? null : String(row.specialty),
       sector: sector as IngestJobInput["sector"],
       contract_type:
@@ -97,8 +97,8 @@ export async function POST(request: Request) {
     expireMissing: body?.expireMissing !== false,
     authoritative: body?.authoritative === true,
   });
-  // J3: lo stesso lotto va anche al CMS (solo dopo il salvataggio riuscito; mai blocca/fa fallire la risposta).
+  // The same batch also goes to the CMS (only after a successful save; never blocks or fails the response).
   await mirrorIngestToCms(rawBody, source, result);
-  // Il job-store in memoria si invalida in base all'mtime di jobs.json (senza Data Cache di Next).
+  // The in-memory job store is invalidated by the mtime of jobs.json (no Next Data Cache).
   return NextResponse.json(result);
 }

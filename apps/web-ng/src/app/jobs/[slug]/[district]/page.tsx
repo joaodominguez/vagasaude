@@ -22,8 +22,8 @@ export const revalidate = 600;
 type Params = Promise<{ slug: string; district: string }>;
 
 /**
- * /offerte/[professione]/[regione] (combo, pagina 1) oppure
- * /offerte/[professione|regione]/pagina-N (paginazione delle landing semplici).
+ * /jobs/[profession]/[state] (combo, page 1) or
+ * /jobs/[profession|state]/page-N (pagination of the simple landing pages).
  */
 function resolveSegments(slug: string, district: string) {
   const page = parseCategoryPageSegment(district);
@@ -31,7 +31,7 @@ function resolveSegments(slug: string, district: string) {
     const category = resolveCategoryFromSegments(slug);
     return category ? { category, page } : null;
   }
-  // Solo professione/regione o regione/provincia: evita di catturare URL spuri sotto /offerte/job/foo.
+  // Profession/state only: avoids catching stray URLs under /jobs/foo/bar.
   if (!professionFromSlug(slug) && !districtFromSlug(slug)) return null;
   const category = resolveCategoryFromSegments(slug, district);
   return category ? { category, page: 1 } : null;
@@ -44,13 +44,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug, district } = await params;
   const resolved = resolveSegments(slug, district);
-  if (!resolved) return { title: "Categoria non trovata" };
+  if (!resolved) return { title: "Category not found" };
   const { category, page } = resolved;
   const jobs = filterJobsForCategory(
     await getJobs(),
     category.profession,
     category.district,
-    category.province ?? null,
   );
   if (jobs.length < 3) return { title: category.title };
   return buildCategoryMetadata(category, jobs.length, jobs, page);
@@ -76,8 +75,7 @@ export default async function ProfessionDistrictPage({
       allJobs,
       category.profession,
       category.district,
-      category.province ?? null,
-    )
+      )
   ) {
     redirect(fallbackCategoryPath(allJobs, category.profession, category.district));
   }
@@ -86,7 +84,6 @@ export default async function ProfessionDistrictPage({
     allJobs,
     category.profession,
     category.district,
-    category.province ?? null,
   );
   if (page > categoryTotalPages(jobs.length)) notFound();
 

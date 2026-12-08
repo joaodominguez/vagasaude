@@ -14,14 +14,14 @@ import {
 import { effectiveSince, weeklySentEmails } from "@/lib/alert-digest-rules";
 import { listJobCards, type JobCardData } from "@/lib/job-store";
 
-/** Email di conferma, con il numero di offerte attive oggi per il filtro. */
+/** Confirmation email, with the number of jobs currently open for the filter. */
 export async function buildAlertConfirmEmail(alert: StoredAlert) {
   const jobs = await listJobCards();
   const matching = jobs.filter((job) => alertMatchesJob(alert, job)).length;
   return alertConfirmEmail(alert, matching);
 }
 
-/** Email di avviso attivo, già con le offerte più recenti del filtro. */
+/** Alert-activated email, already listing the most recent jobs for the filter. */
 export async function buildAlertConfirmedEmail(alert: StoredAlert) {
   const jobs = await listJobCards();
   const matching = jobs.filter((job) => alertMatchesJob(alert, job));
@@ -30,24 +30,24 @@ export async function buildAlertConfirmedEmail(alert: StoredAlert) {
 
 type AlertState = {
   lastDigestAt: string | null;
-  /** Giorno locale (AAAA-MM-GG) dell'ultimo riepilogo del mattino: al massimo 1 per mattina. */
+  /** Local day (YYYY-MM-DD) of the last morning digest: at most one per morning. */
   lastDigestDay?: string | null;
-  /** Giorno locale dell'ultimo riepilogo serale: al massimo 1 per sera. */
+  /** Local day of the last evening digest: at most one per evening. */
   lastEveningDigestDay?: string | null;
   deliveries: Record<string, string[]>;
   /**
-   * Endereços que saltaram o resumo do fim do dia (já receberam o de domingo): data desde a qual as
-   * vagas entram no resumo da manhã seguinte. Limpa-se quando esse resumo é enviado (ou não há vagas).
+   * Addresses that skipped the evening digest (they already got the weekly one): date from which
+   * jobs count in the next morning's digest. Cleared once that digest is sent (or there are no jobs).
    */
   carryOver?: Record<string, string>;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-/** Le offerte più vecchie di così nella fonte non entrano (es. fonte nuova con storico). */
+/** Jobs older than this at the source are not included (e.g. a new source with history). */
 const MAX_SOURCE_AGE_DAYS = 14;
-/** Dopo una lunga pausa, non andare indietro oltre questo limite. */
+/** After a long pause, never look back further than this. */
 const MAX_LOOKBACK_DAYS = 3;
-/** Resend accetta 2 richieste al secondo di default. */
+/** The email provider accepts 2 requests per second by default. */
 const SEND_INTERVAL_MS = 600;
 
 function dataDir() {
@@ -76,15 +76,15 @@ function jobKey(job: JobCardData) {
 }
 
 /**
- * Il riepilogo viene richiamato al termine di ogni esecuzione degli scraper (ogni 6 h), ma
- * invia solo in due fasce (ora locale): al mattino, alla prima esecuzione tra
- * DIGEST_START_HOUR e DIGEST_END_HOUR (6–14), e a fine giornata, alla prima tra
- * DIGEST_EVENING_START_HOUR e DIGEST_EVENING_END_HOUR (17–23). Ogni riepilogo contiene solo
- * le offerte entrate dal precedente e ogni iscritto lo riceve solo se ci sono nuove offerte
- * per il suo avviso: quindi al massimo 2 email al giorno.
+ * The digest is triggered at the end of every scraper run (every 6 h) but only sends in two
+ * windows (local time): in the morning, on the first run between DIGEST_START_HOUR and
+ * DIGEST_END_HOUR (6-14), and at the end of the day, on the first run between
+ * DIGEST_EVENING_START_HOUR and DIGEST_EVENING_END_HOUR (17-23). Each digest only contains
+ * jobs added since the previous one and each subscriber gets it only if there are new jobs
+ * for their alert: so at most 2 emails a day.
  */
 function digestClock(now: Date) {
-  const timeZone = process.env.DIGEST_TIMEZONE?.trim() || "Europe/Rome";
+  const timeZone = process.env.DIGEST_TIMEZONE?.trim() || "Africa/Lagos";
   const startHour = Number(process.env.DIGEST_START_HOUR ?? 6);
   const endHour = Number(process.env.DIGEST_END_HOUR ?? 14);
   const eveningStartHour = Number(process.env.DIGEST_EVENING_START_HOUR ?? 17);
@@ -110,10 +110,10 @@ function digestClock(now: Date) {
 }
 
 /**
- * Ficheiro ÚNICO dos 4 sites de saúde (escrito por scrapers/tools/weekly_digest.py, chaves pt|br|es|it);
- * todas as apps o leem deste caminho, não do seu DATA_DIR. Inexistente/inválido = {} (ninguém saltado).
+ * Single file shared by all the health sites (written by scrapers/tools/weekly_digest.py, keys pt|br|es|ng);
+ * every app reads it from this path, not from its own DATA_DIR. Missing/invalid = {} (nobody skipped).
  */
-const WEEKLY_DIGEST_MARKET = "it";
+const WEEKLY_DIGEST_MARKET = "ng";
 const WEEKLY_DIGEST_STATE_PATH =
   process.env.WEEKLY_DIGEST_STATE_PATH?.trim() || "/var/www/vagasaude/data/weekly-digest-state.json";
 
@@ -143,13 +143,13 @@ export async function sendNewJobsDigest(limit = 10) {
   const evening =
     !morning && clock.hour >= clock.eveningStartHour && clock.hour < clock.eveningEndHour;
   if (!morning && !evening) {
-    return { ok: true, ...base, skipped: "fuori dalle fasce del riepilogo (mattina / sera)" };
+    return { ok: true, ...base, skipped: "outside the digest windows (morning / evening)" };
   }
   if (morning && state.lastDigestDay === clock.day) {
-    return { ok: true, ...base, skipped: "riepilogo del mattino già inviato" };
+    return { ok: true, ...base, skipped: "morning digest already sent" };
   }
   if (evening && state.lastEveningDigestDay === clock.day) {
-    return { ok: true, ...base, skipped: "riepilogo della sera già inviato" };
+    return { ok: true, ...base, skipped: "evening digest already sent" };
   }
 
   const nowMs = now.getTime();
@@ -162,7 +162,7 @@ export async function sendNewJobsDigest(limit = 10) {
   const oldestPublished = nowMs - MAX_SOURCE_AGE_DAYS * DAY_MS;
   const carryIn = state.carryOver ?? {};
   const carryOver = { ...carryIn };
-  // Fim do dia: quem recebeu hoje o resumo de domingo salta (1 email por dia por endereço).
+  // End of day: anyone who got today's weekly digest is skipped (1 email a day per address).
   const weeklyToday = evening
     ? weeklySentEmails(
         await readWeeklyDigestState(),
@@ -172,14 +172,14 @@ export async function sendNewJobsDigest(limit = 10) {
         clock.timeZone,
       )
     : new Set<string>();
-  // Janela de vagas: a mais antiga entre a normal e os carryOver; cada endereço filtra pela sua.
+  // Job window: the oldest of the normal one and the carryOver dates; each address filters by its own.
   const windowStart = Math.min(
     since,
     ...alerts.map((alert) => effectiveSince(since, carryIn, alert.email, floor)),
   );
 
-  // "Nuova" = entrata nel sito dal precedente riepilogo. La data della fonte non basta:
-  // molte riportano solo il giorno (00:00) e quelle offerte resterebbero sempre fuori.
+  // "New" = added to the site since the previous digest. The source date is not enough:
+  // many report only the day (00:00) and those jobs would always be left out.
   const freshJobs = jobs.filter((job) => {
     const seen = Date.parse(job.firstSeenAt ?? job.publishedAt);
     const published = Date.parse(job.publishedAt);
@@ -196,7 +196,7 @@ export async function sendNewJobsDigest(limit = 10) {
 
   for (const alert of alerts) {
     if (weeklyToday.has(alert.email.toLowerCase())) {
-      // Sem enviar e sem marcar como entregues: as vagas entram no resumo da manhã seguinte.
+      // Not sent and not marked as delivered: the jobs go into the next morning's digest.
       carryOver[alert.email] = new Date(
         Math.min(since, Date.parse(carryOver[alert.email] ?? "") || since),
       ).toISOString();
@@ -236,11 +236,11 @@ export async function sendNewJobsDigest(limit = 10) {
       delete carryOver[alert.email];
     } else {
       failed += 1;
-      console.error(`[alert-digest] non riuscito per ${alert.id}: ${result.error}`);
+      console.error(`[alert-digest] failed for ${alert.id}: ${result.error}`);
     }
   }
 
-  // Se è fallito tutto (es. Resend non raggiungibile), non avanzare: la prossima esecuzione riprova.
+  // If everything failed (e.g. email provider unreachable), do not advance: the next run retries.
   if (failed === 0 || sent > 0) {
     state.lastDigestAt = now.toISOString();
     if (Object.keys(carryOver).length > 0) state.carryOver = carryOver;
@@ -253,7 +253,7 @@ export async function sendNewJobsDigest(limit = 10) {
   return {
     ok: failed === 0,
     ...base,
-    slot: morning ? "mattina" : "sera",
+    slot: morning ? "morning" : "evening",
     jobs: freshJobs.length,
     sent,
     failed,

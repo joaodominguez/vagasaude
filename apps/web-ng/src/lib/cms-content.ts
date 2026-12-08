@@ -4,23 +4,23 @@ import https from "node:https";
 import path from "node:path";
 
 /**
- * Leitor genérico de conteúdo do CMS (páginas fixas, modelos de email, portais), mesmo padrão de cms-articles.ts:
- * - leitura SÍNCRONA: memória (globalThis) -> cópia em disco DATA_DIR/cms-<nome>-last.json -> null (o chamador usa o código);
- * - refresh em segundo plano (sem espera) com ETag quando a cópia tem mais de 60 s;
- * - respostas inválidas ou vazias são recusadas (mantém-se a versão anterior; log no máximo 1 linha/min);
+ * Generic reader for CMS content (fixed pages, email templates, portals), same pattern as cms-articles.ts:
+ * - SYNCHRONOUS read: memory (globalThis) -> disk copy DATA_DIR/cms-<name>-last.json -> null (the caller uses the code version);
+ * - background refresh (not awaited) with ETag when the copy is older than 60 s;
+ * - invalid or empty responses are rejected (the previous version is kept; log at most 1 line/min);
  * - `refresh(true)` ignora o ETag (usado por /api/revalidate);
- * - node:http e não fetch; no build (NEXT_PHASE) não há rede;
- * - só do lado do servidor.
+ * - node:http and not fetch; no network during the build (NEXT_PHASE);
+ * - server side only.
  */
 export type SourceConfig<T> = {
   name: string;
-  /** Caminho no CMS, p. ex. /api/site-content/pages */
+  /** Path on the CMS, e.g. /api/site-content/pages */
   endpoint: string;
-  /** Acrescenta ?tenant= */
+  /** Appends ?tenant= */
   tenant: boolean;
-  /** Valida e normaliza o corpo (lança se for inválido). */
+  /** Validates and normalises the body (throws if invalid). */
   parse: (body: unknown) => T;
-  /** Tem de dar true para o interruptor estar ligado (além de CMS_URL/CMS_TOKEN). */
+  /** Must return true for the switch to be on (in addition to CMS_URL/CMS_TOKEN). */
   flag: () => boolean;
 };
 
@@ -65,7 +65,7 @@ function request(url: string, token: string, etag: string | null): Promise<Fetch
         size += chunk.length;
         if (size > MAX_BYTES) {
           req.destroy();
-          resolve({ status: "error", reason: "resposta demasiado grande" });
+          resolve({ status: "error", reason: "response too large" });
           return;
         }
         chunks.push(chunk);
@@ -76,13 +76,13 @@ function request(url: string, token: string, etag: string | null): Promise<Fetch
           const header = res.headers.etag;
           resolve({ status: 200, body, etag: typeof header === "string" ? header : null });
         } catch {
-          resolve({ status: "error", reason: "JSON inválido" });
+          resolve({ status: "error", reason: "invalid JSON" });
         }
       });
-      res.on("error", () => resolve({ status: "error", reason: "erro de leitura" }));
+      res.on("error", () => resolve({ status: "error", reason: "read error" }));
     });
     req.on("timeout", () => req.destroy());
-    req.on("error", () => resolve({ status: "error", reason: "CMS inacessível" }));
+    req.on("error", () => resolve({ status: "error", reason: "CMS unreachable" }));
   });
 }
 
@@ -111,7 +111,7 @@ export function createCmsSource<T>(cfg: SourceConfig<T>) {
     if (!file) return null;
     try {
       const raw = JSON.parse(fs.readFileSync(file, "utf8")) as { etag?: string | null; updatedAt?: string | null; body: unknown };
-      // at=0: a cópia em disco conta como velha, por isso arranca logo um refresh em segundo plano
+      // at=0: the disk copy counts as old, so a background refresh starts straight away
       return { etag: raw.etag ?? null, updatedAt: raw.updatedAt ?? null, data: cfg.parse(raw.body), raw: raw.body, at: 0 };
     } catch {
       return null;
@@ -126,7 +126,7 @@ export function createCmsSource<T>(cfg: SourceConfig<T>) {
       fs.writeFileSync(tmp, JSON.stringify({ etag: snap.etag, updatedAt: snap.updatedAt, body: snap.raw }));
       fs.renameSync(tmp, file);
     } catch {
-      // disco não gravável: continua com a memória
+      // disk not writable: carry on with memory only
     }
   }
 
@@ -136,7 +136,7 @@ export function createCmsSource<T>(cfg: SourceConfig<T>) {
     const prev = store.snap;
     const res = await request(url, process.env.CMS_INGEST_TOKEN!, force ? null : (prev?.etag ?? null));
     if (res.status === "error") {
-      log(`refresh falhou, mantém-se a versão anterior (${res.reason})`);
+      log(`refresh failed, keeping the previous version (${res.reason})`);
       return false;
     }
     if (res.status === 304) {
@@ -159,12 +159,12 @@ export function createCmsSource<T>(cfg: SourceConfig<T>) {
       if (changed) writeDisk(next);
       return true;
     } catch (error) {
-      log(`resposta recusada, mantém-se a versão anterior (${(error as Error).message})`);
+      log(`response rejected, keeping the previous version (${(error as Error).message})`);
       return false;
     }
   }
 
-  /** Refresh do CMS. force=true ignora o ETag. Nunca lança. */
+  /** CMS refresh. force=true ignores the ETag. Never throws. */
   function refresh(force = false): Promise<boolean> {
     if (!enabled()) return Promise.resolve(false);
     if (store.inflight) {
@@ -173,7 +173,7 @@ export function createCmsSource<T>(cfg: SourceConfig<T>) {
     store.lastAttempt = Date.now();
     const run = doRefresh(force)
       .catch((error: Error) => {
-        log(`erro inesperado (${error.message})`);
+        log(`unexpected error (${error.message})`);
         return false;
       })
       .finally(() => {
@@ -183,7 +183,7 @@ export function createCmsSource<T>(cfg: SourceConfig<T>) {
     return run;
   }
 
-  /** Leitura síncrona: memória -> disco -> null. Pode lançar refresh em segundo plano, nunca o espera. */
+  /** Synchronous read: memory -> disk -> null. May start a background refresh, never waits for it. */
   function read(): T | null {
     if (!enabled()) return null;
     if (!store.snap && !store.diskTried) {

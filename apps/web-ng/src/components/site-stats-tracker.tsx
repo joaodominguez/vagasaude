@@ -5,9 +5,9 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { trackEvent } from "@/lib/track-event";
 
 /**
- * Statistiche proprie senza cookie: nulla viene salvato sul dispositivo.
- * Invia il percorso (senza query), UTM, referrer esterno (solo alla prima
- * pagina della visita) e la larghezza dello schermo a /api/stats via sendBeacon.
+ * First-party, cookie-free statistics: nothing is stored on the device.
+ * Sends the path (without query), UTM, external referrer (only on the first
+ * page of the visit) and the screen width to /api/stats via sendBeacon.
  */
 
 function send(payload: Record<string, string | null | undefined>) {
@@ -19,7 +19,7 @@ function send(payload: Record<string, string | null | undefined>) {
       void fetch("/api/stats", { method: "POST", body, keepalive: true });
     }
   } catch {
-    // Le statistiche non devono mai influire sulla navigazione.
+    // Statistics must never affect navigation.
   }
 }
 
@@ -64,11 +64,11 @@ function Tracker() {
     });
   }, [pathname, source, medium, campaign]);
 
-  // Atterraggio da un'email: evento email_visit (una volta per sessione e campagna).
+  // Landing from an email: email_visit event (once per session and campaign).
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return;
     if ((medium ?? "").toLowerCase() !== "email") return;
-    const label = (campaign ?? "").toLowerCase().replace(/[^a-z0-9_.+\- ]/g, "").slice(0, 50) || "senza_campagna";
+    const label = (campaign ?? "").toLowerCase().replace(/[^a-z0-9_.+\- ]/g, "").slice(0, 50) || "no_campaign";
     const key = `vs-email-visit:${label}`;
     try {
       if (sessionStorage.getItem(key)) return;

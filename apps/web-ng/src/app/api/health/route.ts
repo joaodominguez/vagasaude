@@ -6,7 +6,7 @@ export function GET() {
   return NextResponse.json(
     {
       status: "ok",
-      service: "offertesanita-web",
+      service: "medjobs-ng-web",
       timestamp: new Date().toISOString(),
     },
     {

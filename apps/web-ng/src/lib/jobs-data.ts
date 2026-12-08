@@ -6,25 +6,25 @@ import { countEmployerHistory, hasEmployerHistory, setEmployerHistory } from "@/
 export type { Job };
 
 /**
- * Soft-expire target per l'ISR dell'HTML (home / dettaglio).
- * Le card vivono nella cache in memoria del job-store (mtime + TTL 60s):
- * non usare `unstable_cache` per l'elenco completo: con migliaia di offerte il payload
- * supera il limite di 2MB della Data Cache di Next e una voce vuota `[]`
- * resta "bloccata" per sempre (la revalidazione non riesce a sovrascriverla).
+ * Soft-expire target for the HTML ISR (home / detail).
+ * The cards live in the in-memory cache of job-store (mtime + 60s TTL):
+ * do not use `unstable_cache` for the full list: with thousands of jobs the payload
+ * exceeds Next's 2MB Data Cache limit and an empty `[]` entry stays "stuck" forever
+ * (revalidation cannot overwrite it).
  */
 export const JOBS_DATA_REVALIDATE_SECONDS = 120;
 
 function resolveJobs(stored: Job[]): Job[] {
   if (stored.length > 0) return stored;
-  // In produzione (build ISR o runtime) non mascherare mai l'assenza di dati
-  // con le offerte demo: in passato ha portato a pubblicare home e `/jobs` con i seed.
+  // In production (ISR build or runtime) never mask the absence of data
+  // with demo jobs: it once led to publishing home and `/jobs` with the seeds.
   if (process.env.NODE_ENV === "production") {
     return [];
   }
   return seedJobs;
 }
 
-/** Registra lo storico delle offerte per ente (pagine ente con isteresi, vedi employers.ts). */
+/** Records the job history per employer (employer pages with hysteresis, see employers.ts). */
 async function withEmployerHistory(jobs: Job[]): Promise<Job[]> {
   if (!hasEmployerHistory(jobs)) {
     const stored = await listAllStoredJobs();
@@ -57,7 +57,7 @@ export const getJob = cache(
     canonicalSlug?: string;
     closure?: { at: number; kind: "deadline" | "gone" } | null;
   } | null> => {
-    // Preferire l'indice in memoria (evita l'accesso al filesystem nel percorso caldo).
+    // Prefer the in-memory index (avoids filesystem access on the hot path).
     const jobs = await getJobs();
     const active = jobs.find((job) => job.slug === slug);
     if (active) return { job: active, expired: false };

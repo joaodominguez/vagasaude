@@ -3,12 +3,12 @@
 import { useEffect } from "react";
 
 /**
- * Separador aberto antes de um deploy: o Next já faz recarregamento completo quando pede RSC novo
- * (deploymentId), mas uma navegação servida pela cache de prefetch do separador (payload antigo)
- * pede chunks que o deploy novo já não tem. Se um script de /_next/static/ falhar, recarrega em vez
- * de deixar a página a meio, indo para o link clicado há instantes (ou recarregando a atual).
- * Uma vez por minuto no máximo, para nunca entrar em ciclo (ex.: CDN ou rede em baixo).
- * Não renderiza nada.
+ * Tab opened before a deploy: Next already does a full reload when it requests a new RSC
+ * (deploymentId), but a navigation served from the tab's prefetch cache (old payload)
+ * asks for chunks the new deploy no longer has. If a script from /_next/static/ fails, reload instead
+ * of leaving the page half-working, going to the link clicked a moment ago (or reloading the current one).
+ * At most once a minute, so it never loops (e.g. CDN or network down).
+ * Renders nothing.
  */
 const RECENT_CLICK_MS = 15000;
 const GUARD_KEY = "stale-deploy-reload-at";
@@ -33,7 +33,7 @@ export function StaleDeployReload() {
         if (Date.now() - last < GUARD_MS) return;
         sessionStorage.setItem(GUARD_KEY, String(Date.now()));
       } catch {
-        return; // sem sessionStorage não há como garantir que não entra em ciclo
+        return; // without sessionStorage there is no way to guarantee it does not loop
       }
       if (clickedHref && Date.now() - clickedAt < RECENT_CLICK_MS) {
         location.assign(clickedHref);

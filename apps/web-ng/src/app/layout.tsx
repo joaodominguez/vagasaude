@@ -28,7 +28,7 @@ const manrope = Manrope({
 const themeScript = `
   (() => {
     try {
-      const saved = localStorage.getItem("offertesanita-theme");
+      const saved = localStorage.getItem("medjobs-theme");
       const dark = saved === "dark" || (!saved && matchMedia("(prefers-color-scheme: dark)").matches);
       document.documentElement.classList.toggle("dark", dark);
     } catch {}
@@ -38,18 +38,19 @@ const themeScript = `
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Lavoro nella sanità in Italia`,
+    default: `${SITE_NAME}: Healthcare Jobs in Nigeria`,
     template: `%s | ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
-    "lavoro sanità",
-    "offerte lavoro infermiere",
-    "offerte lavoro OSS",
-    "offerte lavoro ospedale",
-    "concorsi sanità",
-    "lavoro sanitario Italia",
+    "healthcare jobs in Nigeria",
+    "nursing jobs in Nigeria",
+    "doctor jobs in Nigeria",
+    "pharmacist jobs in Nigeria",
+    "hospital jobs Nigeria",
+    "health recruitment Nigeria",
+    "NGO health jobs Nigeria",
   ],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
@@ -60,16 +61,16 @@ export const metadata: Metadata = {
     telephone: false,
   },
   openGraph: {
-    title: `${SITE_NAME} — Lavoro nella sanità in Italia`,
+    title: `${SITE_NAME}: Healthcare Jobs in Nigeria`,
     description: DEFAULT_DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
-    locale: "it_IT",
+    locale: "en_NG",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Lavoro nella sanità in Italia`,
+    title: `${SITE_NAME}: Healthcare Jobs in Nigeria`,
     description: DEFAULT_DESCRIPTION,
   },
   robots: {
@@ -100,7 +101,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="it-IT" className={manrope.variable} suppressHydrationWarning>
+    <html lang="en-NG" className={manrope.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <ConsentModeDefaults />

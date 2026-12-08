@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { trackEvent, type TrackEventName } from "@/lib/track-event";
 
-/** Dispara um evento uma vez ao montar (ex.: página de confirmação do alerta). */
+/** Fires an event once on mount (e.g. the alert confirmation page). */
 export function TrackOnMount({ event }: { event: TrackEventName }) {
   const done = useRef(false);
   useEffect(() => {

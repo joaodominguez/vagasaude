@@ -1,91 +1,92 @@
 /**
- * Utilità di presentazione dell'offerta (pagina e scheda). Funzioni pure:
- * non restituiscono mai «Da definire» né valori vuoti.
+ * Presentation helpers for a job (page and card). Pure functions:
+ * they never return "To be defined" or empty values.
  */
 import type { Job } from "@/lib/jobs";
 import { foldText } from "@/lib/display-title";
 import { classifyJob, JOB_TYPE_LABEL } from "@/lib/job-type";
+import { formatDate, formatNaira, LOCALE, TIME_ZONE } from "@/lib/format";
 import { parseAnnouncedSalary } from "@/lib/seo";
 
 const EMPTY_VALUES = new Set([
   "",
-  "da definire",
-  "da definirsi",
-  "non indicato",
-  "non specificato",
-  "non disponibile",
-  "n/d",
-  "n.d.",
-  "nd",
+  "tbc",
+  "tbd",
+  "to be confirmed",
+  "to be determined",
+  "not stated",
+  "not specified",
+  "not available",
+  "not applicable",
+  "unspecified",
+  "n/a",
+  "n.a.",
+  "na",
   "-",
-  "—",
+  "\u2014",
 ]);
 
-/** Valore utile (non vuoto e non «Da definire»), oppure null. */
+/** Useful value (not empty and not "Not specified"), or null. */
 export function knownValue(value: string | null | undefined): string | null {
   const text = (value ?? "").trim();
   return EMPTY_VALUES.has(foldText(text)) ? null : text;
 }
 
-/** Tipo di contratto solo quando è noto. */
+/** Contract type, only when known. */
 export function knownContract(job: Pick<Job, "contract">): string | null {
   return knownValue(job.contract);
 }
 
 /**
- * Contratto da mostrare accanto al tipo di offerta: omesso quando ripete la stessa parola
- * («Supplenza» + «Supplenza»), per non avere due chip uguali.
+ * Contract to show beside the job type: omitted when it repeats the same word, so there are
+ * never two identical chips.
  */
 export function contractBesideType(
   job: Pick<Job, "contract" | "title" | "description" | "sector" | "source">,
 ): string | null {
   const contract = knownContract(job);
   if (!contract) return null;
-  if (SCHEDULE_AS_CONTRACT.test(foldText(contract).trim())) return null;
   const type = classifyJob(job);
-  if (type === "offerta") return contract;
   const a = foldText(contract).trim();
   const b = foldText(JOB_TYPE_LABEL[type]).trim();
   return a === b || b.includes(a) ? null : contract;
 }
 
-/** «oggi», «ieri», «3 giorni fa», «2 mesi fa» (minuscolo, per comporre frasi). */
+/** "today", "yesterday", "3 days ago", "2 months ago" (lower case, for composing sentences). */
 export function relativePublished(publishedAt: string, now = Date.now()): string | null {
   const date = new Date(publishedAt);
   if (Number.isNaN(date.getTime())) return null;
   const days = Math.floor((now - date.getTime()) / 86_400_000);
-  if (days <= 0) return "oggi";
-  if (days === 1) return "ieri";
-  if (days < 30) return `${days} giorni fa`;
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days < 30) return `${days} days ago`;
   const months = Math.floor(days / 30);
-  if (months < 12) return months === 1 ? "1 mese fa" : `${months} mesi fa`;
-  return `il ${date.toLocaleDateString("it-IT")}`;
+  if (months < 12) return months === 1 ? "1 month ago" : `${months} months ago`;
+  return `on ${formatDate(date)}`;
 }
 
-/** «Pubblicata oggi» / «Pubblicata 3 giorni fa» (o null se la data non è valida). */
+/** "Posted today" / "Posted 3 days ago" (or null if the date is invalid). */
 export function publishedSentence(publishedAt: string): string | null {
   const rel = relativePublished(publishedAt);
-  return rel ? `Pubblicata ${rel}` : null;
+  return rel ? `Posted ${rel}` : null;
 }
 
-/** «17 nov 2026». */
+/** "17 Nov 2026". */
 export function shortDate(value: string | null | undefined): string | null {
   if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return date
-    .toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Rome" })
-    .replace(/\./g, "");
+  return formatDate(value) || null;
 }
 
-/** «19 nov» (senza anno, per le scadenze brevi). */
+const DAY_MONTH_FMT = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, day: "numeric", month: "short" });
+
+/** "19 Nov" (no year, for short deadlines). */
 function dayMonth(date: Date): string {
-  return date.toLocaleDateString("it-IT", { day: "numeric", month: "short" }).replace(/\./g, "");
+  return DAY_MONTH_FMT.format(date);
 }
 
 /**
- * Scadenza breve: «Scade il 19 nov» quando la fonte indica una data futura.
- * Per le scadenze passate non mostra nulla.
+ * Short deadline: "Closes 19 Nov" when the source gives a future date.
+ * Shows nothing for past deadlines.
  */
 export function deadlineLabel(
   expiresAt: string | null | undefined,
@@ -94,22 +95,20 @@ export function deadlineLabel(
   if (!expiresAt) return null;
   const date = new Date(expiresAt);
   if (Number.isNaN(date.getTime())) return null;
-  // Tolleranza fino a fine giornata della data di scadenza.
+  // Tolerance up to the end of the deadline day.
   if (date.getTime() + 86_400_000 < now) return null;
-  const day = date.getDate();
-  // «Scade l'8 dic», «Scade l'11 nov», «Scade il 19 nov».
-  return `Scade ${day === 8 || day === 11 ? "l'" : "il "}${dayMonth(date)}`;
+  return `Closes ${dayMonth(date)}`;
 }
 
-const ROME_DAY = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" });
+const DAY_FMT = new Intl.DateTimeFormat("sv-SE", { timeZone: TIME_ZONE });
 
-/** Giorno di calendario (fuso Europe/Rome) come numero di giorni dall'epoca. */
-function romeDayNumber(time: number): number {
-  const [y, m, d] = ROME_DAY.format(time).split("-").map(Number);
+/** Calendar day (Africa/Lagos) as a number of days since the epoch. */
+function lagosDayNumber(time: number): number {
+  const [y, m, d] = DAY_FMT.format(time).split("-").map(Number);
   return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
 }
 
-/** Giorni di calendario (Roma) da oggi alla scadenza: 0 = oggi, negativo = scaduta; null se manca la data. */
+/** Calendar days (Lagos) from today to the deadline: 0 = today, negative = past; null if no date. */
 export function daysUntilDeadline(
   expiresAt: string | null | undefined,
   now = Date.now(),
@@ -117,12 +116,12 @@ export function daysUntilDeadline(
   if (!expiresAt) return null;
   const time = Date.parse(expiresAt);
   if (Number.isNaN(time)) return null;
-  return romeDayNumber(time) - romeDayNumber(now);
+  return lagosDayNumber(time) - lagosDayNumber(now);
 }
 
 /**
- * Scadenza con conto alla rovescia: «Scade il 27/11 · tra 5 giorni», «Scade oggi», «Scade domani».
- * null per scadenze passate o assenti. Il conto alla rovescia compare solo entro 60 giorni.
+ * Deadline with countdown: "Closes 27 Nov · in 5 days", "Closes today", "Closes tomorrow".
+ * null for past or missing deadlines. The countdown only appears within 60 days.
  */
 export function deadlineCountdownLabel(
   expiresAt: string | null | undefined,
@@ -130,35 +129,24 @@ export function deadlineCountdownLabel(
 ): string | null {
   const days = daysUntilDeadline(expiresAt, now);
   if (days === null || days < 0) return null;
-  if (days === 0) return "Scade oggi";
-  if (days === 1) return "Scade domani";
-  const [, m, d] = ROME_DAY.format(Date.parse(expiresAt as string)).split("-").map(Number);
-  const prefix = `Scade ${d === 8 || d === 11 ? "l'" : "il "}${d}/${String(m).padStart(2, "0")}`;
-  return days <= 60 ? `${prefix} · tra ${days} giorni` : prefix;
+  if (days === 0) return "Closes today";
+  if (days === 1) return "Closes tomorrow";
+  const prefix = `Closes ${dayMonth(new Date(Date.parse(expiresAt as string)))}`;
+  return days <= 60 ? `${prefix} · in ${days} days` : prefix;
 }
 
-const UNIT_LABEL = { MONTH: "/mese", HOUR: "/ora", DAY: "/giorno", YEAR: "/anno" } as const;
+const UNIT_LABEL = { MONTH: "/month", HOUR: "/hour", DAY: "/day", YEAR: "/year" } as const;
 
-/** Contratti che in realtà descrivono l'orario («Turni», «Full-time», «Part-time»): vanno in «Orario». */
-const SCHEDULE_AS_CONTRACT = /^(turni|full[- ]?time|part[- ]?time|tempo pieno|tempo parziale)$/;
-
-function formatAmount(value: number) {
-  // Punto come separatore delle migliaia (it-IT): «1.499».
-  return Math.round(value)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
-
-/** Retribuzione reale indicata, formattata («1.499 €/mese»); null se l'offerta non ne ha. */
+/** Salary stated in the advert, formatted ("₦250,000/month"); null if the job has none. */
 export function announcedSalaryLabel(salary: string | null | undefined): string | null {
   const parsed = parseAnnouncedSalary(salary);
   if (!parsed) return null;
-  const gross = /lord[oi]|\bral\b/i.test(salary ?? "");
-  const unit = (gross ? " lordi" : "") + UNIT_LABEL[parsed.unitText];
+  const gross = /\bgross\b/i.test(salary ?? "");
+  const unit = UNIT_LABEL[parsed.unitText] + (gross ? " (gross)" : "");
   if (parsed.minValue != null && parsed.maxValue != null) {
-    return `${formatAmount(parsed.minValue)}–${formatAmount(parsed.maxValue)} €${unit}`;
+    return `${formatNaira(parsed.minValue)}\u2013${formatNaira(parsed.maxValue)}${unit}`;
   }
-  if (parsed.value != null) return `${formatAmount(parsed.value)} €${unit}`;
+  if (parsed.value != null) return `${formatNaira(parsed.value)}${unit}`;
   return null;
 }
 
@@ -167,8 +155,8 @@ function squash(text: string) {
 }
 
 /**
- * Elementi di elenco (requisiti/mansioni) che aggiungono qualcosa alla descrizione.
- * Restituisce [] quando metà o più è già nella descrizione, o coincide con `exclude`.
+ * List items (requirements/duties) that add something to the description.
+ * Returns [] when half or more is already in the description, or matches `exclude`.
  */
 export function distinctItems(
   items: string[],
@@ -188,8 +176,8 @@ export function distinctItems(
 }
 
 /**
- * Estratto troncato dalla fonte («...» / «…» in fondo): taglia all'ultima frase completa
- * (o all'ultima parola, chiudendo con «.»). `truncated` indica se c'era il taglio.
+ * Excerpt truncated by the source ("..." / "…" at the end): cuts at the last complete sentence
+ * (or the last word, closing with "."). `truncated` says whether it was cut.
  */
 export function trimTruncatedExcerpt(text: string): { text: string; truncated: boolean } {
   const trimmed = text.trim();
@@ -203,9 +191,9 @@ export function trimTruncatedExcerpt(text: string): { text: string; truncated: b
 }
 
 /**
- * C11 b) (03/12): Offerta ancora attiva pubblicata da oltre 180 giorni (annunci «sempre aperti» di Gupy, cooperative…).
- * Mostrar «pubblicata/publicada» con la data della fonte la fa sembrare vecchia; la pagina e il JSON-LD la trattano come
- * annuncio sempre aperto (datePosted = prima volta vista sul sito).
+ * A job still open but posted more than 180 days ago ("always open" adverts).
+ * Showing "posted" with the source date makes it look old; the page and the JSON-LD treat it as an
+ * always-open advert (datePosted = first time seen on the site).
  */
 export const EVERGREEN_DAYS = 180;
 export function isEvergreen(job: { publishedAt: string }, now = Date.now()): boolean {

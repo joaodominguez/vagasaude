@@ -40,19 +40,19 @@ export function ManageAlertClient({ token, email, status, filters }: Props) {
       });
       const payload = (await response.json()) as { error?: string };
       if (!response.ok) {
-        setError(payload.error || "Impossibile salvare.");
+        setError(payload.error || "Could not save.");
         return;
       }
-      setMessage("Preferenze aggiornate.");
+      setMessage("Preferences updated.");
     } catch {
-      setError("Errore di rete.");
+      setError("Network error.");
     } finally {
       setLoading(false);
     }
   }
 
   async function unsubscribe() {
-    if (!window.confirm("Vuoi annullare questo avviso?")) return;
+    if (!window.confirm("Do you want to cancel this alert?")) return;
     setLoading(true);
     setError(null);
     try {
@@ -63,13 +63,13 @@ export function ManageAlertClient({ token, email, status, filters }: Props) {
       });
       if (!response.ok) {
         const payload = (await response.json()) as { error?: string };
-        setError(payload.error || "Impossibile annullare.");
+        setError(payload.error || "Could not cancel.");
         return;
       }
       setGone(true);
-      setMessage("Avviso annullato. Non riceverai più email.");
+      setMessage("Alert cancelled. You will not receive any more emails.");
     } catch {
-      setError("Errore di rete.");
+      setError("Network error.");
     } finally {
       setLoading(false);
     }
@@ -78,7 +78,7 @@ export function ManageAlertClient({ token, email, status, filters }: Props) {
   if (gone) {
     return (
       <p className="rounded-xl bg-success-soft p-4 text-sm text-success">
-        {message || "Questa iscrizione è stata annullata."}
+        {message || "This subscription has been cancelled."}
       </p>
     );
   }
@@ -89,19 +89,19 @@ export function ManageAlertClient({ token, email, status, filters }: Props) {
         Email: <strong className="text-foreground">{email}</strong>
         {status === "pending_confirm" ? (
           <span className="mt-1 block text-xs text-danger">
-            Manca ancora la conferma dell’email: controlla la posta in arrivo.
+            Your email is not confirmed yet: check your inbox.
           </span>
         ) : null}
       </p>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-semibold">Regione</span>
+        <span className="mb-2 block text-sm font-semibold">State</span>
         <select
           value={district}
           onChange={(event) => setDistrict(event.target.value)}
           className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm"
         >
-          <option value="">Tutta Italia</option>
+          <option value="">All of Nigeria</option>
           {districts.map((item) => (
             <option key={item} value={item}>
               {item}
@@ -111,13 +111,13 @@ export function ManageAlertClient({ token, email, status, filters }: Props) {
       </label>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-semibold">Professione</span>
+        <span className="mb-2 block text-sm font-semibold">Profession</span>
         <select
           value={profession}
           onChange={(event) => setProfession(event.target.value)}
           className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm"
         >
-          <option value="">Tutte</option>
+          <option value="">All</option>
           {professions.map((item) => (
             <option key={item} value={item}>
               {item}
@@ -127,13 +127,13 @@ export function ManageAlertClient({ token, email, status, filters }: Props) {
       </label>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-semibold">Settore</span>
+        <span className="mb-2 block text-sm font-semibold">Sector</span>
         <select
           value={sector}
           onChange={(event) => setSector(event.target.value)}
           className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm"
         >
-          <option value="">Tutti</option>
+          <option value="">All</option>
           {sectors.map((item) => (
             <option key={item} value={item}>
               {item}
@@ -148,7 +148,7 @@ export function ManageAlertClient({ token, email, status, filters }: Props) {
           className="button button-primary"
           disabled={loading}
         >
-          {loading ? "Salvataggio…" : "Salva"}
+          {loading ? "Saving…" : "Save"}
         </button>
         <button
           type="button"
@@ -156,7 +156,7 @@ export function ManageAlertClient({ token, email, status, filters }: Props) {
           disabled={loading}
           onClick={unsubscribe}
         >
-          Annulla avviso
+          Cancel alert
         </button>
       </div>
 

@@ -7,14 +7,14 @@ import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
 import { getLegal } from "@/lib/legal-data";
 import { SITE_NAME } from "@/lib/seo";
 
-const DESCRIPTION = `Contatta ${SITE_NAME}: segnalazioni su offerte e concorsi, richieste sui dati personali, collaborazioni e comunicazioni di enti ed editori.`;
+const DESCRIPTION = `Contact ${SITE_NAME}: report a job or a suspicious advert, make a data protection request, or get in touch as an employer or publisher.`;
 
 const FALLBACK_METADATA: Metadata = {
-  title: "Contatti",
+  title: "Contact us",
   description: DESCRIPTION,
   alternates: { canonical: "/contact" },
   openGraph: {
-    title: `Contatti | ${SITE_NAME}`,
+    title: `Contact us | ${SITE_NAME}`,
     description: DESCRIPTION,
     url: "/contact",
     type: "website",
@@ -44,47 +44,44 @@ export default async function ContactPage() {
       <Header />
       <main className="page-container py-14">
         <article className="prose-page">
-          <p className="section-kicker">Contatti</p>
-          <h1>Contatti</h1>
+          <p className="section-kicker">Contact</p>
+          <h1>Contact us</h1>
           <p>
-            Per qualsiasi richiesta su {SITE_NAME} puoi scriverci
-            all&apos;indirizzo{" "}
-            <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a>.
-            Cerchiamo di rispondere il prima possibile.
+            For any request about {SITE_NAME}, write to{" "}
+            <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a>. We
+            read every message, but replies may take a few days.
           </p>
 
-          <h2>Di cosa possiamo occuparci</h2>
+          <h2>What we can help with</h2>
           <ul>
             <li>
-              <strong>Segnalazioni su un&apos;offerta o un concorso:</strong>{" "}
-              annuncio scaduto, dati errati o contenuto da rimuovere. Indica
-              sempre il link della pagina.
+              <strong>Reporting a job:</strong> a closed advert, wrong details,
+              or content you want removed. Always include the link to the page.
             </li>
             <li>
-              <strong>Dati personali:</strong> esercizio dei diritti previsti
-              dal GDPR (accesso, rettifica, cancellazione, opposizione). Vedi
-              l&apos;<Link href="/privacy">informativa sulla privacy</Link>.
+              <strong>Reporting a suspicious advert:</strong> anything that asks
+              for payment, or looks like a scam. Send us the link and we will
+              check it and remove it if needed.
             </li>
             <li>
-              <strong>Avvisi di lavoro:</strong> per annullare l&apos;iscrizione
-              usa il link presente in ogni email o la pagina di gestione
-              dell&apos;avviso.
+              <strong>Personal data:</strong> using your rights under the Nigeria
+              Data Protection Act 2023 (access, correction, erasure, objection).
+              See the <Link href="/privacy">privacy policy</Link>.
             </li>
             <li>
-              <strong>Enti, aziende ed editori:</strong> richieste di
-              correzione o di collaborazione.
+              <strong>Employers and publishers:</strong> correction requests or
+              ideas for working together.
             </li>
           </ul>
           <p>
-            {SITE_NAME} non è un&apos;agenzia per il lavoro: non riceviamo
-            curriculum né candidature. Per candidarti usa il link
-            all&apos;annuncio originale.
+            {SITE_NAME} is not a recruitment agency: we do not receive CVs or
+            applications. To apply, use the link to the original advert.
           </p>
 
-          <h2>Titolare del sito</h2>
+          <h2>Who runs the site</h2>
           <LegalOwnerList />
           <p>
-            Maggiori dettagli nelle <Link href="/terms">note legali</Link>.
+            More details are in the <Link href="/terms">terms of use</Link>.
           </p>
         </article>
       </main>

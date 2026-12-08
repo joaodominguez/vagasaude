@@ -22,11 +22,11 @@ import {
   relatedArticles,
   renderArticleHtml,
 } from "@/lib/news";
-import { inRegione } from "@/lib/it-locative";
-import { careerForProfession } from "@/lib/salary-tables";
+import { alertsEnabled } from "@/lib/feature-flags";
+import { inState } from "@/lib/locative";
 import { absoluteUrl, SITE_NAME, SITE_URL, truncateMeta } from "@/lib/seo";
 
-// Gli articoli sono file; il blocco delle offerte correlate richiede dati aggiornati.
+// Articles are files; the related-jobs block needs fresh data.
 export const dynamic = "force-static";
 export const revalidate = 3600;
 
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       url,
       type: "article",
       siteName: SITE_NAME,
-      locale: "it_IT",
+      locale: "en_NG",
       publishedTime: article.date,
       modifiedTime: article.updated ?? article.date,
       authors: [article.author],
@@ -75,7 +75,7 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
 
   const [html, allJobs] = await Promise.all([renderArticleHtml(article.body), getJobs()]);
 
-  // Offerte correlate: professione e regione (se ci sono entrambe le preferisce; altrimenti allenta il filtro).
+  // Related jobs: profession and state (prefers both; otherwise relaxes the filter).
   const byPublished = [...allJobs].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   const inProf = (job: (typeof allJobs)[number]) =>
     article.professions.length === 0 || article.professions.includes(job.profession);
@@ -85,7 +85,7 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
   const relaxed = byPublished.filter(inProf);
   const relatedJobs = (strict.length > 0 ? strict : relaxed.length > 0 ? relaxed : byPublished).slice(0, 6);
 
-  // Solo link a landing idonee (>= numero minimo di offerte).
+  // Only link to landing pages that qualify (>= minimum number of jobs).
   const eligible = new Set(listEligibleCategories(allJobs).map((ref) => ref.path));
   const profession = article.professions[0] ?? null;
   const district = article.districts[0] ?? null;
@@ -94,29 +94,23 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
       (path) => path !== "/jobs" && eligible.has(path),
     ) ?? "/jobs";
 
-  const careers = [
-    ...new Map(
-      article.professions
-        .map((p) => careerForProfession(p))
-        .filter((c): c is NonNullable<typeof c> => c != null)
-        .map((c) => [c.slug, c]),
-    ).values(),
-  ];
   const related = relatedArticles(article);
   const url = absoluteUrl(newsPath(article.slug));
-  const authorIsOrg = /^redazione|^offerte sanit/i.test(article.author);
+  const authorIsOrg = /^(medjobs|editorial|newsroom|the medjobs)/i.test(article.author);
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "NewsArticle",
+    "@type": "Article",
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     headline: article.title.slice(0, 110),
     description: article.description,
     datePublished: article.date,
     dateModified: article.updated ?? article.date,
-    inLanguage: "it-IT",
+    inLanguage: "en-NG",
     articleSection: newsCategoryLabel(article.category),
-    author: { "@type": authorIsOrg ? "Organization" : "Person", name: article.author, url: SITE_URL },
+    author: authorIsOrg
+      ? { "@type": "Organization", name: SITE_NAME, url: SITE_URL }
+      : { "@type": "Person", name: article.author, url: SITE_URL },
     publisher: {
       "@type": "Organization",
       name: SITE_NAME,
@@ -126,7 +120,7 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
     ...(article.image ? { image: [absoluteUrl(newsOgImage(article.image)), absoluteUrl(article.image)] } : {}),
   };
 
-  const what = article.professions.length > 0 ? article.professions.join(", ") : "sanitarie";
+  const what = article.professions.length > 0 ? article.professions.join(", ") : "healthcare";
 
   return (
     <>
@@ -135,7 +129,7 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
-            { label: "Notizie", href: "/news" },
+            { label: "News", href: "/news" },
             { label: newsCategoryLabel(article.category), href: newsCategoryPath(article.category) },
             { label: article.title },
           ]}
@@ -147,18 +141,18 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
               <Link href={newsCategoryPath(article.category)} className="tag tag-primary">
                 {newsCategoryLabel(article.category)}
               </Link>
-              {article.draft && <span className="tag tag-danger">Bozza</span>}
+              {article.draft && <span className="tag tag-danger">Draft</span>}
             </div>
             <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-[-0.045em] sm:text-4xl">
               {article.title}
             </h1>
             <p className="mt-4 text-sm text-muted">
-              Di {article.author} · Pubblicato il{" "}
+              By {article.author} · Published{" "}
               <time dateTime={article.date}>{formatNewsDate(article.date)}</time>
               {article.updated && article.updated !== article.date && (
                 <>
                   {" "}
-                  · Aggiornato il{" "}
+                  · Updated{" "}
                   <time dateTime={article.updated}>{formatNewsDate(article.updated)}</time>
                 </>
               )}
@@ -179,7 +173,7 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
               />
               {article.imageCredit && (
                 <figcaption className="mt-2 text-xs text-muted">
-                  Foto:{" "}
+                  Photo:{" "}
                   {article.imageCreditUrl ? (
                     <a href={article.imageCreditUrl} target="_blank" rel="noopener noreferrer" className="underline">
                       {article.imageCredit}
@@ -192,9 +186,9 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
             </figure>
           )}
 
-          <aside aria-labelledby="in-sintesi" className="content-card mt-6 border-primary/40 bg-primary-soft p-5">
-            <h2 id="in-sintesi" className="text-sm font-extrabold uppercase tracking-wider text-primary">
-              In sintesi
+          <aside aria-labelledby="key-points" className="content-card mt-6 border-primary/40 bg-primary-soft p-5">
+            <h2 id="key-points" className="text-sm font-extrabold uppercase tracking-wider text-primary">
+              Key points
             </h2>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6">
               {article.summary.map((point) => (
@@ -206,9 +200,9 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
           <div className="news-prose" dangerouslySetInnerHTML={{ __html: html }} />
 
           {article.sources.length > 0 && (
-            <section className="mt-10" aria-labelledby="fonti">
-              <h2 id="fonti" className="text-lg font-extrabold">
-                Fonti
+            <section className="mt-10" aria-labelledby="sources">
+              <h2 id="sources" className="text-lg font-extrabold">
+                Sources
               </h2>
               <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm">
                 {article.sources.map((source) => (
@@ -228,11 +222,11 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
           )}
         </article>
 
-        <section className="mt-12" aria-labelledby="offerte-correlate">
-          <h2 id="offerte-correlate" className="section-title">
+        <section className="mt-12" aria-labelledby="related-jobs">
+          <h2 id="related-jobs" className="section-title">
             {article.professions.length > 0 && article.professions.length <= 2
-              ? `Offerte aperte: ${what.toLowerCase()}`
-              : "Offerte correlate aperte"}
+              ? `Open jobs: ${what.toLowerCase()}`
+              : "Related open jobs"}
           </h2>
           {relatedJobs.length > 0 && (
             <div className="mt-6 grid min-w-0 gap-3 sm:grid-cols-2">
@@ -243,33 +237,30 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
           )}
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold">
             <Link href={jobsHref} className="text-primary hover:underline">
-              {jobsHref === "/jobs" ? "Vedi tutte le offerte" : "Vedi tutte le offerte di quest'area"} →
+              {jobsHref === "/jobs" ? "See all jobs" : "See all jobs in this area"} →
             </Link>
-            {careers.map((career) => (
-              <Link key={career.slug} href={`/salaries/${career.slug}`} className="text-primary hover:underline">
-                Tabelle retributive: {career.label} →
-              </Link>
-            ))}
           </div>
         </section>
 
-        <section className="alert-card mt-10 max-w-xl">
-          <h2 className="flex items-center gap-2 font-extrabold">
-            <Bell size={18} /> Ricevi le offerte via email
-          </h2>
-          <p className="mt-1.5 text-sm leading-6 text-muted">
-            Crea un avviso gratuito e ricevi le nuove offerte {profession ? `per ${profession.toLowerCase()}` : "sanitarie"}
-            {district ? ` ${inRegione(district)}` : ""} non appena vengono pubblicate.
-          </p>
-          <div className="mt-4">
-            <AlertForm compact defaultProfession={profession ?? ""} defaultDistrict={district ?? ""} />
-          </div>
-        </section>
+        {alertsEnabled() && (
+          <section className="alert-card mt-10 max-w-xl">
+            <h2 className="flex items-center gap-2 font-extrabold">
+              <Bell size={18} /> Get jobs by email
+            </h2>
+            <p className="mt-1.5 text-sm leading-6 text-muted">
+              Create a free alert and get new {profession ? `${profession.toLowerCase()} ` : "healthcare "}jobs
+              {district ? ` ${inState(district)}` : ""} as soon as they are published.
+            </p>
+            <div className="mt-4">
+              <AlertForm compact defaultProfession={profession ?? ""} defaultDistrict={district ?? ""} />
+            </div>
+          </section>
+        )}
 
         {related.length > 0 && (
-          <section className="mt-12" aria-labelledby="altre-notizie">
-            <h2 id="altre-notizie" className="section-title">
-              Altro in {newsCategoryLabel(article.category)}
+          <section className="mt-12" aria-labelledby="more-news">
+            <h2 id="more-news" className="section-title">
+              More in {newsCategoryLabel(article.category)}
             </h2>
             <div className="mt-6 grid min-w-0 gap-4 sm:grid-cols-3">
               {related.map((item) => (

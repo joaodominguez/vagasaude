@@ -7,7 +7,7 @@ type Props = {
   slug: string;
   size?: number;
   className?: string;
-  /** Mostra testo accanto al cuore («Salva» / «Salvata»). */
+  /** Show text next to the heart ("Save" / "Saved"). */
   withLabel?: boolean;
 };
 
@@ -18,7 +18,7 @@ export function FavoriteButton({ slug, size = 18, className = "", withLabel = fa
   return (
     <button
       type="button"
-      aria-label={active ? "Rimuovi dai preferiti" : "Aggiungi ai preferiti"}
+      aria-label={active ? "Remove from saved jobs" : "Save this job"}
       aria-pressed={active}
       className={`favorite-button ${active ? "is-active" : ""} ${className}`}
       onClick={(e) => {
@@ -33,7 +33,7 @@ export function FavoriteButton({ slug, size = 18, className = "", withLabel = fa
         fill={active ? "currentColor" : "none"}
         aria-hidden="true"
       />
-      {withLabel && <span>{active ? "Salvata" : "Salva"}</span>}
+      {withLabel && <span>{active ? "Saved" : "Save"}</span>}
     </button>
   );
 }

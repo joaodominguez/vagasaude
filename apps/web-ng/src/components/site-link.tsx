@@ -2,11 +2,11 @@ import NextLink from "next/link";
 import type { ComponentProps } from "react";
 
 /**
- * <Link> do Next sem prefetch automático. Com `prefetch` por defeito o Next pede o RSC de cada link que
- * entra no viewport (e ao passar o rato): numa lista com 50+ cartões são centenas de pedidos `?_rsc=` por
- * página, que bateram no limite da Cloudflare (erro 1015: 200 pedidos / 10 s por IP).
- * `prefetch={false}` desliga viewport, hover e touch; a navegação continua a ser client-side (pede o RSC
- * no clique). Usar nas listas longas e no rodapé; o menu do cabeçalho mantém o <Link> normal (prefetch).
+ * Next <Link> without automatic prefetch. With the default `prefetch`, Next requests the RSC of every link that
+ * enters the viewport (and on hover): in a list of 50+ cards that is hundreds of `?_rsc=` requests per
+ * page, which hit Cloudflare's limit (error 1015: 200 requests / 10 s per IP).
+ * `prefetch={false}` turns off viewport, hover and touch prefetching; navigation is still client-side (it
+ * requests the RSC on click). Use it in long lists and the footer; the header menu keeps the normal <Link> (prefetch).
  */
 export default function Link({
   prefetch = false,

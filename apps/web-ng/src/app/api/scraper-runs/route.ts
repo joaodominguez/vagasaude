@@ -4,7 +4,7 @@ import { listScraperRuns, recordScraperRun } from "@/lib/scraper-runs";
 export const dynamic = "force-dynamic";
 
 function unauthorized() {
-  return NextResponse.json({ error: "Non autorizzato." }, { status: 401 });
+  return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 }
 
 function authorize(request: Request) {
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   const source = typeof body?.source === "string" ? body.source.trim() : "";
   const status = body?.status === "error" ? "error" : "ok";
   if (!source) {
-    return NextResponse.json({ error: "source mancante." }, { status: 400 });
+    return NextResponse.json({ error: "source is required." }, { status: 400 });
   }
 
   const run = await recordScraperRun({

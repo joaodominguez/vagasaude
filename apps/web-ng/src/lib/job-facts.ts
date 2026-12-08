@@ -1,10 +1,10 @@
 /**
- * Dati del riepilogo dell'offerta (sanità, IT). Funzioni pure e prudenti:
- * restituiscono un valore solo quando il testo lo dice in modo esplicito.
+ * Facts for the job summary (healthcare, Nigeria). Pure, cautious functions:
+ * they return a value only when the text says so explicitly.
  */
 import { foldText } from "./display-title";
 
-/** Titolo + descrizione + requisiti (il titolo è la prima riga). */
+/** Title + description + requirements (the title is the first line). */
 export function jobFullText(job: {
   title: string;
   description: string;
@@ -17,12 +17,12 @@ function lowerFirst(text: string) {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-// ---------- Orario ----------
+// ---------- Hours ----------
 
 const HOURS_RES = [
-  /(?<![\d,./])(\d{1,2})(?:\s*(?:a|-|e)\s*(\d{1,2}))?\s*ore(?:\s+di\s+lavoro)?\s*(?:settimanali|\/\s*settimana|a\s+settimana|alla\s+settimana|la\s+settimana)/g,
-  /(?:orario|monte\s+ore)\s+(?:di\s+lavoro\s+)?settimanale\s*(?:di|:|-)?\s*(\d{1,2})()\s*ore\b/g,
-  /\borario\s*(?:di\s+lavoro)?\s*[:–-]\s*(\d{1,2})()\s*ore\b/g,
+  /(?<![\d,./])(\d{1,2})(?:\s*(?:to|-|and)\s*(\d{1,2}))?\s*hours?\s*(?:a|per|\/|each)\s*week/g,
+  /(?:working\s+hours|weekly\s+hours|hours\s+of\s+work)\s*(?:are|is|of|:|-)?\s*(\d{1,2})()\s*hours?\b/g,
+  /\b(\d{1,2})()[- ]hours?\s+(?:a|per)\s+week/g,
 ];
 
 function weeklyHours(folded: string): string | null {
@@ -31,72 +31,71 @@ function weeklyHours(folded: string): string | null {
     for (const m of folded.matchAll(re)) {
       const a = Number(m[1]);
       const b = m[2] ? Number(m[2]) : null;
-      if (a < 4 || a > 48 || (b != null && (b <= a || b > 48))) continue;
+      if (a < 4 || a > 60 || (b != null && (b <= a || b > 60))) continue;
       found.add(b != null ? `${a}-${b}` : String(a));
     }
   }
   if (found.size !== 1) return null;
-  return `${[...found][0]} ore settimanali`;
+  return `${[...found][0]} hours a week`;
 }
 
-const NO_SHIFT_RE = /\b(?:senza|nessun|no|esclus\w+|escluso)\s+(?:turn\w+|notti|notte)\b/;
-const SHIFT_RE = /\ba\s+turni\b|\bsu\s+(?:\d\s+)?turni\b|\bturni\b|\bturno\b|\bh\s?24\b|\bnelle\s+24\s+ore\b|\bcopertura\s+(?:dei\s+)?turni\b/;
-const NIGHT_RE = /turn\w*[^.\n]{0,40}notturn|notturn\w*[^.\n]{0,30}turn|\bturni\s+di\s+notte|\bguardie\s+notturne|\bnotti\b/;
-const WEEKEND_RE = /week[- ]?end|festiv[io]|sabato\s+e\s+domenica|fine\s+settimana/;
-const FULL_RE = /tempo\s+pieno|full[- ]?time|orario\s+(?:pieno|completo)/;
-const PART_RE = /part[- ]?time|tempo\s+parziale|orario\s+(?:ridotto|parziale)/;
+const NO_SHIFT_RE = /\b(?:no|without|excluding)\s+(?:night\s+)?(?:shifts?|night\s+duty|night\s+calls?)\b/;
+const SHIFT_RE = /\bshifts?\b|\brota(?:s|tional)?\b|\b24[- ]?hours?\s+(?:service|coverage|duty)\b|\bround[- ]the[- ]clock\b|\bon[- ]call\b/;
+const NIGHT_RE = /\bnight\s+(?:shifts?|duty|duties|calls?)\b|\bnights\b|\bovernight\b/;
+const WEEKEND_RE = /week[- ]?ends?|public\s+holidays?|bank\s+holidays?/;
+const FULL_RE = /full[- ]?time/;
+const PART_RE = /part[- ]?time/;
 
-/** «Tempo pieno, a turni», «Part-time», «36 ore settimanali, a turni (anche notte)»… o null. */
+/** "Full-time, shift work", "Part-time", "40 hours a week, shift work (including nights)"... or null. */
 export function extractSchedule(text: string, contract?: string | null): string | null {
   const folded = foldText(`${text}\n${contract ?? ""}`);
   const hours = weeklyHours(folded);
   const full = FULL_RE.test(folded);
   const part = PART_RE.test(folded);
-  const load = hours ?? (full && !part ? "Tempo pieno" : part && !full ? "Part-time" : null);
+  const load = hours ?? (full && !part ? "Full-time" : part && !full ? "Part-time" : null);
 
   let shift: string | null = null;
   if (!NO_SHIFT_RE.test(folded) && SHIFT_RE.test(folded)) {
     const extras: string[] = [];
-    if (NIGHT_RE.test(folded)) extras.push("notte");
-    if (WEEKEND_RE.test(folded)) extras.push("weekend");
-    shift = extras.length ? `a turni (anche ${extras.join(" e ")})` : "a turni";
+    if (NIGHT_RE.test(folded)) extras.push("nights");
+    if (WEEKEND_RE.test(folded)) extras.push("weekends");
+    shift = extras.length ? `shift work (including ${extras.join(" and ")})` : "shift work";
   }
   if (load && shift) return `${load}, ${shift}`;
   if (shift) return shift.charAt(0).toUpperCase() + shift.slice(1);
   return load;
 }
 
-// ---------- Dove lavorerai ----------
+// ---------- Where you will work ----------
 
 type VenueRule = { re: RegExp; label: string };
 
-/** Ordine = priorità; il primo gruppo «dominante» che combacia è l'unico restituito. */
+/** Order = priority; the first "dominant" group that matches is the only one returned. */
 const DOMINANT_VENUES: VenueRule[] = [
-  { re: /clinic[ah]\s+veterinari|ospedale\s+veterinari|ambulatorio\s+veterinari|centro\s+veterinari/, label: "Clinica veterinaria" },
-  { re: /istitut[oi]\s+penitenziar|\bcarcer[ei]\b|casa\s+circondariale/, label: "Istituto penitenziario" },
-  { re: /studio\s+(?:dentistic|odontoiatric)|clinic[ah]\s+(?:dentale|dentistic|odontoiatric)|centro\s+odontoiatric/, label: "Studio odontoiatrico" },
+  { re: /veterinary\s+(?:clinic|hospital|centre|center)/, label: "Veterinary clinic" },
+  { re: /\bcorrectional\s+(?:centre|center|facility)|\bprison\b|\bpenitentiary\b/, label: "Correctional facility" },
+  { re: /dental\s+(?:clinic|centre|center|practice|hospital)/, label: "Dental clinic" },
 ];
 
 const VENUES: VenueRule[] = [
-  { re: /\bospedal\w*|presidio\s+ospedalier|\birccs\b|policlinic\w*|pronto\s+soccorso/, label: "Ospedale" },
-  { re: /casa\s+di\s+cura|(?<!condizioni\s|cartelle\s|documentazione\s)\bclinic[ah]\b(?!\s+veterinar)|istituto\s+clinico|istituti\s+clinici/, label: "Clinica / casa di cura" },
-  { re: /\brsa\b|residenza\s+sanitaria|casa\s+di\s+riposo|residenza\s+per\s+anziani|\bcra\b|lungodegenza|\bhospice\b|\brsd\b/, label: "RSA / residenza" },
-  { re: /poliambulatori\w*|\bambulatori\w*|centro\s+medico|centro\s+diagnostic\w*/, label: "Poliambulatorio / ambulatorio" },
-  { re: /\bdomicili\w*|\badi\b|assistenza\s+domiciliare|casa\s+della\s+comunita|consultori\w*|\bdistrett\w*/, label: "Territorio e domicilio" },
-  { re: /laborator\w+|centro\s+prelievi/, label: "Laboratorio" },
-  { re: /\bfarmaci[ae]\b/, label: "Farmacia" },
+  { re: /\bhospitals?\b|teaching\s+hospital|specialist\s+hospital|medical\s+cent(?:re|er)|\bfmc\b|\bluth\b|\buth\b/, label: "Hospital" },
+  { re: /(?<!primary\s)(?<!community\s)\bclinics?\b(?!\s+(?:records|notes))|\bhealth\s+centre\b|\bmaternity\s+home\b|\bnursing\s+home\b/, label: "Clinic" },
+  { re: /primary\s+health\s*(?:care)?\s*cent(?:re|er)s?|\bphcs?\b|health\s+post|dispensar(?:y|ies)/, label: "Primary health centre" },
+  { re: /\bcommunity\b|\boutreach\b|\bhome[- ]care\b|\bhome\s+visits?\b|\bfield\s+(?:work|sites?)\b/, label: "Community and outreach" },
+  { re: /\blaborator(?:y|ies)\b|\bdiagnostic\s+cent(?:re|er)s?\b/, label: "Laboratory" },
+  { re: /\bpharmac(?:y|ies)\b|\bchemist\b/, label: "Pharmacy" },
 ];
 
-const PUBLIC_BODY_RE = /^(?:azienda|asl\b|asst\b|ausl\b|ulss\b|asp\b|ats\b|ente\s+ospedalier|fondazione\s+irccs)/;
+const PUBLIC_BODY_RE = /^(?:federal\s+medical|federal\s+teaching|state\s+hospitals?|state\s+ministry|ministry\s+of\s+health|hospitals?\s+management\s+board|primary\s+health\s+care\s+(?:development|board))/;
 
-/** Tipo di struttura quando il testo lo dice chiaramente (max 2). */
+/** Type of facility when the text says so clearly (max 2). */
 export function extractVenue(
   text: string,
   company?: string | null,
   isPublic = false,
 ): string | null {
-  // Agenzie per il lavoro: la struttura è del cliente e di solito non è chiara.
-  if (/agenzia per il lavoro|randstad|adecco|manpower|gi group|umana|synergie|openjobmetis/i.test(company ?? "")) return null;
+  // Recruitment agencies: the facility belongs to the client and is usually not clear.
+  if (/recruitment\s+(?:agency|firm|consult)|staffing|talent\s+(?:acquisition|solutions)|headhunt/i.test(company ?? "")) return null;
   const head = foldText(`${company ?? ""}\n${text}`).slice(0, 500);
   const dominant = DOMINANT_VENUES.find((rule) => rule.re.test(head));
   if (dominant) return dominant.label;
@@ -107,36 +106,43 @@ export function extractVenue(
   if (hits.length > 0) {
     return hits.map((h, i) => (i === 0 ? h.rule.label : lowerFirst(h.rule.label))).join(", ");
   }
-  if (isPublic && PUBLIC_BODY_RE.test(foldText(company ?? ""))) return "Azienda sanitaria";
+  if (isPublic && PUBLIC_BODY_RE.test(foldText(company ?? ""))) return "Public health facility";
   return null;
 }
 
-// ---------- Esperienza ----------
+// ---------- Experience ----------
 
 const NUMBER_WORDS: Record<string, number> = {
-  un: 1, uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6,
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, ten: 10,
 };
+const NUM = "(\\d{1,2}|one|two|three|four|five|six|seven|eight|ten)";
 
 function toNumber(raw: string): number | null {
   const n = /^\d+$/.test(raw) ? Number(raw) : NUMBER_WORDS[raw];
   return n && n >= 1 && n <= 15 ? n : null;
 }
 
-const YEARS_A_RE =
-  /(?:almeno|minimo|min\.?|di)\s+(\d{1,2}|un|uno|due|tre|quattro|cinque|sei)\s+ann[io]\s+(?:di\s+)?esperienza/;
-const YEARS_B_RE =
-  /esperienza\s+(?:\w+\s+){0,3}?(?:di\s+)?(?:almeno|minimo|min\.?)?\s*(?:di\s+)?(\d{1,2}|un|uno|due|tre|quattro|cinque|sei)\s+ann[io]/;
-const PREFERRED_RE = /prefer\w+|gradit\w+|titolo\s+preferenziale|costituisc\w+\s+titolo|valutat\w+/;
+const YEARS_A_RE = new RegExp(
+  `(?:at\\s+least|minimum(?:\\s+of)?|min\\.?)\\s+${NUM}\\s*(?:\\(\\d+\\)\\s*)?\\+?\\s*years?(?:['']s)?\\s+(?:of\\s+)?(?:[a-z-]+\\s+){0,4}?(?:experience|post[- ]qualification)`,
+);
+const YEARS_B_RE = new RegExp(
+  `${NUM}\\s*\\+?\\s*years?(?:['']s)?\\s+(?:of\\s+)?(?:[a-z-]+\\s+){0,4}?(?:experience|post[- ]qualification)`,
+);
+const YEARS_C_RE = new RegExp(
+  `experience\\s+(?:of\\s+)?(?:at\\s+least\\s+|minimum\\s+(?:of\\s+)?)?${NUM}\\s*\\+?\\s*years?`,
+);
+const PREFERRED_RE = /prefer\w*|desirable|an\s+advantage|added\s+advantage|would\s+be\s+an\s+asset|is\s+a\s+plus/;
 const ENTRY_RE =
-  /anche\s+(?:se\s+)?(?:neolaureat\w+|neodiplomat\w+|senza\s+esperienza)|neolaureat\w+\s+(?:benvenut\w+|ammess\w+|accettat\w+)|(?:non\s+(?:e|è)\s+richiesta|senza\s+richiedere)\s+(?:alcuna\s+)?esperienza|senza\s+esperienza\s+(?:pregressa\s+)?(?:richiesta|necessaria)/;
+  /fresh\s+graduates?\s+(?:are\s+)?(?:welcome|encouraged|can\s+apply)|newly\s+qualified|entry[- ]level|graduate\s+trainee|no\s+(?:prior\s+|previous\s+)?(?:work\s+)?experience\s+(?:is\s+)?(?:required|needed|necessary)|without\s+(?:prior\s+)?experience/;
 
-/** «2 anni», «2 anni (preferenziale)», «Anche neolaureati»… o null. */
+/** "2 years", "2 years (preferred)", "Fresh graduates welcome"... or null. */
 export function extractExperience(text: string): string | null {
   const folded = foldText(text);
-  if (ENTRY_RE.test(folded)) {
-    return /neolaureat/.test(folded.match(ENTRY_RE)![0]) ? "Anche neolaureati" : "Anche senza esperienza";
+  const entry = ENTRY_RE.exec(folded);
+  if (entry) {
+    return /graduate|qualified|trainee/.test(entry[0]) ? "Fresh graduates welcome" : "No experience required";
   }
-  const match = YEARS_A_RE.exec(folded) ?? YEARS_B_RE.exec(folded);
+  const match = YEARS_A_RE.exec(folded) ?? YEARS_B_RE.exec(folded) ?? YEARS_C_RE.exec(folded);
   if (!match) return null;
   const years = toNumber(match[1]);
   if (!years) return null;
@@ -144,54 +150,47 @@ export function extractExperience(text: string): string | null {
     Math.max(0, (match.index ?? 0) - 60),
     (match.index ?? 0) + match[0].length + 60,
   );
-  const label = years === 1 ? "1 anno" : `${years} anni`;
-  return PREFERRED_RE.test(around) ? `${label} (preferenziale)` : label;
+  const label = years === 1 ? "1 year" : `${years} years`;
+  return PREFERRED_RE.test(around) ? `${label} (preferred)` : label;
 }
 
-// ---------- Specialità ----------
+// ---------- Specialty ----------
 
 const SPECIALTY_RES = [
-  /\bdirigente\s+(?:medico|odontoiatra|veterinario|farmacista|biologo|psicologo|chimico|fisico)\s*[–-]\s*([^—–]+?)(?:\s+[—–]\s|$)/i,
-  /\bdisciplina\s+(?:di|in)\s+([^—–,()]+?)(?:\s+[—–]\s|[,()]|$)/i,
-  /\bmedico\s+specializzat\w+\s+in\s+([^—–,()]+?)(?:\s+[—–-]\s|[,()]|$)/i,
-  /\bspecialist\w+\s+in\s+([^—–,()]+?)(?:\s+[—–-]\s|[,()]|$)/i,
+  /\b(?:consultant|registrar|senior\s+registrar|specialist|medical\s+officer|resident\s+doctor)\s*[–-]\s*([^—–]+?)(?:\s+[—–]\s|$)/i,
+  /\b(?:consultant|specialist|registrar)\s+in\s+([^—–,()]+?)(?:\s+[—–-]\s|[,()]|$)/i,
+  /\bspecialis(?:ing|ation|ing)\s+in\s+([^—–,()]+?)(?:\s+[—–-]\s|[,()]|$)/i,
+  /\b(?:specialty|speciality|department|unit)\s*[:–-]\s*([^—–,()]+?)(?:\s+[—–-]\s|[,()]|$)/i,
 ];
 
-/** Specialità citata nel titolo («Dirigente Medico – Cardiologia» → «Cardiologia»). */
+/** Specialty named in the title ("Consultant - Cardiology" -> "Cardiology"). */
 export function specialtyFromTitle(title: string): string | null {
   for (const re of SPECIALTY_RES) {
     const m = re.exec(title);
     if (!m) continue;
     const value = m[1].replace(/\s+/g, " ").replace(/[\s.,;:-]+$/, "").trim();
     if (value.length < 4 || value.length > 42) continue;
-    if (/\d/.test(value) || /^ruolo\b/i.test(value) || /\b(?:in|di|e|per|del|della)$/i.test(value)) continue;
-    return value.charAt(0).toLocaleUpperCase("it-IT") + value.slice(1);
+    if (/\d/.test(value) || /^(?:role|position|post)\b/i.test(value) || /\b(?:in|of|and|for|the|at)$/i.test(value)) continue;
+    return value.charAt(0).toLocaleUpperCase("en") + value.slice(1);
   }
   return null;
 }
 
-// ---------- Settore ----------
+// ---------- Sector ----------
 
-const SSN_RE =
-  /azienda\s+(?:unit|socio|sanit|ospedal|usl|zero|regionale)|\basl\b|\basst\b|\bausl\b|\bulss\b|\basp\b|\bats\b|\birccs\b|policlinic|ospedal|\bsan\b/;
-
-/** «Pubblico (SSN)», «Privato», «Privato accreditato»… */
+/** "Public", "Private", "NGO & International". */
 export function sectorLabel(job: { sector: string; company: string }): string {
-  if (job.sector === "Public") {
-    return SSN_RE.test(foldText(job.company)) ? "Pubblico (SSN)" : "Public";
-  }
-  if (job.sector === "NGO & International") return "Privato accreditato";
   return job.sector;
 }
 
-// ---------- Luogo ----------
+// ---------- Place ----------
 
 function usefulValue(value: string | null | undefined): string | null {
   const text = (value ?? "").trim();
-  return !text || ["da definire", "non indicato", "n/d", "-"].includes(foldText(text)) ? null : text;
+  return !text || ["tbc", "not specified", "not stated", "n/a", "-"].includes(foldText(text)) ? null : text;
 }
 
-/** «Milano», «Cascina, Toscana» (città + regione quando differisce). */
+/** "Ikeja, Lagos" (city + state when they differ). */
 export function locationLabel(job: { city?: string | null; district?: string | null }): string | null {
   const city = usefulValue(job.city);
   const district = usefulValue(job.district);

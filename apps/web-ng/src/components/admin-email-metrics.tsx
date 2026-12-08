@@ -6,93 +6,34 @@ import {
 } from "@/lib/email-events";
 import type { DayStats } from "@/lib/site-stats";
 
-export type MetricsLang = "pt" | "pt-BR" | "es" | "it";
+/** Kept for call-site compatibility: the admin UI is English only. */
+export type MetricsLang = string;
 
-const T = {
-  pt: {
-    locale: "pt-PT",
-    campaigns: "Emails por campanha",
-    none: "Ainda sem eventos de email (o webhook da Resend preenche isto).",
-    last7: "Últimos 7 dias",
-    last30: "Últimos 30 dias",
-    cols: ["Campanha", "Enviados", "Entregues", "Aberturas", "Cliques", "Bounces", "Queixas"],
-    note: "Aberturas e cliques em % dos entregues; contam emails distintos. As aberturas são estimativas (proteção de privacidade de alguns clientes de email).",
-    events: "Eventos internos (últimos 7 dias)",
-    eventsNone: "Sem eventos registados.",
-    eventCol: "Evento",
-    total: "Total",
-    lastEmail: "Último email",
-    opened: "abriu",
-    notOpened: "não abriu",
-    clicked: "clicou",
-    notClicked: "não clicou",
-    in: "em",
-  },
-  "pt-BR": {
-    locale: "pt-BR",
-    campaigns: "E-mails por campanha",
-    none: "Ainda sem eventos de e-mail (o webhook da Resend preenche isto).",
-    last7: "Últimos 7 dias",
-    last30: "Últimos 30 dias",
-    cols: ["Campanha", "Enviados", "Entregues", "Aberturas", "Cliques", "Bounces", "Reclamações"],
-    note: "Aberturas e cliques em % dos entregues; contam e-mails distintos. As aberturas são estimativas (proteção de privacidade de alguns clientes de e-mail).",
-    events: "Eventos internos (últimos 7 dias)",
-    eventsNone: "Sem eventos registrados.",
-    eventCol: "Evento",
-    total: "Total",
-    lastEmail: "Último e-mail",
-    opened: "abriu",
-    notOpened: "não abriu",
-    clicked: "clicou",
-    notClicked: "não clicou",
-    in: "em",
-  },
-  es: {
-    locale: "es-ES",
-    campaigns: "Emails por campaña",
-    none: "Aún sin eventos de email (el webhook de Resend los rellena).",
-    last7: "Últimos 7 días",
-    last30: "Últimos 30 días",
-    cols: ["Campaña", "Enviados", "Entregados", "Aperturas", "Clics", "Rebotes", "Quejas"],
-    note: "Aperturas y clics en % de los entregados; cuentan emails distintos. Las aperturas son estimaciones (protección de privacidad de algunos clientes de correo).",
-    events: "Eventos internos (últimos 7 días)",
-    eventsNone: "Sin eventos registrados.",
-    eventCol: "Evento",
-    total: "Total",
-    lastEmail: "Último email",
-    opened: "abrió",
-    notOpened: "no abrió",
-    clicked: "hizo clic",
-    notClicked: "sin clic",
-    in: "en",
-  },
-  it: {
-    locale: "it-IT",
-    campaigns: "Email per campagna",
-    none: "Ancora nessun evento email (lo riempie il webhook di Resend).",
-    last7: "Ultimi 7 giorni",
-    last30: "Ultimi 30 giorni",
-    cols: ["Campagna", "Inviate", "Consegnate", "Aperture", "Clic", "Bounce", "Segnalazioni"],
-    note: "Aperture e clic in % delle consegnate; contano email distinte. Le aperture sono stime (protezione della privacy di alcuni client di posta).",
-    events: "Eventi interni (ultimi 7 giorni)",
-    eventsNone: "Nessun evento registrato.",
-    eventCol: "Evento",
-    total: "Totale",
-    lastEmail: "Ultima email",
-    opened: "aperta",
-    notOpened: "non aperta",
-    clicked: "clic",
-    notClicked: "nessun clic",
-    in: "su",
-  },
-} as const;
+const t = {
+  locale: "en-NG",
+  campaigns: "Emails by campaign",
+  none: "No email events yet (the email provider webhook fills this in).",
+  last7: "Last 7 days",
+  last30: "Last 30 days",
+  cols: ["Campaign", "Sent", "Delivered", "Opens", "Clicks", "Bounces", "Complaints"],
+  note: "Opens and clicks are shown as a % of delivered emails and count distinct emails. Opens are estimates (some email clients hide them for privacy).",
+  events: "Internal events (last 7 days)",
+  eventsNone: "No events recorded.",
+  eventCol: "Event",
+  total: "Total",
+  lastEmail: "Last email",
+  opened: "opened",
+  notOpened: "not opened",
+  clicked: "clicked",
+  notClicked: "no click",
+  in: "in",
+};
 
 function pct(part: number, whole: number) {
   return whole > 0 ? `${Math.round((part / whole) * 100)}%` : "–";
 }
 
-function CampaignTable({ rows, lang }: { rows: CampaignRow[]; lang: MetricsLang }) {
-  const t = T[lang];
+function CampaignTable({ rows }: { rows: CampaignRow[] }) {
   if (rows.length === 0) return <p className="px-5 py-4 text-sm text-muted">{t.none}</p>;
   return (
     <div className="overflow-x-auto">
@@ -130,19 +71,17 @@ function CampaignTable({ rows, lang }: { rows: CampaignRow[]; lang: MetricsLang 
 
 export function CampaignPanel({
   events,
-  lang,
 }: {
   events: EmailEventLine[];
-  lang: MetricsLang;
+  lang?: MetricsLang;
 }) {
-  const t = T[lang];
   return (
     <section className="content-card mt-6 overflow-hidden">
       <h2 className="px-5 pt-4 text-lg font-extrabold tracking-[-0.03em]">{t.campaigns}</h2>
       <p className="px-5 pt-3 text-xs font-semibold uppercase tracking-wide text-muted">{t.last7}</p>
-      <CampaignTable rows={summarizeCampaigns(events, 7)} lang={lang} />
+      <CampaignTable rows={summarizeCampaigns(events, 7)} />
       <p className="px-5 pt-3 text-xs font-semibold uppercase tracking-wide text-muted">{t.last30}</p>
-      <CampaignTable rows={summarizeCampaigns(events, 30)} lang={lang} />
+      <CampaignTable rows={summarizeCampaigns(events, 30)} />
       <p className="px-5 pb-4 pt-2 text-xs text-muted">{t.note}</p>
     </section>
   );
@@ -150,12 +89,10 @@ export function CampaignPanel({
 
 export function EventsPanel({
   days,
-  lang,
 }: {
   days: Array<{ date: string; stats: Pick<DayStats, "events"> }>;
-  lang: MetricsLang;
+  lang?: MetricsLang;
 }) {
-  const t = T[lang];
   const names = [
     ...new Set(days.flatMap((d) => Object.keys(d.stats.events ?? {}))),
   ].sort((a, b) => a.localeCompare(b));
@@ -205,13 +142,11 @@ export function EventsPanel({
 
 export function RecipientLine({
   activity,
-  lang,
 }: {
   activity: RecipientActivity | undefined;
-  lang: MetricsLang;
+  lang?: MetricsLang;
 }) {
   if (!activity) return null;
-  const t = T[lang];
   const fmt = (iso: string) => new Date(iso).toLocaleString(t.locale);
   return (
     <p className="mt-1 text-xs text-muted">

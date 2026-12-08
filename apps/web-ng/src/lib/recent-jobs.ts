@@ -5,16 +5,16 @@ import { categoryPagePath } from "@/lib/categories";
 import { absoluteUrl, SITE_NAME, truncateMeta } from "@/lib/seo";
 
 /**
- * «Offerte di oggi» (/jobs/today): offerte entrate nel sito nelle ultime 48 h, paginate, con link diretto
- * a ciascuna. È il percorso di scoperta per crawling naturale delle offerte nuove (Googlebot arriva
- * da qui senza dipendere dai 200 invii/giorno della Indexing API). Entrano solo le offerte del
- * jobs.xml (stesso criterio): nessun link a pagine noindex o in scadenza.
+ * "Today's jobs" (/jobs/today): jobs added to the site in the last 48 h, paginated, with a direct link
+ * to each. It is the discovery path for natural crawling of new jobs (Googlebot arrives from here
+ * without depending on the 200 submissions/day of the Indexing API). Only jobs in jobs.xml
+ * (same criterion) are included: no links to noindex or expiring pages.
  */
 export const RECENT_PATH = "/jobs/today";
 export const RECENT_HOURS = 48;
 /**
- * In Italia le offerte nuove sono poche al giorno (~20-30, con calo nel weekend): sotto MIN_RECENT
- * nelle ultime 48 h la finestra passa a 7 giorni (e a 30 giorni se perfino quella è quasi vuota).
+ * New jobs per day are limited: below MIN_RECENT in the last 48 h the window widens to 7 days
+ * (and to 30 days if even that is almost empty).
  */
 const MIN_RECENT = 25;
 const FALLBACK_HOURS = 7 * 24;
@@ -24,9 +24,9 @@ export const RECENT_PAGE_SIZE = 50;
 export type RecentSet = { jobs: Job[]; hours: number };
 
 /**
- * Quando a vaga entrou no site: a primeira vez que a vimos (firstSeenAt = createdAt), não a data da
- * fonte, que algumas fontes (net-empregos…) fazem avançar ao «republicar» anúncios antigos.
- * Sem firstSeenAt (dados de exemplo) cai para a data de publicação.
+ * When the job entered the site: the first time we saw it (firstSeenAt = createdAt), not the source
+ * date, which some sources move forward when they "republish" old adverts.
+ * Without firstSeenAt (sample data) it falls back to the publication date.
  */
 export function entryTime(job: Pick<Job, "publishedAt" | "firstSeenAt">): number {
   const seen = job.firstSeenAt ? Date.parse(job.firstSeenAt) : Number.NaN;
@@ -52,21 +52,21 @@ export function listRecentJobs(jobs: Job[], now: number = Date.now()): RecentSet
     recent = within(hours);
   }
   recent.sort(
-    (a, b) => entryTime(b) - entryTime(a) || a.title.localeCompare(b.title, "it"),
+    (a, b) => entryTime(b) - entryTime(a) || a.title.localeCompare(b.title, "en"),
   );
   return { jobs: recent, hours };
 }
 
-const nf = new Intl.NumberFormat("it-IT");
+const nf = new Intl.NumberFormat("en-NG");
 
 export function windowLabel(hours: number) {
-  if (hours <= 48) return "nelle ultime 48 ore";
-  return hours <= 7 * 24 ? "negli ultimi 7 giorni" : "negli ultimi 30 giorni";
+  if (hours <= 48) return "in the last 48 hours";
+  return hours <= 7 * 24 ? "in the last 7 days" : "in the last 30 days";
 }
 
 function windowShort(hours: number) {
   if (hours <= 48) return "";
-  return hours <= 7 * 24 ? "degli ultimi 7 giorni" : "degli ultimi 30 giorni";
+  return hours <= 7 * 24 ? "from the last 7 days" : "from the last 30 days";
 }
 
 export function recentTotalPages(count: number) {
@@ -78,18 +78,18 @@ export function sliceRecentPage<T>(items: T[], page: number) {
   return items.slice(start, start + RECENT_PAGE_SIZE);
 }
 
-/** Etichetta del link verso la pagina (home): «Vedi le 120 offerte di oggi». */
+/** Label of the link to the page (home): "See today's 120 jobs". */
 export function recentLinkLabel(set: RecentSet) {
   return set.hours <= 48
-    ? `Vedi le ${nf.format(set.jobs.length)} offerte di oggi`
-    : `Vedi le ${nf.format(set.jobs.length)} offerte più recenti`;
+    ? `See today's ${nf.format(set.jobs.length)} jobs`
+    : `See the ${nf.format(set.jobs.length)} most recent jobs`;
 }
 
 export function recentHeading(set: RecentSet) {
   const n = nf.format(set.jobs.length);
   return set.hours <= 48
-    ? `Offerte di oggi: ${n} nuove offerte di lavoro nella sanità`
-    : `Offerte più recenti: ${n} offerte di lavoro nella sanità ${windowShort(set.hours)}`;
+    ? `Today's jobs: ${n} new healthcare jobs`
+    : `Latest jobs: ${n} healthcare jobs ${windowShort(set.hours)}`.trim();
 }
 
 function countTop(values: string[], limit: number): Array<[string, number]> {
@@ -99,13 +99,13 @@ function countTop(values: string[], limit: number): Array<[string, number]> {
     if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "it"))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en"))
     .slice(0, limit);
 }
 
 function joinList(items: string[]) {
   if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} e ${items[items.length - 1]}`;
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
 export function buildRecentIntro(set: RecentSet) {
@@ -115,25 +115,25 @@ export function buildRecentIntro(set: RecentSet) {
     jobs.map((job) => job.profession).filter((p) => p && p !== "Other"),
     3,
   );
-  const regions = countTop(jobs.map((job) => job.district), 3);
+  const states = countTop(jobs.map((job) => job.district), 3);
   const employers = countTop(jobs.map((job) => job.company), 3);
   const parts = [
-    `${n === 1 ? "1 offerta è stata pubblicata" : `${nf.format(n)} offerte sono state pubblicate`} ${windowLabel(hours)} in Italia, dalla più recente alla meno recente.`,
+    `${n === 1 ? "1 job was posted" : `${nf.format(n)} jobs were posted`} ${windowLabel(hours)} in Nigeria, newest first.`,
   ];
   if (professions.length > 0) {
     parts.push(
-      `Le figure più richieste sono ${joinList(professions.map(([name, c]) => `${name.toLowerCase()} (${c})`))}.`,
+      `The most requested professions are ${joinList(professions.map(([name, c]) => `${name.toLowerCase()} (${c})`))}.`,
     );
   }
-  if (regions.length > 0) {
-    parts.push(`Per regione spiccano ${joinList(regions.map(([name, c]) => `${name} (${c})`))}.`);
+  if (states.length > 0) {
+    parts.push(`By state, ${joinList(states.map(([name, c]) => `${name} (${c})`))} stand out.`);
   }
   if (employers.length > 0) {
     parts.push(
-      `Tra gli enti che hanno pubblicato di più ci sono ${joinList(employers.map(([name, c]) => `${name} (${c})`))}.`,
+      `Among the employers that posted the most are ${joinList(employers.map(([name, c]) => `${name} (${c})`))}.`,
     );
   }
-  parts.push("L'elenco si aggiorna più volte al giorno, a partire dai siti degli enti stessi.");
+  parts.push("The list is updated several times a day, from the employers' own sites and official portals.");
   return parts.join(" ");
 }
 
@@ -141,11 +141,11 @@ export function buildRecentMetadata(set: RecentSet, page = 1): Metadata {
   const n = nf.format(set.jobs.length);
   const baseTitle =
     set.hours <= 48
-      ? `Offerte di oggi: ${n} nuove offerte nella sanità`
-      : `Offerte più recenti: ${n} offerte nella sanità`;
-  const title = page > 1 ? `${baseTitle} — pagina ${page}` : baseTitle;
+      ? `Today's jobs: ${n} new healthcare jobs in Nigeria`
+      : `Latest jobs: ${n} healthcare jobs in Nigeria`;
+  const title = page > 1 ? `${baseTitle} - page ${page}` : baseTitle;
   const description = truncateMeta(
-    `${n} ${set.jobs.length === 1 ? "offerta pubblicata" : "offerte pubblicate"} ${windowLabel(set.hours)}: infermieri, medici, OSS, fisioterapisti e altre professioni sanitarie, da ASL, ospedali e strutture private di tutta Italia. Candidati sul sito dell'ente.`,
+    `${n} ${set.jobs.length === 1 ? "job posted" : "jobs posted"} ${windowLabel(set.hours)}: doctors, nurses, pharmacists, lab scientists and other healthcare professionals, from hospitals, NGOs and private employers across Nigeria. Apply on the employer's site.`,
     160,
   );
   const url = categoryPagePath(RECENT_PATH, page);
@@ -154,7 +154,7 @@ export function buildRecentMetadata(set: RecentSet, page = 1): Metadata {
     description,
     alternates: { canonical: url },
     robots: { index: true, follow: true },
-    openGraph: { title, description, url, type: "website", siteName: SITE_NAME, locale: "it_IT" },
+    openGraph: { title, description, url, type: "website", siteName: SITE_NAME, locale: "en_NG" },
     twitter: { card: "summary_large_image", title, description },
   };
 }
@@ -164,7 +164,7 @@ export function buildRecentItemListJsonLd(set: RecentSet, pageJobs: Job[], page:
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: page > 1 ? `Offerte di oggi — pagina ${page}` : "Offerte di oggi",
+    name: page > 1 ? `Today's jobs - page ${page}` : "Today's jobs",
     url: absoluteUrl(categoryPagePath(RECENT_PATH, page)),
     numberOfItems: pageJobs.length,
     itemListElement: pageJobs.map((job, index) => ({

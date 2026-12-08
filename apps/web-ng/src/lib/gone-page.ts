@@ -1,19 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * N6/C5 (04/12, richiesta dell'utente: la pagina 410 «deve avere il layout del sito, header, footer»): le offerte private
- * chiuse da > 7 giorni rispondono 410, ma con la STESSA pagina che vede chi arriva a un'offerta chiusa (header, footer,
- * «Offerta chiusa», offerte simili, avvisi), non con una pagina a parte.
+ * Closed jobs older than 7 days respond 410, but with the SAME page a visitor sees on a closed job
+ * (site header, footer, "This job has closed" notice, similar jobs), not a separate page.
  *
- * Next.js ignora lo status di un rewrite del proxy: il proxy chiede la pagina all'app stessa (127.0.0.1:PORT, con
- * l'header GONE_RENDER_HEADER per non rientrare qui) e la restituisce con 410. Le richieste RSC passano così come sono.
- * Se la pagina interna fallisce, si usa la pagina leggera `fallbackHtml` (mai un 500).
+ * Next.js ignores the status of a proxy rewrite: the proxy asks the app itself for the page
+ * (127.0.0.1:PORT, with the GONE_RENDER_HEADER header so it does not come back here) and returns it
+ * with status 410. RSC requests pass through unchanged. If the internal page fails, the light
+ * `fallbackHtml` page is used (never a 500).
  */
 export const GONE_RENDER_HEADER = "x-gone-render";
 
 const TTL_MS = 10 * 60_000;
 const MAX_ENTRIES = 300;
-const KEY = Symbol.for("vacantes.goneHtmlCache");
+const KEY = Symbol.for("medjobs.goneHtmlCache");
 
 type Cache = Map<string, { html: string; at: number }>;
 

@@ -1,7 +1,7 @@
 /**
- * Ícones dos cartões de vaga (desenhos do lucide 1.32, iguais aos anteriores) num sprite SVG:
- * cada desenho fica 1 vez por página e os cartões só o referenciam com <use>. Antes cada cartão
- * trazia ~5 SVG completos (50 cartões → ~260 SVG no HTML e outra vez no payload RSC).
+ * Job card icons (lucide 1.32 drawings) in one SVG sprite: each drawing is output once per
+ * page and the cards only reference it with <use>. Before, each card carried ~5 full SVGs
+ * (50 cards meant ~260 SVGs in the HTML and again in the RSC payload).
  */
 export type CardIconName = "arrow-up-right" | "building-2" | "map-pin" | "shield-plus" | "stethoscope" | "wallet";
 

@@ -2,15 +2,14 @@ import type { Job } from "@/lib/jobs";
 import { MAX_JOB_AGE_DAYS, MAX_UNSEEN_DAYS } from "@/lib/job-store";
 
 /**
- * Criterio del sitemap delle offerte (jobs.xml): offerte pubblicate (getJobs) che resteranno
- * indicizzabili (attive, senza noindex) tra 72 h. Google legge il jobs.xml fino a 1 giorno dopo
- * (e la cache regge 6 h): la pagina scaduta e' noindex («noindex in una sitemap» nel GSC) e la
- * Indexing API sprecherebbe quota. Restano fuori (e quindi fuori da Indexing API e IndexNow, che
- * leggono questo sitemap):
- *  - offerte con scadenza (expiresAt) entro 72 h, comprese quelle gia' scadute;
- *  - offerte senza scadenza che la fonte non restituisce da oltre 7 giorni entro 72 h (TTL
- *    lastSeenAt, uguale a isInactive nel job-store) o pubblicate da oltre 1 anno.
- * Condiviso da jobs.xml, jobs-meta.json, home e /offerte/oggi.
+ * Criterion for the jobs sitemap (jobs.xml): published jobs (getJobs) that will still be indexable
+ * (active, no noindex) in 72 h. Google reads jobs.xml up to 1 day later (and the cache holds for 6 h):
+ * an expired page is noindex ("noindex in a sitemap" in Search Console) and the Indexing API would
+ * waste quota. Left out (and so also out of the Indexing API and IndexNow, which read this sitemap):
+ *  - jobs with a deadline (expiresAt) within 72 h, including those already past it;
+ *  - jobs without a deadline that the source has not returned for more than 7 days within 72 h
+ *    (lastSeenAt TTL, same as isInactive in job-store) or published more than 1 year ago.
+ * Shared by jobs.xml, jobs-meta.json, home and /jobs/today.
  */
 export const SITEMAP_MARGIN_MS = 72 * 3_600_000;
 const DAY_MS = 86_400_000;

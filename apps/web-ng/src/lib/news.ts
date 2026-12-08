@@ -11,37 +11,38 @@ import rehypeStringify from "rehype-stringify";
 import { parse as parseYaml } from "yaml";
 import { isKnownDistrict, isKnownProfession } from "@/lib/categories";
 import { cmsArticlesSync, refreshCmsArticles } from "@/lib/cms-articles";
+import { formatDateLong } from "@/lib/format";
 
-/** Notizie e guide: file Markdown in content/notizie/<slug>.md (solo server). La cartella può essere vuota. */
+/** News and guides: Markdown files in content/news/<slug>.md (server only). The folder may be empty. */
 
 export const NEWS_CATEGORIES = {
-  "mercato-del-lavoro": {
-    label: "Mercato del lavoro",
+  guides: {
+    label: "Guides",
     description:
-      "Report periodici e analisi del mercato del lavoro sanitario in Italia, con i dati delle offerte di Offerte Sanità.",
+      "Practical guides for healthcare professionals in Nigeria: CVs, applications, licensing and finding work.",
   },
-  concorsi: {
-    label: "Concorsi",
+  recruitment: {
+    label: "Recruitment",
     description:
-      "Sintesi di concorsi, graduatorie e avvisi pubblici per i professionisti sanitari in Italia.",
+      "Summaries of recruitment exercises and public adverts for healthcare professionals in Nigeria.",
   },
-  "stipendi-e-carriere": {
-    label: "Stipendi e carriere",
+  "salaries-and-careers": {
+    label: "Salaries and careers",
     description:
-      "Notizie su stipendi, contratti collettivi, carriera e condizioni dei professionisti sanitari.",
+      "News on pay scales, allowances, career progression and working conditions of healthcare professionals.",
   },
-  guide: {
-    label: "Guide",
+  "job-market": {
+    label: "Job market",
     description:
-      "Guide pratiche per i professionisti sanitari: curriculum, candidature, bandi e lavoro in Italia.",
+      "Periodic reports and analysis of the healthcare job market in Nigeria, with data from the jobs on MedJobs Nigeria.",
   },
 } as const;
 
 export type NewsCategory = keyof typeof NEWS_CATEGORIES;
 
 export const NEWS_PAGE_SIZE = 20;
-/** Segmenti di /notizie/* che non si possono usare come slug. */
-const RESERVED_SLUGS = new Set(["categoria", "pagina", "rss.xml"]);
+/** /news/* segments that cannot be used as slugs. */
+const RESERVED_SLUGS = new Set(["category", "page", "rss.xml"]);
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -60,12 +61,12 @@ export type NewsArticle = {
   districts: string[];
   sources: NewsSource[];
   draft: boolean;
-  /** Caminho local em /public (WebP 1600x900); miniatura: <nome>-sm.webp (640x360). */
+  /** Local path under /public (WebP 1600x900); thumbnail: <name>-sm.webp (640x360). */
   image?: string;
   imageAlt?: string;
   imageCredit?: string;
   imageCreditUrl?: string;
-  /** Markdown grezzo (senza frontmatter). */
+  /** Raw Markdown (without front matter). */
   body: string;
 };
 
@@ -77,11 +78,11 @@ export function newsCategoryLabel(category: NewsCategory) {
   return NEWS_CATEGORIES[category].label;
 }
 
-/** Miniatura (640x360) dell'immagine di copertina, per le schede. */
+/** Thumbnail (640x360) of the cover image, for cards. */
 export const newsThumb = (image: string) =>
   image.replace(/\.webp$/, "-sm.webp");
 
-/** JPEG 1200x630 (ritaglio centrato) solo per og:image/twitter:image. */
+/** JPEG 1200x630 (centred crop) only for og:image/twitter:image. */
 export const newsOgImage = (image: string) =>
   image.replace(/\.webp$/, "-og.jpg");
 
@@ -92,16 +93,16 @@ export const newsPagePath = (page: number) =>
   page <= 1 ? "/news" : `/news/page/${page}`;
 
 function contentDir() {
-  return path.join(process.cwd(), "content", "notizie");
+  return path.join(process.cwd(), "content", "news");
 }
 
-/** Le bozze non esistono mai in produzione (né in build né a runtime). */
+/** Drafts never exist in production (neither at build nor at runtime). */
 function draftsAllowed() {
   return process.env.NODE_ENV !== "production";
 }
 
 function fail(file: string, message: string): never {
-  throw new Error(`[notizie] ${file}: ${message}`);
+  throw new Error(`[news] ${file}: ${message}`);
 }
 
 function str(value: unknown) {
@@ -110,58 +111,58 @@ function str(value: unknown) {
 
 function strList(file: string, field: string, value: unknown): string[] {
   if (value == null) return [];
-  if (!Array.isArray(value)) fail(file, `"${field}" deve essere una lista`);
+  if (!Array.isArray(value)) fail(file, `"${field}" must be a list`);
   return value.map((item) => String(item).trim()).filter(Boolean);
 }
 
 function isoDate(file: string, field: string, value: unknown): string {
-  // YAML può restituire una Date: normalizza in AAAA-MM-GG.
+  // YAML may return a Date: normalise to YYYY-MM-DD.
   const text =
     value instanceof Date ? value.toISOString().slice(0, 10) : str(value);
   if (!DATE_RE.test(text) || Number.isNaN(Date.parse(text))) {
-    fail(file, `"${field}" deve essere una data ISO (AAAA-MM-GG)`);
+    fail(file, `"${field}" must be an ISO date (YYYY-MM-DD)`);
   }
   return text;
 }
 
 function parseArticle(filename: string, raw: string): NewsArticle {
   const match = raw.replace(/^﻿/, "").match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-  if (!match) fail(filename, "manca il frontmatter YAML (---)");
+  if (!match) fail(filename, "missing YAML front matter (---)");
   let data: Record<string, unknown>;
   try {
     data = (parseYaml(match[1], { schema: "core" }) ?? {}) as Record<string, unknown>;
   } catch (error) {
-    return fail(filename, `YAML non valido (${(error as Error).message})`);
+    return fail(filename, `invalid YAML (${(error as Error).message})`);
   }
 
   const expectedSlug = filename.replace(/\.md$/, "");
   const slug = str(data.slug);
-  if (slug !== expectedSlug) fail(filename, `"slug" deve coincidere con il nome del file (${expectedSlug})`);
-  if (!SLUG_RE.test(slug) || RESERVED_SLUGS.has(slug)) fail(filename, `slug non valido o riservato: ${slug}`);
+  if (slug !== expectedSlug) fail(filename, `"slug" must match the file name (${expectedSlug})`);
+  if (!SLUG_RE.test(slug) || RESERVED_SLUGS.has(slug)) fail(filename, `invalid or reserved slug: ${slug}`);
 
   const title = str(data.title);
-  if (!title) fail(filename, 'manca "title"');
+  if (!title) fail(filename, 'missing "title"');
   const category = str(data.category);
   if (!isNewsCategory(category)) {
-    fail(filename, `"category" non valida: ${category || "(vuota)"} (${Object.keys(NEWS_CATEGORIES).join(" | ")})`);
+    fail(filename, `invalid "category": ${category || "(empty)"} (${Object.keys(NEWS_CATEGORIES).join(" | ")})`);
   }
   const summary = strList(filename, "summary", data.summary);
-  if (summary.length === 0) fail(filename, '"summary" richiede almeno 1 punto (idealmente 3)');
+  if (summary.length === 0) fail(filename, '"summary" needs at least 1 point (ideally 3)');
   const description = str(data.description);
-  if (!description) fail(filename, 'manca "description"');
+  if (!description) fail(filename, 'missing "description"');
 
   const professions = strList(filename, "professions", data.professions);
-  for (const p of professions) if (!isKnownProfession(p)) fail(filename, `professione sconosciuta: ${p}`);
+  for (const p of professions) if (!isKnownProfession(p)) fail(filename, `unknown profession: ${p}`);
   const districts = strList(filename, "districts", data.districts);
-  for (const d of districts) if (!isKnownDistrict(d)) fail(filename, `regione sconosciuta: ${d}`);
+  for (const d of districts) if (!isKnownDistrict(d)) fail(filename, `unknown state: ${d}`);
 
   const sources: NewsSource[] = [];
   if (data.sources != null) {
-    if (!Array.isArray(data.sources)) fail(filename, '"sources" debe ser una lista');
+    if (!Array.isArray(data.sources)) fail(filename, '"sources" must be a list');
     for (const item of data.sources as Array<Record<string, unknown>>) {
       const label = str(item?.label);
       const url = str(item?.url);
-      if (!label || !/^https?:\/\//i.test(url)) fail(filename, '"sources" richiede {label, url http(s)}');
+      if (!label || !/^https?:\/\//i.test(url)) fail(filename, '"sources" needs {label, url http(s)}');
       sources.push({ label, url });
     }
   }
@@ -169,18 +170,18 @@ function parseArticle(filename: string, raw: string): NewsArticle {
   const image = str(data.image);
   if (
     image &&
-    !/^\/notizie\/[a-z0-9-]+\.webp$/.test(image) &&
-    !/^\/media\/notizie\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(webp|jpe?g|png|avif)$/.test(image)
+    !/^\/news\/[a-z0-9-]+\.webp$/.test(image) &&
+    !/^\/media\/news\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(webp|jpe?g|png|avif)$/.test(image)
   ) {
-    fail(filename, '"image" deve essere /notizie/<nome>.webp (in public/) o /media/notizie/<tenant>/<slug>.webp (CMS, con <slug>-sm.webp e <slug>-og.jpg)');
+    fail(filename, '"image" must be /news/<name>.webp (in public/) or /media/news/<tenant>/<slug>.webp (CMS, with <slug>-sm.webp and <slug>-og.jpg)');
   }
-  if (image && !str(data.imageAlt)) fail(filename, '"imageAlt" em falta (texto alternativo da imagem)');
+  if (image && !str(data.imageAlt)) fail(filename, '"imageAlt" is missing (alternative text of the image)');
   return {
     title,
     slug,
     date: isoDate(filename, "date", data.date),
     updated: data.updated ? isoDate(filename, "updated", data.updated) : undefined,
-    author: str(data.author) || "Redazione Offerte Sanità",
+    author: str(data.author) || "MedJobs Nigeria editorial team",
     category,
     summary,
     description,
@@ -201,25 +202,25 @@ function buildFiles(): { file: string; raw: string }[] {
   if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir)
-    .filter((file) => file.endsWith(".md") && file !== "IMAGENS.md") // IMAGENS.md = registo de licenças, não é artigo
+    .filter((file) => file.endsWith(".md") && file !== "IMAGES.md") // IMAGES.md = licence register, not an article
     .map((file) => ({ file, raw: fs.readFileSync(path.join(dir, file), "utf8") }));
 }
 
-/** Refresh immediato dal CMS (forzato, senza ETag): lo chiama /api/revalidate. Non lancia mai. */
+/** Immediate refresh from the CMS (forced, no ETag): called by /api/revalidate. Never throws. */
 export function refreshArticlesFromCms() {
   return refreshCmsArticles(parseArticle, true);
 }
 
-/** Tutti gli articoli visibili (bozze solo fuori produzione), dai più recenti. */
+/** All visible articles (drafts only outside production), newest first. */
 export const listArticles = cache((): NewsArticle[] => {
-  // CMS (solo con CMS_ARTICLES=1): memoria -> copia su disco; se non c'è nulla, i .md del build come sempre
+  // CMS (only with CMS_ARTICLES=1): memory -> disk copy; if there is nothing, the build's .md files as usual
   const fromCms = cmsArticlesSync(parseArticle);
   const files = fromCms ? fromCms.map((a) => ({ file: `${a.slug}.md`, raw: a.md })) : buildFiles();
   const articles = files
     .map(({ file, raw }) => parseArticle(file, raw))
     .filter((article) => draftsAllowed() || !article.draft);
   return articles.sort(
-    (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, "it"),
+    (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, "en"),
   );
 });
 
@@ -231,7 +232,7 @@ export function listArticlesByCategory(category: NewsCategory) {
   return listArticles().filter((article) => article.category === category);
 }
 
-/** Categorie con almeno 1 articolo visibile, nell'ordine di NEWS_CATEGORIES. */
+/** Categories with at least 1 visible article, in the order of NEWS_CATEGORIES. */
 export function listNewsCategories(): NewsCategory[] {
   const used = new Set(listArticles().map((article) => article.category));
   return (Object.keys(NEWS_CATEGORIES) as NewsCategory[]).filter((c) => used.has(c));
@@ -243,7 +244,7 @@ export function relatedArticles(article: NewsArticle, limit = 3) {
     .slice(0, limit);
 }
 
-/** Articoli legati a una professione e/o a una regione (landing delle offerte). `districts` contiene le regioni. */
+/** Articles linked to a profession and/or a state (job landing pages). `districts` holds the states. */
 export function articlesForCategory(
   profession: string | null,
   district: string | null,
@@ -263,40 +264,35 @@ export function newsTotalPages(count: number) {
 }
 
 export function formatNewsDate(date: string) {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString("it-IT", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  return formatDateLong(new Date(`${date}T12:00:00Z`));
 }
 
 const processor = unified()
   .use(remarkParse)
   .use(remarkGfm)
-  .use(remarkRehype) // niente HTML grezzo: il Markdown non passa HTML in uscita
+  .use(remarkRehype) // no raw HTML: the Markdown does not pass HTML through
   .use(rehypeSanitize)
   .use(rehypeExternalLinks, {
     target: "_blank",
     rel: ["noopener"],
-    // solo link assoluti http(s); quelli relativi (/jobs…) restano interni
+    // only absolute http(s) links; relative ones (/jobs...) stay internal
     test: (node) => /^https?:\/\//i.test(String(node.properties?.href ?? "")),
   })
   .use(rehypeStringify);
 
-/** Markdown -> HTML sanificato (da eseguire sul server, in build/ISR). */
+/** Markdown -> sanitised HTML (run on the server, at build/ISR). */
 export async function renderArticleHtml(body: string) {
   return String(await processor.process(body));
 }
 
-/** true se esiste almeno un articolo visibile (per mostrare/nascondere i link alle notizie). */
+/** true if at least one visible article exists (to show/hide the links to the news). */
 export function hasArticles() {
   return listArticles().length > 0;
 }
 
 /**
- * Validazione per il CMS (POST /api/news/validate): lo stesso parseArticle usato per leggere gli articoli.
- * Restituisce null se il .md è valido, altrimenti il messaggio d'errore leggibile.
+ * Validation for the CMS (POST /api/news/validate): the same parseArticle used to read the articles.
+ * Returns null if the .md is valid, otherwise the readable error message.
  */
 export function validateArticleMd(file: string, md: string): string | null {
   try {

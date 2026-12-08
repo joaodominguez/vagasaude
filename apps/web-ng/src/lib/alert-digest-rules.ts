@@ -1,20 +1,20 @@
 /**
- * Regras puras do resumo de alertas (sem I/O nem aliases «@/», testáveis com node:test).
+ * Pure rules of the alert digest (no I/O and no "@/" aliases, testable with node:test).
  *
- * Regra aprovada: no máximo 1 email por dia por endereço. O resumo de domingo
- * (scrapers/tools/weekly_digest.py) grava UM ficheiro para os 4 sites de saúde,
+ * Approved rule: at most 1 email per day per address. The Sunday weekly digest
+ * (scrapers/tools/weekly_digest.py) writes ONE file shared by the sites,
  * /var/www/vagasaude/data/weekly-digest-state.json:
- *   {"pt": {"<alertId>": {"date": "AAAA-MM-DD", "sentAt": "2026-11-22T19:42:31+00:00", "resendId": "..."}}, "br": {...}, "es": {...}, "it": {...}}
- * ATENÇÃO: `date` é o dia em LISBOA (para o BR, o envio de domingo à noite em Brasília, 22:10, fica com
- * date de segunda). Por isso o "enviado hoje" compara `sentAt` convertido para o fuso do digest da app
- * (o mesmo de `clock.day`), e só recorre a `date` se `sentAt` faltar/for inválido.
- * Quem já recebeu o resumo de domingo hoje não recebe o resumo do fim do dia; as vagas ficam para a manhã
- * seguinte (`carryOver` no estado: endereço → data desde a qual as vagas contam nesse resumo).
+ *   {"pt": {"<alertId>": {"date": "YYYY-MM-DD", "sentAt": "2026-11-22T19:42:31+00:00", "resendId": "..."}}, "ng": {...}}
+ * NOTE: `date` is the day in the writer's own time zone, which can differ from the app's. So "sent today"
+ * compares `sentAt` converted to the digest time zone of the app (the same as `clock.day`), and only
+ * falls back to `date` if `sentAt` is missing/invalid.
+ * Anyone who already received the weekly digest today does not get the end-of-day digest; the jobs wait for
+ * the next morning (`carryOver` in the state: address -> date from which jobs count in that digest).
  */
 
 export type AlertRef = { id: string; email: string };
 
-/** Dia local (AAAA-MM-DD) de um instante ISO no fuso dado; "" se inválido. */
+/** Local day (YYYY-MM-DD) of an ISO instant in the given time zone; "" if invalid. */
 export function localDay(iso: unknown, timeZone: string): string {
   const ms = typeof iso === "string" ? Date.parse(iso) : NaN;
   if (Number.isNaN(ms)) return "";
@@ -29,8 +29,8 @@ export function localDay(iso: unknown, timeZone: string): string {
 }
 
 /**
- * Endereços (minúsculas) com resumo de domingo enviado no dia local `day` (fuso `timeZone`) neste mercado
- * (`market` = chave do ficheiro: pt|br|es|it). Ficheiro inexistente/inválido = ninguém saltado.
+ * Addresses (lower case) whose weekly digest was sent on local day `day` (time zone `timeZone`) in this market
+ * (`market` = key of the file: pt|br|es|ng). Missing/invalid file = nobody skipped.
  */
 export function weeklySentEmails(
   raw: unknown,
@@ -52,7 +52,7 @@ export function weeklySentEmails(
   return out;
 }
 
-/** Início da janela de vagas para um endereço: a mais antiga entre a janela normal e o `carryOver`. */
+/** Start of the job window for an address: the older of the normal window and the `carryOver`. */
 export function effectiveSince(
   sinceMs: number,
   carryOver: Record<string, string> | undefined,

@@ -2,47 +2,42 @@ import Link from "@/components/site-link";
 import { getArticle, listNewsCategories, newsCategoryPath, newsPath } from "@/lib/news";
 
 const GUIDES = {
-  bando: {
-    slug: "come-leggere-bando-concorso",
-    label: "Come leggere un bando di concorso",
+  recruitment: {
+    slug: "how-federal-health-recruitment-works-nigeria",
+    label: "How federal health recruitment works (and how to avoid scams)",
   },
-  curriculum: {
-    slug: "curriculum-sanita",
-    label: "Curriculum per infermieri e professioni sanitarie",
+  registration: {
+    slug: "how-to-register-mdcn-nmcn-pcn-mlscn",
+    label: "How to register with MDCN, NMCN, PCN and MLSCN",
   },
-  lettera: {
-    slug: "lettera-presentazione-sanita",
-    label: "Lettera di presentazione per ospedali e cliniche",
+  housemanship: {
+    slug: "housemanship-and-nysc-for-health-graduates",
+    label: "Housemanship and NYSC for health graduates",
   },
-  avvisi: {
-    slug: "avvisi-lavoro-sanita",
-    label: "Come usare gli avvisi di lavoro",
+  ngo: {
+    slug: "working-for-ngos-in-health-in-nigeria",
+    label: "Working for NGOs in health in Nigeria",
   },
 } as const;
 
 type GuideKey = keyof typeof GUIDES;
 
-/** Professioni in cui è abituale indicare iscrizione all'albo/formazione regolamentata. */
+/** Professions that need a professional council licence (MDCN, NMCN, PCN, MLSCN, ...). */
 const REGULATED = new Set([
-  "Infermieristica",
-  "Medicina",
-  "OSS",
-  "Fisioterapia",
-  "Tecnici sanitari",
-  "Ostetricia",
-  "Farmacia",
-  "Psicologia",
-  "Nutrizione e dietistica",
-  "Odontoiatria",
-  "Logopedia e riabilitazione",
-  "Ottica e audiometria",
-  "Veterinaria",
+  "Doctors",
+  "Nursing & Midwifery",
+  "Pharmacy",
+  "Medical Laboratory",
+  "Radiography & Imaging",
+  "Physiotherapy & Rehabilitation",
+  "Dentistry",
+  "Optometry",
+  "Mental Health & Psychology",
 ]);
 
 /**
- * CTA breve alle guide per candidarsi. Rimanda solo a guide pubblicate: le bozze
- * non esistono in produzione, quindi se non ce n'è nessuna visibile non viene
- * renderizzato nulla (evita link 404).
+ * Short CTA to the application guides. It only links to published guides: drafts
+ * do not exist in production, so if none is visible nothing is rendered (avoids 404 links).
  */
 export function GuideCta({
   variant = "aside",
@@ -55,25 +50,27 @@ export function GuideCta({
 }) {
   const order: GuideKey[] =
     sector === "Public"
-      ? ["bando", "curriculum", "lettera", "avvisi"]
-      : profession && REGULATED.has(profession)
-        ? ["curriculum", "lettera", "avvisi", "bando"]
-        : ["lettera", "curriculum", "avvisi", "bando"];
+      ? ["recruitment", "registration", "housemanship", "ngo"]
+      : sector === "NGO & International"
+        ? ["ngo", "registration", "recruitment", "housemanship"]
+        : profession && REGULATED.has(profession)
+          ? ["registration", "housemanship", "recruitment", "ngo"]
+          : ["recruitment", "registration", "ngo", "housemanship"];
   const primary = order.map((key) => GUIDES[key]).find((g) => getArticle(g.slug));
   if (!primary) return null;
-  const hasGuidesCategory = listNewsCategories().includes("guide");
-  const allHref = hasGuidesCategory ? newsCategoryPath("guide") : "/news";
+  const hasGuidesCategory = listNewsCategories().includes("guides");
+  const allHref = hasGuidesCategory ? newsCategoryPath("guides") : "/news";
 
   if (variant === "inline") {
     return (
       <p className="text-sm leading-6 text-muted">
-        Prima di candidarti:{" "}
+        Before you apply:{" "}
         <Link href={newsPath(primary.slug)} className="font-bold text-primary hover:underline">
           {primary.label}
         </Link>
         {" · "}
         <Link href={allHref} className="font-semibold text-primary hover:underline">
-          vedi tutte le guide
+          see all guides
         </Link>
       </p>
     );
@@ -81,10 +78,10 @@ export function GuideCta({
 
   return (
     <div className="content-card p-5">
-      <h2 className="font-extrabold">Prima di candidarti</h2>
+      <h2 className="font-extrabold">Before you apply</h2>
       <p className="mt-1.5 text-sm leading-6 text-muted">
-        Curriculum, lettera di presentazione, bandi e avvisi: brevi guide per
-        cercare lavoro nella sanità in Italia.
+        Licensing, recruitment exercises, housemanship and NGO jobs: short guides
+        to finding health work in Nigeria.
       </p>
       <ul className="mt-3 space-y-2 text-sm">
         <li>
@@ -94,7 +91,7 @@ export function GuideCta({
         </li>
         <li>
           <Link href={allHref} className="font-semibold text-primary hover:underline">
-            Vedi tutte le guide
+            See all guides
           </Link>
         </li>
       </ul>
@@ -102,5 +99,5 @@ export function GuideCta({
   );
 }
 
-/** Alias per compatibilità con i vecchi import. */
+/** Alias for backwards compatibility with old imports. */
 export const GuiasCta = GuideCta;

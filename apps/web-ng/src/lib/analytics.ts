@@ -1,8 +1,8 @@
 import type { Job } from "@/lib/jobs";
 
 /**
- * Attributi dei link di candidatura letti da GoogleAnalyticsTracker, che
- * invia l'evento GA4 "apply_click" (clic su "Candidati" / bando).
+ * Attributes of the apply links read by GoogleAnalyticsTracker, which
+ * sends the GA4 "apply_click" event (click on "Apply").
  */
 export function applyTrackingProps(job: Job, placement: string) {
   return {

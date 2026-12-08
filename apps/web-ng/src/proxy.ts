@@ -1,19 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { expiredConcorsoRedirectTarget } from "@/lib/expired-redirect";
 import { resolveCategoryFromSegments } from "@/lib/categories";
 import { goneResponse, isInternalGoneRender, isRscRequest } from "@/lib/gone-page";
 import { listGoneExpiredKeys, slugify } from "@/lib/job-store";
 
-const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || "https://offertesanita.it").replace(/\/$/, "");
-
 /**
- * A5: pagina di un concorso pubblico chiuso da piu' di 90 giorni → 301 verso /concorsi/... (vedi
- * lib/expired-redirect.ts). Nel proxy e non in redirect() della pagina (Next 16 duplica Location).
- * Qualsiasi errore → la pagina risponde come prima.
+ * A job closed for more than PRIVATE_GONE_DAYS (7) answers 410 with a normal site page (see lib/gone-page.ts),
+ * so Google drops it. Any error falls through to the regular page.
  */
-async function expiredConcorsoRedirect(request: NextRequest) {
-  const match = /^\/offerte\/([^/]+)\/?$/.exec(request.nextUrl.pathname);
+async function goneJobCheck(request: NextRequest) {
+  const match = /^\/jobs\/([^/]+)\/?$/.exec(request.nextUrl.pathname);
   if (!match) return NextResponse.next();
   try {
     let slug = match[1];
@@ -23,43 +19,32 @@ async function expiredConcorsoRedirect(request: NextRequest) {
       return NextResponse.next();
     }
     if (resolveCategoryFromSegments(slug)) return NextResponse.next();
-    const target = await expiredConcorsoRedirectTarget(slug);
-    if (!target) {
-      // N6: offerta privata/agenzia chiusa da più di 7 giorni → 410 (Google la toglie e smette di visitarla).
-      if (isInternalGoneRender(request) || isRscRequest(request)) return NextResponse.next();
-      const gone = await listGoneExpiredKeys();
-      if (gone.has(slug) || gone.has(slugify(slug))) return goneResponse(request.nextUrl.pathname, GONE_FALLBACK_HTML);
-      return NextResponse.next();
-    }
-    return new NextResponse(null, {
-      status: 301,
-      headers: {
-        Location: `${SITE_ORIGIN}${target}`,
-        "Cache-Control": "public, max-age=600, s-maxage=600",
-      },
-    });
+    if (isInternalGoneRender(request) || isRscRequest(request)) return NextResponse.next();
+    const gone = await listGoneExpiredKeys();
+    if (gone.has(slug) || gone.has(slugify(slug))) return goneResponse(request.nextUrl.pathname, GONE_FALLBACK_HTML);
+    return NextResponse.next();
   } catch {
     return NextResponse.next();
   }
 }
 
 const GONE_LINKS: Array<[string, string]> = [
-  ["/jobs/infermieristica", "Infermieri"],
-  ["/jobs/oss", "OSS"],
-  ["/jobs/medicina", "Medici"],
-  ["/jobs/lombardia", "Lombardia"],
-  ["/jobs/lazio", "Lazio"],
-  ["/recruitment", "Concorsi aperti"],
+  ["/jobs/nursing-midwifery", "Nurses and midwives"],
+  ["/jobs/doctors", "Doctors"],
+  ["/jobs/pharmacy", "Pharmacists"],
+  ["/jobs/lagos", "Lagos"],
+  ["/jobs/federal-capital-territory", "Abuja (FCT)"],
+  ["/recruitment", "Open recruitment"],
 ];
 
-// Pagina leggera (senza JS) per le offerte chiuse da tempo: ricerca, scorciatoie e avvisi, per chi arriva da Google.
+// Light page (no JS) for long-closed jobs: search, shortcuts and alerts, for people arriving from Google.
 const GONE_FALLBACK_HTML = `<!doctype html>
-<html lang="it">
+<html lang="en-NG">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Offerta non più disponibile | Offerte Sanità</title>
+<title>This job is no longer available | MedJobs Nigeria</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f7faf9;color:#10221d}
@@ -80,18 +65,18 @@ button,.btn{padding:.75rem 1.1rem;border:0;border-radius:12px;background:#0f766e
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="/">Offerte <span>Sanità</span></a></div></header>
+<header><div class="wrap"><a class="brand" href="/">Med<span>Jobs</span> Nigeria</a></div></header>
 <main class="wrap">
-<h1>Questa offerta non è più disponibile</h1>
-<p>L'annuncio è chiuso da tempo. Cerca tra le offerte e i concorsi aperti nella sanità:</p>
+<h1>This job is no longer available</h1>
+<p>The advert closed some time ago. Search the open healthcare jobs and recruitment exercises:</p>
 <form action="/jobs" method="get" role="search">
-<input type="search" name="q" placeholder="Professione, ente o città" aria-label="Cerca offerte">
-<button type="submit">Cerca</button>
+<input type="search" name="q" placeholder="Role, employer or city" aria-label="Search jobs">
+<button type="submit">Search</button>
 </form>
 <ul class="chips">
 ${GONE_LINKS.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("")}
 </ul>
-<a class="btn" href="/jobs">Tutte le offerte</a> <a class="btn sec" href="/alerts">Crea un avviso</a>
+<a class="btn" href="/jobs">All jobs</a> <a class="btn sec" href="/recruitment">Recruitment</a>
 </main>
 </body>
 </html>`;
@@ -101,7 +86,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!pathname.startsWith("/admin")) {
-    return expiredConcorsoRedirect(request);
+    return goneJobCheck(request);
   }
 
   const expectedUser = process.env.ADMIN_USER;
@@ -111,7 +96,7 @@ export async function proxy(request: NextRequest) {
     if (process.env.NODE_ENV === "development") {
       return NextResponse.next();
     }
-    return new NextResponse("Backoffice non disponibile.", { status: 503 });
+    return new NextResponse("Backoffice not available.", { status: 503 });
   }
 
   const authorization = request.headers.get("authorization");
@@ -132,14 +117,14 @@ export async function proxy(request: NextRequest) {
         return NextResponse.next();
       }
     } catch {
-      // Risponde con una nuova richiesta di autenticazione.
+      // Falls through to a new authentication challenge.
     }
   }
 
-  return new NextResponse("Autenticazione necessaria.", {
+  return new NextResponse("Authentication required.", {
     status: 401,
     headers: {
-      "WWW-Authenticate": 'Basic realm="Offerte Sanità Backoffice", charset="UTF-8"',
+      "WWW-Authenticate": 'Basic realm="MedJobs Nigeria Backoffice", charset="UTF-8"',
       "Cache-Control": "no-store",
     },
   });

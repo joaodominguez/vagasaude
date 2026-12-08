@@ -9,12 +9,12 @@ export async function POST(request: Request) {
   const provided = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
 
   if (!expected || provided !== expected) {
-    return NextResponse.json({ error: "Non autorizzato." }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
   if (!isEmailConfigured()) {
     return NextResponse.json(
-      { error: "Resend non configurato." },
+      { error: "Email provider is not configured." },
       { status: 503 },
     );
   }

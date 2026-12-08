@@ -3,6 +3,8 @@ import { Bell } from "lucide-react";
 import { AlertForm } from "@/components/alert-form";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CategoryPagination } from "@/components/category-page-view";
+import { alertsEnabled } from "@/lib/feature-flags";
+import { stateShort } from "@/lib/locative";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { JobCard } from "@/components/job-card";
@@ -18,7 +20,7 @@ import {
   type RecentSet,
 } from "@/lib/recent-jobs";
 
-/** /offerte/oggi: offerte delle ultime 48 h, 50 per pagina, HTML leggero (solo schede e link). */
+/** /jobs/today: jobs from the last 48 h, 50 per page, light HTML (only cards and links). */
 export function RecentJobsView({
   set,
   page = 1,
@@ -33,7 +35,7 @@ export function RecentJobsView({
   const jsonLd = buildRecentItemListJsonLd(set, pageJobs, page);
   const chips = listCategoryChips(allJobs, Number.POSITIVE_INFINITY);
   const professions = chips.filter((c) => c.kind === "profession").slice(0, 8);
-  const regions = chips.filter((c) => c.kind === "district").slice(0, 10);
+  const states = chips.filter((c) => c.kind === "district").slice(0, 10);
 
   return (
     <>
@@ -44,9 +46,9 @@ export function RecentJobsView({
             <Breadcrumbs
               items={[
                 { label: "Home", href: "/" },
-                { label: "Offerte", href: "/jobs" },
-                { label: "Offerte di oggi", href: RECENT_PATH },
-                ...(page > 1 ? [{ label: `Pagina ${page}` }] : []),
+                { label: "Jobs", href: "/jobs" },
+                { label: "Jobs posted today", href: RECENT_PATH },
+                ...(page > 1 ? [{ label: `Page ${page}` }] : []),
               ]}
             />
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">
@@ -54,7 +56,7 @@ export function RecentJobsView({
             </h1>
             {totalPages > 1 && (
               <p className="mt-2 text-sm font-semibold text-muted">
-                Pagina {page} di {totalPages}
+                Page {page} of {totalPages}
               </p>
             )}
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
@@ -72,20 +74,22 @@ export function RecentJobsView({
           </section>
 
           <aside className="space-y-4">
-            <div className="alert-card">
-              <h2 className="flex items-center gap-2 font-extrabold">
-                <Bell size={18} /> Avviso per le nuove offerte
-              </h2>
-              <p className="mt-1.5 text-sm leading-6 text-muted">
-                Ricevi via email le nuove offerte per la tua professione e la tua regione.
-              </p>
-              <div className="mt-4">
-                <AlertForm compact defaultDistrict="" defaultProfession="" />
+            {alertsEnabled() && (
+              <div className="alert-card">
+                <h2 className="flex items-center gap-2 font-extrabold">
+                  <Bell size={18} /> Alert for new jobs
+                </h2>
+                <p className="mt-1.5 text-sm leading-6 text-muted">
+                  Get new jobs for your profession and state by email.
+                </p>
+                <div className="mt-4">
+                  <AlertForm enabled compact defaultDistrict="" defaultProfession="" />
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="content-card p-5">
-              <h2 className="font-extrabold">Per professione</h2>
+              <h2 className="font-extrabold">By profession</h2>
               <ul className="mt-3 space-y-2 text-sm">
                 {professions.map((item) => (
                   <li key={item.path}>
@@ -95,14 +99,14 @@ export function RecentJobsView({
                   </li>
                 ))}
               </ul>
-              {regions.length > 0 && (
+              {states.length > 0 && (
                 <>
-                  <h2 className="mt-5 font-extrabold">Per regione</h2>
+                  <h2 className="mt-5 font-extrabold">By state</h2>
                   <ul className="mt-3 space-y-2 text-sm">
-                    {regions.map((item) => (
+                    {states.map((item) => (
                       <li key={item.path}>
                         <Link href={item.path} className="font-semibold text-primary hover:underline">
-                          {item.district}
+                          {stateShort(item.district ?? "")}
                         </Link>
                       </li>
                     ))}
@@ -113,7 +117,7 @@ export function RecentJobsView({
                 href={categoryPath(null, null)}
                 className="mt-5 block text-sm font-bold text-primary hover:underline"
               >
-                Vedi tutte le offerte →
+                See all jobs →
               </Link>
             </div>
           </aside>

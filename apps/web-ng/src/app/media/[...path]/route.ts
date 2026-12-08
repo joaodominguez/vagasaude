@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 /**
- * Media del CMS (immagini degli articoli nuovi: /media/notizie/<file>), solo lettura da CMS_MEDIA_DIR
+ * Media del CMS (immagini degli articoli nuovi: /media/news/<file>), solo lettura da CMS_MEDIA_DIR
  * (in produzione /var/www/cms/media). Senza CMS_MEDIA_DIR la rotta è spenta (404).
  * Solo estensioni immagine, niente path traversal (anche via symlink).
  */

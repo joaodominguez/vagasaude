@@ -6,17 +6,15 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { CONSENT_VERSION, analyticsGranted, useConsent } from "@/lib/consent";
 
 /**
- * ID di misurazione GA4 di offertesanita.it. NESSUN valore predefinito: se
- * NEXT_PUBLIC_GA_MEASUREMENT_ID non è impostata, GA4 non viene caricato.
- * (NEXT_PUBLIC_* viene incorporata nel build.)
+ * GA4 measurement ID of medjobs.ng. NO default value: if NEXT_PUBLIC_GA_MEASUREMENT_ID is not set,
+ * GA4/GTM is never loaded (and the cookie banner stays hidden).
+ * (NEXT_PUBLIC_* is inlined at build time.)
  */
-// Fallback público (07/12/2026): o build é feito no Mac; sem a variável o banner e o GTM desapareciam.
-export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "GTM-WMC7NB8Z";
+export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
 /**
- * Anche un contenitore Google Tag Manager ("GTM-XXXX") è accettato nella stessa
- * variabile: in quel caso si carica gtm.js (snippet "tag Google" del contenitore) e le
- * visualizzazioni di pagina della navigazione client vengono inviate come evento
- * "virtual_page_view" nel dataLayer (trigger in GTM).
+ * A Google Tag Manager container ("GTM-XXXX") is also accepted in the same variable: in that case
+ * gtm.js is loaded (the container's "Google tag" snippet) and client-side navigation page views are
+ * sent as a "virtual_page_view" event in the dataLayer (trigger in GTM).
  */
 const IS_GTM = GA_MEASUREMENT_ID.startsWith("GTM-");
 
@@ -40,7 +38,7 @@ function GoogleAnalyticsTracker() {
   useEffect(() => {
     if (!GA_MEASUREMENT_ID || pathname.startsWith("/admin")) return;
 
-    // La prima visualizzazione di pagina è inviata dal gtag('config') dello script.
+    // The first page view is sent by the script's gtag('config').
     if (isFirstLoad.current) {
       isFirstLoad.current = false;
       return;
@@ -57,7 +55,7 @@ function GoogleAnalyticsTracker() {
     });
   }, [pathname, searchParams]);
 
-  // Clic sui link di candidatura (data-apply): evento GA4 "apply_click".
+  // Clicks on apply links (data-apply): GA4 "apply_click" event.
   useEffect(() => {
     function onClick(event: MouseEvent) {
       const link = (event.target as Element | null)?.closest?.("a[data-apply]");
@@ -87,11 +85,10 @@ function GoogleAnalyticsTracker() {
 }
 
 /**
- * Google Consent Mode v2 (modalita' "base", opt-in GDPR; il tag si carica solo dopo l'accettazione): TUTTO negato per
- * impostazione predefinita (analytics_storage, ad_storage, ad_user_data,
- * ad_personalization) PRIMA di caricare gtag/GTM. Solo se esiste gia' un
- * consenso valido (cookie os_consent con analytics=true) si fa l'"update" a
- * granted. La pubblicita' resta sempre negata.
+ * Google Consent Mode v2 ("basic" mode, opt-in; the tag only loads after acceptance): EVERYTHING denied by
+ * default (analytics_storage, ad_storage, ad_user_data, ad_personalization) BEFORE gtag/GTM loads.
+ * Only if a valid consent already exists (os_consent cookie with analytics=true) is an "update" to
+ * granted sent. Advertising always stays denied.
  */
 export function ConsentModeDefaults() {
   if (!GA_MEASUREMENT_ID) return null;
@@ -106,9 +103,9 @@ export function ConsentModeDefaults() {
 
 export function GoogleAnalytics() {
   const { ready, stored } = useConsent();
-  // Consent Mode "base": nessuno script Google (gtag.js / gtm.js) viene richiesto prima che esista
-  // un consenso salvato con analytics=true. Il default "denied" resta nel dataLayer
-  // (ConsentModeDefaults); rifiutare o revocare il consenso non carica mai il tag.
+  // Consent Mode "basic": no Google script (gtag.js / gtm.js) is requested before a saved consent
+  // with analytics=true exists. The "denied" default stays in the dataLayer
+  // (ConsentModeDefaults); rejecting or withdrawing consent never loads the tag.
   if (!GA_MEASUREMENT_ID || !ready || stored?.analytics !== true) return null;
 
   return (

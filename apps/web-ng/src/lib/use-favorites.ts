@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { trackEvent } from "@/lib/track-event";
 
-const STORAGE_KEY = "offertesanita-favorites";
+const STORAGE_KEY = "medjobs-favorites";
 
 let listeners: Array<() => void> = [];
 

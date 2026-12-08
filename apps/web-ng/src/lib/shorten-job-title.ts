@@ -1,21 +1,26 @@
 /**
- * Pulizia dei titoli delle offerte.
+ * Light cleaning of job titles (English).
  *
- * TODO(IT): gli avvisi pubblici italiani (bandi di concorso, Gazzetta Ufficiale, albi pretori di
- * ASL/AO) hanno titoli burocratici lunghi ("Concorso pubblico, per titoli ed esami, per la
- * copertura a tempo indeterminato di n. X posti di Dirigente Medico … disciplina di …"). Servono
- * schemi propri con test, e hanno senso solo quando esisteranno scraper di bandi. Per ora si
- * normalizzano solo spazi, puntini di sospensione e code spezzate.
+ * Nigerian adverts have reasonably short titles, so there is no bureaucratic shortening here: this only
+ * normalises spaces, trailing ellipses, trailing noise such as "- Apply Now" / "(Urgent)", long ALL CAPS
+ * titles (converted to Title Case) and broken tails. It never invents text.
  */
+import { fromAllCaps } from "./display-title";
 
 const WHITESPACE_RE = /\s+/g;
 const ELLIPSIS_RE = /(?:…|\.{2,})\s*$/;
 
-/** Connettivi che non possono chiudere un titolo troncato ("Infermiere di", "… e"). */
-const TRAILING_CONNECTOR_RE =
-  /\s+(?:di|del|dello|della|dei|degli|delle|dal|dalla|nel|nella|nei|negli|nelle|il|lo|la|i|gli|le|un|una|in|per|con|su|a|ad|e|ed|o|od)$/i;
+/** Connectors that cannot end a truncated title ("Nurse of", "... and"). */
+const TRAILING_CONNECTOR_RE = /\s+(?:of|in|for|at|and|the|a|an|with|to|on|or|by|from|&)$/i;
 
-/** Pulisce la fine dei titoli troncati: "Infermiere in", "( )", virgole finali. */
+/** Trailing noise: "- Apply Now", "| Job Vacancy", "(Urgent)", "- Hiring Now". */
+const TRAILING_NOISE_RE =
+  /(?:\s*[-–—|:]\s*|\s*\(\s*)(?:apply\s+now|hiring(?:\s+now)?|urgent(?:ly)?(?:\s+(?:hiring|needed|recruitment|vacancy))?|job\s+(?:vacancy|opening|alert)|vacanc(?:y|ies)|jobs?\s+in\s+nigeria|new\s+vacancy|now\s+hiring)\s*\)?\s*$/i;
+
+/** Titles of this many letters or more, all upper case, are converted to Title Case. */
+const ALL_CAPS_MIN_LETTERS = 12;
+
+/** Tidies the end of truncated titles: "Nurse in", "( )", trailing commas. */
 export function tidyTitleEnd(text: string): string {
   let out = text.replace(/\(\s*\)/g, "").replace(/\s+,/g, ",");
   const ellipsis = /…$/.test(out);
@@ -32,14 +37,17 @@ export function tidyTitleEnd(text: string): string {
   return ellipsis ? `${out}…` : out;
 }
 
-/**
- * Limite alzato a 130 (era 96): i bandi pubblici italiani hanno titoli del tipo
- * "Concorso pubblico per 5 posti di Tecnico Sanitario di Radiologia Medica — ASST Fatebenefratelli Sacco"
- * e a 96 caratteri perdevano profilo o ente (e il dedupe hash li confondeva). I lettori di
- * scrapers-it/sources/_it_pub.py (TITLE_MAX) costruiscono titoli entro lo stesso limite.
- */
+function isLongAllCaps(text: string): boolean {
+  const letters = text.replace(/[^A-Za-z]/g, "");
+  return letters.length >= ALL_CAPS_MIN_LETTERS && letters === letters.toUpperCase();
+}
+
+/** Limit 130 characters; longer titles are cut at a word boundary with an ellipsis. */
 export function shortenJobTitle(title: string, maxLen = 130): string {
   let out = (title || "").trim().replace(WHITESPACE_RE, " ").replace(ELLIPSIS_RE, "");
+  const withoutNoise = out.replace(TRAILING_NOISE_RE, "").trim();
+  if (withoutNoise.length >= 3) out = withoutNoise;
+  if (isLongAllCaps(out)) out = fromAllCaps(out);
   if (out.length > maxLen) {
     out = out.slice(0, maxLen - 1).replace(/[ ,;—\-]+$/g, "") + "…";
   }

@@ -1,5 +1,6 @@
 import { describeAlertFilters, listAlerts } from "@/lib/alerts";
 import { lastByRecipient, readEmailEvents } from "@/lib/email-events";
+import { LOCALE, TIME_ZONE } from "@/lib/format";
 import { getRecentDays } from "@/lib/site-stats";
 import {
   CampaignPanel,
@@ -10,15 +11,15 @@ import {
 export const dynamic = "force-dynamic";
 
 const ISSUE_LABEL: Record<string, string> = {
-  bounce: "Email respinta (bounce)",
-  complaint: "Segnalata come spam",
-  invalid_domain: "Dominio email non valido",
+  bounce: "Email bounced",
+  complaint: "Reported as spam",
+  invalid_domain: "Invalid email domain",
 };
 
 const STATUS_LABEL: Record<string, string> = {
-  active: "Attivo",
-  pending_confirm: "Da confermare",
-  unsubscribed: "Annullato",
+  active: "Active",
+  pending_confirm: "Pending confirmation",
+  unsubscribed: "Unsubscribed",
 };
 
 export default async function AdminAlertsPage() {
@@ -35,13 +36,12 @@ export default async function AdminAlertsPage() {
     <main className="p-5 sm:p-8 lg:p-10">
       <div className="mx-auto max-w-6xl">
         <header>
-          <p className="section-kicker">Iscritti</p>
+          <p className="section-kicker">Subscribers</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em]">
-            Avvisi
+            Alerts
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {alerts.length} email · {active}{" "}
-            attiv{active === 1 ? "o" : "i"} · {pending} da confermare
+            {alerts.length} emails · {active} active · {pending} pending confirmation
           </p>
         </header>
 
@@ -53,18 +53,18 @@ export default async function AdminAlertsPage() {
           }`}
         >
           {resendConfigured
-            ? "Resend attivo: è possibile inviare conferme e riepiloghi delle nuove offerte."
-            : "Resend non è ancora configurato. Le email vengono solo salvate."}
+            ? "Email provider active: confirmations and digests of new jobs can be sent."
+            : "The email provider is not configured yet. Emails are only stored."}
         </div>
 
-        <CampaignPanel events={emailEvents} lang="it" />
-        <EventsPanel days={getRecentDays(7)} lang="it" />
+        <CampaignPanel events={emailEvents} lang="en" />
+        <EventsPanel days={getRecentDays(7)} lang="en" />
 
         <section className="content-card mt-6 overflow-hidden">
           <div className="divide-y divide-border">
             {alerts.length === 0 && (
               <p className="px-5 py-8 text-sm text-muted">
-                Non ci sono ancora iscritti.
+                There are no subscribers yet.
               </p>
             )}
             {alerts.map((alert) => (
@@ -77,7 +77,7 @@ export default async function AdminAlertsPage() {
                   <p className="mt-1 text-xs text-muted">
                     {describeAlertFilters(alert)}
                   </p>
-                  <RecipientLine activity={activity.get(alert.email)} lang="it" />
+                  <RecipientLine activity={activity.get(alert.email)} lang="en" />
                 </div>
                 <div className="text-right text-xs text-muted">
                   <p
@@ -94,11 +94,11 @@ export default async function AdminAlertsPage() {
                   {alert.emailIssue && (
                     <p className="mt-1 font-semibold text-red-600 dark:text-red-400" title={alert.emailIssue.detail ?? undefined}>
                       ⚠ {ISSUE_LABEL[alert.emailIssue.type] || alert.emailIssue.type} ·{" "}
-                      {new Date(alert.emailIssue.at).toLocaleDateString("it-IT")}
+                      {new Date(alert.emailIssue.at).toLocaleDateString(LOCALE, { timeZone: TIME_ZONE })}
                     </p>
                   )}
                   <p className="mt-1">
-                    {new Date(alert.createdAt).toLocaleString("it-IT")}
+                    {new Date(alert.createdAt).toLocaleString(LOCALE, { timeZone: TIME_ZONE })}
                   </p>
                 </div>
               </article>

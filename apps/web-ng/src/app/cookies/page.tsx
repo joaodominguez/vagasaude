@@ -7,7 +7,7 @@ import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
 import { getLegal } from "@/lib/legal-data";
 import { SITE_NAME } from "@/lib/seo";
 
-const DESCRIPTION = `Cookie policy di ${SITE_NAME}: quali cookie e archiviazione locale usiamo, a cosa servono, quanto durano e come accettare o rifiutare gli analytics.`;
+const DESCRIPTION = `Cookie policy of ${SITE_NAME}: which cookies and local storage we use, what they are for, how long they last and how to accept or refuse analytics.`;
 
 const FALLBACK_METADATA: Metadata = {
   title: "Cookie policy",
@@ -45,187 +45,180 @@ export default async function CookiesPage() {
       <Header />
       <main className="page-container py-14">
         <article className="prose-page">
-          <p className="section-kicker">Trasparenza</p>
+          <p className="section-kicker">Transparency</p>
           <h1>Cookie policy</h1>
-          <p>Ultimo aggiornamento: {LEGAL_LAST_UPDATED}.</p>
+          <p>Last updated: {LEGAL_LAST_UPDATED}.</p>
 
-          <h2>1. Cosa sono i cookie</h2>
+          <h2>1. What cookies are</h2>
           <p>
-            I cookie sono piccoli file che un sito salva sul tuo dispositivo.
-            Questa policy riguarda anche tecnologie analoghe, come la memoria
-            locale del browser (localStorage). Installiamo
-            cookie di analisi solo se li accetti (consenso preventivo, opt-in)
-            e puoi cambiare scelta in qualsiasi momento da «Impostazioni
-            cookie» nel piè di pagina. Non usiamo cookie pubblicitari.
+            Cookies are small files that a website saves on your device. This
+            policy also covers similar technologies, such as your browser&apos;s
+            local storage (localStorage). We set analytics cookies only if you
+            accept them (prior consent, opt-in), and you can change your mind at
+            any time from &quot;Cookie settings&quot; in the footer. We do not use
+            advertising cookies.
           </p>
 
-          <h2>2. Titolare</h2>
+          <h2>2. Who is responsible</h2>
           <p>
-            {LEGAL_OWNER.name} (NIF {LEGAL_OWNER.taxId}), marchio {SITE_NAME}, di Quase (quase.pt),
-            contatto{" "}
-            <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a>.
-            Vedi le <Link href="/terms">note legali</Link> e
-            l&apos;<Link href="/privacy">informativa sulla privacy</Link>.
+            {LEGAL_OWNER.name}, which operates {SITE_NAME}; contact{" "}
+            <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a>. See
+            the <Link href="/terms">terms of use</Link> and the{" "}
+            <Link href="/privacy">privacy policy</Link>.
           </p>
 
-          <h2>3. Cookie tecnici necessari</h2>
+          <h2>3. Strictly necessary cookies</h2>
           <p>
-            Indispensabili al funzionamento del Sito o a ricordare le tue
-            preferenze. Non sono usati per pubblicità né per analisi
-            statistica.
+            These are needed for the site to work or to remember your
+            preferences. They are not used for advertising or for statistical
+            analysis.
           </p>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Nome</th>
-                  <th>Tipo</th>
-                  <th>Finalità</th>
-                  <th>Durata</th>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Purpose</th>
+                  <th>Duration</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>os_consent</td>
-                  <td>Cookie di prima parte</td>
+                  <td>First-party cookie</td>
                   <td>
-                    Salva la tua scelta sui cookie (accetta o rifiuta, versione e
-                    data) per non ripetere la richiesta.
+                    Stores your cookie choice (accept or refuse, version and
+                    date) so we do not ask again.
                   </td>
-                  <td>13 mesi (395 giorni)</td>
+                  <td>13 months (395 days)</td>
                 </tr>
                 <tr>
-                  <td>offertesanita-theme</td>
-                  <td>localStorage di prima parte</td>
-                  <td>Ricorda il tema chiaro/scuro scelto.</td>
-                  <td>Fino alla cancellazione</td>
+                  <td>Theme setting</td>
+                  <td>First-party localStorage</td>
+                  <td>Remembers the light or dark theme you chose.</td>
+                  <td>Until you clear it</td>
                 </tr>
                 <tr>
-                  <td>Preferiti</td>
-                  <td>localStorage di prima parte</td>
+                  <td>Saved jobs</td>
+                  <td>First-party localStorage</td>
                   <td>
-                    Salva nel tuo browser le offerte che contrassegni come
-                    preferite. Non vengono inviate ai nostri server.
+                    Keeps the jobs you mark as favourites in your browser. They
+                    are not sent to our servers.
                   </td>
-                  <td>Fino alla cancellazione</td>
+                  <td>Until you clear it</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p>
-            L&apos;area di amministrazione (riservata al titolare) usa
-            l&apos;autenticazione HTTP di base del browser e non installa cookie
-            di sessione per i visitatori.
+            The admin area (restricted to the site owner) uses the browser&apos;s
+            basic HTTP authentication and does not set session cookies for
+            visitors.
           </p>
           <p>
-            Misuriamo inoltre l&apos;uso del Sito con un contatore proprio,
-            anonimo e aggregato (solo conteggi per giorno), che non usa cookie,
-            non memorizza nulla sul tuo dispositivo e non conserva dati
-            personali, quindi non richiede consenso.
+            We also measure use of the site with our own anonymous, aggregated
+            counter (counts per day only). It uses no cookies, stores nothing on
+            your device and keeps no personal data, so it does not need
+            consent.
           </p>
 
-          <h2>4. Cookie di analisi (solo con il tuo consenso)</h2>
+          <h2>4. Analytics cookies (only with your consent)</h2>
           <p>
-            Ci permettono di misurare l&apos;uso del Sito e di migliorarlo.
-            Vengono installati solo se premi «Accetta» nel banner dei cookie.
-            Se premi «Rifiuta» (o non scegli), Google Analytics non installa
-            alcun cookie sul tuo dispositivo. Non usiamo cookie pubblicitari.
+            These let us measure how the site is used and improve it. They are
+            set only if you choose &quot;Accept&quot; in the cookie banner. If you
+            choose &quot;Refuse&quot; (or do not choose), Google Analytics sets no
+            cookies on your device. We do not use advertising cookies.
           </p>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Nome</th>
-                  <th>Fornitore</th>
-                  <th>Finalità</th>
-                  <th>Durata</th>
+                  <th>Name</th>
+                  <th>Provider</th>
+                  <th>Purpose</th>
+                  <th>Duration</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>_ga</td>
-                  <td>Google Analytics 4 (Google Ireland Ltd.)</td>
-                  <td>
-                    Distingue gli utenti in forma pseudonima per le statistiche.
-                  </td>
-                  <td>2 anni</td>
+                  <td>Google Analytics 4 (Google)</td>
+                  <td>Tells users apart, under a pseudonym, for statistics.</td>
+                  <td>2 years</td>
                 </tr>
                 <tr>
                   <td>_ga_&lt;ID&gt;</td>
                   <td>Google Analytics 4</td>
-                  <td>Mantiene lo stato della sessione.</td>
-                  <td>2 anni</td>
+                  <td>Keeps the session state.</td>
+                  <td>2 years</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p>
-            Le durate sono quelle dichiarate dal fornitore e possono cambiare.
-            Non esiste alcun cookie pubblicitario né di personalizzazione degli
-            annunci: ad_storage, ad_user_data e ad_personalization restano
-            sempre negati.
+            The durations are those stated by the provider and may change. There
+            are no advertising or ad-personalisation cookies: ad_storage,
+            ad_user_data and ad_personalization are always denied.
           </p>
           <p>
-            <strong>Google Consent Mode v2.</strong> Il Sito dichiara tutti i
-            permessi negati per impostazione predefinita (analytics_storage,
-            ad_storage, ad_user_data e ad_personalization), ma non carica
-            alcuno script di Google prima che tu accetti (né se rifiuti): il
-            tuo browser non contatta Google e Google non riceve il tuo
-            indirizzo IP né altri dati tecnici. Solo premendo «Accetta» viene
-            caricato Google Tag Manager, concesso analytics_storage e
-            installati i cookie della tabella. Se revochi il consenso, torna
-            negato e il tag non viene caricato nelle pagine successive.
+            <strong>Google Consent Mode v2.</strong> The site declares all
+            permissions as denied by default (analytics_storage, ad_storage,
+            ad_user_data and ad_personalization), but it does not load any
+            Google script before you accept (or at all if you refuse): your
+            browser does not contact Google, and Google receives neither your IP
+            address nor other technical data. Only when you choose
+            &quot;Accept&quot; is Google Tag Manager loaded, analytics_storage granted
+            and the cookies in the table set. If you withdraw consent, it goes
+            back to denied and the tag is not loaded on later pages. Analytics
+            is also off unless a Google Analytics ID has been configured for the
+            site.
           </p>
 
-          <h2>5. Terze parti e trasferimenti extra-UE</h2>
+          <h2>5. Third parties and transfers outside Nigeria</h2>
           <p>
-            Google Ireland Ltd. e Google LLC (Google Analytics e Google Tag
-            Manager) possono trattare dati negli Stati Uniti o in altri Paesi
-            fuori dallo Spazio economico europeo. Tali trasferimenti si basano
-            sulla decisione di adeguatezza del EU-U.S. Data Privacy Framework
-            (se il fornitore è certificato) e/o sulle clausole contrattuali
-            tipo della Commissione europea. Per i dati di analisi avvengono
-            solo se accetti i cookie di analisi. Maggiori informazioni
-            nell&apos;informativa di{" "}
+            Google may process data in the United States or in other countries
+            outside Nigeria (Google Analytics and Google Tag Manager). For
+            analytics data this happens only if you accept analytics cookies.
+            More information is in{" "}
             <a
-              href="https://policies.google.com/privacy?hl=it"
+              href="https://policies.google.com/privacy"
               target="_blank"
               rel="noopener noreferrer"
             >
-              Google
+              Google&apos;s privacy policy
             </a>
-            . Altri soggetti che trattano dati tecnici (Cloudflare come CDN e
-            Hetzner come hosting) sono descritti nell&apos;
-            <Link href="/privacy">informativa sulla privacy</Link>; non
-            installano cookie di tracciamento sul tuo dispositivo.
+            . Other parties that handle technical data (Cloudflare as CDN and
+            our hosting provider) are described in the{" "}
+            <Link href="/privacy">privacy policy</Link>; they do not set tracking
+            cookies on your device.
           </p>
 
-          <h2>6. Come accettare, rifiutare o revocare il consenso</h2>
+          <h2>6. How to accept, refuse or withdraw consent</h2>
           <p>
-            Puoi cambiare idea in qualsiasi momento:{" "}
-            <CookieSettingsButton className="link-button" /> (anche nel piè di
-            pagina di ogni pagina). Se rifiuti o revochi il consenso,
-            smettiamo di inviare eventi a Google Analytics ed eliminiamo i suoi
-            cookie; la tua scelta viene conservata per 13 mesi, poi te la
-            chiederemo di nuovo.
+            You can change your mind at any time:{" "}
+            <CookieSettingsButton className="link-button" /> (also in the footer
+            of every page). If you refuse or withdraw consent, we stop sending
+            events to Google Analytics and delete its cookies; your choice is
+            kept for 13 months, after which we will ask you again.
           </p>
           <p>
-            Puoi inoltre bloccare o eliminare i cookie dalle impostazioni del
-            tuo browser (Chrome, Firefox, Safari, Edge), tenendo presente che
-            alcune funzioni del Sito potrebbero non funzionare.
+            You can also block or delete cookies in your browser settings
+            (Chrome, Firefox, Safari, Edge), bearing in mind that some features
+            of the site may stop working.
           </p>
 
-          <h2>7. Maggiori informazioni</h2>
+          <h2>7. More information</h2>
           <p>
-            Linee guida del Garante sui cookie e altri strumenti di tracciamento:{" "}
+            Guidance from the Nigeria Data Protection Commission:{" "}
             <a
-              href="https://www.garanteprivacy.it"
+              href="https://ndpc.gov.ng"
               target="_blank"
               rel="noopener noreferrer"
             >
-              garanteprivacy.it
+              ndpc.gov.ng
             </a>
-            . In caso di dubbi scrivici a{" "}
+            . If you have any doubt, write to us at{" "}
             <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a>.
           </p>
         </article>

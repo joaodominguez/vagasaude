@@ -9,7 +9,7 @@ import { siteJobsReadonly } from "@/lib/job-repository";
 export const dynamic = "force-dynamic";
 
 function unauthorized() {
-  return NextResponse.json({ error: "Non autorizzato." }, { status: 401 });
+  return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 }
 
 export async function POST(request: Request) {
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
 
   // J6: o CMS é o único escritor das vagas.
   if (siteJobsReadonly()) {
-    return NextResponse.json({ error: "só leitura (J6)" }, { status: 409 });
+    return NextResponse.json({ error: "read-only (SITE_JOBS_READONLY)" }, { status: 409 });
   }
 
   const shortened = await shortenPublishedJobTitles();

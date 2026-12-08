@@ -1,10 +1,10 @@
 /**
- * Titolo «pulito» da mostrare all'utente (H1, schede). Funzioni pure, senza
- * dipendenze: non alterano slug, URL, <title> né JSON-LD (il `job.title`
- * originale resta la fonte di verità).
+ * "Clean" title shown to the user (H1, cards). Pure functions, no dependencies:
+ * they do not alter slug, URL, <title> or JSON-LD (the original `job.title`
+ * stays the source of truth).
  */
 
-/** Rimuove gli accenti e porta in minuscolo, per confronti tolleranti. */
+/** Strips accents and lower-cases, for tolerant comparisons. */
 export function foldText(text: string): string {
   return text
     .normalize("NFKD")
@@ -12,39 +12,36 @@ export function foldText(text: string): string {
     .toLowerCase();
 }
 
-/** Parole di collegamento che restano minuscole quando il titolo è in maiuscolo. */
+/** Connecting words that stay lower case when the title is in capitals. */
 const SMALL_WORDS = new Set([
-  "a", "e", "ed", "o", "di", "da", "del", "dello", "della", "dei", "degli", "delle",
-  "dell", "in", "nel", "nello", "nella", "nei", "negli", "nelle", "per", "con", "su",
-  "sul", "sulla", "al", "allo", "alla", "ai", "agli", "alle", "all", "il", "lo", "la",
-  "i", "gli", "le", "un", "una", "uno", "d", "l",
+  "a", "an", "and", "or", "of", "the", "in", "on", "at", "for", "to", "with", "by", "from", "as", "per", "&",
 ]);
 
-/** «INFERMIERE PROFESSIONALE PS» → «Infermiere Professionale PS». */
+/** "REGISTERED NURSE ICU" -> "Registered Nurse ICU". */
 export function fromAllCaps(text: string): string {
   let first = true;
   return text.replace(/(['’])?[\p{L}\p{N}]+/gu, (token, apostrophe?: string) => {
     const isFirst = first;
     first = false;
     const word = apostrophe ? token.slice(1) : token;
-    const lower = word.toLocaleLowerCase("it-IT");
+    const lower = word.toLocaleLowerCase("en");
     if (/^\d/.test(word)) return token;
     if (apostrophe) return apostrophe + lower;
-    // Sigle brevi (OSS, ASL, TSRM) restano maiuscole, salvo i collegamenti.
+    // Short acronyms (RN, ICU, CHEW) stay upper case, except connecting words.
     if (word.length <= 3 && word.length > 1 && !SMALL_WORDS.has(lower)) return word;
-    if (word.length <= 1) return isFirst ? lower.toLocaleUpperCase("it-IT") : lower;
+    if (word.length <= 1) return isFirst ? lower.toLocaleUpperCase("en") : lower;
     if (!isFirst && SMALL_WORDS.has(lower)) return lower;
-    return lower.charAt(0).toLocaleUpperCase("it-IT") + lower.slice(1);
+    return lower.charAt(0).toLocaleUpperCase("en") + lower.slice(1);
   });
 }
 
-/** Solo lettere maiuscole (almeno 4 lettere): titolo TUTTO IN MAIUSCOLO. */
+/** Only upper-case letters (at least 4 letters): an ALL CAPS title. */
 function isAllCaps(text: string): boolean {
   const letters = text.replace(/[^\p{L}]/gu, "");
   return (
     letters.length >= 4 &&
-    letters === letters.toLocaleUpperCase("it-IT") &&
-    letters !== letters.toLocaleLowerCase("it-IT")
+    letters === letters.toLocaleUpperCase("en") &&
+    letters !== letters.toLocaleLowerCase("en")
   );
 }
 
@@ -52,7 +49,7 @@ function escapeRegExp(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Trattini/due punti/barre/spazi sciolti agli estremi. */
+/** Loose dashes/colons/bars/spaces at the ends. */
 function trimEdges(text: string): string {
   return text
     .replace(/\s+/g, " ")
@@ -68,9 +65,9 @@ function tokens(text: string): string[] {
 }
 
 /**
- * Titoli dei bandi: «Concorso pubblico per 3 posti di X — ASL Roma 5». Il suffisso
- * « — <ente>» ripete l'ente già mostrato sotto il titolo: si toglie solo se condivide
- * almeno una parola con l'ente (o con il comune) dell'offerta.
+ * Titles like "Staff Nurse - General Hospital Ikeja". The " - <employer>" suffix repeats the
+ * employer already shown under the title: it is removed only if it shares at least one word with
+ * the employer (or the city) of the job.
  */
 function stripEntitySuffix(
   title: string,
@@ -87,12 +84,12 @@ function stripEntitySuffix(
 }
 
 /**
- * Titolo da mostrare:
- *  1. rimuove il suffisso « — <ente>» dei bandi quando l'ente è già mostrato;
- *  2. rimuove « - <comune>» finale quando è il comune (o la regione) dell'offerta;
- *  3. converte i TITOLI IN MAIUSCOLO in formato normale;
- *  4. toglie spazi e trattini sciolti.
- * Se la pulizia svuota il titolo, restituisce l'originale ripulito.
+ * Title to show:
+ *  1. removes the " - <employer>" suffix when the employer is already shown;
+ *  2. removes a trailing " - <city>" when it is the city (or state) of the job;
+ *  3. converts ALL CAPS titles to normal case;
+ *  4. removes loose spaces and dashes.
+ * If the cleaning empties the title, returns the original, tidied.
  */
 export function displayTitle(
   title: string,
@@ -117,31 +114,18 @@ export function displayTitle(
   out = trimEdges(out);
   if (isAllCaps(out)) out = fromAllCaps(out);
   if (!out) return original;
-  return out.charAt(0).toLocaleUpperCase("it-IT") + out.slice(1);
+  return out.charAt(0).toLocaleUpperCase("en") + out.slice(1);
 }
-
-/** «Concorso pubblico per 15 posti di Dirigente Medico – Neurologia» → { role, posts }. */
-const BANDO_PREFIX_RE =
-  /^(?:concorso pubblico|selezione pubblica|avviso(?: pubblico)?(?: a tempo determinato| di mobilit[àa])?|mobilit[àa](?: volontaria)?|graduatoria)\s+(?:(?:per|di)\s+)?(?:(?:titoli ed esami|soli titoli)\s+)?(?:per\s+)?(?:(\d+)\s+post[oi]\s+(?:di|da)\s+)?/i;
 
 /**
- * Per le schede: toglie il prefisso del tipo di bando (già nel chip «Concorso pubblico»)
- * e restituisce il numero di posti, se indicato. Il titolo completo resta nell'H1.
+ * For cards: kept for compatibility with the earlier multi-post "notice" titles. Adverts here are single
+ * jobs, so the title is returned unchanged and no number of posts is extracted.
  */
 export function compactBandoTitle(title: string): { title: string; posts: number | null } {
-  const match = title.match(BANDO_PREFIX_RE);
-  if (!match || match[0].length === 0 || match[0].length >= title.length) {
-    return { title, posts: null };
-  }
-  const rest = title.slice(match[0].length).trim();
-  if (rest.length < 4) return { title, posts: null };
-  return {
-    title: rest.charAt(0).toLocaleUpperCase("it-IT") + rest.slice(1),
-    posts: match[1] ? Number(match[1]) : null,
-  };
+  return { title, posts: null };
 }
 
-/** Il titolo cita già il luogo? */
+/** Does the title already mention the place? */
 export function titleMentionsPlace(title: string, place: string): boolean {
   if (!place) return true;
   return foldText(title).includes(foldText(place).trim());

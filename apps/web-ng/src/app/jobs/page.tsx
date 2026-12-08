@@ -22,51 +22,57 @@ import {
 } from "@/lib/contracts";
 import { getJobs } from "@/lib/jobs-data";
 import { districts, professions } from "@/lib/taxonomies";
-import { inRegione } from "@/lib/it-locative";
+import { stateShort } from "@/lib/locative";
+import { SITE_NAME } from "@/lib/seo";
+import { alertsEnabled } from "@/lib/feature-flags";
 
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 20;
 
+const LISTING_TITLE = "Healthcare jobs in Nigeria: search and filter";
+const LISTING_DESCRIPTION =
+  `Search nursing, medical, pharmacy, laboratory, public health and other healthcare jobs in Nigeria on ${SITE_NAME}. Filter by state, profession, sector and contract.`;
+
 const LISTING_METADATA: Metadata = {
-  title: "Offerte di lavoro nella sanità in Italia: ricerca e filtri",
+  title: LISTING_TITLE,
   description:
-    "Cerca offerte di infermieristica, medicina, OSS, fisioterapia e altre professioni sanitarie in Italia. Filtra per regione, settore e contratto.",
+    LISTING_DESCRIPTION,
   alternates: { canonical: "/jobs" },
   openGraph: {
-    title: "Offerte di lavoro nella sanità in Italia: ricerca e filtri",
+    title: LISTING_TITLE,
     description:
-      "Cerca offerte di infermieristica, medicina, OSS, fisioterapia e altre professioni sanitarie in Italia. Filtra per regione, settore e contratto.",
+      LISTING_DESCRIPTION,
     url: "/jobs",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Offerte di lavoro nella sanità in Italia: ricerca e filtri",
+    title: LISTING_TITLE,
     description:
-      "Cerca offerte di infermieristica, medicina, OSS, fisioterapia e altre professioni sanitarie in Italia. Filtra per regione, settore e contratto.",
+      LISTING_DESCRIPTION,
   },
 };
 
 type SearchParams = Promise<{
   q?: string;
-  regione?: string;
-  professione?: string;
-  settore?: string;
-  contratto?: string;
-  periodo?: string;
-  ordina?: string;
-  pagina?: string;
+  state?: string;
+  profession?: string;
+  sector?: string;
+  contract?: string;
+  period?: string;
+  sort?: string;
+  page?: string;
 }>;
 
 const FILTER_KEYS = [
   "q",
-  "regione",
-  "professione",
-  "settore",
-  "contratto",
-  "periodo",
-  "ordina",
+  "state",
+  "profession",
+  "sector",
+  "contract",
+  "period",
+  "sort",
 ] as const;
 
 export async function generateMetadata({
@@ -76,10 +82,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const params = await searchParams;
   const filtered = FILTER_KEYS.some((key) => Boolean(params[key]?.trim()));
-  const page = Number.parseInt(params.pagina || "1", 10) || 1;
+  const page = Number.parseInt(params.page || "1", 10) || 1;
   if (!filtered && page <= 1) return LISTING_METADATA;
-  // Ricerche, filtri e pagine successive: navigabili ma fuori dall'indice:
-  // le landing di categoria paginate coprono le stesse offerte.
+  // Searches, filters and later pages: browsable but kept out of the index;
+  // the paginated category landing pages cover the same jobs.
   return {
     ...LISTING_METADATA,
     alternates: { canonical: null },
@@ -93,15 +99,15 @@ function buildJobsHref(
 ) {
   const next = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
-    if (key === "pagina") return;
+    if (key === "page") return;
     if (value) next.set(key, value);
   });
-  if (page && page > 1) next.set("pagina", String(page));
+  if (page && page > 1) next.set("page", String(page));
   const query = next.toString();
   return query ? `/jobs?${query}` : "/jobs";
 }
 
-/** Fuori dal componente: Date.now() è impuro e non va chiamato durante il render. */
+/** Outside the component: Date.now() is impure and must not be called during render. */
 function periodCutoffIso(days: number) {
   return new Date(Date.now() - days * 86_400_000).toISOString();
 }
@@ -113,15 +119,15 @@ export default async function JobsPage({
 }) {
   const params = await searchParams;
   const queryRaw = params.q?.trim() ?? "";
-  const query = parseQuery(queryRaw, "it");
-  const district = params.regione ?? "";
-  const profession = params.professione ?? "";
-  const sector = params.settore ?? "";
-  const contract = params.contratto ?? "";
-  const period = params.periodo ?? "";
+  const query = parseQuery(queryRaw, "en");
+  const district = params.state ?? "";
+  const profession = params.profession ?? "";
+  const sector = params.sector ?? "";
+  const contract = params.contract ?? "";
+  const period = params.period ?? "";
   const sort =
-    params.ordina === "rilevanza" && queryRaw ? "rilevanza" : "recenti";
-  const page = Math.max(1, Number.parseInt(params.pagina || "1", 10) || 1);
+    params.sort === "relevance" && queryRaw ? "relevance" : "recent";
+  const page = Math.max(1, Number.parseInt(params.page || "1", 10) || 1);
   const jobs = await getJobs();
   const topCategories = listCategoryChips(jobs, 10);
 
@@ -129,7 +135,7 @@ export default async function JobsPage({
   const periodCutoff = periodDays ? periodCutoffIso(periodDays) : "";
 
   let filteredJobs = jobs.filter((job) => {
-    const haystack = searchHaystack(job, "it");
+    const haystack = searchHaystack(job, "en");
     return (
       (!queryRaw || stemmedHasAll(haystack, query)) &&
       (!district || job.district === district) &&
@@ -140,7 +146,7 @@ export default async function JobsPage({
     );
   });
 
-  if (sort === "rilevanza") {
+  if (sort === "relevance") {
     filteredJobs = [...filteredJobs].sort((a, b) => {
       const score =
         scoreJobRelevance(b, queryRaw) - scoreJobRelevance(a, queryRaw);
@@ -160,17 +166,17 @@ export default async function JobsPage({
   );
   const filterParams = {
     q: params.q,
-    regione: district || undefined,
-    professione: profession || undefined,
-    settore: sector || undefined,
-    contratto: contract || undefined,
-    periodo: period || undefined,
-    ordina: sort === "rilevanza" ? "rilevanza" : undefined,
+    state: district || undefined,
+    profession: profession || undefined,
+    sector: sector || undefined,
+    contract: contract || undefined,
+    period: period || undefined,
+    sort: sort === "relevance" ? "relevance" : undefined,
   };
 
   const alertSummary = [
     profession,
-    district ? inRegione(district) : "",
+    district ? stateShort(district) : "",
     sector,
     contract,
   ]
@@ -183,9 +189,9 @@ export default async function JobsPage({
       <main className="min-h-[70vh]">
         <section className="border-b border-border bg-surface py-8">
           <div className="page-container">
-            <p className="section-kicker">Opportunità in Italia</p>
+            <p className="section-kicker">Opportunities in Nigeria</p>
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">
-              Trova l’offerta giusta per te
+              Find the right healthcare job
             </h1>
             <div className="mt-6">
               <SearchForm
@@ -202,7 +208,7 @@ export default async function JobsPage({
                     href={category.path}
                     className="filter-chip"
                   >
-                    {category.title.replace(/^Offerte (di )?/i, "")}
+                    {category.title.replace(/ jobs( in Nigeria)?$/i, "")}
                   </Link>
                 ))}
               </div>
@@ -215,7 +221,7 @@ export default async function JobsPage({
             <div className="content-card p-5 lg:sticky lg:top-24">
               <div className="flex items-center gap-2 font-extrabold">
                 <SlidersHorizontal size={18} />
-                Filtri
+                Filters
               </div>
 
               <SidebarFilters
@@ -257,15 +263,15 @@ export default async function JobsPage({
                 <h2 className="text-xl font-extrabold tracking-[-0.03em]">
                   {filteredJobs.length}{" "}
                   {filteredJobs.length === 1
-                    ? "offerta trovata"
-                    : "offerte trovate"}
+                    ? "job found"
+                    : "jobs found"}
                 </h2>
                 <p className="mt-1 text-sm text-muted">
-                  {sort === "rilevanza"
-                    ? "Ordinate per rilevanza"
-                    : "Ordinate dalle più recenti"}
+                  {sort === "relevance"
+                    ? "Sorted by relevance"
+                    : "Sorted by most recent"}
                   {totalPages > 1
-                    ? ` · pagina ${currentPage} di ${totalPages}`
+                    ? ` · page ${currentPage} of ${totalPages}`
                     : ""}
                 </p>
               </div>
@@ -274,44 +280,44 @@ export default async function JobsPage({
                   rel="nofollow"
                   href={buildJobsHref({
                     ...filterParams,
-                    ordina: undefined,
+                    sort: undefined,
                   })}
                   className={
-                    sort === "recenti"
+                    sort === "recent"
                       ? "font-bold text-primary"
                       : "text-muted hover:text-primary"
                   }
                 >
-                  Più recenti
+                  Most recent
                 </Link>
                 <span className="text-border">·</span>
                 <Link
                   rel="nofollow"
                   href={buildJobsHref({
                     ...filterParams,
-                    ordina: queryRaw ? "rilevanza" : undefined,
+                    sort: queryRaw ? "relevance" : undefined,
                   })}
                   className={
-                    sort === "rilevanza"
+                    sort === "relevance"
                       ? "font-bold text-primary"
                       : "text-muted hover:text-primary"
                   }
                   aria-disabled={!queryRaw}
                 >
-                  Rilevanza
+                  Relevance
                 </Link>
               </div>
             </div>
 
-            {hasFilters ? (
+            {hasFilters && alertsEnabled() ? (
               <div className="content-card mb-5 p-5">
                 <p className="text-sm font-extrabold">
-                  Vuoi essere avvisato
+                  Want to be notified
                   {alertSummary ? ` — ${alertSummary}` : ""}?
                 </p>
                 <p className="mt-1 text-sm text-muted">
-                  Crea un avviso con questi filtri e ricevi un’email quando compare
-                  una nuova offerta.
+                  Create an alert with these filters and get an email when a new
+                  job is posted.
                 </p>
                 <div className="mt-4">
                   <AlertForm
@@ -335,7 +341,7 @@ export default async function JobsPage({
                 {totalPages > 1 ? (
                   <nav
                     className="mt-8 flex flex-wrap items-center justify-between gap-3"
-                    aria-label="Paginazione"
+                    aria-label="Pagination"
                   >
                     {currentPage > 1 ? (
                       <Link
@@ -343,14 +349,14 @@ export default async function JobsPage({
                         href={buildJobsHref(filterParams, currentPage - 1)}
                         className="button button-secondary"
                       >
-                        <ChevronLeft size={16} /> Precedente
+                        <ChevronLeft size={16} /> Previous
                       </Link>
                     ) : (
                       <span />
                     )}
                     <p className="text-sm text-muted">
                       {start + 1}–
-                      {Math.min(start + PAGE_SIZE, filteredJobs.length)} di{" "}
+                      {Math.min(start + PAGE_SIZE, filteredJobs.length)} of{" "}
                       {filteredJobs.length}
                     </p>
                     {currentPage < totalPages ? (
@@ -359,7 +365,7 @@ export default async function JobsPage({
                         href={buildJobsHref(filterParams, currentPage + 1)}
                         className="button button-secondary"
                       >
-                        Successiva <ChevronRight size={16} />
+                        Next <ChevronRight size={16} />
                       </Link>
                     ) : (
                       <span />
@@ -370,19 +376,24 @@ export default async function JobsPage({
             ) : (
               <div className="content-card px-6 py-14 text-center">
                 <h2 className="text-xl font-extrabold">
-                  Non abbiamo ancora trovato questa offerta
+                  No jobs match your search
                 </h2>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
-                  Prova a rimuovere qualche filtro oppure crea un avviso per
-                  ricevere nuove opportunità.
+                  Try removing some filters or searching with different words.
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <Link className="button button-secondary" href="/jobs">
-                    Rimuovi i filtri
+                    Clear filters
                   </Link>
-                  <Link className="button button-primary" href="/alerts">
-                    Crea avviso
-                  </Link>
+                  {alertsEnabled() ? (
+                    <Link className="button button-primary" href="/alerts">
+                      Create alert
+                    </Link>
+                  ) : (
+                    <Link className="button button-primary" href="/recruitment">
+                      Recruitment notices
+                    </Link>
+                  )}
                 </div>
               </div>
             )}
@@ -425,14 +436,14 @@ function SidebarFilters({
     .sort((a, b) => b.count - a.count);
 
   const periodOptions = [
-    ["24h", "Ultime 24 ore"],
-    ["7d", "Ultimi 7 giorni"],
-    ["30d", "Ultimi 30 giorni"],
+    ["24h", "Last 24 hours"],
+    ["7d", "Last 7 days"],
+    ["30d", "Last 30 days"],
   ] as const;
 
   return (
     <>
-      <FilterGroup title="Professione">
+      <FilterGroup title="Profession">
         {professions
           .map((item) => ({
             item,
@@ -443,7 +454,7 @@ function SidebarFilters({
             <FilterLink
               key={item}
               label={item}
-              name="professione"
+              name="profession"
               value={item}
               active={profession === item}
               params={filterParams}
@@ -463,13 +474,13 @@ function SidebarFilters({
           ))}
       </FilterGroup>
 
-      <FilterGroup title="Regione">
+      <FilterGroup title="State">
         <CollapsibleList limit={6}>
           {districtItems.map(({ item, count }) => (
             <FilterLink
               key={item}
-              label={item}
-              name="regione"
+              label={stateShort(item)}
+              name="state"
               value={item}
               active={district === item}
               params={filterParams}
@@ -479,7 +490,7 @@ function SidebarFilters({
         </CollapsibleList>
       </FilterGroup>
 
-      <FilterGroup title="Settore">
+      <FilterGroup title="Sector">
         {["Public", "Private", "NGO & International"]
           .map((item) => ({
             item,
@@ -490,7 +501,7 @@ function SidebarFilters({
             <FilterLink
               key={item}
               label={item}
-              name="settore"
+              name="sector"
               value={item}
               active={sector === item}
               params={filterParams}
@@ -499,7 +510,7 @@ function SidebarFilters({
           ))}
       </FilterGroup>
 
-      <FilterGroup title="Contratto">
+      <FilterGroup title="Contract">
         {CONTRACT_FILTERS.map((item) => {
           const count = facets.contract.get(item) ?? 0;
           if (!count) return null;
@@ -507,7 +518,7 @@ function SidebarFilters({
             <FilterLink
               key={item}
               label={item}
-              name="contratto"
+              name="contract"
               value={item}
               active={contract === item}
               params={filterParams}
@@ -517,12 +528,12 @@ function SidebarFilters({
         })}
       </FilterGroup>
 
-      <FilterGroup title="Periodo">
+      <FilterGroup title="Posted within">
         {periodOptions.map(([value, label]) => (
           <FilterLink
             key={value}
             label={label}
-            name="periodo"
+            name="period"
             value={value}
             active={period === value}
             params={filterParams}
@@ -546,7 +557,7 @@ function SidebarFilters({
           href="/jobs"
           className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-primary"
         >
-          <X size={15} /> Rimuovi i filtri
+          <X size={15} /> Clear filters
         </Link>
       )}
     </>
@@ -591,7 +602,7 @@ function FilterLink({
 }) {
   const next = new URLSearchParams();
   Object.entries(params).forEach(([key, item]) => {
-    if (!item || key === name || key === "pagina") return;
+    if (!item || key === name || key === "page") return;
     next.set(key, item);
   });
   if (!active) next.set(name, value);
@@ -602,7 +613,7 @@ function FilterLink({
   return (
     <Link
       href={href}
-      // Combinazioni di filtri: navigabili ma non seguite da Google (noindex).
+      // Filter combinations: browsable but not followed by Google (noindex).
       rel={href.startsWith("/jobs?") ? "nofollow" : undefined}
       className={`flex min-h-9 items-center justify-between rounded-lg px-2.5 text-sm transition ${
         active

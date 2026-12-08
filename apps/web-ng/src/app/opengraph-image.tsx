@@ -1,13 +1,10 @@
 import { ImageResponse } from "next/og";
-import { LOGO_ASPECT, logoSvg } from "@/components/brand";
+import { MARK_CROSS } from "@/components/brand";
 
 export const runtime = "nodejs";
-export const alt = "Offerte Sanità — Lavoro nella sanità in Italia";
+export const alt = "MedJobs Nigeria: Healthcare Jobs in Nigeria";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-
-const LOGO_SRC = `data:image/svg+xml;utf8,${encodeURIComponent(logoSvg("#ffffff", "#3fc9c9"))}`;
-const LOGO_H = 64;
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -26,13 +23,16 @@ export default function OpenGraphImage() {
           fontFamily: "sans-serif",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={LOGO_SRC}
-          alt=""
-          width={Math.round(LOGO_H * LOGO_ASPECT)}
-          height={LOGO_H}
-        />
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <svg width="64" height="64" viewBox="0 0 40 40">
+            <rect width="40" height="40" rx="10" fill="#14b8a6" />
+            <path d={MARK_CROSS} fill="#07111a" />
+          </svg>
+          <div style={{ display: "flex", fontSize: 52, fontWeight: 800, letterSpacing: "-0.04em" }}>
+            Med<span style={{ color: "#3fc9c9" }}>Jobs</span>
+            <span style={{ color: "#94a3b8" }}>.ng</span>
+          </div>
+        </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div
@@ -44,14 +44,14 @@ export default function OpenGraphImage() {
               maxWidth: 980,
             }}
           >
-            Lavoro nella sanità in Italia
+            Healthcare jobs in Nigeria
           </div>
           <div style={{ fontSize: 28, color: "#99f6e4", maxWidth: 820 }}>
-            Tutte le offerte in un unico posto: pubblico, privato e accreditato.
+            Hospital, clinic and NGO jobs, recruitment exercises and salary tables, with sources.
           </div>
         </div>
 
-        <div style={{ fontSize: 24, color: "#cbd5e1" }}>offertesanita.it</div>
+        <div style={{ fontSize: 24, color: "#cbd5e1" }}>medjobs.ng</div>
       </div>
     ),
     { ...size },

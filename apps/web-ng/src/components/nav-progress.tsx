@@ -3,12 +3,12 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Barra de progresso fina no topo durante a navegação (App Router).
- * - Começa no clique (captura) em links internos, ou ao submeter um formulário / escolher uma
- *   sugestão (role="option"), que é o que dispara router.push neste site.
- * - Acaba quando o Next faz commit da página nova (history.pushState/replaceState com URL diferente),
- *   no back/forward, ou por segurança passado um tempo (navegação cancelada ou com erro).
- * - Decorativa: aria-hidden, sem foco, sem anúncios. Cor = var(--primary) (muda com o tema).
+ * Thin progress bar at the top during navigation (App Router).
+ * - Starts on click (capture) on internal links, or when submitting a form / choosing a
+ *   suggestion (role="option"), which is what triggers router.push on this site.
+ * - Ends when Next commits the new page (history.pushState/replaceState with a different URL),
+ *   on back/forward, or as a safety net after a while (navigation cancelled or failed).
+ * - Decorative: aria-hidden, no focus, no announcements. Colour = var(--primary) (changes with the theme).
  */
 const SAFETY_LINK_MS = 10000;
 const SAFETY_OTHER_MS = 4000;
@@ -39,9 +39,9 @@ export function NavProgress() {
       bar.style.transition = "none";
       bar.style.opacity = "1";
       bar.style.transform = reduce() ? "scaleX(1)" : "scaleX(0.02)";
-      void bar.offsetWidth; // força o reflow para a animação arrancar do zero
+      void bar.offsetWidth; // force a reflow so the animation starts from zero
       if (!reduce()) {
-        // Avança depressa e abranda; nunca chega a 100% sozinha.
+        // Advances quickly then slows down; never reaches 100% on its own.
         bar.style.transition = "transform 10s cubic-bezier(0.08, 0.7, 0.1, 1)";
         bar.style.transform = "scaleX(0.92)";
       }
@@ -83,7 +83,7 @@ export function NavProgress() {
       }
       if (url.protocol !== "http:" && url.protocol !== "https:") return null;
       if (url.origin !== location.origin) return null;
-      // Mesma página (incluindo âncoras): nada a carregar.
+      // Same page (including anchors): nothing to load.
       if (url.pathname === location.pathname && url.search === location.search) return null;
       return url;
     }
@@ -92,7 +92,7 @@ export function NavProgress() {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const el = e.target instanceof Element ? e.target : null;
       if (internalTarget(el)) return start(SAFETY_LINK_MS);
-      // Sugestões da pesquisa: fazem router.push sem ser um <a>.
+      // Search suggestions: they call router.push without being an <a>.
       if (el?.closest('[role="option"]')) start(SAFETY_OTHER_MS);
     }
 

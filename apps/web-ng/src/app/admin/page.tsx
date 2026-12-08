@@ -13,6 +13,8 @@ import {
 import { listAlerts } from "@/lib/alerts";
 import { getJobs } from "@/lib/jobs-data";
 import { getJobStats } from "@/lib/job-store";
+import { LOCALE, TIME_ZONE } from "@/lib/format";
+import { SITE_NAME } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -28,50 +30,50 @@ export default async function AdminPage() {
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="section-kicker">Operatività</p>
+            <p className="section-kicker">Operations</p>
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em]">
-              Panoramica
+              Overview
             </h1>
             <p className="mt-1 text-sm text-muted">
-              Stato attuale della piattaforma Offerte Sanità.
+              Current status of the {SITE_NAME} platform.
             </p>
           </div>
           <a href="/" target="_blank" className="button button-secondary">
-            Vai al sito <ExternalLink size={16} />
+            Go to site <ExternalLink size={16} />
           </a>
         </header>
 
         <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <MetricCard
             icon={BriefcaseBusiness}
-            label="Offerte pubblicate"
+            label="Published jobs"
             value={stats.published || jobs.length}
             detail={
               Object.entries(stats.bySource)
                 .map(([source, total]) => `${source}: ${total}`)
-                .join(" · ") || "Nessuno scraper attivo"
+                .join(" · ") || "No active scrapers"
             }
           />
           <MetricCard
             icon={FileWarning}
-            label="In revisione"
+            label="Pending review"
             value={stats.pendingReview}
-            detail={stats.pendingReview ? "Richiede attenzione" : "Nessuna in attesa"}
+            detail={stats.pendingReview ? "Needs attention" : "None waiting"}
           />
           <MetricCard
             icon={Bell}
-            label="Avvisi attivi"
+            label="Active alerts"
             value={alerts.length}
-            detail="Iscritti"
+            detail="Subscribers"
           />
           <MetricCard
             icon={Activity}
-            label="Stato del sito"
+            label="Site status"
             value="Online"
             detail={
               stats.updatedAt && stats.updatedAt !== new Date(0).toISOString()
-                ? `Dati: ${new Date(stats.updatedAt).toLocaleString("it-IT")}`
-                : "Tutti i sistemi operativi"
+                ? `Data: ${new Date(stats.updatedAt).toLocaleString(LOCALE, { timeZone: TIME_ZONE })}`
+                : "All systems operational"
             }
             healthy
           />
@@ -81,13 +83,13 @@ export default async function AdminPage() {
           <section className="content-card overflow-hidden">
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <div>
-                <h2 className="font-extrabold">Offerte recenti</h2>
+                <h2 className="font-extrabold">Recent jobs</h2>
                 <p className="mt-0.5 text-xs text-muted">
-                  Ultime opportunità pubblicate
+                  Latest jobs published
                 </p>
               </div>
               <Link className="text-sm font-bold text-primary" href="/admin/jobs">
-                Vedi tutte
+                See all
               </Link>
             </div>
             <div className="divide-y divide-border">
@@ -102,43 +104,42 @@ export default async function AdminPage() {
                       {job.company} · {job.city}
                     </p>
                   </div>
-                  <span className="tag tag-primary w-fit">Pubblicata</span>
+                  <span className="tag tag-primary w-fit">Published</span>
                 </div>
               ))}
             </div>
           </section>
 
           <section className="content-card p-5">
-            <h2 className="font-extrabold">Stato del sistema</h2>
+            <h2 className="font-extrabold">System status</h2>
             <div className="mt-5 space-y-4">
-              <SystemRow icon={CheckCircle2} label="Applicazione" state="Online" />
+              <SystemRow icon={CheckCircle2} label="Application" state="Online" />
               <SystemRow
                 icon={Database}
-                label="Dati"
+                label="Data"
                 state={
-                  stats.published ? `${stats.published} pubblicate` : "Seed"
+                  stats.published ? `${stats.published} published` : "Seed"
                 }
               />
               <SystemRow
                 icon={Rss}
-                label="Fonti"
+                label="Sources"
                 state={
                   Object.keys(stats.bySource).length
                     ? Object.keys(stats.bySource).join(", ")
-                    : "In attesa di scraping"
+                    : "Waiting for scraping"
                 }
                 muted={!Object.keys(stats.bySource).length}
               />
               <SystemRow
                 icon={Clock3}
-                label="Email / Resend"
-                state="Da configurare"
+                label="Email provider"
+                state="Not configured"
                 muted
               />
             </div>
             <p className="mt-6 rounded-xl bg-primary-soft p-3 text-xs leading-5 text-muted">
-              Fonti attive: nessuna per ora (da definire dopo la ricerca, vedi docs/it/).
-              Storico in /admin/scrapers.
+              Run history is in /admin/scrapers.
             </p>
           </section>
         </div>

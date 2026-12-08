@@ -2,9 +2,6 @@ import type { Job } from "@/lib/jobs";
 import { getJobs } from "@/lib/jobs-data";
 import { dedupeBySlug, pickLastmod } from "@/lib/lastmod";
 import { isSitemapJob } from "@/lib/indexable";
-import { classifyJob } from "@/lib/job-type";
-import { listClosedCards } from "@/lib/job-store";
-import { expiredConcorsoClosure } from "@/lib/expired-concorso";
 import { isLowValueSource } from "@/lib/index-policy";
 import { isEvergreen } from "@/lib/job-display";
 
@@ -16,7 +13,7 @@ import { isEvergreen } from "@/lib/job-display";
 export async function listSitemapJobs(now: number = Date.now()): Promise<Job[]> {
   // Uma voce per slug (A3): prima si deduplica sull'insieme completo (e' la scheda che la pagina mostra), poi si filtra.
   return dedupeBySlug(await getJobs()).filter(
-    (job) => isSitemapJob(job, now) && classifyJob(job) !== "graduatoria" && !isLowValueSource(job),
+    (job) => isSitemapJob(job, now) && !isLowValueSource(job),
   );
 }
 
@@ -27,30 +24,27 @@ export function jobLastmod(job: Job, now: number = Date.now()): Date | null {
   return pickLastmod([job.publishedAt, job.firstSeenAt], now);
 }
 
-/**
- * Professioni cliniche (le piu' cercate e quelle che pesano di piu' per Google for Jobs).
- * Fuori: Gestione e supporto, Amministrativo, Servizio sociale, Ottica e audiometria, Veterinaria.
- */
+/** Clinical professions (the most searched, and the ones that matter most for Google for Jobs). */
 const CLINICAL_PROFESSIONS = new Set([
-  "Medicina",
-  "Infermieristica",
-  "OSS",
-  "Tecnici sanitari",
-  "Fisioterapia",
-  "Logopedia e riabilitazione",
-  "Farmacia",
-  "Psicologia",
-  "Ostetricia",
-  "Nutrizione e dietistica",
-  "Odontoiatria",
+  "Doctors",
+  "Nursing & Midwifery",
+  "Pharmacy",
+  "Medical Laboratory",
+  "Radiography & Imaging",
+  "Physiotherapy & Rehabilitation",
+  "Community Health",
+  "Dentistry",
+  "Optometry",
+  "Nutrition",
+  "Mental Health & Psychology",
 ]);
 
 export function isClinicalJob(job: Pick<Job, "profession">): boolean {
   return CLINICAL_PROFESSIONS.has(job.profession);
 }
 
-/** Agenzie di somministrazione (Randstad): stesse offerte che le agenzie pubblicano ovunque, priorita' bassa. */
-const AGENCY_SOURCES = new Set(["randstad"]);
+/** Staffing agencies: none tracked for Nigeria yet. */
+const AGENCY_SOURCES = new Set<string>();
 
 const normalizeKey = (value: string) =>
   value
@@ -91,17 +85,4 @@ export function buildJobsMeta(jobs: Job[], siteUrl: string, now: number = Date.n
     siblings: siblings.get(keyOf(job)) ?? 1,
     sourceCount: sources.get(job.source ?? "") ?? 1,
   }));
-}
-
-/**
- * URL dei concorsi pubblici scaduti da <= 90 giorni: pagine indicizzabili (index,follow, senza JobPosting)
- * fuori dal jobs.xml. Indexing API e IndexNow NON devono mandare URL_DELETED/rimozioni per questi URL;
- * tools/indexing_notify.py li notifica una volta come URL_UPDATED.
- */
-export async function listExpiredIndexableUrls(siteUrl: string, now: number = Date.now()): Promise<string[]> {
-  const closed = await listClosedCards();
-  return closed
-    .filter(({ job, closure }) => expiredConcorsoClosure(job, closure, now) != null)
-    .map(({ job }) => `${siteUrl}/jobs/${job.slug}`)
-    .sort();
 }

@@ -1,7 +1,7 @@
 import { SOCIAL } from "@/components/social-links";
 import { getCmsSettings, safeHttpsUrl } from "@/lib/cms-settings";
 
-/** Social del sito: URL del CMS quando c'è (https valido), altrimenti quello del codice (components/social-links.tsx). */
+/** Site social links: the CMS URL when present (valid https), otherwise the one in code (components/social-links.tsx). */
 export type SocialLink = { name: (typeof SOCIAL)[number]["name"]; url: string };
 
 const CMS_KEY = { Telegram: "telegram", WhatsApp: "whatsapp", Instagram: "instagram", Facebook: "facebook" } as const;

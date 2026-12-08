@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { Eye } from "lucide-react";
+import { LOCALE } from "@/lib/format";
 
 /**
- * «N persone hanno visto questa offerta negli ultimi 7 giorni» (D12). Chiede il numero all'API dopo il caricamento
- * (la pagina è in cache): se non c'è numero (sotto soglia, errore, API spenta) non mostra nulla e non sposta il layout.
+ * "N people viewed this job in the last 7 days". Asks the API for the number after load
+ * (the page is cached): if there is no number (below threshold, error, API off) nothing is shown and the layout does not shift.
  */
 export function JobViews({ slug }: { slug: string }) {
   const [views, setViews] = useState<number | null>(null);
@@ -24,11 +25,11 @@ export function JobViews({ slug }: { slug: string }) {
   if (views == null) return null;
   return (
     <p className="flex items-start gap-2 text-sm text-muted" data-job-views={views}>
-      {/* Ícone alinhado com a 1.ª linha do texto (no telemóvel o texto ocupa 2 linhas). */}
+      {/* Icon aligned with the first line of text (on phones the text takes 2 lines). */}
       <Eye size={16} className="mt-[0.2em] shrink-0" aria-hidden="true" />
       <span>
-        <strong className="text-foreground">{new Intl.NumberFormat("it-IT").format(views)} persone</strong> hanno
-        visto questa offerta negli ultimi 7 giorni
+        <strong className="text-foreground">{new Intl.NumberFormat(LOCALE).format(views)} {views === 1 ? "person" : "people"}</strong>{" "}
+        viewed this job in the last 7 days
       </span>
     </p>
   );

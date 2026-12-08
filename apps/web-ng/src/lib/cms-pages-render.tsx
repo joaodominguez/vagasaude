@@ -18,11 +18,12 @@ import {
 } from "@/lib/cms-pages";
 import { getJobs } from "@/lib/jobs-data";
 import { SITE_NAME } from "@/lib/seo";
+import { LOCALE } from "@/lib/format";
 import { districts } from "@/lib/taxonomies";
 
 /**
- * Render das páginas fixas do CMS: Markdown -> hast -> elementos React (sem HTML bruto) com as mesmas tags e classes
- * que o JSX das páginas. Só com CMS_PAGES=1; se a página do CMS faltar ou for inválida, a rota usa o JSX do código.
+ * Render of the fixed CMS pages: Markdown -> hast -> React elements (no raw HTML) with the same tags and classes
+ * as the JSX of the pages. Only with CMS_PAGES=1; if the CMS page is missing or invalid, the route uses the JSX in the code.
  */
 
 type HastNode = {
@@ -33,7 +34,7 @@ type HastNode = {
   children?: HastNode[];
 };
 
-/** O que o Markdown não consegue dizer e o JSX tem: classe do <article> e atributos dos links externos, por página. */
+/** What Markdown cannot express but the JSX has: the <article> class and the attributes of external links, per page. */
 type Layout = { article: string; externalBlank: boolean; robotsExplicit: boolean; howto?: boolean };
 const NARROW = "prose-page mx-auto max-w-3xl";
 const LAYOUT: Record<string, Layout> = {
@@ -46,7 +47,7 @@ const LAYOUT: Record<string, Layout> = {
   "come-raccogliamo-le-offerte": { article: NARROW, externalBlank: false, robotsExplicit: false },
 };
 
-/** Classe do botão «impostazioni cookie» embutido (o JSX de cada site usa a sua). */
+/** Class of the embedded cookie settings button (each site's JSX uses its own). */
 const COOKIE_BUTTON_CLASS = "link-button";
 const OL_CLASS = "mt-4 list-decimal space-y-3 pl-5 text-[0.98rem] leading-7 text-muted";
 const FAQ_H3 = "text-lg font-extrabold tracking-[-0.02em]";
@@ -55,7 +56,7 @@ const FAQ_P = "mt-1.5 text-[0.98rem] leading-7 text-muted";
 // ---------------------------------------------------------------------------
 // Markdown -> hast
 
-/** O Markdown do CMS não passa HTML: um `<ID>` solto no texto fica texto (como no JSX) e nunca é HTML. */
+/** CMS Markdown does not pass HTML: a loose `<ID>` in the text stays text (as in the JSX) and is never HTML. */
 function htmlAsText() {
   return (tree: unknown) => {
     const walk = (node: { type: string; value?: string; children?: unknown[] }) => {
@@ -85,7 +86,7 @@ function isButtonPara(node: HastNode | undefined) {
   return kids.length === 1 && isEl(kids[0], "a") && String(kids[0].properties?.href ?? "").startsWith("/");
 }
 
-/** components: marcador de bloco (paragrafo só com o token) -> nó React fornecido pela página (ex.: sources_list). */
+/** components: block placeholder (a paragraph with only the token) -> React node supplied by the page (e.g. sources_list). */
 type Ctx = { layout: Layout; key: number; components?: Record<string, ReactNode> };
 
 function next(ctx: Ctx) {
@@ -107,7 +108,7 @@ function mapChildren(children: HastNode[] | undefined, ctx: Ctx, parent?: HastNo
       }
     }
     if (ctx.layout.howto && isEl(node, "h2") && isEl(nodes[i + 1], "h3")) {
-      // «Domande frequenti»: h3 + parágrafo -> <section>, tudo dentro de um <div>
+      // FAQ section: h3 + paragraph -> <section>, all inside a <div>
       out.push(toReact(node, ctx, parent));
       const sections: ReactNode[] = [];
       let j = i + 1;
@@ -129,7 +130,7 @@ function mapChildren(children: HastNode[] | undefined, ctx: Ctx, parent?: HastNo
       continue;
     }
     if (ctx.layout.howto && !parent?.tagName && isButtonPara(node)) {
-      // parágrafos finais só com um link interno -> botões
+      // final paragraphs with only an internal link -> buttons
       const links: HastNode[] = [];
       let j = i;
       while (isButtonPara(nodes[j])) links.push(nodes[j++]);
@@ -196,16 +197,16 @@ function toReact(node: HastNode, ctx: Ctx, parent?: HastNode): ReactNode {
     return createElement("div", { key: props.key, className: "table-wrap" }, createElement("table", { key: 0 }, ...kids));
   }
   if (tag === "ol" && typeof node.properties?.start === "number" && node.properties.start !== 1) props.start = node.properties.start;
-  if (tag === "img" || tag === "script" || tag === "iframe") throw new Error(`etiqueta não permitida: <${tag}>`);
+  if (tag === "img" || tag === "script" || tag === "iframe") throw new Error(`tag not allowed: <${tag}>`);
   return createElement(tag, props, ...kids);
 }
 
 // ---------------------------------------------------------------------------
 // API
 
-const nf = new Intl.NumberFormat("it-IT");
+const nf = new Intl.NumberFormat(LOCALE);
 
-/** Contagens do dia para {{jobs_count}} etc. (as mesmas contas que a chi-siamo do código fazia). */
+/** Daily counts for {{jobs_count}} etc. (the same calculations the about page in the code used to do). */
 async function siteCounts() {
   const jobs = await getJobs();
   const sources = new Set(jobs.map((job) => job.source).filter(Boolean)).size;
@@ -223,7 +224,7 @@ function buildArticle(
 ) {
   const { fm, body } = parsePageMd(`${slug}.md`, raw);
   const layout = LAYOUT[slug];
-  if (!layout) throw new Error(`página sem layout: ${slug}`);
+  if (!layout) throw new Error(`page without layout: ${slug}`);
   const md = expandTemplate(body, siteVars(counts), getPortals());
   const root = toHast(md);
   const nodes = (root.children ?? []).filter((n) => !(n.type === "text" && /^\n+$/.test(n.value ?? "")));
@@ -246,7 +247,7 @@ function buildArticle(
 
 const okCache = new Map<string, string | null>();
 
-/** Erro de validação do md (parse, marcadores, componentes) ou null se estiver bem. Usado por /api/pages/validate. */
+/** Validation error for the md (parse, placeholders, components) or null if it is fine. Used by /api/pages/validate. */
 export function validatePageMd(file: string, md: string): string | null {
   try {
     buildArticle(file.replace(/\.md$/, ""), md, { jobs: "0", sources: "0", regions: "0" });
@@ -256,7 +257,7 @@ export function validatePageMd(file: string, md: string): string | null {
   }
 }
 
-/** md do CMS já validado (memorizado), ou null: a rota usa o JSX do código e fica um log. */
+/** Validated CMS md (memoised), or null: the route uses the JSX in the code and a log line is written. */
 function validCmsPage(slug: string): string | null {
   const raw = cmsPageRaw(slug);
   if (!raw) return null;
@@ -268,13 +269,13 @@ function validCmsPage(slug: string): string | null {
     okCache.set(key, err);
   }
   if (err) {
-    logPages(`página "${slug}" recusada, usa-se a do código (${err})`);
+    logPages(`page "${slug}" rejected, using the one in the code (${err})`);
     return null;
   }
   return raw.md;
 }
 
-/** <article> da página a partir do CMS, ou null (desligado, sem cópia ou página inválida). */
+/** <article> of the page from the CMS, or null (off, no copy or invalid page). */
 export async function renderCmsPage(
   slug: string,
   opts: { jsonLd?: object; components?: Record<string, ReactNode> } = {},
@@ -287,12 +288,12 @@ export async function renderCmsPage(
   try {
     return buildArticle(slug, md, counts, opts.jsonLd, opts.components).node;
   } catch (error) {
-    logPages(`página "${slug}" falhou no render, usa-se a do código (${(error as Error).message})`);
+    logPages(`page "${slug}" failed to render, using the one in the code (${(error as Error).message})`);
     return null;
   }
 }
 
-/** metadata: do frontmatter do CMS quando a página é válida; senão `fallback` (o metadata do código). */
+/** metadata: from the CMS front matter when the page is valid; otherwise `fallback` (the metadata in the code). */
 export function cmsPageMetadata(slug: string, fallback: Metadata): Metadata {
   const md = validCmsPage(slug);
   if (!md) return fallback;

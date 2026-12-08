@@ -1,18 +1,17 @@
 /**
- * Dati delle sezioni della home di OfferteSanità: ingresso per area professionale
- * («Che area cerchi?») e «due strade» pubblico / privato. Tutto calcolato dalle offerte
- * attive (solo le etichette sono fisse).
+ * Data for the home page sections: entry by professional area ("Which area are you looking for?")
+ * and the three routes (public / private / NGO). Everything is computed from the active jobs
+ * (only the labels are fixed).
  */
 import type { Job } from "@/lib/jobs";
 import { categoryPath, isCategoryEligible } from "@/lib/categories";
 import { listEmployers, type Employer } from "@/lib/employers";
-import { isPublicJob } from "@/lib/job-type";
 
 export type HomeArea = {
   key: string;
   label: string;
   description: string;
-  /** Icona (nome in profession-icon: si usa la professione principale). */
+  /** Icon (name in profession-icon: the main profession is used). */
   iconProfession: string;
   professions: string[];
   count: number;
@@ -21,46 +20,46 @@ export type HomeArea = {
 
 const AREAS: Array<Omit<HomeArea, "count" | "href">> = [
   {
-    key: "medicina",
-    label: "Medicina e odontoiatria",
-    description: "Dirigenti medici, specialisti e odontoiatri: da concorsi pubblici e strutture private.",
-    iconProfession: "Medicina",
-    professions: ["Medicina", "Odontoiatria"],
+    key: "doctors",
+    label: "Doctors and dentists",
+    description: "House officers, medical officers, registrars, consultants and dentists in public, private and NGO facilities.",
+    iconProfession: "Doctors",
+    professions: ["Doctors", "Dentistry"],
   },
   {
-    key: "infermieristica",
-    label: "Infermieristica e ostetricia",
-    description: "Infermieri e ostetriche in ospedali, RSA, ambulatori e assistenza domiciliare.",
-    iconProfession: "Infermieristica",
-    professions: ["Infermieristica", "Ostetricia"],
+    key: "nursing",
+    label: "Nursing and midwifery",
+    description: "Nurses and midwives in teaching hospitals, private hospitals, primary care and NGO programmes.",
+    iconProfession: "Nursing & Midwifery",
+    professions: ["Nursing & Midwifery"],
   },
   {
-    key: "oss",
-    label: "OSS e assistenza",
-    description: "Operatori socio-sanitari e assistenza alla persona in struttura e a domicilio.",
-    iconProfession: "OSS",
-    professions: ["OSS", "Servizio sociale"],
+    key: "pharmacy-lab",
+    label: "Pharmacy and laboratory",
+    description: "Pharmacists, pharmacy technicians and medical laboratory scientists and technicians.",
+    iconProfession: "Pharmacy",
+    professions: ["Pharmacy", "Medical Laboratory"],
   },
   {
-    key: "tecnici",
-    label: "Tecnici sanitari",
-    description: "Laboratorio, radiologia, neurofisiopatologia e altre professioni tecniche.",
-    iconProfession: "Tecnici sanitari",
-    professions: ["Tecnici sanitari", "Ottica e audiometria"],
+    key: "allied",
+    label: "Imaging and rehabilitation",
+    description: "Radiographers, physiotherapists, optometrists and other allied health professionals.",
+    iconProfession: "Radiography & Imaging",
+    professions: ["Radiography & Imaging", "Physiotherapy & Rehabilitation", "Optometry"],
   },
   {
-    key: "riabilitazione",
-    label: "Fisioterapia e riabilitazione",
-    description: "Fisioterapisti, logopedisti, terapisti occupazionali ed educatori professionali.",
-    iconProfession: "Fisioterapia",
-    professions: ["Fisioterapia", "Logopedia e riabilitazione"],
+    key: "community",
+    label: "Community and public health",
+    description: "CHEWs and community health officers, nutrition, M&E, MEAL and programme roles in health NGOs.",
+    iconProfession: "Community Health",
+    professions: ["Community Health", "Public Health & Programmes", "Nutrition"],
   },
   {
-    key: "veterinaria",
-    label: "Veterinaria",
-    description: "Medici veterinari e tecnici in cliniche e ospedali veterinari.",
-    iconProfession: "Veterinaria",
-    professions: ["Veterinaria"],
+    key: "admin",
+    label: "Mental health and administration",
+    description: "Psychologists and counsellors, plus hospital administration and management roles.",
+    iconProfession: "Mental Health & Psychology",
+    professions: ["Mental Health & Psychology", "Health Administration & Management"],
   },
 ];
 
@@ -75,28 +74,24 @@ export function listHomeAreas(jobs: Job[]): HomeArea[] {
     const count = ranked.reduce((sum, item) => sum + item.count, 0);
     const href = isCategoryEligible(jobs, top, null)
       ? categoryPath(top, null)
-      : `/jobs?professione=${encodeURIComponent(top)}`;
+      : `/jobs?profession=${encodeURIComponent(top)}`;
     return { ...area, count, href };
   }).filter((area) => area.count > 0);
 }
 
 export type HomePath = { count: number; employers: Employer[] };
 
-/** «Due strade»: offerte pubbliche (SSN) e private/accreditate, con i primi enti di ciascuna. */
-export function homePaths(jobs: Job[]): { publicPath: HomePath; privatePath: HomePath } {
+/** Three routes: public, private and NGO jobs, with the top employers of each. */
+export function homePaths(jobs: Job[]): { publicPath: HomePath; privatePath: HomePath; ngoPath: HomePath } {
   const employers = listEmployers(jobs);
-  const isPublicEmployer = (employer: Employer) => employer.jobs.some((job) => isPublicJob(job));
-  const publicCount = jobs.filter((job) => isPublicJob(job)).length;
-  return {
-    publicPath: { count: publicCount, employers: employers.filter(isPublicEmployer).slice(0, 3) },
-    privatePath: {
-      count: jobs.length - publicCount,
-      employers: employers.filter((employer) => !isPublicEmployer(employer)).slice(0, 3),
-    },
+  const bySector = (sector: Job["sector"]): HomePath => {
+    const own = employers.filter((employer) => employer.jobs.some((job) => job.sector === sector));
+    return { count: jobs.filter((job) => job.sector === sector).length, employers: own.slice(0, 3) };
   };
+  return { publicPath: bySector("Public"), privatePath: bySector("Private"), ngoPath: bySector("NGO & International") };
 }
 
-/** «Aggiornato 2 h fa», dal dato più recente visto dagli scraper. */
+/** "Updated 2 h ago", from the most recent time the scrapers saw a job. */
 export function freshnessLabel(jobs: Job[], now = Date.now()): string | null {
   let latest = 0;
   for (const job of jobs) {
@@ -105,9 +100,9 @@ export function freshnessLabel(jobs: Job[], now = Date.now()): string | null {
   }
   if (!latest) return null;
   const minutes = Math.max(0, Math.round((now - latest) / 60_000));
-  if (minutes < 60) return "Aggiornato poco fa";
+  if (minutes < 60) return "Updated just now";
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `Aggiornato ${hours} h fa`;
+  if (hours < 24) return `Updated ${hours} h ago`;
   const days = Math.round(hours / 24);
-  return `Aggiornato ${days} ${days === 1 ? "giorno" : "giorni"} fa`;
+  return `Updated ${days} ${days === 1 ? "day" : "days"} ago`;
 }

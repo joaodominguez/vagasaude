@@ -1,10 +1,23 @@
 import { SocialIcon, TELEGRAM_URL, WHATSAPP_URL } from "@/components/social-links";
 
-/** «Segui su Telegram» / «WhatsApp»: canali con le offerte del giorno (accanto agli avvisi). */
-export function SocialAlertLinks({ className = "", onDark = false }: { className?: string; onDark?: boolean }) {
+/**
+ * "Follow on Telegram" / "WhatsApp": channels with the daily jobs (next to the alerts).
+ * Part of the alert signup UI: renders nothing unless `enabled` is true. Parents pass
+ * `enabled={alertsEnabled()}` (src/lib/feature-flags.ts); the default is off.
+ */
+export function SocialAlertLinks({
+  className = "",
+  onDark = false,
+  enabled = false,
+}: {
+  className?: string;
+  onDark?: boolean;
+  enabled?: boolean;
+}) {
+  if (!enabled) return null;
   const links = [
-    { name: "Telegram" as const, url: TELEGRAM_URL, label: onDark ? "Offerte del giorno su Telegram" : "Segui su Telegram" },
-    { name: "WhatsApp" as const, url: WHATSAPP_URL, label: onDark ? "e su WhatsApp" : "e su WhatsApp" },
+    { name: "Telegram" as const, url: TELEGRAM_URL, label: onDark ? "Daily jobs on Telegram" : "Follow on Telegram" },
+    { name: "WhatsApp" as const, url: WHATSAPP_URL, label: "and on WhatsApp" },
   ].filter((l) => l.url);
   if (links.length === 0) return null;
   return (

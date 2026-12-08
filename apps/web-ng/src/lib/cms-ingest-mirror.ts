@@ -4,15 +4,15 @@ import https from "node:https";
 import path from "node:path";
 
 /**
- * J3 (vagas IT no CMS, 02/12/2026): depois de o site gravar um lote do /api/ingest, o MESMO corpo (byte a byte) é
- * reencaminhado para o CMS (/api/site-jobs/ingest). Cobre todos os escritores (scrapers do VPS, do Mac por túnel,
- * corridas manuais). Aguardado para manter a ordem dos lotes nos 2 lados, com limite de tempo: o CMS nunca falha nem
- * atrasa muito a resposta ao scraper. Ligado só com CMS_JOBS_MIRROR=1 + CMS_URL + CMS_TENANT + CMS_INGEST_TOKEN.
- * Uma linha JSON por lote em DATA_DIR/cms-ingest.jsonl (resultado do site e do CMS) para a comparação.
+ * J3 (mirror of job batches to the CMS): after the site saves a batch from /api/ingest, the SAME body (byte for byte) is
+ * forwarded to the CMS (/api/site-jobs/ingest). Covers all writers (server scrapers, scrapers on a Mac through a tunnel,
+ * manual runs). Awaited to keep batch order on both sides, with a time limit: the CMS never fails or
+ * noticeably delays the response to the scraper. Enabled only with CMS_JOBS_MIRROR=1 + CMS_URL + CMS_TENANT + CMS_INGEST_TOKEN.
+ * One JSON line per batch in DATA_DIR/cms-ingest.jsonl (site and CMS result) for comparison.
  */
 const TIMEOUT_MS = 20_000;
 
-type PostResult = { status: number | "erro" | "timeout"; text: string };
+type PostResult = { status: number | "error" | "timeout"; text: string };
 
 function post(
   url: URL,
@@ -48,14 +48,14 @@ function post(
           if (text.length < maxText) text += c;
         });
         res.on("end", () => finish({ status: res.statusCode ?? 0, text }));
-        res.on("error", () => finish({ status: "erro", text: "" }));
+        res.on("error", () => finish({ status: "error", text: "" }));
       },
     );
     req.on("timeout", () => {
       req.destroy();
       finish({ status: "timeout", text: "" });
     });
-    req.on("error", (e) => finish({ status: "erro", text: e.message }));
+    req.on("error", (e) => finish({ status: "error", text: e.message }));
     req.end(body);
   });
 }
@@ -66,7 +66,7 @@ export async function mirrorIngestToCms(rawBody: string, source: string, siteRes
   const token = process.env.CMS_INGEST_TOKEN;
   if (process.env.CMS_JOBS_MIRROR !== "1" || !base || !tenant || !token) return;
   const started = Date.now();
-  let status: PostResult["status"] = "erro";
+  let status: PostResult["status"] = "error";
   let cms: unknown = null;
   try {
     const url = new URL(`${base}/api/site-jobs/ingest`);
@@ -78,21 +78,21 @@ export async function mirrorIngestToCms(rawBody: string, source: string, siteRes
     } catch {
       cms = res.text.slice(0, 300);
     }
-    if (status !== 200) console.warn(`[cms-ingest] ${source}: CMS respondeu ${status}`);
+    if (status !== 200) console.warn(`[cms-ingest] ${source}: CMS responded ${status}`);
   } catch (error) {
     console.warn(`[cms-ingest] ${source}: ${(error as Error).message}`);
   }
   await logCmsIngest({ at: new Date().toISOString(), source, status, ms: Date.now() - started, site: siteResult, cms });
 }
 
-/** Uma linha por lote em DATA_DIR/cms-ingest.jsonl (não é um ficheiro de vagas). Registo opcional. */
+/** One line per batch in DATA_DIR/cms-ingest.jsonl (not a jobs file). Optional log. */
 async function logCmsIngest(line: Record<string, unknown>) {
   const dir = process.env.DATA_DIR;
   if (!dir) return;
   try {
     await appendFile(path.join(dir, "cms-ingest.jsonl"), JSON.stringify(line) + "\n", { mode: 0o640 });
   } catch {
-    // registo opcional
+    // optional log
   }
 }
 
@@ -102,9 +102,9 @@ export type CmsProxyResult =
   | { kind: "response"; status: number; json: unknown };
 
 /**
- * J6 (SITE_JOBS_READONLY=1): o site já não grava vagas; o /api/ingest passa a ser um proxy do CMS.
- * Envia o corpo recebido (Buffer, byte a byte) para {CMS_URL}/api/site-jobs/ingest?tenant=… com Bearer CMS_INGEST_TOKEN
- * e devolve o status e o JSON do CMS. Falha de rede/timeout/resposta não-JSON com 2xx = "failed" (a rota responde 502).
+ * J6 (SITE_JOBS_READONLY=1): the site no longer writes jobs; /api/ingest becomes a proxy to the CMS.
+ * Sends the received body (Buffer, byte for byte) to {CMS_URL}/api/site-jobs/ingest?tenant=… with Bearer CMS_INGEST_TOKEN
+ * and returns the CMS status and JSON. Network failure/timeout/non-JSON response with 2xx = "failed" (the route answers 502).
  */
 export async function proxyIngestToCms(rawBody: Buffer, contentType: string | null): Promise<CmsProxyResult> {
   const base = process.env.CMS_URL?.replace(/\/$/, "");
@@ -116,7 +116,7 @@ export async function proxyIngestToCms(rawBody: Buffer, contentType: string | nu
     const parsed = JSON.parse(rawBody.toString("utf8")) as { source?: unknown };
     if (typeof parsed.source === "string") source = parsed.source.trim() || "?";
   } catch {
-    // corpo inválido: é o CMS que responde
+    // invalid body: the CMS is the one that answers
   }
   const started = Date.now();
   const url = new URL(`${base}/api/site-jobs/ingest`);
@@ -137,10 +137,10 @@ export async function proxyIngestToCms(rawBody: Buffer, contentType: string | nu
   const ms = Date.now() - started;
   const logBase = { at: new Date().toISOString(), source, status: res.status, ms, mode: "proxy", site: null, cms: json };
   if (typeof res.status !== "number" || (res.status >= 200 && res.status < 300 && !isJson)) {
-    console.warn(`[cms-ingest] proxy ${source}: falhou (${res.status})`);
+    console.warn(`[cms-ingest] proxy ${source}: failed (${res.status})`);
     await logCmsIngest(logBase);
     return { kind: "failed", reason: String(res.status) };
   }
   await logCmsIngest(logBase);
-  return { kind: "response", status: res.status, json: isJson ? json : { error: "Risposta del CMS non JSON.", body: json } };
+  return { kind: "response", status: res.status, json: isJson ? json : { error: "The CMS response was not JSON.", body: json } };
 }

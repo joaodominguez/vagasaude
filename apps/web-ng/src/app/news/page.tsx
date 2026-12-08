@@ -11,9 +11,9 @@ import {
 export const dynamic = "force-static";
 export const revalidate = 3600;
 
-const TITLE = "Notizie su lavoro e carriere nella sanità";
+const TITLE = "MedJobs Nigeria news and guides";
 const DESCRIPTION =
-  "Mercato del lavoro, concorsi, stipendi e guide per i professionisti sanitari in Italia. Analisi con i dati delle offerte di Offerte Sanità.";
+  "Guides, recruitment news, salaries and careers, and job market notes for healthcare professionals in Nigeria.";
 
 export function generateMetadata(): Metadata {
   const hasArticles = listArticles().length > 0;
@@ -30,7 +30,7 @@ export function generateMetadata(): Metadata {
       description: DESCRIPTION,
       url: "/news",
       type: "website",
-      locale: "it_IT",
+      locale: "en_NG",
     },
   };
 }
@@ -40,12 +40,12 @@ export default function NewsHubPage() {
   return (
     <NewsListView
       title={TITLE}
-      intro="Report sul mercato del lavoro, concorsi, stipendi e guide pratiche per chi lavora, o vuole lavorare, nella sanità in Italia."
+      intro="Practical guides, recruitment news, salaries and career information for people who work, or want to work, in healthcare in Nigeria."
       articles={all.slice(0, NEWS_PAGE_SIZE)}
       activeCategory={null}
-      breadcrumbs={[{ label: "Home", href: "/" }, { label: "Notizie" }]}
+      breadcrumbs={[{ label: "Home", href: "/" }, { label: "News" }]}
       pagination={{ page: 1, totalPages: newsTotalPages(all.length), pagePath: newsPagePath }}
-      emptyText="Non ci sono ancora notizie pubblicate. Nel frattempo, esplora le offerte sanitarie più recenti o crea un avviso."
+      emptyText="No articles have been published yet. In the meantime, browse the latest healthcare jobs."
     />
   );
 }

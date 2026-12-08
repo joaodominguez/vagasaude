@@ -1,11 +1,12 @@
-// Social di OfferteSanità (docs/REDES-SOCIAIS.md in wt-br). Compaiono solo i social con link:
-// quando un nuovo account è pronto, basta inserire qui l'URL.
-export const SOCIAL = [
-  { name: "Telegram", url: "https://t.me/offertesanita" },
-  { name: "WhatsApp", url: "https://whatsapp.com/channel/0029VbDuqMp9xVJnr0RzZG04" },
-  { name: "Instagram", url: "https://www.instagram.com/offertesanita/" },
-  { name: "Facebook", url: "https://www.facebook.com/offertesanita" },
-] as const;
+// MedJobs social accounts. Only socials with a URL are shown: no account exists yet,
+// so all URLs are empty. When an account is ready, just put its URL here (or in the CMS settings).
+export type SocialName = "Telegram" | "WhatsApp" | "Instagram" | "Facebook";
+export const SOCIAL: readonly { name: SocialName; url: string }[] = [
+  { name: "Telegram", url: "" },
+  { name: "WhatsApp", url: "" },
+  { name: "Instagram", url: "" },
+  { name: "Facebook", url: "" },
+];
 
 const PATHS: Record<(typeof SOCIAL)[number]["name"], string> = {
   Telegram:
@@ -18,7 +19,7 @@ const PATHS: Record<(typeof SOCIAL)[number]["name"], string> = {
     "M13.3 19v-6h2l.3-2.4h-2.3V9.1c0-.7.2-1.2 1.2-1.2h1.2V5.8c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.8H8.9V13h2v6h2.4z",
 };
 
-/** Icona piena di un social (le stesse del piè di pagina). */
+/** Filled icon of a social network (the same ones as in the footer). */
 export function SocialIcon({ name, className = "h-4 w-4" }: { name: (typeof SOCIAL)[number]["name"]; className?: string }) {
   return (
     <svg aria-hidden="true" viewBox="4 4 16 16" className={className} fill="currentColor">
@@ -30,20 +31,20 @@ export function SocialIcon({ name, className = "h-4 w-4" }: { name: (typeof SOCI
 export const TELEGRAM_URL = SOCIAL[0].url;
 export const WHATSAPP_URL = SOCIAL[1].url;
 
-/** "Seguici" con le icone dei social attivi (piè di pagina e menu mobile). */
+/** "Follow us" with the icons of the active socials (footer and mobile menu). */
 export function SocialLinks({
   className = "",
   links = SOCIAL,
 }: {
   className?: string;
-  /** URL dal CMS (lib/site-social.ts, lato server); senza, quelli del codice. */
+  /** URLs from the CMS (lib/site-social.ts, server side); without them, the ones in code. */
   links?: readonly { name: (typeof SOCIAL)[number]["name"]; url: string }[];
 }) {
   const active = links.filter((s) => s.url);
   if (active.length === 0) return null;
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>
-      <span className="text-sm text-muted">Seguici</span>
+      <span className="text-sm text-muted">Follow us</span>
       <ul className="flex items-center gap-1.5">
         {active.map((s) => (
           <li key={s.name}>
@@ -51,7 +52,7 @@ export function SocialLinks({
               href={s.url}
               target="_blank"
               rel="noopener"
-              aria-label={`OfferteSanità su ${s.name}`}
+              aria-label={`MedJobs on ${s.name}`}
               title={s.name}
               className="flex h-7 w-7 items-center justify-center rounded-full border border-border text-muted transition-colors hover:border-primary hover:text-primary"
             >

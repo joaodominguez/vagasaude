@@ -34,7 +34,7 @@ export type StoredJob = {
   reviewReason: string | null;
   publishedAt: string | null;
   expiresAt: string | null;
-  /** Ultima volta in cui lo scraper della fonte ha restituito questa offerta. */
+  /** Last time the source scraper returned this job. */
   lastSeenAt?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -53,7 +53,7 @@ export type JobCardData = {
   publishedAt: string;
   expiresAt?: string | null;
   lastSeenAt?: string | null;
-  /** Quando l'offerta è entrata nel sito (createdAt). Base degli avvisi: molte fonti indicano solo il giorno. */
+  /** When the job entered the site (createdAt). Basis for alerts: many sources give only the day. */
   firstSeenAt?: string;
   source?: string;
   sourceId?: string;
@@ -73,7 +73,7 @@ const SECTOR_LABEL: Record<StoredJob["sector"], JobCardData["sector"]> = {
   ngo: "NGO & International",
 };
 
-// Dove sono salvate le offerte (jobs.json / jobs.db: vedi job-repository.ts e JOB_STORE).
+// Where the jobs are stored (jobs.json / jobs.db: see job-repository.ts and JOB_STORE).
 let jobRepository: JobRepository<StoredJob> | null = null;
 
 function repo() {
@@ -93,25 +93,20 @@ function normalize(text: string) {
 
 function normalizeCompany(company: string) {
   const raw = normalize(company);
-  // Alias di gruppi privati noti (prima della pulizia generica).
+  // Aliases of known private groups (before the generic cleaning).
   const groups: Array<[string[], string]> = [
-    [["humanitas"], "humanitas"],
-    [["gruppo san donato", "gsd", "ospedale san raffaele", "irccs san raffaele"], "gruppo san donato"],
-    [["gvm care", "gvm"], "gvm"],
-    [["korian", "clariane"], "korian"],
-    [["kos care", "kos spa"], "kos"],
+    [["evercare"], "evercare"],
+    [["reddington"], "reddington"],
+    [["cedarcrest"], "cedarcrest"],
     [["synlab"], "synlab"],
-    [["unilabs"], "unilabs"],
     [["fresenius"], "fresenius"],
-    [["diaverum"], "diaverum"],
-    [["affidea"], "affidea"],
   ];
   for (const [needles, canonical] of groups) {
     if (needles.some((needle) => raw.includes(needle))) return canonical;
   }
   return raw
-    .replace(/\b(ospedale|clinica|casa di cura|gruppo|centro|istituto|fondazione|azienda|ente)\b/g, " ")
-    .replace(/\b(s r l|srl|s p a|spa|s a s|sas|s n c|snc|s c a r l|scarl|soc coop|onlus|ets)\b/g, " ")
+    .replace(/\b(hospital|hospitals|clinic|clinics|medical centre|medical center|centre|center|institute|foundation|group)\b/g, " ")
+    .replace(/\b(limited|ltd|plc|llc|inc|nig|nigeria|gte)\b/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -153,7 +148,7 @@ export function buildJobSlug(title: string, company: string, sourceId: string) {
 }
 
 function slugNeedsRepair(slug: string) {
-  // Barras/espacos partem a rota /offerte/[slug].
+  // Slashes/spaces break the /jobs/[slug] route.
   return !slug || /[\/\\?#%\s]/.test(slug);
 }
 
@@ -193,7 +188,7 @@ function cleanDescription(text: string) {
       const prev = [...compacted].reverse().find((l) => l !== "") ?? "";
       const next = lines.slice(i + 1).find((l) => l !== "") ?? "";
       if (!prev || !next) continue;
-      // Elenchi compatti; nessuna riga vuota tra titolo/introduzione e l'elenco.
+      // Compact lists; no blank line between title/introduction and the list.
       if (isListItem(prev) && isListItem(next)) continue;
       if (!isListItem(prev) && isListItem(next)) continue;
       if (compacted[compacted.length - 1] === "") continue;
@@ -216,12 +211,12 @@ function splitList(text: string | null): string[] {
 }
 
 const DAY_MS = 86_400_000;
-/** Offerta pubblicata da oltre 1 anno senza scadenza futura: considerata chiusa. */
+/** Job published more than 1 year ago with no future deadline: considered closed. */
 export const MAX_JOB_AGE_DAYS = 365;
-/** Fonte che non restituisce l'offerta da 7 giorni (~28 esecuzioni fallite): considerata chiusa. */
+/** Source that has not returned the job for 7 days (~28 failed runs): considered closed. */
 export const MAX_UNSEEN_DAYS = 7;
 
-/** "Publicado em 16/02/2023 15h15" (INCA) e outros dd/mm/aaaa. */
+/** "Posted 16/02/2023 15:15" and other dd/mm/yyyy dates. */
 function parseLooseDate(value: string | null | undefined) {
   if (!value) return null;
   const direct = Date.parse(value);
@@ -233,8 +228,8 @@ function parseLooseDate(value: string | null | undefined) {
 }
 
 /**
- * Data di pubblicazione reale: quella della fonte se valida e non futura; altrimenti la
- * prima volta in cui abbiamo visto l'offerta (createdAt). Mai l'ora della richiesta.
+ * Real publication date: the source's if valid and not in the future; otherwise the
+ * first time we saw the job (createdAt). Never the request time.
  */
 export function normalizePublishedAt(
   value: string | null | undefined,
@@ -246,10 +241,10 @@ export function normalizePublishedAt(
 }
 
 /**
- * Data de publicação estável. Algumas fontes (net-empregos, iefp…) «republicam» anúncios e a data
- * da fonte avança para hoje; a vaga não é nova. Usa-se a mais antiga entre a data da fonte e a
- * primeira vez que a vimos (createdAt). Se a fonte tiver uma data original anterior ao createdAt,
- * essa mantém-se; nunca se inventa uma data.
+ * Stable publication date. Some sources "republish" adverts and the source date
+ * moves forward to today; the job is not new. The older of the source date and the
+ * first time we saw it (createdAt) is used. If the source has an original date earlier than createdAt,
+ * that one is kept; a date is never invented.
  */
 export function stablePublishedAt(
   value: string | null | undefined,
@@ -261,7 +256,7 @@ export function stablePublishedAt(
   return published != null && seen != null && seen < published ? firstSeen : normalized;
 }
 
-/** Na reingestão de uma vaga existente a data de publicação nunca avança (só pode recuar). */
+/** On re-ingestion of an existing job the publication date never moves forward (it can only go back). */
 function ingestPublishedAt(
   incoming: string | null | undefined,
   existing: string | null | undefined,
@@ -282,10 +277,10 @@ function isPastExpiry(job: StoredJob) {
 }
 
 /**
- * Quando e' scaduto/chiuso un bando pubblico (ms) e come lo sappiamo:
- *  - "deadline": scadenza (expiresAt) passata;
- *  - "gone": la fonte non lo restituisce piu' (status expired / non visto da >7 giorni / piu' vecchio di 1 anno).
- * null = non e' un caso di chiusura per data (es. avviso di esito, o stato nascosto/duplicato).
+ * When a job closed/expired (ms) and how we know:
+ *  - "deadline": the deadline (expiresAt) has passed;
+ *  - "gone": the source no longer returns it (status expired / not seen for >7 days / older than 1 year).
+ * null = not a date-based closure (e.g. a results notice, or a hidden/duplicate status).
  */
 export function expiredClosure(job: StoredJob): { at: number; kind: "deadline" | "gone" } | null {
   if (job.status !== "published" && job.status !== "expired") return null;
@@ -311,17 +306,17 @@ function hasFutureExpiry(job: StoredJob) {
   return !Number.isNaN(expires) && expires >= Date.now();
 }
 
-/** Offerta pubblicata che non va più servita come attiva (elenchi, sitemap, JobPosting). */
+/** Published job that must no longer be served as open (lists, sitemap, JobPosting). */
 function isInactive(job: StoredJob) {
   return isClosedNoticeTitle(job.title) || isInactiveByDate(job);
 }
 
-/** La parte di isInactive che dipende dall'ora (scadenza, ultima volta vista, età). */
+/** The part of isInactive that depends on the clock (deadline, last time seen, age). */
 function isInactiveByDate(job: StoredJob) {
   const now = Date.now();
   const lastSeen = Date.parse(job.lastSeenAt || job.updatedAt || "");
-  // Scadenza della fonte passata, ma la fonte pubblica ancora l'offerta (vista da <2 giorni):
-  // resta attiva; il validThrough diventa ultima volta vista + 30 giorni.
+  // Source deadline passed, but the source still publishes the job (seen <2 days ago):
+  // it stays open; validThrough becomes last time seen + 30 days.
   const seenRecently = !Number.isNaN(lastSeen) && now - lastSeen < 2 * DAY_MS;
   if (isPastExpiry(job) && !seenRecently) return true;
   if (!Number.isNaN(lastSeen) && now - lastSeen > MAX_UNSEEN_DAYS * DAY_MS) {
@@ -342,8 +337,8 @@ const NAMED_ENTITIES: Record<string, string> = {
 };
 
 /**
- * Alcune fonti inviano titoli con entità HTML codificate due volte
- * ("Infermiere &amp;egrave;", "&#128226; NUOVO"). Decodifica fino a 2 livelli.
+ * Some sources send titles with HTML entities encoded twice
+ * ("Nurse &amp;egrave;", "&#128226; NEW"). Decodes up to 2 levels.
  */
 export function decodeHtmlEntities(text: string) {
   let out = text;
@@ -361,7 +356,7 @@ export function decodeHtmlEntities(text: string) {
   return out;
 }
 
-/** Titoli senza emoji/pittogrammi (📢, 🤝, 📍). */
+/** Titles without emoji/pictograms. */
 function cleanTitleText(text: string) {
   return decodeHtmlEntities(text)
     .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "")
@@ -373,14 +368,14 @@ export function toJobCard(job: StoredJob): JobCardData {
   const description = cleanDescription(job.description);
   const requirements = splitList(job.requirements);
   const descriptionLines = splitList(description);
-  // Con requisiti reali, "Mansioni" usa solo il 1° blocco della
-  // descrizione (profilo), per non mischiarsi con "Condizioni offerte".
+  // With real requirements, "Responsibilities" only uses the 1st block of the
+  // description (profile), so it does not mix with the "What we offer" section.
   const profileBlock = description.split(/\n\n+/)[0] || description;
   const responsibilitySource =
     requirements.length > 0 ? splitList(profileBlock) : descriptionLines;
   return {
     slug: job.slug,
-    // Anche in lettura: le offerte acquisite prima della correzione hanno ancora entità come "&#243;".
+    // Also when reading: jobs ingested before the fix still have entities like "&#243;".
     title: tidyTitleEnd(cleanTitleText(job.title)),
     company: decodeHtmlEntities(job.company),
     district: job.locationDistrict,
@@ -401,35 +396,35 @@ export function toJobCard(job: StoredJob): JobCardData {
         ? requirements
         : descriptionLines.slice(0, 4).length > 0
           ? descriptionLines.slice(0, 4)
-          : ["Consulta i dettagli e candidati sul sito dell'ente."],
+          : ["See the details and apply on the employer's website."],
     responsibilities:
       responsibilitySource.slice(0, 5).length > 0
         ? responsibilitySource.slice(0, 5)
-        : ["Consulta la descrizione completa sulla pagina dell'ente."],
+        : ["See the full description on the employer's page."],
     applicationUrl: job.applicationUrl,
     salary: job.salary,
   };
 }
 
-// Cache in memoria del file (2,5 MB+) per non rileggerlo/parsarlo a ogni richiesta.
-// Si invalida da sola quando cambia l'mtime di jobs.json (scrape/admin).
+// In-memory cache of the file (2.5 MB+) so it is not re-read/parsed on every request.
+// Invalidates itself when the mtime of jobs.json changes (scrape/admin).
 let jobsCache: { mtimeMs: number; file: JobsFile } | null = null;
 
-// Card + indice per slug derivati dal file. Evita toJobCard×N e scansioni lineari
-// a ogni SSR (dettaglio/home/elenco). Il soft-TTL aggiorna publishedLabel ("Oggi").
+// Cards + index by slug derived from the file. Avoids toJobCard x N and linear scans
+// on every SSR (detail/home/list). The soft TTL refreshes publishedLabel ("Today").
 const CARDS_TTL_MS = 60_000;
 type DerivedJobsCache = {
   mtimeMs: number;
   builtAt: number;
-  /** Pubblicate senza titolo di avviso di chiusura (non dipende dall'ora). */
+  /** Published without a closed-notice title (does not depend on the clock). */
   candidates: StoredJob[];
-  /** Attive quando la cache è stata costruita (dipende dall'ora: scadenze, viste da >7 giorni). */
+  /** Open when the cache was built (depends on the clock: deadlines, not seen for >7 days). */
   active: StoredJob[];
   cards: JobCardData[];
   bySlug: Map<string, StoredJob>;
-  /** Ripubblicazioni: slug della copia → slug dell'offerta principale. */
+  /** Republished copies: slug of the copy -> slug of the main job. */
   canonicalOf: Map<string, string>;
-  /** Varianti del nome del datore di lavoro → nome da mostrare. */
+  /** Variants of the employer name -> name to show. */
   companyNames: Map<string, string>;
 };
 let derivedJobsCache: DerivedJobsCache | null = null;
@@ -439,13 +434,13 @@ function clearDerivedJobsCache() {
 }
 
 /**
- * Coda per leggi-modifica-scrivi su jobs.json: due ingest simultanei leggevano la
- * stessa versione e il secondo a scrivere cancellava le modifiche del primo.
+ * Queue for read-modify-write on jobs.json: two simultaneous ingests used to read the
+ * same version and the second to write erased the first one's changes.
  */
 let jobsFileQueue: Promise<unknown> = Promise.resolve();
 
 function withJobsFileLock<T>(operation: string, task: () => Promise<T>): Promise<T> {
-  // Só leitura (J6): falha antes de ler/calcular; o guard final está em job-repository (save) e writeJobsFile.
+  // Read-only (J6): fail before reading/computing; the final guard is in job-repository (save) and writeJobsFile.
   try {
     assertJobsWritable(operation);
   } catch (error) {
@@ -456,19 +451,19 @@ function withJobsFileLock<T>(operation: string, task: () => Promise<T>): Promise
   return run;
 }
 
-/** N. di offerte dell'ultima versione letta/scritta (per la protezione di writeJobsFile). */
+/** Number of jobs in the last version read/written (for the writeJobsFile protection). */
 let knownJobsCount = 0;
 
 /**
- * Punto unico di lettura delle offerte (fase J4). Con CMS_JOBS=1 (+ CMS_URL, CMS_TENANT) arrivano dal CMS;
- * se il CMS non ha dati (né in memoria né su disco) si cade su jobs.json/jobs.db. Senza l'interruttore: file, come sempre.
- * La scrittura (ingest e manutenzioni) usa readFileJobs(): continua a leggere e scrivere solo il file.
- * Con SITE_JOBS_READONLY=1 (J6) il file è lo specchio scritto dal CMS: si legge as-is, senza riparare né riscrivere.
+ * Single point for reading the jobs. With CMS_JOBS=1 (+ CMS_URL, CMS_TENANT) they come from the CMS;
+ * if the CMS has no data (neither in memory nor on disk) it falls back to jobs.json/jobs.db. Without the switch: files, as usual.
+ * Writing (ingest and maintenance) uses readFileJobs(): it keeps reading and writing only the file.
+ * With SITE_JOBS_READONLY=1 the file is the mirror written by the CMS: it is read as-is, without repairing or rewriting.
  */
 async function readJobsSource(): Promise<{ file: JobsFile; version: number }> {
   if (cmsJobsEnabled()) {
     const cms = await getCmsJobs();
-    // versione negativa: non può coincidere con un mtime del file
+    // negative version: cannot coincide with a file mtime
     if (cms) return { file: cms.file as JobsFile, version: -cms.version };
   }
   const file = await readFileJobs();
@@ -488,7 +483,7 @@ async function readFileJobs(): Promise<JobsFile> {
     const parsed = await repo().load();
     const jobs = Array.isArray(parsed.jobs) ? parsed.jobs : [];
     knownJobsCount = jobs.length;
-    // Só leitura (J6): nem repara nem regrava; o jobs.json é o espelho do CMS e lê-se tal como está.
+    // Read-only: neither repairs nor rewrites; jobs.json is the CMS mirror and is read as it is.
     const repaired = siteJobsReadonly() ? { jobs, changed: false } : repairJobSlugs(jobs);
     const file: JobsFile = {
       updatedAt: parsed.updatedAt,
@@ -503,12 +498,12 @@ async function readFileJobs(): Promise<JobsFile> {
     clearDerivedJobsCache();
     return file;
   } catch (error) {
-    // Il file non esiste ancora (prima esecuzione): base vuota.
+    // The file does not exist yet (first run): empty base.
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
       return { updatedAt: new Date(0).toISOString(), jobs: [] };
     }
-    // Illeggibile (es. letto a metà di una scrittura): mai restituire vuoto, altrimenti
-    // l'ingest successivo scriverebbe sopra e cancellerebbe lo storico.
+    // Unreadable (e.g. read halfway through a write): never return empty, otherwise
+    // the next ingest would write over it and erase the history.
     if (jobsCache) return jobsCache.file;
     throw new Error(`jobs.json illeggibile: ${(error as Error).message}`);
   }
@@ -521,9 +516,9 @@ function sameJobs(a: StoredJob[], b: StoredJob[]) {
 }
 
 /**
- * Aggiorna le etichette relative ("Oggi", "3 giorni fa") con il passare del tempo. Un'offerta che
- * aveva già 7+ giorni quando le etichette sono state calcolate (labelsAt) mostra la data fissa, che
- * non cambia più: si ricalcolano solo le altre. Restituisce lo stesso elenco se nulla è cambiato.
+ * Updates the relative labels ("Today", "3 days ago") as time passes. A job that
+ * was already 7+ days old when the labels were computed (labelsAt) shows the fixed date, which
+ * no longer changes: only the others are recomputed. Returns the same list if nothing changed.
  */
 function refreshPublishedLabels(cards: JobCardData[], labelsAt: number) {
   let next: JobCardData[] | null = null;
@@ -544,9 +539,9 @@ async function getDerivedJobsCache(): Promise<DerivedJobsCache> {
   const now = Date.now();
   if (derivedJobsCache && derivedJobsCache.mtimeMs === mtimeMs) {
     if (now - derivedJobsCache.builtAt < CARDS_TTL_MS) return derivedJobsCache;
-    // Stessi dati, è solo passato del tempo. Se le offerte attive sono le stesse, basta aggiornare le
-    // etichette "Oggi"/"Ieri" (millisecondi) invece di ricostruire tutto: la ricostruzione
-    // bloccava l'app e rallentava i click ogni 60 s.
+    // Same data, only time has passed. If the open jobs are the same, it is enough to update the
+    // "Today"/"Yesterday" labels (milliseconds) instead of rebuilding everything: the rebuild
+    // blocked the app and slowed clicks every 60 s.
     const active = derivedJobsCache.candidates.filter((job) => !isInactiveByDate(job));
     if (sameJobs(active, derivedJobsCache.active)) {
       derivedJobsCache = {
@@ -558,9 +553,9 @@ async function getDerivedJobsCache(): Promise<DerivedJobsCache> {
     }
   }
 
-  // Slug lunghi troncati a 100 caratteri possono coincidere tra offerte diverse: a parità di slug
-  // vince lo stato migliore (pubblicata > in revisione > scaduta > duplicata/nascosta), così una
-  // copia duplicata o scaduta non nasconde l'offerta pubblicata (prima vinceva l'ultima letta → 404).
+  // Long slugs truncated to 100 characters can collide between different jobs: on equal slugs
+  // the best status wins (published > in review > expired > duplicate/hidden), so a
+  // duplicate or expired copy does not hide the published job (before, the last one read won -> 404).
   const statusRank = (job: StoredJob) =>
     job.status === "published" ? 0 : job.status === "pending_review" ? 1 : job.status === "expired" ? 2 : 3;
   const bySlug = new Map<string, StoredJob>();
@@ -607,18 +602,18 @@ async function getDerivedJobsCache(): Promise<DerivedJobsCache> {
   return derivedJobsCache;
 }
 
-/** Suffissi legali e parole generiche ignorati quando si uniscono le varianti del nome del datore di lavoro. */
+/** Legal suffixes and generic words ignored when merging variants of the employer name. */
 const COMPANY_NAME_NOISE =
-  /\b(s r l|srl|s p a|spa|s a s|sas|s n c|snc|s c a r l|scarl|soc coop|societa cooperativa|societa cooperativa sociale|onlus|ets|gruppo|group|italia|italy)\b/g;
+  /\b(limited|ltd|plc|llc|inc|nig|nigeria|gte|group|nigeria limited)\b/g;
 
 function companyNameKey(name: string) {
   return normalize(name).replace(COMPANY_NAME_NOISE, " ").replace(/\s+/g, " ").trim();
 }
 
 /**
- * Varianti dello stesso datore di lavoro ("ESEMPIO S.R.L." / "Esempio Srl",
- * "ASL …, ASL" / "Azienda USL …") → un solo nome di presentazione: il più usato,
- * preferendo quello non tutto maiuscolo. Restituisce nome originale → nome da mostrare.
+ * Variants of the same employer ("EXAMPLE LTD" / "Example Limited",
+ * "Federal Medical Centre, Abeokuta" / "FMC Abeokuta") -> a single display name: the most used,
+ * preferring one that is not all upper case. Returns original name -> name to show.
  */
 function buildCompanyDisplayNames(companies: string[]) {
   const counts = new Map<string, number>();
@@ -641,9 +636,9 @@ function buildCompanyDisplayNames(companies: string[]) {
 }
 
 /**
- * Ripubblicazioni della stessa offerta (stesso titolo, ente, sede e descrizione, ID
- * diversi nella fonte). Resta la più vecchia; le altre escono da elenchi/sitemap e
- * puntano il canonical ad essa. Restituisce slug della copia → slug della principale.
+ * Republications of the same job (same title, employer, place and description, different
+ * IDs at the source). The oldest stays; the others leave lists/sitemap and
+ * point their canonical to it. Returns slug of the copy -> slug of the main one.
  */
 function findRepostings(active: StoredJob[]) {
   const groups = new Map<string, StoredJob[]>();
@@ -685,17 +680,17 @@ function repairJobSlugs(jobs: StoredJob[]) {
 
 async function writeJobsFile(file: JobsFile) {
   assertJobsWritable("writeJobsFile");
-  // Una scrittura che lascia meno della metà delle offerte è quasi certamente un bug
-  // (es. base letta come vuota): rifiutare invece di cancellare lo storico.
+  // A write that leaves fewer than half of the jobs is almost certainly a bug
+  // (e.g. base read as empty): refuse instead of erasing the history.
   if (knownJobsCount >= 100 && file.jobs.length < knownJobsCount / 2) {
     throw new Error(
-      `Scrittura di jobs.json rifiutata: si passerebbe da ${knownJobsCount} a ${file.jobs.length} offerte.`,
+      `Write of jobs.json refused: it would go from ${knownJobsCount} to ${file.jobs.length} jobs.`,
     );
   }
-  // Copia giornaliera + scrittura atomica (vedi job-repository.ts).
+  // Daily copy + atomic write (see job-repository.ts).
   await repo().save(file);
   knownJobsCount = file.jobs.length;
-  // Mantenere la cache coerente dopo la scrittura (ingest/reclassify/repair).
+  // Keep the cache consistent after the write (ingest/reclassify/repair).
   try {
     jobsCache = { mtimeMs: await repo().version(), file };
   } catch {
@@ -715,8 +710,8 @@ export async function listAllStoredJobs() {
     });
 }
 
-/** Admin (sola lettura): record completo per id, in qualsiasi stato, e le altre voci
- * con lo stesso dedupeHash (la stessa offerta in altre fonti / duplicati). */
+/** Admin (read-only): full record by id, in any status, and the other entries
+ * with the same dedupeHash (the same job in other sources / duplicates). */
 export async function getStoredJobById(id: string) {
   const file = await readJobsFile();
   const job = file.jobs.find((item) => item.id === id);
@@ -768,13 +763,13 @@ export async function getStoredJobBySlugIncludingExpired(slug: string) {
 }
 
 /**
- * Offerte chiuse (pagina scaduta, non attiva) con data di chiusura, una per slug: base della lista dei
- * concorsi pubblici scaduti da <= 90 giorni (vedi expired-concorso.ts) per sitemap-meta e Indexing API.
+ * Closed jobs (expired page, not open) with closing date, one per slug: basis for the sitemap
+ * and the Indexing API.
  */
 export async function listClosedCards() {
   const { bySlug } = await getDerivedJobsCache();
   const out: Array<{ job: JobCardData; closure: { at: number; kind: "deadline" | "gone" } }> = [];
-  const seen = new Set<StoredJob>(); // bySlug tem também chaves alternativas (slug normalizado)
+  const seen = new Set<StoredJob>(); // bySlug also holds alternative keys (normalised slug)
   for (const job of bySlug.values()) {
     if (seen.has(job)) continue;
     seen.add(job);
@@ -785,14 +780,14 @@ export async function listClosedCards() {
   return out;
 }
 
-/** Giorni dopo la chiusura da cui una scheda privata/agenzia risponde 410 (N6, come il BR). */
+/** Days after closing from which a job page responds 410 (all sectors). */
 export const PRIVATE_GONE_DAYS = 7;
 let goneCache: { source: object; keys: Set<string> } | null = null;
 
 /**
- * N6 (01/12/2026): schede di offerte PRIVATE/agenzia chiuse da più di 7 giorni e non più pubblicate con lo stesso
- * slug → il proxy risponde 410 (pagina leggera con ricerca e link). Prima: 200 + noindex, che Google continuava a
- * visitare. I concorsi pubblici restano come prima (A4: indicizzabili ≤ 90 giorni se con domanda; A5: 301 dopo).
+ * Job pages closed for more than PRIVATE_GONE_DAYS days and no longer published with the same
+ * slug -> the proxy responds 410 (the normal site page with the "This job has closed" notice). Before:
+ * 200 + noindex, which Google kept visiting. There is no public-sector exception and no 301.
  */
 export async function listGoneExpiredKeys(now: number = Date.now()): Promise<Set<string>> {
   const derived = await getDerivedJobsCache();
@@ -874,9 +869,9 @@ export type IngestJobInput = {
 };
 
 /**
- * Alcune fonti forniscono solo un estratto (~250 caratteri); la descrizione completa
- * arriva dalla pagina di dettaglio, acquisita a parte. Un estratto breve non sostituisce
- * una descrizione più completa della stessa offerta.
+ * Some sources provide only an excerpt (~250 characters); the full description
+ * comes from the detail page, acquired separately. A short excerpt does not replace
+ * a fuller description of the same job.
  */
 function keepFullerDescription(existing: StoredJob | undefined, incoming: string) {
   const current = existing?.description || "";
@@ -886,11 +881,11 @@ function keepFullerDescription(existing: StoredJob | undefined, incoming: string
   return sameText || existing?.source === "net_empregos" ? current : incoming;
 }
 
-/** Aggregatori: perdono contro la stessa offerta pubblicata dal datore di lavoro stesso. */
+/** Aggregators: they lose against the same job published by the employer itself. */
 const AGGREGATOR_SOURCES = new Set<string>([
-  // Portali generalisti / aggregatori (id di fonte): se il datore di lavoro pubblica la stessa
-  // offerta direttamente, la sua diventa principale e la copia resta come duplicato.
-  // TODO: popolare quando saranno decise le fonti italiane.
+  // General job boards / aggregators (source ids): if the employer publishes the same
+  // job directly, its own becomes the main one and the copy stays as a duplicate.
+  "reliefweb",
 ]);
 
 export function ingestJobs(...args: Parameters<typeof ingestJobsUnlocked>) {
@@ -898,9 +893,9 @@ export function ingestJobs(...args: Parameters<typeof ingestJobsUnlocked>) {
 }
 
 export type IngestOptions = {
-  /** false: lo scraper sa che il lotto è incompleto (non far scadere le assenti). */
+  /** false: the scraper knows the batch is incomplete (do not expire the missing ones). */
   expireMissing?: boolean;
-  /** L'elenco è completo anche se piccolo (fa scadere le assenti con qualsiasi lotto > 0). */
+  /** The list is complete even if small (expires the missing ones with any batch > 0). */
   authoritative?: boolean;
 };
 
@@ -917,7 +912,7 @@ async function ingestJobsUnlocked(
       .map((job) => [`${job.source}:${job.sourceId}`, job] as const),
   );
   const byHash = new Map(file.jobs.map((job) => [job.dedupeHash, job] as const));
-  // Offerte attive pubblicate dal datore di lavoro stesso (non aggregatore), per hash.
+  // Open jobs published by the employer itself (not an aggregator), by hash.
   const employerHashes = new Set(
     file.jobs
       .filter(
@@ -971,23 +966,23 @@ async function ingestJobsUnlocked(
         AGGREGATOR_SOURCES.has(existingHash.source) &&
         !AGGREGATOR_SOURCES.has(source)
       ) {
-        // L'offerta esisteva tramite aggregatore; quella del datore di lavoro (descrizione completa,
-        // candidatura diretta) diventa la principale e la copia resta duplicata.
+        // The job existed through an aggregator; the employer's one (full description,
+        // direct application) becomes the main one and the copy stays as a duplicate.
         existingHash.status = "duplicate";
-        existingHash.reviewReason = `Duplicato di ${source}:${sourceId}`;
+        existingHash.reviewReason = `Duplicate of ${source}:${sourceId}`;
         existingHash.updatedAt = now;
       } else if (existingHash.source !== source && hashIsLive) {
         status = "duplicate";
-        reviewReason = `Duplicato di ${existingHash.source}:${existingHash.sourceId}`;
+        reviewReason = `Duplicate of ${existingHash.source}:${existingHash.sourceId}`;
       } else if (
         existingHash.source === source &&
         existingHash.sourceId !== sourceId &&
         hashIsLive
       ) {
-        // Stessa fonte, stesso titolo/azienda/regione, ID di origine diversi
-        // (es. la fonte ripubblica la stessa offerta con un altro sourceId).
+        // Same source, same title/employer/state, different source IDs
+        // (e.g. the source republishes the same job with another sourceId).
         status = "duplicate";
-        reviewReason = `Duplicato interno di ${existingHash.source}:${existingHash.sourceId}`;
+        reviewReason = `Internal duplicate of ${existingHash.source}:${existingHash.sourceId}`;
       }
     }
 
@@ -996,9 +991,9 @@ async function ingestJobsUnlocked(
       status !== "duplicate" &&
       employerHashes.has(dedupeHash)
     ) {
-      // Copia di aggregatore di un'offerta che il datore di lavoro pubblica direttamente.
+      // Aggregator copy of a job that the employer publishes directly.
       status = "duplicate";
-      reviewReason = "Duplicato di offerta pubblicata direttamente dal datore di lavoro";
+      reviewReason = "Duplicate of a job published directly by the employer";
     }
 
     if (status === "pending_review") review += 1;
@@ -1053,9 +1048,9 @@ async function ingestJobsUnlocked(
   }
 
   // Soft-expire jobs from this source that disappeared from the latest scrape.
-  // Non con lotti parziali: una fonte che restituisce poche offerte invece di centinaia
-  // non deve far scadere tutte le altre. Scade solo con un lotto di almeno la metà di quanto
-  // pubblicato (o se lo scraper dichiara l'elenco completo) e mai con 0 offerte.
+  // Not with partial batches: a source returning a few jobs instead of hundreds
+  // must not expire all the others. It expires only with a batch of at least half of what was
+  // published (or if the scraper declares the list complete) and never with 0 jobs.
   const existingPublished = file.jobs.filter(
     (job) => job.source === source && job.status === "published",
   ).length;
@@ -1064,8 +1059,8 @@ async function ingestJobsUnlocked(
     incoming.length > 0 &&
     (options.authoritative === true ||
       incoming.length >= Math.floor(existingPublished * 0.5));
-  // Con lotto parziale, un'offerta che non compare da più di 3 giorni scade comunque
-  // (se la fonte si riduce davvero, le vecchie non restano pubblicate per sempre).
+  // With a partial batch, a job that has not appeared for more than 3 days expires anyway
+  // (if the source really shrinks, old ones do not stay published forever).
   const staleBefore = Date.now() - 3 * 24 * 3600 * 1000;
   if (incoming.length > 0) {
     const seen = new Set(incoming.map((item) => String(item.source_id)));
@@ -1108,7 +1103,7 @@ async function reclassifyAltroProfessionsUnlocked() {
       changed += 1;
       continue;
     }
-    // Sempre a partire dal titolo, senza ripiego sulla categoria attuale.
+    // Always from the title, with no fallback to the current category.
     const next = guessProfession(job.title, "Other");
     if (!next || next === job.profession) continue;
     job.profession = next;
@@ -1122,7 +1117,7 @@ async function reclassifyAltroProfessionsUnlocked() {
   return { changed, total: file.jobs.length };
 }
 
-/** Accorcia i titoli burocratici (concorsi pubblici) alla sola funzione. */
+/** Shortens long titles to the role only (light English cleaner). */
 export function shortenPublishedJobTitles(...args: Parameters<typeof shortenPublishedJobTitlesUnlocked>) {
   return withJobsFileLock("shorten-titles", () => shortenPublishedJobTitlesUnlocked(...args));
 }
@@ -1153,7 +1148,7 @@ async function shortenPublishedJobTitlesUnlocked() {
   return { changed, total: file.jobs.length };
 }
 
-/** Segna come duplicate le offerte published/pending con lo stesso dedupeHash (mantiene la più vecchia). */
+/** Marks published/pending jobs with the same dedupeHash as duplicates (keeps the oldest). */
 export function collapseDuplicateHashes(...args: Parameters<typeof collapseDuplicateHashesUnlocked>) {
   return withJobsFileLock("collapse-duplicates", () => collapseDuplicateHashesUnlocked(...args));
 }

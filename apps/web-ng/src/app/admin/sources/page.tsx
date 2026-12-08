@@ -14,12 +14,12 @@ export default async function AdminSourcesPage() {
     <main className="p-5 sm:p-8 lg:p-10">
       <div className="mx-auto max-w-6xl">
         <header>
-          <p className="section-kicker">Raccolta</p>
+          <p className="section-kicker">Collection</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em]">
-            Fonti
+            Sources
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Origini collegate al momento.
+            Sources currently connected.
           </p>
         </header>
 
@@ -38,16 +38,16 @@ export default async function AdminSourcesPage() {
                     <h2 className="font-extrabold">{meta.name}</h2>
                     <p className="mt-1 text-xs text-muted">{source}</p>
                   </div>
-                  <span className="tag tag-primary">{count} offerte</span>
+                  <span className="tag tag-primary">{count} jobs</span>
                 </div>
                 <dl className="mt-5 space-y-2 text-sm">
                   <div className="flex justify-between gap-3">
-                    <dt className="text-muted">Settore</dt>
+                    <dt className="text-muted">Sector</dt>
                     <dd className="font-semibold">{meta.sector}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-muted">Stato</dt>
-                    <dd className="font-semibold text-success">Attiva</dd>
+                    <dt className="text-muted">Status</dt>
+                    <dd className="font-semibold text-success">Active</dd>
                   </div>
                 </dl>
                 {meta.url !== "#" && (
@@ -57,7 +57,7 @@ export default async function AdminSourcesPage() {
                     rel="noopener noreferrer"
                     className="mt-5 inline-flex text-sm font-bold text-primary hover:underline"
                   >
-                    Apri la fonte
+                    Open the source
                   </a>
                 )}
               </article>

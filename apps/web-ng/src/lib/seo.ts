@@ -3,40 +3,33 @@ import type { Legal } from "@/lib/legal-data";
 import { SOCIAL } from "@/components/social-links";
 import type { Job } from "@/lib/jobs";
 import { mapEmploymentType } from "@/lib/employment-type";
-import { JOB_SOURCES, employerLogo } from "@/lib/sources";
+import { JOB_SOURCES } from "@/lib/sources";
 import { isLowValueSource } from "@/lib/index-policy";
 import { isEvergreen } from "@/lib/job-display";
 
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://offertesanita.it";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://medjobs.ng";
 
-/** Nome del brand (da confermare con il proprietario). */
-export const SITE_NAME = "Offerte Sanità";
+/** Brand name. */
+export const SITE_NAME = "MedJobs Nigeria";
 
-/** Grafia alternativa da marca (como as pessoas a pesquisam), para o nome do site no Google. */
-export const SITE_ALTERNATE_NAME = "OfferteSanità";
+/** Alternative spelling of the brand (how people may search for it), used as the alternate site name for Google. */
+export const SITE_ALTERNATE_NAME = "MedJobs.ng";
+
+/** Sister site (schools and education jobs). */
+export const SISTER_SITE = { name: "SchoolJobs Nigeria", url: "https://schooljobs.ng" } as const;
+
 export const DEFAULT_DESCRIPTION =
-  "Offerte di lavoro nella sanità in Italia: infermieri, medici, OSS, fisioterapisti e altre professioni sanitarie. Pubblico, privato e accreditato in un unico posto: cerca e candidati.";
+  "Healthcare jobs in Nigeria: doctors, nurses, pharmacists, laboratory scientists, CHEWs and public health roles. Public, private and NGO jobs in one place, each linking to the employer's own application page.";
 
-export const HOME_TITLE = `${SITE_NAME} — Lavoro nella sanità in Italia`;
+export const HOME_TITLE = `${SITE_NAME}: Healthcare Jobs in Nigeria`;
 
 export const HOME_DESCRIPTION = DEFAULT_DESCRIPTION;
-
-/**
- * C6 (03/12): hreflang recíproco só na home dos 4 sites de saúde (mesma marca, um por país). As outras páginas não
- * têm equivalentes diretos nos outros mercados, por isso ficam sem hreflang.
- */
-export const HOME_HREFLANG = {
-  "pt-PT": "https://vagasaude.pt/",
-  "pt-BR": "https://vagasaude.com.br/",
-  "es-ES": "https://vacantessalud.es/",
-  "it-IT": "https://offertesanita.it/",
-} as const;
 
 export function buildHomeMetadata(jobCount?: number): Metadata {
   const countLine =
     typeof jobCount === "number" && jobCount > 0
-      ? ` Oltre ${jobCount} offerte attive.`
+      ? ` ${jobCount} active jobs.`
       : "";
   const description = truncateMeta(`${HOME_DESCRIPTION}${countLine}`, 160);
   const title = HOME_TITLE;
@@ -44,14 +37,14 @@ export function buildHomeMetadata(jobCount?: number): Metadata {
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: "/", languages: HOME_HREFLANG },
+    alternates: { canonical: "/" },
     openGraph: {
       title,
       description,
       url: "/",
       type: "website",
       siteName: SITE_NAME,
-      locale: "it_IT",
+      locale: "en_NG",
     },
     twitter: {
       card: "summary_large_image",
@@ -84,7 +77,7 @@ export function jobUrl(slug: string) {
 export function jobMetaDescription(job: Job) {
   const snippet = truncateMeta(job.description, 110);
   return truncateMeta(
-    `${job.title} a ${job.city} · ${job.company}. ${snippet}`,
+    `${job.title} in ${job.city} · ${job.company}. ${snippet}`,
     160,
   );
 }
@@ -130,37 +123,28 @@ export function safeDatePosted(value: string, firstSeen?: string | null) {
 
 export function buildJobMetadata(
   job: Job,
-  options?: { expired?: boolean; canonicalSlug?: string; indexableExpired?: boolean },
+  options?: { expired?: boolean; canonicalSlug?: string },
 ): Metadata {
   const expired = Boolean(options?.expired);
-  // Concorso pubblico scaduto da <= 90 giorni: resta indicizzabile (vedi expired-concorso.ts).
-  const indexableExpired = expired && Boolean(options?.indexableExpired);
-  const title = indexableExpired
-    ? `${job.title} — ${job.company} (bando scaduto)`
-    : expired
-    ? `${job.title} (offerta chiusa) — ${job.company}`
-    : `${job.title} — ${job.company}`;
-  const description = indexableExpired
+  const title = expired
+    ? `${job.title} (closed) | ${job.company}`
+    : `${job.title} | ${job.company}`;
+  const description = expired
     ? truncateMeta(
-        `Bando scaduto: ${job.title} a ${job.city} · ${job.company}. Le candidature sono chiuse: scopri i concorsi aperti simili su ${SITE_NAME}.`,
-        160,
-      )
-    : expired
-    ? truncateMeta(
-        `Questa offerta di ${job.profession} a ${job.city} non è più attiva. Scopri offerte sanitarie simili su ${SITE_NAME}.`,
+        `This ${job.profession.toLowerCase()} job in ${job.city} has closed. Browse similar healthcare jobs on ${SITE_NAME}.`,
         160,
       )
     : jobMetaDescription(job);
   const url = jobPath(job.slug);
-  // Ripubblicazione: canonical verso l'offerta principale (la copia esce dall'indice).
+  // Republished job: canonical points to the main job (the copy leaves the index).
   const canonical = jobPath(options?.canonicalSlug || job.slug);
 
   return {
     title,
     description,
     alternates: { canonical },
-    // b) 03/12: offerte di agenzia (lib/index-policy.ts) fuori dall'indice, pagina navigabile.
-    robots: (expired && !indexableExpired) || isLowValueSource(job)
+    // Agency/low-value sources (lib/index-policy.ts) and closed jobs stay out of the index, page remains browsable.
+    robots: expired || isLowValueSource(job)
       ? { index: false, follow: true }
       : { index: true, follow: true },
     openGraph: {
@@ -169,7 +153,7 @@ export function buildJobMetadata(
       url,
       type: "article",
       siteName: SITE_NAME,
-      locale: "it_IT",
+      locale: "en_NG",
     },
     twitter: {
       card: "summary_large_image",
@@ -179,24 +163,18 @@ export function buildJobMetadata(
   };
 }
 
-/** "1.499,15" / "1499.15" / "25.000" -> numero (formato it-IT). */
-function parseEuroAmount(raw: string) {
-  let value = raw.trim();
-  if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(value)) {
-    value = value.replace(/\./g, "").replace(",", ".");
-  } else {
-    value = value.replace(",", ".");
-  }
-  const n = Number(value);
+/** "150,000" / "1,250,000.50" -> number (en-NG format). */
+function parseNairaAmount(raw: string) {
+  const n = Number(raw.trim().replace(/,/g, ""));
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
 /**
- * Retribuzione indicata nella fonte (es.: "1.230 €/mese", "Da 25.000€ a 35.000€ lordi/anno").
- * Non inventa valori: restituisce null se non c'e' un importo in euro.
+ * Salary stated in the advert (e.g. "₦150,000 per month", "NGN 2,500,000 per annum").
+ * Never invents values: returns null when there is no naira amount.
  */
 export function parseAnnouncedSalary(salary: string | null | undefined): {
-  currency: "EUR";
+  currency: "NGN";
   unitText: "HOUR" | "DAY" | "MONTH" | "YEAR";
   value?: number;
   minValue?: number;
@@ -205,60 +183,49 @@ export function parseAnnouncedSalary(salary: string | null | undefined): {
   if (!salary?.trim()) return null;
   const text = salary.trim();
   const amounts = [
-    ...text.matchAll(/(\d[\d.,]*)\s*(?:€|eur(?:o)?\b)|€\s*(\d[\d.,]*)/gi),
+    ...text.matchAll(/(?:₦|\bngn\b|\bnaira\b|\bN(?=\s?\d))\s*(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s*(?:naira|ngn)\b/gi),
   ]
-    .map((match) => parseEuroAmount(match[1] || match[2] || ""))
+    .map((match) => parseNairaAmount(match[1] || match[2] || ""))
     .filter((n): n is number => n != null);
   if (amounts.length === 0) return null;
   const lower = text.toLowerCase();
   let unitText: "HOUR" | "DAY" | "MONTH" | "YEAR" = "MONTH";
-  // «l'ora» / «all'ora» / «ogni ora» / «per ora» (prima «35 € lordi l'ora» veniva letto come 35 €/mese).
-  if (/\/\s*h\b|\b(?:all|l)['’]ora\b|\b(?:ogni|per|a)\s+ora\b|orari[oa]|€\/ora|euro\/ora|l\/h\b/.test(lower)) unitText = "HOUR";
-  else if (/\/\s*giorn|giornalier|al giorno|\/\s*die\b/.test(lower)) unitText = "DAY";
-  else if (/\/\s*anno|annu[ao]|\bral\b|lordi?\/anno|\bl\.?o\.?\/anno/.test(lower) || Math.min(...amounts) >= 10000) unitText = "YEAR";
+  if (/\/\s*h\b|per hour|an hour|hourly/.test(lower)) unitText = "HOUR";
+  else if (/\/\s*day|per day|daily/.test(lower)) unitText = "DAY";
+  else if (/per annum|annual|\/\s*year|per year|yearly|p\.a\./.test(lower)) unitText = "YEAR";
   if (amounts.length >= 2) {
-    return {
-      currency: "EUR",
-      unitText,
-      minValue: Math.min(...amounts),
-      maxValue: Math.max(...amounts),
-    };
+    return { currency: "NGN", unitText, minValue: Math.min(...amounts), maxValue: Math.max(...amounts) };
   }
-  return { currency: "EUR", unitText, value: amounts[0] };
+  return { currency: "NGN", unitText, value: amounts[0] };
 }
 
-/** Intervalli plausibili (EUR lordi) per unita': fuori da qui il dato e' scartato, mai corretto. */
+/** Plausible ranges (NGN gross) per unit: outside them the figure is discarded, never corrected. */
 const SALARY_RANGE = {
-  HOUR: [7, 150],
-  MONTH: [800, 15000],
-  YEAR: [10000, 250000],
+  HOUR: [100, 200_000],
+  MONTH: [30_000, 30_000_000],
+  YEAR: [360_000, 360_000_000],
 } as const;
 
-/**
- * Unita' dichiarata in modo esplicito nel testo (non indovinata dall'importo).
- * parseAnnouncedSalary non riconosce «l'ora» e ripiega su MONTH: qui si ricontrolla.
- */
+/** Unit stated explicitly in the text (not guessed from the amount). */
 function explicitSalaryUnit(salary: string): "HOUR" | "MONTH" | "YEAR" | null {
   const t = salary.toLowerCase();
   const found = new Set<"HOUR" | "MONTH" | "YEAR">();
-  if (/\/\s*h\b|all'ora|l'ora|orari[oa]|\/\s*ora\b|euro\/ora|l\/h\b/.test(t)) found.add("HOUR");
-  if (/mensil[ei]\b|\/\s*mese|al mese|ogni mese|\bmese\b/.test(t)) found.add("MONTH");
-  if (/annu[oai]\b|\/\s*anno|all'anno|l'anno|\bral\b/.test(t)) found.add("YEAR");
+  if (/\/\s*h\b|per hour|an hour|hourly/.test(t)) found.add("HOUR");
+  if (/per month|\/\s*month|monthly|a month/.test(t)) found.add("MONTH");
+  if (/per annum|annual|\/\s*year|per year|yearly|p\.a\./.test(t)) found.add("YEAR");
   return found.size === 1 ? [...found][0] : null;
 }
 
 /**
- * Sito del ente (sameAs): solo per fonti che sono il sito dell'ente stesso, con un unico datore di
- * lavoro. Escluse le fonti che aggregano piu' enti e i portali ATS di terzi. Il logo si
- * aggiunge solo se la fonte e' il datore di lavoro stesso (employerLogo in sources.ts).
+ * Employer site (sameAs): only for sources that are the employer's own site with a single employer.
+ * Aggregators (several employers) and third-party applicant tracking systems are excluded.
+ * No logos are published (no logo licences yet).
  */
-const MULTI_EMPLOYER_SOURCES = new Set(["inpa", "gu-s4", "veneto-concorsi", "ares-sardegna", "estar-toscana", "kos-group"]);
-const THIRD_PARTY_ATS = /talent-soft\.com|recruitee\.com|intervieweb\.it|jobs\.freseniusmedicalcare\.com/i;
+const MULTI_EMPLOYER_SOURCES = new Set(["reliefweb"]);
+const THIRD_PARTY_ATS = /myworkdayjobs\.com|icims\.com|reliefweb\.int/i;
 
 function hiringOrganizationExtras(job: Job): { logo?: string; sameAs?: string } {
-  // Logo solo quando la fonte e' il datore di lavoro stesso (employerLogo).
-  const employer = employerLogo(job);
-  const logo = employer ? { logo: absoluteUrl(employer.logo) } : {};
+  const logo = {};
   const id = job.source?.toLowerCase();
   if (!id || MULTI_EMPLOYER_SOURCES.has(id)) return logo;
   const meta = JOB_SOURCES.find((s) => s.id === id);
@@ -299,7 +266,7 @@ function buildBaseSalaryJsonLd(job: Job) {
 }
 
 export function buildJobPostingJsonLd(job: Job) {
-  // C11 b): anuncio «sempre aperto» → data em que a vaga entrou no site (não a data antiga da fonte).
+  // "Always open" adverts: use the date the job entered the site (not the old source date).
   const datePosted =
     isEvergreen(job) && job.firstSeenAt
       ? safeDatePosted(job.firstSeenAt)
@@ -317,7 +284,7 @@ export function buildJobPostingJsonLd(job: Job) {
     description,
     ...(datePosted ? { datePosted } : {}),
     ...(validThrough ? { validThrough } : {}),
-    // Dal contratto/titolo/inizio descrizione; OTHER solo senza alcuna indicazione.
+    // From the contract/title/start of the description; OTHER only with no indication at all.
     employmentType: mapEmploymentType({ contract: job.contract, title: job.title, description: job.description }) ?? "OTHER",
     occupationalCategory: job.profession,
     industry: "Healthcare",
@@ -332,7 +299,7 @@ export function buildJobPostingJsonLd(job: Job) {
         "@type": "PostalAddress",
         addressLocality: job.city || job.district,
         addressRegion: job.district,
-        addressCountry: "IT",
+        addressCountry: "NG",
       },
     },
     ...(baseSalary ? { baseSalary } : {}),
@@ -354,7 +321,7 @@ export function buildWebsiteJsonLd() {
     alternateName: SITE_ALTERNATE_NAME,
     url: SITE_URL,
     description: DEFAULT_DESCRIPTION,
-    inLanguage: "it-IT",
+    inLanguage: "en-NG",
   };
 }
 
@@ -372,7 +339,7 @@ export function buildOrganizationJsonLd(legal: Legal) {
     description: DEFAULT_DESCRIPTION,
     email: LEGAL_OWNER.email,
     sameAs: SOCIAL.map((s) => s.url),
-    // Marchio madre (E-E-A-T): Offerte Sanità è un portale di Quase, marchio di Truecode, Lda.
+    // Parent brand (E-E-A-T): MedJobs Nigeria is a Quase portal, a brand of Truecode, Lda.
     parentOrganization: {
       "@type": "Organization",
       name: PARENT_BRAND.name,

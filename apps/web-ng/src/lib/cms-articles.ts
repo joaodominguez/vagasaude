@@ -4,19 +4,19 @@ import https from "node:https";
 import path from "node:path";
 
 /**
- * Articoli/notizie letti dal CMS (cms.quase.pt), roteiro CMS fase 3 (02/12/2026).
+ * Articles read from the CMS.
  *
- * - Spento di default: serve CMS_ARTICLES=1 + CMS_URL + CMS_TENANT + CMS_INGEST_TOKEN. Senza, news.ts legge
- *   content/notizie come sempre.
- * - Lettura SINCRONA (listArticles/getArticle sono sincroni e usati nei server component): sorgente =
- *   memoria (globalThis) -> copia su disco DATA_DIR/cms-articles-last.json -> null (news.ts usa i .md del build).
- * - Se la copia in memoria ha più di 60 s, parte in background (senza attesa) una richiesta condizionale con ETag.
- * - /api/revalidate fa await di un refresh forzato (senza ETag) prima di revalidatePath.
- * - Rifiuti (si tiene la versione precedente, log max 1 riga/min): risposta non valida o vuota, un md che non
- *   passa il parse (lo stesso parseArticle di news.ts, passato come callback), meno della metà degli articoli.
- * - node:http e non fetch (come cms-settings.ts): un fetch no-store renderebbe dinamiche le pagine statiche/ISR.
- * - In fase di build (NEXT_PHASE=phase-production-build) niente rete: il build è deterministico.
- * - Solo lato server.
+ * - Off by default: needs CMS_ARTICLES=1 + CMS_URL + CMS_TENANT + CMS_INGEST_TOKEN. Without them, news.ts reads
+ *   the content/news folder as usual.
+ * - SYNCHRONOUS read (listArticles/getArticle are synchronous and used in server components): source =
+ *   memory (globalThis) -> disk copy DATA_DIR/cms-articles-last.json -> null (news.ts uses the .md files from the build).
+ * - If the in-memory copy is older than 60 s, a conditional ETag request starts in the background (not awaited).
+ * - /api/revalidate awaits a forced refresh (no ETag) before revalidatePath.
+ * - Rejections (the previous version is kept, log at most 1 line/min): invalid or empty response, an md file that does not
+ *   pass the parse (the same parseArticle as news.ts, passed as a callback), fewer than half of the articles.
+ * - node:http and not fetch (like cms-settings.ts): a no-store fetch would make static/ISR pages dynamic.
+ * - During the build (NEXT_PHASE=phase-production-build) there is no network access: the build is deterministic.
+ * - Server side only.
  */
 export type CmsRawArticle = { slug: string; md: string };
 export type ParseFn = (filename: string, raw: string) => unknown;
@@ -64,19 +64,19 @@ function diskFile(): string | null {
   return dir ? path.join(dir, "cms-articles-last.json") : null;
 }
 
-/** Valida la forma e fa il parse di ogni md con il parseArticle del sito. Lancia se qualcosa non va. */
+/** Validates the shape and parses each md with the site's parseArticle. Throws if anything is wrong. */
 function validate(raw: unknown, parse: ParseFn): CmsRawArticle[] {
   const list = (raw as { articles?: unknown } | null)?.articles;
-  if (!Array.isArray(list) || list.length === 0) throw new Error("lista articoli vuota o non valida");
+  if (!Array.isArray(list) || list.length === 0) throw new Error("article list empty or invalid");
   const seen = new Set<string>();
   const out: CmsRawArticle[] = [];
   for (const item of list as Array<Record<string, unknown>>) {
     const slug = item?.slug;
     const md = item?.md;
-    if (typeof slug !== "string" || typeof md !== "string" || !slug || !md) throw new Error("articolo senza slug/md");
-    if (seen.has(slug)) throw new Error(`slug duplicato: ${slug}`);
+    if (typeof slug !== "string" || typeof md !== "string" || !slug || !md) throw new Error("article without slug/md");
+    if (seen.has(slug)) throw new Error(`duplicate slug: ${slug}`);
     seen.add(slug);
-    parse(`${slug}.md`, md); // lancia se il frontmatter/campi non sono validi
+    parse(`${slug}.md`, md); // throws if the front matter/fields are not valid
     out.push({ slug, md });
   }
   return out;
@@ -91,7 +91,7 @@ function loadDisk(parse: ParseFn): Snapshot | null {
       updatedAt?: string | null;
     };
     const articles = validate(data, parse);
-    // at=0: la copia su disco conta come vecchia, quindi parte subito un refresh in background
+    // at=0: the disk copy counts as old, so a background refresh starts straight away
     return { etag: data.etag ?? null, updatedAt: data.updatedAt ?? null, articles, at: 0 };
   } catch {
     return null;
@@ -109,7 +109,7 @@ function writeDisk(snap: Snapshot) {
     );
     fs.renameSync(tmp, file);
   } catch {
-    // disco non scrivibile: si continua con la memoria
+    // disk not writable: carry on with memory only
   }
 }
 
@@ -140,7 +140,7 @@ function request(url: string, token: string, etag: string | null): Promise<Fetch
         size += chunk.length;
         if (size > MAX_BYTES) {
           req.destroy();
-          resolve({ status: "error", reason: "resposta demasiado grande" });
+          resolve({ status: "error", reason: "response too large" });
           return;
         }
         chunks.push(chunk);
@@ -151,13 +151,13 @@ function request(url: string, token: string, etag: string | null): Promise<Fetch
           const header = res.headers.etag;
           resolve({ status: 200, body, etag: typeof header === "string" ? header : null });
         } catch {
-          resolve({ status: "error", reason: "JSON non valido" });
+          resolve({ status: "error", reason: "invalid JSON" });
         }
       });
-      res.on("error", () => resolve({ status: "error", reason: "errore di lettura" }));
+      res.on("error", () => resolve({ status: "error", reason: "read error" }));
     });
     req.on("timeout", () => req.destroy());
-    req.on("error", () => resolve({ status: "error", reason: "CMS non raggiungibile" }));
+    req.on("error", () => resolve({ status: "error", reason: "CMS unreachable" }));
   });
 }
 
@@ -167,7 +167,7 @@ async function doRefresh(parse: ParseFn, force: boolean): Promise<boolean> {
   const prev = store.snap;
   const res = await request(url, process.env.CMS_INGEST_TOKEN!, force ? null : (prev?.etag ?? null));
   if (res.status === "error") {
-    logLimited(`refresh fallito, si tiene la versione precedente (${res.reason})`);
+    logLimited(`refresh failed, keeping the previous version (${res.reason})`);
     return false;
   }
   if (res.status === 304) {
@@ -177,7 +177,7 @@ async function doRefresh(parse: ParseFn, force: boolean): Promise<boolean> {
   try {
     const articles = validate(res.body, parse);
     if (prev && articles.length < prev.articles.length / 2) {
-      throw new Error(`solo ${articles.length} articoli contro ${prev.articles.length} della versione precedente`);
+      throw new Error(`only ${articles.length} articles against ${prev.articles.length} in the previous version`);
     }
     const body = res.body as { updatedAt?: unknown; version?: unknown };
     const etag = res.etag ?? (body.version != null ? `"${String(body.version)}"` : null);
@@ -190,26 +190,26 @@ async function doRefresh(parse: ParseFn, force: boolean): Promise<boolean> {
     const changed =
       !prev || prev.etag !== etag || JSON.stringify(prev.articles) !== JSON.stringify(articles) || force;
     store.snap = next;
-    // news.ts non ha una cache persistente da svuotare: listArticles() è memoizzata solo per richiesta (React cache)
+    // news.ts has no persistent cache to clear: listArticles() is memoised per request only (React cache)
     if (changed) writeDisk(next);
     return true;
   } catch (error) {
-    logLimited(`risposta rifiutata, si tiene la versione precedente (${(error as Error).message})`);
+    logLimited(`response rejected, keeping the previous version (${(error as Error).message})`);
     return false;
   }
 }
 
-/** Refresh del CMS. force=true ignora l'ETag (usato da /api/revalidate). Non lancia mai. */
+/** CMS refresh. force=true ignores the ETag (used by /api/revalidate). Never throws. */
 export function refreshCmsArticles(parse: ParseFn, force = false): Promise<boolean> {
   if (!cmsArticlesEnabled()) return Promise.resolve(false);
   if (store.inflight) {
-    // un refresh forzato non può accontentarsi di uno in corso (potrebbe essere precedente alla modifica)
+    // a forced refresh cannot settle for one already in progress (it may predate the change)
     return force ? store.inflight.then(() => refreshCmsArticles(parse, true)) : store.inflight;
   }
   store.lastAttempt = Date.now();
   const run = doRefresh(parse, force)
     .catch((error: Error) => {
-      logLimited(`errore inatteso (${error.message})`);
+      logLimited(`unexpected error (${error.message})`);
       return false;
     })
     .finally(() => {
@@ -220,8 +220,8 @@ export function refreshCmsArticles(parse: ParseFn, force = false): Promise<boole
 }
 
 /**
- * Lettura sincrona: articoli grezzi del CMS (memoria -> disco) o null (news.ts usa i .md del build).
- * Può avviare un refresh in background, mai attenderlo.
+ * Synchronous read: raw CMS articles (memory -> disk) or null (news.ts uses the .md files from the build).
+ * May start a background refresh, never waits for it.
  */
 export function cmsArticlesSync(parse: ParseFn): CmsRawArticle[] | null {
   if (!cmsArticlesEnabled()) return null;

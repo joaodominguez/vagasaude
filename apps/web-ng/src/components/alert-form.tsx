@@ -11,8 +11,14 @@ export function AlertForm({
   defaultDistrict = "",
   defaultProfession = "",
   defaultSector = "",
+  enabled = false,
 }: {
-  /** Variante della faccia «Avvisi» in home (su fondo scuro): selezioni in riga + email + bottone. */
+  /**
+   * Alerts are hidden unless alertsEnabled() (src/lib/feature-flags.ts) is true. This is a client
+   * component, so the server parent must pass `enabled={alertsEnabled()}`; the default is off.
+   */
+  enabled?: boolean;
+  /** Variant of the home page "Alerts" band (dark background): selects in a row + email + button. */
   band?: boolean;
   compact?: boolean;
   defaultDistrict?: string;
@@ -23,7 +29,7 @@ export function AlertForm({
     "idle",
   );
   const [message, setMessage] = useState(
-    "Ti abbiamo inviato un'email di conferma. Conferma l'iscrizione per attivare l'avviso.",
+    "We have sent you a confirmation email. Confirm your subscription to activate the alert.",
   );
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -43,7 +49,7 @@ export function AlertForm({
         }),
       });
     } catch {
-      // Nessuna rete / richiesta interrotta: mostra l'errore invece di restare in caricamento.
+      // No network / request aborted: show the error instead of staying in the loading state.
       setStatus("error");
       return;
     }
@@ -63,19 +69,21 @@ export function AlertForm({
       setMessage(data.message);
     } else if (data?.needsConfirmation && data.emailSent) {
       setMessage(
-        "Ti abbiamo inviato un'email di conferma. Conferma l'iscrizione per attivare l'avviso.",
+        "We have sent you a confirmation email. Confirm your subscription to activate the alert.",
       );
     } else if (data?.needsConfirmation) {
       setMessage(
-        "La tua email è stata registrata. Se non ricevi la conferma, ricontrolla più tardi.",
+        "Your email has been registered. If you do not receive the confirmation, please check again later.",
       );
     } else {
-      setMessage("Preferenze aggiornate. Il tuo avviso resta attivo.");
+      setMessage("Preferences updated. Your alert stays active.");
     }
 
     trackEvent("alert_signup");
     setStatus("success");
   }
+
+  if (!enabled) return null;
 
   if (status === "success") {
     return (
@@ -85,7 +93,7 @@ export function AlertForm({
       >
         <CheckCircle2 className="mt-0.5 shrink-0" size={19} />
         <p>
-          <strong className="block">Quasi fatto.</strong>
+          <strong className="block">Almost done.</strong>
           {message}
         </p>
       </div>
@@ -97,9 +105,9 @@ export function AlertForm({
       <form onSubmit={submit} className="alert-band-form">
         <div className="alert-band-row">
           <label>
-            <span className="sr-only">Professione</span>
+            <span className="sr-only">Profession</span>
             <select name="profession" defaultValue={defaultProfession}>
-              <option value="">Tutte le professioni</option>
+              <option value="">All professions</option>
               {professions.map((profession) => (
                 <option key={profession} value={profession}>
                   {profession}
@@ -108,9 +116,9 @@ export function AlertForm({
             </select>
           </label>
           <label>
-            <span className="sr-only">Regione</span>
+            <span className="sr-only">State</span>
             <select name="district" defaultValue={defaultDistrict}>
-              <option value="">Tutta Italia</option>
+              <option value="">All of Nigeria</option>
               {districts.map((district) => (
                 <option key={district} value={district}>
                   {district}
@@ -121,26 +129,26 @@ export function AlertForm({
         </div>
         <input type="hidden" name="sector" value={defaultSector} />
         <label>
-          <span className="sr-only">La tua email</span>
+          <span className="sr-only">Your email</span>
           <input
             required
             type="email"
             name="email"
-            placeholder="nome@esempio.it"
+            placeholder="name@example.com"
             autoComplete="email"
             inputMode="email"
           />
         </label>
         <button className="alert-band-submit" type="submit" disabled={status === "loading"}>
           {status === "loading" && <LoaderCircle className="animate-spin" size={17} />}
-          Crea avviso gratuito
+          Create free alert
         </button>
         {status === "error" && (
           <p role="alert" className="alert-band-error">
-            Non è stato possibile creare l’avviso. Riprova.
+            We could not create your alert. Please try again.
           </p>
         )}
-        <small>Niente spam. Solo offerte nuove in linea con la tua scelta. Le email misurano aperture e clic per migliorare il servizio.</small>
+        <small>No spam. Only new jobs that match your choices. Our emails measure opens and clicks so we can improve the service.</small>
       </form>
     );
   }
@@ -148,14 +156,14 @@ export function AlertForm({
   return (
     <form onSubmit={submit} className={compact ? "space-y-3" : "space-y-4"}>
       <label className="block">
-        <span className="mb-2 block text-sm font-semibold">La tua email</span>
+        <span className="mb-2 block text-sm font-semibold">Your email</span>
         <span className="input-shell">
           <Mail aria-hidden="true" size={18} />
           <input
             required
             type="email"
             name="email"
-            placeholder="nome@esempio.it"
+            placeholder="name@example.com"
             autoComplete="email"
           />
         </span>
@@ -164,13 +172,13 @@ export function AlertForm({
       {!compact ? (
         <>
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold">Regione</span>
+            <span className="mb-2 block text-sm font-semibold">State</span>
             <select
               name="district"
               defaultValue={defaultDistrict}
               className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm"
             >
-              <option value="">Tutta Italia</option>
+              <option value="">All of Nigeria</option>
               {districts.map((district) => (
                 <option key={district} value={district}>
                   {district}
@@ -180,13 +188,13 @@ export function AlertForm({
           </label>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold">Professione</span>
+            <span className="mb-2 block text-sm font-semibold">Profession</span>
             <select
               name="profession"
               defaultValue={defaultProfession}
               className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm"
             >
-              <option value="">Tutte</option>
+              <option value="">All</option>
               {professions.map((profession) => (
                 <option key={profession} value={profession}>
                   {profession}
@@ -196,13 +204,13 @@ export function AlertForm({
           </label>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold">Settore</span>
+            <span className="mb-2 block text-sm font-semibold">Sector</span>
             <select
               name="sector"
               defaultValue={defaultSector}
               className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm"
             >
-              <option value="">Tutti</option>
+              <option value="">All</option>
               {sectors.map((sector) => (
                 <option key={sector} value={sector}>
                   {sector}
@@ -227,16 +235,16 @@ export function AlertForm({
         {status === "loading" && (
           <LoaderCircle className="animate-spin" size={17} />
         )}
-        Crea avviso gratuito
+        Create free alert
       </button>
       {status === "error" && (
         <p role="alert" className="text-sm text-danger">
-          Non è stato possibile creare l’avviso. Riprova.
+          We could not create your alert. Please try again.
         </p>
       )}
       <p className="text-xs leading-5 text-muted">
-        {!compact && "Niente spam. Confermi via email e puoi annullare in qualsiasi momento. "}
-        Le email misurano aperture e clic per migliorare il servizio.
+        {!compact && "No spam. You confirm by email and can unsubscribe at any time. "}
+        Our emails measure opens and clicks so we can improve the service.
       </p>
     </form>
   );

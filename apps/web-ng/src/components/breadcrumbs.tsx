@@ -17,7 +17,7 @@ function breadcrumbJsonLd(items: BreadcrumbItem[]) {
   };
 }
 
-/** Solo JSON-LD BreadcrumbList (quando il breadcrumb visibile è sostituito da un link breve). */
+/** JSON-LD BreadcrumbList only (when the visible breadcrumb is replaced by a short link). */
 export function BreadcrumbJsonLd({ items }: { items: BreadcrumbItem[] }) {
   return (
     <script
@@ -28,14 +28,14 @@ export function BreadcrumbJsonLd({ items }: { items: BreadcrumbItem[] }) {
 }
 
 /**
- * Breadcrumb visibili + JSON-LD BreadcrumbList. L'ultimo elemento è la pagina
- * corrente (senza link). Offrono link interni indicizzabili verso le landing di categoria.
+ * Visible breadcrumbs + JSON-LD BreadcrumbList. The last item is the current page
+ * (no link). They give crawlable internal links to the category landing pages.
  */
 export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   const jsonLd = breadcrumbJsonLd(items);
 
   return (
-    <nav aria-label="Percorso di navigazione" className="mb-5 min-w-0 text-sm text-muted">
+    <nav aria-label="Breadcrumb" className="mb-5 min-w-0 text-sm text-muted">
       <ol className="flex flex-wrap items-center gap-1">
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`} className="inline-flex min-w-0 items-center gap-1">

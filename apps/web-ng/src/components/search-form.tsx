@@ -11,6 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { MapPin, Search } from "lucide-react";
 import { districts } from "@/lib/jobs";
+import { stateShort } from "@/lib/locative";
 import { safeSearchTerm, trackEvent } from "@/lib/track-event";
 
 type SearchSuggestion = {
@@ -28,10 +29,10 @@ type Props = {
 };
 
 const KIND_LABEL: Record<SearchSuggestion["kind"], string> = {
-  profession: "Professione",
-  district: "Regione",
-  role: "Ruolo",
-  company: "Ente",
+  profession: "Profession",
+  district: "State",
+  role: "Role",
+  company: "Employer",
 };
 
 export function SearchForm({
@@ -66,8 +67,8 @@ export function SearchForm({
     });
   }
 
-  // Sincronizza lo stato con le props durante il render (pattern consigliato
-  // da React al posto di un effect con setState).
+  // Sync state with props during render (the pattern React recommends
+  // instead of an effect with setState).
   const [prevDefaultQuery, setPrevDefaultQuery] = useState(defaultQuery);
   if (prevDefaultQuery !== defaultQuery) {
     setPrevDefaultQuery(defaultQuery);
@@ -119,7 +120,7 @@ export function SearchForm({
 
   useEffect(() => {
     if (!open) return;
-    // Misura asincrona: evita setState sincrono dentro dell'effect.
+    // Async measurement: avoids a synchronous setState inside the effect.
     const frame = requestAnimationFrame(updateMenuBox);
     function onReposition() {
       updateMenuBox();
@@ -141,7 +142,7 @@ export function SearchForm({
       const term = safeSearchTerm(trimmed);
       trackEvent("search", term ? { search_term: term } : {});
     }
-    if (nextDistrict) params.set("regione", nextDistrict);
+    if (nextDistrict) params.set("state", nextDistrict);
     const qs = params.toString();
     router.push(qs ? `/jobs?${qs}` : "/jobs");
   }
@@ -152,13 +153,13 @@ export function SearchForm({
     if (item.kind === "district") {
       setDistrict(item.value);
       setQuery("");
-      router.push(item.href ?? `/jobs?regione=${encodeURIComponent(item.value)}`);
+      router.push(item.href ?? `/jobs?state=${encodeURIComponent(item.value)}`);
       return;
     }
     if (item.kind === "profession") {
       setQuery("");
       router.push(
-        item.href ?? `/jobs?professione=${encodeURIComponent(item.value)}`,
+        item.href ?? `/jobs?profession=${encodeURIComponent(item.value)}`,
       );
       return;
     }
@@ -216,7 +217,7 @@ export function SearchForm({
       <div className="search-suggest min-w-0 flex-1" ref={wrapRef}>
         <label className="search-field" ref={fieldRef}>
           <Search aria-hidden="true" size={19} />
-          <span className="sr-only">Professione o parola chiave</span>
+          <span className="sr-only">Profession or keyword</span>
           <input
             name="q"
             type="search"
@@ -229,7 +230,7 @@ export function SearchForm({
             aria-activedescendant={
               activeIndex >= 0 ? `${listId}-option-${activeIndex}` : undefined
             }
-            placeholder="Professione, specializzazione o parola chiave"
+            placeholder="Profession, specialty or keyword"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -247,7 +248,7 @@ export function SearchForm({
             id={listId}
             className="search-suggest-list"
             role="listbox"
-            aria-label="Suggerimenti di ricerca"
+            aria-label="Search suggestions"
             style={{
               top: menuBox.top,
               left: menuBox.left,
@@ -293,29 +294,29 @@ export function SearchForm({
               width: menuBox.width,
             }}
           >
-            Nessun suggerimento: premi Invio per cercare.
+            No suggestions: press Enter to search.
           </div>
         ) : null}
       </div>
 
       <label className="search-field md:max-w-58">
         <MapPin aria-hidden="true" size={19} />
-        <span className="sr-only">Regione</span>
+        <span className="sr-only">State</span>
         <select
-          name="regione"
+          name="state"
           value={district}
           onChange={(event) => setDistrict(event.target.value)}
         >
-          <option value="">Tutta Italia</option>
+          <option value="">All of Nigeria</option>
           {districts.map((d) => (
             <option key={d} value={d}>
-              {d}
+              {stateShort(d)}
             </option>
           ))}
         </select>
       </label>
       <button className="button button-primary whitespace-nowrap" type="submit">
-        Cerca offerte
+        Search jobs
       </button>
     </form>
   );

@@ -7,8 +7,8 @@ import {
 } from "@/lib/categories";
 import { getJobs } from "@/lib/jobs-data";
 import { employerLastmod, listEmployers } from "@/lib/employers";
-import { listEligibleConcorsi, listConcorsi } from "@/lib/concorsi";
-import { EXPIRING_LONG_DAYS, EXPIRING_PATH, expiringItems, itemsLastmod } from "@/lib/concorsi-hubs";
+import { listExercises } from "@/lib/recruitment";
+import { exercisePath } from "@/lib/recruitment";
 import {
   listArticles,
   listNewsCategories,
@@ -17,13 +17,11 @@ import {
   newsPath,
   newsTotalPages,
 } from "@/lib/news";
-import { CAREERS, hasSalaryData } from "@/lib/salary-tables";
-import { buildJobsMeta, jobLastmod, listExpiredIndexableUrls, listSitemapJobs } from "@/lib/sitemap-jobs";
-import { listExpiredRedirectTargets } from "@/lib/expired-redirect";
+import { SALARY_CHECKED_AT } from "@/lib/salary-data";
+import { buildJobsMeta, jobLastmod, listSitemapJobs } from "@/lib/sitemap-jobs";
 import { RECENT_PATH } from "@/lib/recent-jobs";
 import { validLastmodMs } from "@/lib/lastmod";
 import { SITE_URL } from "@/lib/seo";
-import { REGIONI, ZC_HUB_PATH, hubLastmod, regionLastmod, zcRegionPath } from "@/lib/zone-carenti";
 
 export const dynamic = "force-dynamic";
 
@@ -85,7 +83,6 @@ async function buildPagesSitemap() {
     urlEntry(`${SITE_URL}/about`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/how-we-collect-jobs`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/data`, latest, "daily", "0.7"),
-    urlEntry(`${SITE_URL}/tools/calcolo-punteggio-concorso`, new Date("2026-11-20T00:00:00Z"), "monthly", "0.7"),
     urlEntry(`${SITE_URL}/privacy`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
     urlEntry(`${SITE_URL}/terms`, STATIC_PAGES_UPDATED, "monthly", "0.3"),
     urlEntry(`${SITE_URL}/cookies`, STATIC_PAGES_UPDATED, "monthly", "0.3"),
@@ -127,7 +124,6 @@ async function buildCategoriesSitemap() {
       jobs,
       category.profession,
       category.district,
-      category.province ?? null,
     );
     // Landing con meno di 5 offerte: noindex (piano N2), quindi fuori dalla sitemap.
     if (!isCategoryIndexable(categoryJobs.length)) return [];
@@ -151,32 +147,14 @@ ${entries.join("\n")}
 `;
 }
 
-async function buildConcorsiSitemap() {
-  const now = new Date();
-  const items = listConcorsi(await getJobs());
-  // Hub solo con bandi; sotto-landing solo con almeno 1 (professione) / 3 (regione).
-  const paths = items.length
-    ? [
-        "/recruitment",
-        // a) 03/12: solo /concorsi/<professione>; professione × regione e' noindex (lib/index-policy.ts).
-        ...listEligibleConcorsi(items).filter((ref) => !ref.district).map((ref) => ref.path),
-      ]
-    : [];
-  const latest = items[0]?.job.publishedAt
-    ? new Date(Math.min(Date.parse(items[0].job.publishedAt) || Date.now(), Date.now()))
-    : now;
-  const entries = paths.map((path) =>
-    urlEntry(`${SITE_URL}${path}`, latest, "daily", path === "/recruitment" ? "0.85" : "0.75"),
-  );
-  // a) 03/12: restano solo calendario e /concorsi/in-scadenza; hub perenni (/concorsi-*-2026), in scadenza
-  // per professione e per tipo sono noindex,follow e fuori dal sitemap (lib/index-policy.ts).
-  const soon = expiringItems(items, EXPIRING_LONG_DAYS);
-  if (items.length > 0) {
-    entries.push(urlEntry(`${SITE_URL}/recruitment/calendar`, itemsLastmod(items), "daily", "0.8"));
-  }
-  if (soon.length > 0) {
-    entries.push(urlEntry(`${SITE_URL}${EXPIRING_PATH}`, itemsLastmod(soon), "daily", "0.85"));
-  }
+async function buildRecruitmentSitemap() {
+  const exercises = listExercises();
+  const lastmods = exercises.map((e) => new Date(`${e.lastVerified}T00:00:00Z`));
+  const newest = lastmods.reduce((a, b) => (b > a ? b : a), STATIC_PAGES_UPDATED);
+  const entries = [
+    urlEntry(`${SITE_URL}/recruitment`, newest, "daily", "0.85"),
+    ...exercises.map((e, i) => urlEntry(`${SITE_URL}${exercisePath(e.slug)}`, lastmods[i], "daily", "0.75")),
+  ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries.join("\n")}
@@ -184,20 +162,10 @@ ${entries.join("\n")}
 `;
 }
 
-/** Tabelle stipendi: vuote finche' non ci sono dati con fonte citata (vedi lib/salary-tables.ts). */
-const SALARY_TABLES_UPDATED = new Date("2026-11-20T00:00:00Z");
-
 function buildSalariesSitemap() {
-  if (!hasSalaryData()) {
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n`;
-  }
-  const paths = [
-    "/salaries",
-    ...CAREERS.map((career) => `/salaries/${career.slug}`),
-  ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${paths.map((path) => urlEntry(`${SITE_URL}${path}`, SALARY_TABLES_UPDATED, "monthly", "0.7")).join("\n")}
+${urlEntry(`${SITE_URL}/salaries`, new Date(`${SALARY_CHECKED_AT}T00:00:00Z`), "monthly", "0.8")}
 </urlset>
 `;
 }
@@ -247,19 +215,6 @@ ${entries.join("\n")}
 `;
 }
 
-/** Zone carenti: lastmod = data di pubblicazione ufficiale piu' recente (Regione), non la data del build. */
-function buildZoneCarentiSitemap() {
-  const entries = [
-    urlEntry(`${SITE_URL}${ZC_HUB_PATH}`, hubLastmod(), "weekly", "0.8"),
-    ...REGIONI.map((r) => urlEntry(`${SITE_URL}${zcRegionPath(r.slug)}`, regionLastmod(r), "weekly", "0.8")),
-  ];
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${entries.join("\n")}
-</urlset>
-`;
-}
-
 export async function GET(
   _request: Request,
   context: { params: Promise<{ segment: string }> },
@@ -268,11 +223,8 @@ export async function GET(
   if (segment === "pages.xml") {
     return xmlResponse(await buildPagesSitemap());
   }
-  if (segment === "aziende.xml") {
+  if (segment === "employers.xml") {
     return xmlResponse(await buildEmployersSitemap());
-  }
-  if (segment === "zone-carenti.xml") {
-    return xmlResponse(buildZoneCarentiSitemap());
   }
   if (segment === "jobs.xml") {
     return xmlResponse(await buildJobsSitemap());
@@ -284,12 +236,6 @@ export async function GET(
       JSON.stringify({
         generatedAt: new Date().toISOString(),
         jobs: buildJobsMeta(jobs, SITE_URL),
-        // Concorsi pubblici scaduti da <= 90 giorni (ancora indicizzabili): mai URL_DELETED/rimozioni.
-        expiredIndexable: await listExpiredIndexableUrls(SITE_URL),
-        // Concorsi pubblici scaduti da > 90 giorni: la pagina fa 301 (A5); il Google segue il 301, niente URL_DELETED.
-        expiredRedirected: [...(await listExpiredRedirectTargets()).keys()]
-          .map((slug) => `${SITE_URL}/jobs/${slug}`)
-          .sort(),
       }),
       {
         headers: {
@@ -303,13 +249,13 @@ export async function GET(
   if (segment === "categories.xml") {
     return xmlResponse(await buildCategoriesSitemap());
   }
-  if (segment === "concorsi.xml") {
-    return xmlResponse(await buildConcorsiSitemap());
+  if (segment === "recruitment.xml") {
+    return xmlResponse(await buildRecruitmentSitemap());
   }
-  if (segment === "stipendi.xml") {
+  if (segment === "salaries.xml") {
     return xmlResponse(buildSalariesSitemap());
   }
-  if (segment === "notizie.xml") {
+  if (segment === "news.xml") {
     return xmlResponse(buildNewsSitemap());
   }
   return new Response("Not Found", { status: 404 });

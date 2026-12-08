@@ -6,7 +6,7 @@ import {
 
 type Props = {
   text?: string;
-  /** Blocchi già formattati (quando la pagina ne ha separato una parte). */
+  /** Already formatted blocks (when the page has split off part of the text). */
   blocks?: JobTextBlock[];
 };
 

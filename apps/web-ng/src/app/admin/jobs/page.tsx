@@ -5,14 +5,14 @@ import { listAllStoredJobs, type StoredJob } from "@/lib/job-store";
 export const dynamic = "force-dynamic";
 
 const STATUS_LABEL: Record<StoredJob["status"], string> = {
-  published: "Pubblicata",
-  pending_review: "In revisione",
-  hidden: "Nascosta",
-  expired: "Scaduta",
-  duplicate: "Duplicata",
+  published: "Published",
+  pending_review: "Pending review",
+  hidden: "Hidden",
+  expired: "Expired",
+  duplicate: "Duplicates",
 };
 
-type SearchParams = Promise<{ stato?: string; q?: string }>;
+type SearchParams = Promise<{ status?: string; q?: string }>;
 
 function searchKey(value: string) {
   return value
@@ -27,7 +27,7 @@ export default async function AdminJobsPage({
   searchParams: SearchParams;
 }) {
   const params = await searchParams;
-  const statusFilter = params.stato?.trim() || "all";
+  const statusFilter = params.status?.trim() || "all";
   const query = params.q?.trim() || "";
   const needle = searchKey(query);
   const jobs = await listAllStoredJobs();
@@ -35,7 +35,7 @@ export default async function AdminJobsPage({
     statusFilter === "all"
       ? jobs
       : jobs.filter((job) => job.status === statusFilter);
-  // Ricerca per titolo, azienda, luogo, slug, fonte o ID nella fonte.
+  // Search by title, employer, location, slug, source or source ID.
   const filtered = needle
     ? byStatus.filter((job) =>
         searchKey(
@@ -51,9 +51,9 @@ export default async function AdminJobsPage({
         ).includes(needle),
       )
     : byStatus;
-  const listHref = (stato: string) => {
+  const listHref = (status: string) => {
     const search = new URLSearchParams();
-    if (stato !== "all") search.set("stato", stato);
+    if (status !== "all") search.set("status", status);
     if (query) search.set("q", query);
     const qs = search.toString();
     return qs ? `/admin/jobs?${qs}` : "/admin/jobs";
@@ -69,24 +69,24 @@ export default async function AdminJobsPage({
   );
 
   const filters: Array<{ key: string; label: string }> = [
-    { key: "all", label: "Tutte" },
-    { key: "published", label: "Pubblicate" },
-    { key: "pending_review", label: "In revisione" },
-    { key: "expired", label: "Scadute" },
-    { key: "duplicate", label: "Duplicate" },
-    { key: "hidden", label: "Nascoste" },
+    { key: "all", label: "All" },
+    { key: "published", label: "Published" },
+    { key: "pending_review", label: "Pending review" },
+    { key: "expired", label: "Expired" },
+    { key: "duplicate", label: "Duplicates" },
+    { key: "hidden", label: "Hidden" },
   ];
 
   return (
     <main className="p-5 sm:p-8 lg:p-10">
       <div className="mx-auto max-w-6xl">
         <header>
-          <p className="section-kicker">Contenuti</p>
+          <p className="section-kicker">Content</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em]">
-            Offerte
+            Jobs
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {filtered.length} de {jobs.length} record
+            {filtered.length} of {jobs.length} records
           </p>
         </header>
 
@@ -108,7 +108,7 @@ export default async function AdminJobsPage({
 
         <form action="/admin/jobs" className="mt-4 flex flex-wrap items-center gap-2">
           {statusFilter !== "all" && (
-            <input type="hidden" name="stato" value={statusFilter} />
+            <input type="hidden" name="status" value={statusFilter} />
           )}
           <span className="input-shell min-w-0 flex-1">
             <Search aria-hidden="true" size={16} />
@@ -116,11 +116,11 @@ export default async function AdminJobsPage({
               type="search"
               name="q"
               defaultValue={query}
-              placeholder="Cerca per titolo, ente, luogo, slug o ID della fonte"
+              placeholder="Search by title, employer, location, slug or source ID"
             />
           </span>
           <button type="submit" className="filter-chip">
-            Cerca
+            Search
           </button>
         </form>
 
@@ -128,7 +128,7 @@ export default async function AdminJobsPage({
           <div className="divide-y divide-border">
             {filtered.length === 0 && (
               <p className="px-5 py-8 text-sm text-muted">
-                Nessuna offerta in questo stato.
+                No jobs with this status.
               </p>
             )}
             {filtered.slice(0, 100).map((job) => (
@@ -156,7 +156,7 @@ export default async function AdminJobsPage({
                       className="inline-flex items-center gap-1 text-xs font-bold text-primary"
                       target="_blank"
                     >
-                      Vedi <ExternalLink size={12} />
+                      View <ExternalLink size={12} />
                     </Link>
                   )}
                   <a
@@ -165,7 +165,7 @@ export default async function AdminJobsPage({
                     rel="noopener noreferrer nofollow"
                     className="inline-flex items-center gap-1 text-xs font-bold text-muted hover:text-primary"
                   >
-                    Fonte <ExternalLink size={12} />
+                    Source <ExternalLink size={12} />
                   </a>
                 </div>
               </article>
@@ -173,7 +173,7 @@ export default async function AdminJobsPage({
           </div>
           {filtered.length > 100 && (
             <p className="border-t border-border px-5 py-3 text-xs text-muted">
-              Mostrate le 100 più recenti di questo filtro.
+              Showing the 100 most recent for this filter.
             </p>
           )}
         </section>

@@ -9,25 +9,25 @@ import { SocialLinks } from "./social-links";
 import { ThemeToggle } from "./theme-toggle";
 
 const NAV_ITEMS = [
-  { href: "/jobs", label: "Offerte" },
-  { href: "/jobs/today", label: "Offerte di oggi" },
-  { href: "/recruitment", label: "Concorsi" },
-  { href: "/employers", label: "Aziende" },
-  { href: "/data", label: "Dati" },
-  { href: "/news", label: "Notizie" },
-  { href: "/saved", label: "Preferiti" },
-  { href: "/alerts", label: "Crea avviso" },
+  { href: "/jobs", label: "Jobs" },
+  { href: "/recruitment", label: "Recruitment" },
+  { href: "/salaries", label: "Salaries" },
+  { href: "/news", label: "Guides" },
+  { href: "/employers", label: "Employers" },
+  { href: "/saved", label: "Saved" },
+  { href: "/alerts", label: "Create alert" },
 ] as const;
 
 const NEWS_HREF = "/news";
 const ALERT_HREF = "/alerts";
-const RECENT_HREF = "/jobs/today";
 
 export function HeaderClient({
   showNews,
+  showAlerts = false,
   socialLinks,
 }: {
   showNews: boolean;
+  showAlerts?: boolean;
   socialLinks?: ComponentProps<typeof SocialLinks>["links"];
 }) {
   const [open, setOpen] = useState(false);
@@ -35,14 +35,13 @@ export function HeaderClient({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Fecha e devolve o foco ao botão (Esc, fundo, botão); os links só fecham, porque navegam.
+  // Closes and returns focus to the button (Esc, backdrop, button); links only close, because they navigate.
   function closeMenu() {
     setOpen(false);
     buttonRef.current?.focus();
   }
 
-  // Menu aberto: bloqueia o scroll da página (sem saltar: a posição fica no sítio e compensa-se a
-  // barra de scroll) e leva o foco ao primeiro link.
+  // Menu open: lock page scroll (no jump: compensate for the scrollbar) and focus the first link.
   useEffect(() => {
     if (!open) return;
     const html = document.documentElement;
@@ -56,8 +55,10 @@ export function HeaderClient({
       html.style.paddingRight = paddingRight;
     };
   }, [open]);
-  // Senza notizie pubblicate, il link porterebbe a una pagina vuota.
-  const navItems = NAV_ITEMS.filter((item) => showNews || item.href !== NEWS_HREF);
+  // Without published guides the link would lead to an empty page; the alerts link only shows when alerts are on.
+  const navItems = NAV_ITEMS.filter(
+    (item) => (showNews || item.href !== NEWS_HREF) && (showAlerts || item.href !== ALERT_HREF),
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -82,7 +83,7 @@ export function HeaderClient({
         <Logo />
 
         <nav
-          aria-label="Navigazione principale"
+          aria-label="Main navigation"
           className="hidden items-center gap-8 text-sm font-semibold md:flex"
         >
           {navItems
@@ -90,8 +91,7 @@ export function HeaderClient({
             .map((item) => (
               <Link
                 key={item.href}
-                // «Offerte di oggi» compare nella barra solo da lg: a 768 px non c'è spazio (resta nel menu mobile e nel footer).
-                className={item.href === RECENT_HREF ? "nav-link hidden lg:inline" : "nav-link"}
+                className="nav-link"
                 href={item.href}
                 prefetch={false}
               >
@@ -101,17 +101,19 @@ export function HeaderClient({
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href={ALERT_HREF} prefetch={false} className="header-cta hidden md:inline-flex">
-            <Bell size={16} aria-hidden="true" />
-            Crea avviso
-          </Link>
+          {showAlerts ? (
+            <Link href={ALERT_HREF} prefetch={false} className="header-cta hidden md:inline-flex">
+              <Bell size={16} aria-hidden="true" />
+              Create alert
+            </Link>
+          ) : null}
           <FavoritesBadge />
           <ThemeToggle />
           <button
             ref={buttonRef}
             type="button"
             className="icon-button md:hidden"
-            aria-label={open ? "Chiudi il menu" : "Apri il menu"}
+            aria-label={open ? "Close the menu" : "Open the menu"}
             aria-expanded={open}
             aria-controls={panelId}
             onClick={() => setOpen((value) => !value)}
@@ -129,7 +131,7 @@ export function HeaderClient({
         hidden={!open}
       >
         <nav
-          aria-label="Navigazione mobile"
+          aria-label="Mobile navigation"
           className="page-container flex flex-col gap-1 py-3"
         >
           {navItems.map((item) => (

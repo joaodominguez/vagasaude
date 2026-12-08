@@ -5,6 +5,7 @@ import {
 } from "@/lib/alerts";
 import { buildAlertConfirmEmail } from "@/lib/alert-digest";
 import { isEmailConfigured, sendEmail } from "@/lib/email";
+import { alertsEnabled } from "@/lib/feature-flags";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SECTORS = new Set(["Public", "Private", "NGO & International"]);
@@ -16,6 +17,11 @@ function readFilter(value: unknown) {
 }
 
 export async function POST(request: Request) {
+  // Signup is switched off until ALERTS_ENABLED=1 (digest/manage/unsubscribe keep working).
+  if (!alertsEnabled()) {
+    return NextResponse.json({ error: "alerts_disabled" }, { status: 503 });
+  }
+
   const body = (await request.json().catch(() => null)) as {
     email?: unknown;
     district?: unknown;
@@ -27,7 +33,7 @@ export async function POST(request: Request) {
     typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
 
   if (!EMAIL_PATTERN.test(email) || email.length > 254) {
-    return NextResponse.json({ error: "Email non valida." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid email address." }, { status: 400 });
   }
 
   const filters: Partial<AlertFilters> = {
@@ -37,7 +43,7 @@ export async function POST(request: Request) {
   };
 
   if (filters.sector && !SECTORS.has(filters.sector)) {
-    return NextResponse.json({ error: "Settore non valido." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid sector." }, { status: 400 });
   }
 
   const { alert, created, needsConfirmation } = await upsertAlertSubscription({
@@ -59,9 +65,9 @@ export async function POST(request: Request) {
 
   const message = needsConfirmation
     ? emailSent
-      ? "Ti abbiamo inviato un'email di conferma. Conferma l'iscrizione per attivare l'avviso."
-      : "La tua email è stata registrata. Se non ricevi la conferma, ricontrolla più tardi."
-    : "Preferenze aggiornate. Il tuo avviso resta attivo.";
+      ? "We have sent you a confirmation email. Confirm your subscription to activate the alert."
+      : "Your email has been registered. If you do not receive the confirmation, please check again later."
+    : "Preferences updated. Your alert stays active.";
 
   return NextResponse.json(
     {

@@ -1,42 +1,43 @@
 import { getJobStats } from "@/lib/job-store";
 import { SITE_URL } from "@/lib/seo";
+import { LOCALE, TIME_ZONE } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSystemPage() {
   const stats = await getJobStats();
   const rows = [
-    ["Sito", SITE_URL],
-    ["Ambiente", process.env.NODE_ENV || "production"],
+    ["Site", SITE_URL],
+    ["Environment", process.env.NODE_ENV || "production"],
     ["DATA_DIR", process.env.DATA_DIR || "(default)"],
-    ["GA4", process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "(non configurato)"],
+    ["GA4", process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "(not configured)"],
     [
       "AdSense",
-      process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "(non configurato)",
+      process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "(not configured)",
     ],
-    ["Resend", process.env.RESEND_API_KEY ? "Configurato" : "Da configurare"],
+    ["Email provider (RESEND_API_KEY)", process.env.RESEND_API_KEY ? "Configured" : "Not configured"],
     [
-      "Ultima importazione",
+      "Last import",
       stats.updatedAt
-        ? new Date(stats.updatedAt).toLocaleString("it-IT")
+        ? new Date(stats.updatedAt).toLocaleString(LOCALE, { timeZone: TIME_ZONE })
         : "—",
     ],
-    ["Totale offerte", String(stats.total)],
-    ["Pubblicate", String(stats.published)],
-    ["In revisione", String(stats.pendingReview)],
-    ["Scadute", String(stats.expired)],
+    ["Total jobs", String(stats.total)],
+    ["Published", String(stats.published)],
+    ["Pending review", String(stats.pendingReview)],
+    ["Expired", String(stats.expired)],
   ];
 
   return (
     <main className="p-5 sm:p-8 lg:p-10">
       <div className="mx-auto max-w-6xl">
         <header>
-          <p className="section-kicker">Operatività</p>
+          <p className="section-kicker">Operations</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em]">
-            Sistema
+            System
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Configurazione e stato dell’infrastruttura.
+            Configuration and infrastructure status.
           </p>
         </header>
 

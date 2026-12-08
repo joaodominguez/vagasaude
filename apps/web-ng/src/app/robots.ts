@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // /offerte?... = ricerca/filtri (noindex): non sprecare crawl budget.
+        // /jobs?... = search and filters (noindex): do not waste crawl budget.
         disallow: ["/admin/", "/api/", "/jobs?"],
       },
     ],

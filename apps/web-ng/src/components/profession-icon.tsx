@@ -1,57 +1,48 @@
 import {
-  Baby,
   Apple,
   Brain,
   BriefcaseMedical,
   ClipboardList,
   FlaskConical,
   Glasses,
-  HandHeart,
-  HeartHandshake,
   HeartPulse,
-  Landmark,
-  MessageCircleHeart,
-  PawPrint,
+  Megaphone,
   PersonStanding,
   Pill,
+  ScanLine,
   Smile,
   Stethoscope,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 
+/** Icons for the profession labels in src/lib/taxonomies.ts (+ the "Other" fallback). */
 const ICONS: Record<string, LucideIcon> = {
-  Infermieristica: HeartPulse,
-  Medicina: Stethoscope,
-  OSS: HandHeart,
-  Fisioterapia: PersonStanding,
-  "Tecnici sanitari": FlaskConical,
-  Ostetricia: Baby,
-  Farmacia: Pill,
-  Psicologia: Brain,
-  "Nutrizione e dietistica": Apple,
-  Odontoiatria: Smile,
-  "Logopedia e riabilitazione": MessageCircleHeart,
-  "Ottica e audiometria": Glasses,
-  Veterinaria: PawPrint,
-  "Servizio sociale": HeartHandshake,
-  "Gestione e supporto": ClipboardList,
-  Amministrativo: ClipboardList,
+  Doctors: Stethoscope,
+  "Nursing & Midwifery": HeartPulse,
+  Pharmacy: Pill,
+  "Medical Laboratory": FlaskConical,
+  "Radiography & Imaging": ScanLine,
+  "Physiotherapy & Rehabilitation": PersonStanding,
+  "Community Health": Users,
+  "Public Health & Programmes": Megaphone,
+  Dentistry: Smile,
+  Optometry: Glasses,
+  Nutrition: Apple,
+  "Mental Health & Psychology": Brain,
+  "Health Administration & Management": ClipboardList,
+  Other: BriefcaseMedical,
 };
 
-/**
- * Icona della professione (la stessa nella scheda e in cima alla pagina dell'offerta).
- * `concorso` usa l'icona istituzionale, come nelle maquette, per i bandi pubblici.
- */
+/** Profession icon (the same on the job card and at the top of the job page). */
 export function JobIcon({
   profession,
-  concorso = false,
   large = false,
 }: {
   profession: string;
-  concorso?: boolean;
   large?: boolean;
 }) {
-  const Icon = concorso ? Landmark : (ICONS[profession] ?? BriefcaseMedical);
+  const Icon = ICONS[profession] ?? BriefcaseMedical;
   return (
     <span
       className={`flex shrink-0 items-center justify-center bg-primary-soft text-primary ${

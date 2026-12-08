@@ -3,8 +3,7 @@ import { RecentJobsView } from "@/components/recent-jobs-view";
 import { getJobs } from "@/lib/jobs-data";
 import { buildRecentMetadata, listRecentJobs } from "@/lib/recent-jobs";
 
-// ISR come le categorie: jobs.json cambia a ogni raccolta (6 h) e l'HTML si rinfresca ogni 10 min.
-// package-web-it.sh toglie il prerender del build (servono i dati reali del VPS).
+// ISR like the categories: the data changes with every collection run and the HTML refreshes every 10 min.
 export const dynamic = "force-static";
 export const revalidate = 600;
 

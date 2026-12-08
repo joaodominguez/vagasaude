@@ -2,34 +2,27 @@ import Link from "@/components/site-link";
 import { ArrowRight, BriefcaseMedical } from "lucide-react";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { Partners } from "@/components/partners";
 import { AlertForm } from "@/components/alert-form";
 import { SocialAlertLinks } from "@/components/social-alert-links";
 import { JobIcon } from "@/components/profession-icon";
 import { JobCard } from "@/components/job-card";
-import { ItalyJobsMap } from "@/components/italy-jobs-map";
+import { ExerciseCard } from "@/components/exercise-card";
+import { NigeriaJobsMap } from "@/components/nigeria-jobs-map";
 import { SearchForm } from "@/components/search-form";
-import {
-  categoryPath,
-  isCategoryEligible,
-  listCategoryChips,
-} from "@/lib/categories";
+import { categoryPath, isCategoryEligible, listCategoryChips } from "@/lib/categories";
 import { getJobs } from "@/lib/jobs-data";
 import { professions } from "@/lib/jobs";
 import { formatNewsDate, listArticles, newsCategoryLabel, newsPath, newsThumb } from "@/lib/news";
 import { isSitemapJob } from "@/lib/indexable";
 import { RECENT_PATH, entryTime, listRecentJobs, recentLinkLabel } from "@/lib/recent-jobs";
-import { buildHomeMetadata } from "@/lib/seo";
+import { buildHomeMetadata, SISTER_SITE } from "@/lib/seo";
 import { freshnessLabel, homePaths, listHomeAreas } from "@/lib/home-sections";
 import { employerPath } from "@/lib/employers";
-import {
-  listEligibleConcorsi,
-  listConcorsi,
-  concorsiPath,
-  professionLower,
-} from "@/lib/concorsi";
+import { alertsEnabled } from "@/lib/feature-flags";
+import { exerciseStatus, listExercises, sortExercises } from "@/lib/recruitment";
+import { stateShort } from "@/lib/locative";
 
-// Soft-expire allineato alla Data Cache delle offerte (ingestione ≤2 min).
+// Soft expiry aligned with the jobs data cache (ingest every 2 minutes or so).
 export const revalidate = 120;
 
 export async function generateMetadata() {
@@ -39,35 +32,64 @@ export async function generateMetadata() {
 
 export default async function Home() {
   const jobs = await getJobs();
-  // Solo offerte del jobs.xml (indicizzabili), le più recenti prima: link diretti per Googlebot.
+  const alerts = alertsEnabled();
+  // Only jobs in the jobs sitemap (indexable), newest first: direct links for Googlebot.
   const recentJobs = jobs
     .filter((job) => isSitemapJob(job))
     .sort((a, b) => {
       const byEntry = entryTime(b) - entryTime(a);
       if (byEntry !== 0) return byEntry;
-      return a.title.localeCompare(b.title, "it");
+      return a.title.localeCompare(b.title, "en");
     })
     .slice(0, 12);
   const todaySet = listRecentJobs(jobs);
   const districtCounts = jobs.reduce<Record<string, number>>((acc, job) => {
-    const key = job.district || "Italia";
+    const key = job.district || "Nigeria";
     acc[key] = (acc[key] || 0) + 1;
     return acc;
   }, {});
-  // Tutte le landing di professione e di regione (link interni per Google).
+  // All profession and state landings (internal links for Google).
   const categoryChips = listCategoryChips(jobs, Number.POSITIVE_INFINITY);
   const latestNews = listArticles().slice(0, 3);
-  const concorsi = listConcorsi(jobs);
-  const concorsoRefs = listEligibleConcorsi(concorsi).filter(
-    (ref) => !ref.district,
-  );
+  const exercises = sortExercises(listExercises()).filter((e) => exerciseStatus(e) !== "closed");
   const professionCategories = categoryChips.filter((c) => c.kind === "profession");
   const districtCategories = categoryChips.filter((c) => c.kind === "district");
   const areas = listHomeAreas(jobs);
-  const { publicPath, privatePath } = homePaths(jobs);
+  const { publicPath, privatePath, ngoPath } = homePaths(jobs);
   const sourceCount = new Set(jobs.map((job) => job.source).filter(Boolean)).size;
   const freshness = freshnessLabel(jobs);
-  const nf = new Intl.NumberFormat("it-IT");
+  const nf = new Intl.NumberFormat("en-NG");
+  const jobWord = (n: number) => (n === 1 ? "job" : "jobs");
+
+  const routes = [
+    {
+      key: "public",
+      title: "Public sector",
+      count: publicPath.count,
+      text: "Federal and state teaching hospitals, medical centres and health boards. Many posts are filled through recruitment exercises with a fixed deadline.",
+      employers: publicPath.employers,
+      href: "/jobs?sector=Public",
+      cta: "See public sector jobs",
+    },
+    {
+      key: "private",
+      title: "Private",
+      count: privatePath.count,
+      text: "Private hospitals, clinics and laboratories hiring directly, with the employer's own apply page.",
+      employers: privatePath.employers,
+      href: "/jobs?sector=Private",
+      cta: "See private sector jobs",
+    },
+    {
+      key: "ngo",
+      title: "NGO and international",
+      count: ngoPath.count,
+      text: "Health programmes run by international and local organisations, such as clinical, M&E, MEAL and programme roles.",
+      employers: ngoPath.employers,
+      href: "/jobs?sector=NGO+%26+International",
+      cta: "See NGO jobs",
+    },
+  ];
 
   return (
     <>
@@ -78,37 +100,37 @@ export default async function Home() {
             <div className="mx-auto max-w-4xl text-center">
               <span className="eyebrow">
                 <BriefcaseMedical size={15} />
-                Lavoro nella sanità, semplificato
+                Healthcare jobs in Nigeria
               </span>
               <h1 className="hero-title">
-                La tua prossima opportunità
-                <br className="hidden sm:block" /> nella <b>sanità</b> inizia qui.
+                Your next <b>healthcare</b> job
+                <br className="hidden sm:block" /> in Nigeria starts here.
               </h1>
               <p className="hero-copy">
-                Tutte le offerte di lavoro nella sanità in Italia in un unico posto.
+                Hospital, clinic and NGO jobs from official employer pages, with a link to apply on the employer&apos;s own site.
               </p>
             </div>
 
             <div className="mx-auto mt-8 max-w-[52rem]">
               <SearchForm />
               {jobs.length > 0 && (
-                <p className="trust-line" aria-label="Il sito in numeri">
+                <p className="trust-line" aria-label="The site in numbers">
                   <span>
-                    <b>{nf.format(jobs.length)}</b> offerte attive
+                    <b>{nf.format(jobs.length)}</b> open {jobWord(jobs.length)}
                   </span>
                   {sourceCount > 1 && (
                     <span>
-                      <b>{sourceCount}</b> fonti, dai concorsi pubblici alle cliniche private
+                      <b>{sourceCount}</b> sources, from teaching hospitals to NGOs
                     </span>
                   )}
                   {freshness && <span className="live-dot">{freshness}</span>}
                 </p>
               )}
-              <nav className="popular-links" aria-label="Ricerche popolari">
+              <nav className="popular-links" aria-label="Popular searches">
                 {professions.slice(0, 6).map((profession) => {
                   const href = isCategoryEligible(jobs, profession, null)
                     ? categoryPath(profession, null)
-                    : `/jobs?professione=${encodeURIComponent(profession)}`;
+                    : `/jobs?profession=${encodeURIComponent(profession)}`;
                   return (
                     <Link prefetch={false} key={profession} href={href}>
                       {profession}
@@ -124,11 +146,11 @@ export default async function Home() {
           <section className="page-container pt-14 sm:pt-16">
             <div className="home-head">
               <div>
-                <span className="section-kicker">Per area</span>
-                <h2 className="section-title">Che area cerchi?</h2>
+                <span className="section-kicker">By field</span>
+                <h2 className="section-title">What field are you in?</h2>
               </div>
               <Link href="/jobs" className="home-more">
-                Tutte le professioni <ArrowRight size={16} aria-hidden="true" />
+                All professions <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
             <div className="area-grid">
@@ -138,7 +160,7 @@ export default async function Home() {
                   <span className="min-w-0">
                     <strong>{area.label}</strong>
                     <span className="area-count">
-                      {nf.format(area.count)} {area.count === 1 ? "offerta" : "offerte"}
+                      {nf.format(area.count)} {jobWord(area.count)}
                     </span>
                     <span className="area-desc">{area.description}</span>
                   </span>
@@ -151,8 +173,8 @@ export default async function Home() {
         <section className="page-container py-14 sm:py-16">
           <div className="home-head">
             <div>
-              <span className="section-kicker">Aggiornato ogni giorno</span>
-              <h2 className="section-title">Offerte più recenti</h2>
+              <span className="section-kicker">Updated every day</span>
+              <h2 className="section-title">Latest jobs</h2>
             </div>
             <Link href={RECENT_PATH} className="home-more">
               {recentLinkLabel(todaySet)} <ArrowRight size={16} aria-hidden="true" />
@@ -167,157 +189,128 @@ export default async function Home() {
             </div>
           ) : (
             <div className="content-card px-6 py-12 text-center">
-              <h3 className="text-lg font-extrabold">
-                Stiamo raccogliendo le prime offerte
-              </h3>
+              <h3 className="text-lg font-extrabold">We are collecting the first jobs</h3>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
-                Al momento non ci sono offerte pubblicate. Crea un avviso e ti
-                scriviamo appena arrivano le prime.
+                No jobs are published right now. Meanwhile, see the open federal and state recruitment exercises.
               </p>
-              <Link className="button button-primary mt-6 inline-flex" href="/alerts">
-                Crea avviso
+              <Link className="button button-primary mt-6 inline-flex" href="/recruitment">
+                See recruitment
               </Link>
             </div>
           )}
           <p className="mt-5 text-sm">
             <Link href="/jobs" className="home-more">
-              Vedi tutte le {nf.format(jobs.length)} offerte <ArrowRight size={16} aria-hidden="true" />
+              See all {nf.format(jobs.length)} {jobWord(jobs.length)} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </p>
         </section>
 
-        <section id="avvisi" className="page-container pb-14 sm:pb-16">
-          <div className="alert-band">
-            <div>
-              <span className="alert-band-kicker">Avvisi gratuiti</span>
-              <h2>Ricevi le nuove offerte prima di tutti</h2>
-              <p>
-                Scegli professione e regione. Ti scriviamo al massimo 2 volte al giorno e puoi
-                annullare con un clic.
-              </p>
-              <SocialAlertLinks onDark className="mt-3" />
-            </div>
-            <AlertForm band />
-          </div>
-        </section>
-
-        {jobs.length > 0 && (
+        {exercises.length > 0 && (
           <section className="page-container pb-14 sm:pb-16">
             <div className="home-head">
               <div>
-                <span className="section-kicker">Per regione</span>
-                <h2 className="section-title">Offerte in Italia</h2>
-              </div>
-              <Link href="/jobs" className="home-more">
-                Tutte le regioni <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-            <ItalyJobsMap counts={districtCounts} total={jobs.length} />
-          </section>
-        )}
-
-        {jobs.length > 0 && (
-          <section className="page-container pb-14 sm:pb-16">
-            <div className="home-head">
-              <div>
-                <span className="section-kicker">Pubblico o privato</span>
-                <h2 className="section-title">Due strade nella sanità</h2>
-              </div>
-            </div>
-            <div className="paths-grid">
-              <div className="path-card">
-                <h3>
-                  SSN e settore pubblico <span>{nf.format(publicPath.count)} offerte</span>
-                </h3>
-                <p>Concorsi, avvisi e mobilità di ASL, ASST, ospedali e IRCCS pubblici.</p>
-                {publicPath.employers.length > 0 && (
-                  <div className="mini-list">
-                    {publicPath.employers.map((employer) => (
-                      <Link prefetch={false} key={employer.slug} href={employerPath(employer.slug)}>
-                        {employer.name} <span>{employer.jobs.length}</span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-                <Link href="/recruitment" className="home-more">
-                  Vedi i concorsi aperti <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
-              <div className="path-card">
-                <h3>
-                  Privato e accreditato <span>{nf.format(privatePath.count)} offerte</span>
-                </h3>
-                <p>Ospedali e cliniche private, RSA, laboratori, cliniche veterinarie e strutture accreditate.</p>
-                {privatePath.employers.length > 0 && (
-                  <div className="mini-list">
-                    {privatePath.employers.map((employer) => (
-                      <Link prefetch={false} key={employer.slug} href={employerPath(employer.slug)}>
-                        {employer.name} <span>{employer.jobs.length}</span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-                <Link href="/employers" className="home-more">
-                  Vedi tutte le aziende <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {concorsi.length > 0 && (
-          <section className="page-container pb-14 sm:pb-16">
-            <div className="home-head">
-              <div>
-                <span className="section-kicker">Lavoro pubblico</span>
-                <h2 className="section-title">Concorsi aperti</h2>
-                <p className="mt-2 text-sm text-muted">
-                  {concorsi.length}{" "}
-                  {concorsi.length === 1
-                    ? "bando tra concorsi, avvisi pubblici, graduatorie e mobilità"
-                    : "bandi tra concorsi, avvisi pubblici, graduatorie e mobilità"}
-                  , con link alla fonte ufficiale.
+                <span className="section-kicker">Public sector hiring</span>
+                <h2 className="section-title">Recruitment exercises</h2>
+                <p className="mt-2 max-w-2xl text-sm text-muted">
+                  Hospitals and health agencies often recruit in batches. Each summary links to the official advert; we never ask for fees.
                 </p>
               </div>
               <Link href="/recruitment" className="home-more">
-                Vedi tutti i concorsi <ArrowRight size={16} aria-hidden="true" />
+                All recruitment <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
             <div className="grid min-w-0 gap-3 md:grid-cols-2">
-              {concorsi.slice(0, 4).map(({ job }) => (
-                <JobCard key={job.slug} job={job} />
+              {exercises.slice(0, 4).map((exercise) => (
+                <ExerciseCard key={exercise.slug} exercise={exercise} />
               ))}
             </div>
-            {concorsoRefs.length > 0 && (
-              <div className="explore-links mt-5">
-                <Link prefetch={false} href="/recruitment/closing-soon">
-                  Concorsi in scadenza
-                </Link>
-                <Link prefetch={false} href="/concorsi-infermieri-2026">
-                  Concorsi infermieri 2026
-                </Link>
-                <Link prefetch={false} href="/concorsi-oss-2026">
-                  Concorsi OSS 2026
-                </Link>
-                {concorsoRefs.map((ref) => (
-                  <Link prefetch={false} key={ref.path} href={concorsiPath(ref.profession)}>
-                    Concorsi di {professionLower(ref.profession ?? "")} ({ref.count})
-                  </Link>
-                ))}
-              </div>
-            )}
           </section>
         )}
+
+        {alerts && (
+          <section id="alerts" className="page-container pb-14 sm:pb-16">
+            <div className="alert-band">
+              <div>
+                <span className="alert-band-kicker">Free alerts</span>
+                <h2>Get new jobs before everyone else</h2>
+                <p>Choose a profession and a state. We write at most twice a day and you can unsubscribe in one click.</p>
+                <SocialAlertLinks onDark className="mt-3" enabled />
+              </div>
+              <AlertForm band enabled />
+            </div>
+          </section>
+        )}
+
+        {jobs.length > 0 && (
+          <section className="page-container pb-14 sm:pb-16">
+            <div className="home-head">
+              <div>
+                <span className="section-kicker">By state</span>
+                <h2 className="section-title">Jobs across Nigeria</h2>
+              </div>
+              <Link href="/jobs" className="home-more">
+                All states <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+            <NigeriaJobsMap counts={districtCounts} total={jobs.length} />
+          </section>
+        )}
+
+        <section className="page-container pb-14 sm:pb-16">
+          <div className="home-head">
+            <div>
+              <span className="section-kicker">Public, private or NGO</span>
+              <h2 className="section-title">Three routes into healthcare work</h2>
+            </div>
+          </div>
+          <div className="paths-grid">
+            {routes.map((route) => (
+              <div key={route.key} className="path-card">
+                <h3>
+                  {route.title} <span>{nf.format(route.count)} {jobWord(route.count)}</span>
+                </h3>
+                <p>{route.text}</p>
+                {route.employers.length > 0 && (
+                  <div className="mini-list">
+                    {route.employers.map((employer) => (
+                      <Link prefetch={false} key={employer.slug} href={employerPath(employer.slug)}>
+                        {employer.name} <span>{employer.jobs.length}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+                <Link href={route.href} className="home-more">
+                  {route.cta} <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="page-container pb-14 sm:pb-16">
+          <div className="home-head">
+            <div>
+              <span className="section-kicker">Pay</span>
+              <h2 className="section-title">What do health workers earn?</h2>
+              <p className="mt-2 max-w-2xl text-sm text-muted">
+                Federal CONMESS and CONHESS tables from the 2024 NSIWC circulars, plus the N70,000 minimum wage, each with its source.
+              </p>
+            </div>
+            <Link href="/salaries" className="home-more">
+              See the salary tables <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
 
         {latestNews.length > 0 && (
           <section className="page-container pb-14 sm:pb-16">
             <div className="home-head">
               <div>
-                <span className="section-kicker">Mercato del lavoro</span>
-                <h2 className="section-title">Ultime notizie</h2>
+                <span className="section-kicker">Guides</span>
+                <h2 className="section-title">Registration, pay and hiring explained</h2>
               </div>
               <Link href="/news" className="home-more">
-                Tutte le notizie <ArrowRight size={16} aria-hidden="true" />
+                All guides <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
             <div className="news-grid">
@@ -342,15 +335,27 @@ export default async function Home() {
           </section>
         )}
 
+        <section className="page-container pb-14 sm:pb-16">
+          <div className="content-card flex flex-wrap items-center justify-between gap-4 p-6">
+            <div className="max-w-2xl">
+              <h2 className="text-lg font-extrabold">Work in education?</h2>
+              <p className="mt-1 text-sm leading-6 text-muted">
+                Our sister site {SISTER_SITE.name} lists teaching and school jobs across Nigeria.
+              </p>
+            </div>
+            <a href={SISTER_SITE.url} className="button button-secondary" rel="noopener">
+              Visit {SISTER_SITE.name}
+            </a>
+          </div>
+        </section>
+
         {categoryChips.length > 0 && (
-          <section id="chi-siamo" className="page-container pb-14 sm:pb-16">
-            <span className="section-kicker">Categorie</span>
-            <h2 className="section-title">Esplora per professione e regione</h2>
+          <section id="about" className="page-container pb-14 sm:pb-16">
+            <span className="section-kicker">Categories</span>
+            <h2 className="section-title">Explore by profession and state</h2>
             {professionCategories.length > 0 && (
               <>
-                <h3 className="mt-6 text-sm font-extrabold uppercase tracking-wider text-muted">
-                  Per professione
-                </h3>
+                <h3 className="mt-6 text-sm font-extrabold uppercase tracking-wider text-muted">By profession</h3>
                 <div className="explore-links">
                   {professionCategories.map((category) => (
                     <Link prefetch={false} key={category.path} href={category.path}>
@@ -362,13 +367,11 @@ export default async function Home() {
             )}
             {districtCategories.length > 0 && (
               <>
-                <h3 className="mt-6 text-sm font-extrabold uppercase tracking-wider text-muted">
-                  Per regione
-                </h3>
+                <h3 className="mt-6 text-sm font-extrabold uppercase tracking-wider text-muted">By state</h3>
                 <div className="explore-links">
                   {districtCategories.map((category) => (
                     <Link prefetch={false} key={category.path} href={category.path}>
-                      {category.district}
+                      {stateShort(category.district ?? "")}
                     </Link>
                   ))}
                 </div>
@@ -377,7 +380,6 @@ export default async function Home() {
           </section>
         )}
       </main>
-      <Partners />
       <Footer />
     </>
   );

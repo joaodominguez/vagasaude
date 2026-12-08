@@ -36,10 +36,10 @@ export function GET() {
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${esc(`Notizie ${SITE_NAME}`)}</title>
+    <title>${esc(`${SITE_NAME} news and guides`)}</title>
     <link>${esc(absoluteUrl("/news"))}</link>
-    <description>Notizie su lavoro, concorsi, stipendi e carriere per i professionisti sanitari in Italia.</description>
-    <language>it-IT</language>
+    <description>Guides, recruitment news, salaries and careers for healthcare professionals in Nigeria.</description>
+    <language>en-NG</language>
     <lastBuildDate>${lastBuild}</lastBuildDate>
     <atom:link href="${esc(feedUrl)}" rel="self" type="application/rss+xml" />
 ${items}

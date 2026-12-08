@@ -1,15 +1,12 @@
 import { ImageResponse } from "next/og";
 import { getJob } from "@/lib/jobs-data";
 import { SITE_NAME } from "@/lib/seo";
-import { LOGO_ASPECT, logoSvg } from "@/components/brand";
+import { MARK_CROSS } from "@/components/brand";
 
 export const runtime = "nodejs";
-export const alt = "Offerta di lavoro nella sanità su Offerte Sanità";
+export const alt = `Healthcare job on ${SITE_NAME}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-
-const LOGO_SRC = `data:image/svg+xml;utf8,${encodeURIComponent(logoSvg("#ffffff", "#3fc9c9"))}`;
-const LOGO_H = 52;
 
 type Params = Promise<{ slug: string }>;
 
@@ -22,10 +19,10 @@ export default async function JobOpenGraphImage({
   const found = await getJob(slug);
   const job = found?.job;
 
-  const title = job?.title ?? "Offerta di lavoro nella sanità";
+  const title = job?.title ?? "Healthcare job in Nigeria";
   const company = job?.company ?? SITE_NAME;
-  const location = job ? `${job.city} · ${job.profession}` : "Italia";
-  const badge = found?.expired ? "Offerta chiusa" : "Offerta disponibile";
+  const location = job ? `${job.city} · ${job.profession}` : "Nigeria";
+  const badge = found?.expired ? "Job closed" : "Job open";
   const shortTitle =
     title.length > 90 ? `${title.slice(0, 87).trimEnd()}…` : title;
 
@@ -53,13 +50,16 @@ export default async function JobOpenGraphImage({
             width: "100%",
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={LOGO_SRC}
-            alt=""
-            width={Math.round(LOGO_H * LOGO_ASPECT)}
-            height={LOGO_H}
-          />
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <svg width="52" height="52" viewBox="0 0 40 40">
+              <rect width="40" height="40" rx="10" fill="#14b8a6" />
+              <path d={MARK_CROSS} fill="#07111a" />
+            </svg>
+            <div style={{ display: "flex", fontSize: 42, fontWeight: 800, letterSpacing: "-0.04em" }}>
+              Med<span style={{ color: "#3fc9c9" }}>Jobs</span>
+              <span style={{ color: "#94a3b8" }}>.ng</span>
+            </div>
+          </div>
           <div
             style={{
               fontSize: 22,
@@ -99,8 +99,8 @@ export default async function JobOpenGraphImage({
             color: "#cbd5e1",
           }}
         >
-          <span>Candidatura sul sito dell’ente</span>
-          <span>offertesanita.it</span>
+          <span>Apply on the employer’s website</span>
+          <span>medjobs.ng</span>
         </div>
       </div>
     ),

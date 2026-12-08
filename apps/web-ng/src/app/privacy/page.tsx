@@ -7,14 +7,14 @@ import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
 import { getLegal } from "@/lib/legal-data";
 import { SITE_NAME } from "@/lib/seo";
 
-const DESCRIPTION = `Informativa sulla privacy di ${SITE_NAME}: titolare del trattamento, finalità, base giuridica, destinatari, tempi di conservazione e diritti degli interessati (GDPR).`;
+const DESCRIPTION = `Privacy policy of ${SITE_NAME}: who controls your data, why we use it, lawful bases, recipients, retention periods and your rights under the Nigeria Data Protection Act 2023.`;
 
 const FALLBACK_METADATA: Metadata = {
-  title: "Informativa sulla privacy",
+  title: "Privacy policy",
   description: DESCRIPTION,
   alternates: { canonical: "/privacy" },
   openGraph: {
-    title: `Informativa sulla privacy | ${SITE_NAME}`,
+    title: `Privacy policy | ${SITE_NAME}`,
     description: DESCRIPTION,
     url: "/privacy",
     type: "website",
@@ -47,238 +47,224 @@ export default async function PrivacyPage() {
       <Header />
       <main className="page-container py-14">
         <article className="prose-page">
-          <p className="section-kicker">Trasparenza</p>
-          <h1>Informativa sulla privacy</h1>
+          <p className="section-kicker">Transparency</p>
+          <h1>Privacy policy</h1>
           <p>
-            Ultimo aggiornamento: {LEGAL_LAST_UPDATED}. Informativa resa ai
-            sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR) e
-            del D.Lgs. 196/2003 (Codice in materia di protezione dei dati
-            personali), come modificato dal D.Lgs. 101/2018.
+            Last updated: {LEGAL_LAST_UPDATED}. This policy explains how
+            personal data is handled on {SITE_NAME} under the Nigeria Data
+            Protection Act 2023 (NDPA). The regulator is the Nigeria Data
+            Protection Commission (NDPC).
           </p>
 
-          <h2>1. Titolare del trattamento</h2>
+          <h2>1. Data controller</h2>
           <LegalOwnerList />
           <p>
-            {SITE_NAME} è un marchio di Quase (
-            <a href="https://quase.pt" target="_blank" rel="noopener noreferrer">
-              quase.pt
-            </a>
-            ), di proprietà di {LEGAL_OWNER.name}.
+            {SITE_NAME} is operated by {LEGAL_OWNER.name}, a company established
+            in Portugal.
           </p>
           <p>
-            Per qualsiasi questione relativa ai tuoi dati scrivi a{" "}
+            For any question about your data, write to{" "}
             <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a>.
           </p>
 
-          <h2>2. Quali dati trattiamo, perché e su quale base giuridica</h2>
+          <h2>2. What data we use, why, and on what basis</h2>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Finalità</th>
-                  <th>Dati</th>
-                  <th>Base giuridica</th>
+                  <th>Purpose</th>
+                  <th>Data</th>
+                  <th>Lawful basis</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>
-                    Avvisi di lavoro via email: confermare l&apos;iscrizione e
-                    inviarti le offerte che corrispondono ai filtri scelti.
+                    Email job alerts (a planned feature that is not yet
+                    available): confirming your subscription and sending the
+                    jobs that match the filters you choose.
                   </td>
                   <td>
-                    Indirizzo email, filtri scelti (regione, professione,
-                    settore), date di iscrizione, conferma e cancellazione,
-                    token di gestione.
+                    Email address, chosen filters (state, profession, sector),
+                    dates of subscription, confirmation and cancellation,
+                    management token.
                   </td>
                   <td>
-                    Consenso (art. 6, par. 1, lett. a GDPR), con doppia
-                    conferma (double opt-in).
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    Analisi statistica dell&apos;uso del Sito per migliorarlo
-                    (Google Analytics 4 tramite Google Tag Manager). Solo se
-                    la accetti.
-                  </td>
-                  <td>
-                    Identificatori nei cookie, pagine visitate, interazioni,
-                    dispositivo e browser, posizione approssimativa.
-                  </td>
-                  <td>
-                    Consenso (art. 6, par. 1, lett. a GDPR e art. 122 del
-                    Codice privacy), che presti con «Accetta» nel banner dei
-                    cookie. Finché non accetti, Google Analytics non installa
-                    cookie. Puoi revocarlo in ogni momento da «Impostazioni
-                    cookie».
+                    Your consent, confirmed in two steps (double opt-in).
                   </td>
                 </tr>
                 <tr>
                   <td>
-                    Sicurezza e funzionamento del server: log di accesso,
-                    prevenzione di abusi e frodi.
+                    Statistical analysis of how the site is used, so we can
+                    improve it (Google Analytics through Google Tag Manager).
+                    Only if you accept, and not switched on by default.
                   </td>
                   <td>
-                    Indirizzo IP, data e ora, URL richiesto, user agent.
+                    Identifiers in cookies, pages visited, interactions, device
+                    and browser, approximate location.
                   </td>
                   <td>
-                    Legittimo interesse (art. 6, par. 1, lett. f GDPR) alla
-                    sicurezza del servizio e alla prevenzione di abusi.
+                    Your consent, given by choosing &quot;Accept&quot; in the cookie
+                    banner. Until you accept, Google Analytics sets no cookies.
+                    You can withdraw consent at any time from &quot;Cookie
+                    settings&quot;.
                   </td>
                 </tr>
                 <tr>
-                  <td>Rispondere alle tue richieste e all&apos;esercizio dei diritti.</td>
-                  <td>Indirizzo email e contenuto del messaggio.</td>
                   <td>
-                    Esecuzione di misure precontrattuali su tua richiesta e
-                    adempimento di obblighi di legge (art. 6, par. 1, lett. b e
-                    c GDPR).
+                    Security and running of the server: access logs, preventing
+                    abuse and fraud.
+                  </td>
+                  <td>IP address, date and time, requested URL, user agent.</td>
+                  <td>
+                    Our legitimate interests in keeping the service secure and
+                    preventing abuse.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Replying to your messages and handling your requests.</td>
+                  <td>Email address and the content of your message.</td>
+                  <td>
+                    Your request (taking steps at your request) and our legal
+                    obligations.
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p>
-            <strong>Statistiche proprie:</strong> raccogliamo inoltre
-            statistiche di utilizzo anonime e aggregate, senza cookie e senza
-            memorizzare nulla sul tuo dispositivo. Non vengono conservati
-            indirizzi IP. Questi dati servono solo a migliorare il servizio.
+            <strong>Our own statistics:</strong> we also collect anonymous,
+            aggregated usage statistics, without cookies and without storing
+            anything on your device. IP addresses are not kept. This data is
+            used only to improve the service.
           </p>
           <p>
-            <strong>Preferiti e tema:</strong> sono salvati solo nella memoria
-            locale del tuo browser e non vengono inviati ai nostri server.{" "}
-            <strong>Candidature:</strong> avvengono sui siti degli enti e delle
-            aziende che pubblicano gli annunci; {SITE_NAME} non riceve né
-            conserva curriculum. Quando esci verso quei siti si applicano le
-            loro informative.
+            <strong>Saved jobs and theme:</strong> these are stored only in
+            your browser&apos;s local storage and are not sent to our servers.{" "}
+            <strong>Applications:</strong> they are made on the websites of the
+            employers that publish the jobs; {SITE_NAME} does not receive or keep
+            CVs. When you leave for those websites, their own privacy notices
+            apply.
           </p>
           <p>
-            Non adottiamo decisioni automatizzate che producano effetti
-            giuridici nei tuoi confronti né effettuiamo profilazione diversa dal
-            filtro delle offerte che configuri tu. Non trattiamo categorie
-            particolari di dati. Il servizio non è rivolto a minori di 14 anni.
-            Il conferimento dei dati per gli avvisi è facoltativo, ma senza
-            indirizzo email non possiamo inviarli. Le email misurano aperture e
-            clic per migliorare il servizio.
+            We do not take automated decisions that have legal effects on you,
+            and we do not profile you beyond the job filter you set up
+            yourself. We do not knowingly process sensitive personal data. The
+            service is not directed at children. Giving your data for alerts is
+            optional, but without an email address we cannot send them. Our
+            emails measure opens and clicks so we can improve the service.
           </p>
 
-          <h2>3. Destinatari e responsabili del trattamento</h2>
+          <h2>3. Recipients and service providers</h2>
           <p>
-            Non vendiamo i tuoi dati. Li comunichiamo solo a fornitori che
-            agiscono come responsabili del trattamento o a soggetti necessari
-            all&apos;erogazione del servizio, e alle autorità quando la legge lo
-            richiede:
+            We do not sell your data. We share it only with providers who act on
+            our behalf or are needed to deliver the service, and with
+            authorities when the law requires it:
           </p>
           <ul>
             <li>
-              <strong>Hetzner Online GmbH (Germania, UE):</strong> hosting del
-              server in cui sono conservati i dati degli avvisi e i log.
+              <strong>Our server hosting provider:</strong> hosts the server
+              where alert data and logs are stored.
             </li>
             <li>
-              <strong>Cloudflare, Inc. (Stati Uniti):</strong> rete di
-              distribuzione dei contenuti (CDN) e sicurezza del Sito; le
-              connessioni passano da qui, quindi tratta il tuo indirizzo IP.
-              Trasferimento extra-UE basato sul EU-U.S. Data Privacy Framework
-              e/o sulle clausole contrattuali tipo della Commissione europea.
+              <strong>Cloudflare, Inc. (United States):</strong> content
+              delivery network (CDN) and site security. Connections pass through
+              it, so it handles your IP address. Data may be transferred
+              outside Nigeria, with appropriate safeguards.
             </li>
             <li>
-              <strong>Resend (Stati Uniti):</strong> invio delle email
-              transazionali e degli avvisi. Le email misurano aperture e clic
-              per migliorare il servizio. Trasferimento extra-UE basato sul
-              EU-U.S. Data Privacy Framework e/o sulle clausole contrattuali
-              tipo della Commissione europea.
+              <strong>Our email delivery provider:</strong> sends transactional
+              emails and alerts once that feature is available. Emails measure
+              opens and clicks to improve the service. Data may be transferred
+              outside Nigeria, with appropriate safeguards.
             </li>
             <li>
-              <strong>Google Ireland Ltd. / Google LLC (Google Analytics 4 e
-              Google Tag Manager):</strong> analisi statistica, solo se accetti
-              i cookie di analisi. Può comportare trasferimenti verso gli Stati
-              Uniti con le garanzie sopra indicate. Non usiamo Google per la
-              pubblicità.
+              <strong>Google (Google Analytics and Google Tag Manager):</strong>{" "}
+              statistical analysis, only if you accept analytics cookies. This
+              may involve transfers outside Nigeria. We do not use Google for
+              advertising.
             </li>
           </ul>
           <p>
-            Maggiori dettagli su cookie e terze parti nella{" "}
+            More detail on cookies and third parties is in the{" "}
             <Link href="/cookies">cookie policy</Link>.
           </p>
 
-          <h2>4. Tempi di conservazione</h2>
+          <h2>4. How long we keep data</h2>
           <ul>
             <li>
-              <strong>Avvisi:</strong> finché mantieni l&apos;iscrizione. Se
-              annulli l&apos;iscrizione conserviamo il minimo indispensabile
-              (in forma bloccata) per gestire eventuali contestazioni nei
-              termini di prescrizione e per non riscriverti; poi i dati
-              vengono cancellati. Le iscrizioni non confermate (senza
-              completare la doppia conferma) vengono eliminate dopo {UNCONFIRMED_RETENTION}.
+              <strong>Alerts:</strong> for as long as you stay subscribed. If
+              you cancel, we keep the minimum needed (in blocked form) to deal
+              with any dispute within the legal limitation periods and to avoid
+              re-subscribing you; then the data is deleted. Unconfirmed
+              subscriptions (where the double confirmation is not completed)
+              are deleted after {UNCONFIRMED_RETENTION}.
             </li>
             <li>
-              <strong>Analytics (solo con il tuo consenso):</strong> i cookie
-              durano fino a 2 anni o fino alla revoca del consenso (vedi cookie
-              policy); i dati presso Google Analytics sono conservati secondo
-              la retention impostata nella proprietà.{" "}
-              <strong>Statistiche proprie:</strong> solo conteggi aggregati,
-              senza dati personali.
+              <strong>Analytics (only with your consent):</strong> cookies last
+              up to 2 years or until you withdraw consent (see the cookie
+              policy); data held by Google Analytics is kept according to the
+              retention setting of the property. <strong>Our own statistics:</strong>{" "}
+              aggregated counts only, with no personal data.
             </li>
             <li>
-              <strong>Log del server (con IP):</strong> {LOG_RETENTION}.
+              <strong>Server logs (with IP addresses):</strong> {LOG_RETENTION}.
             </li>
             <li>
-              <strong>Richieste:</strong> il tempo necessario a gestirle e,
-              successivamente, per i termini di prescrizione previsti dalla
-              legge.
+              <strong>Requests:</strong> for the time needed to handle them and,
+              afterwards, for the limitation periods set by law.
             </li>
           </ul>
 
-          <h2>5. I tuoi diritti</h2>
+          <h2>5. Your rights</h2>
           <p>
-            Puoi esercitare i diritti di accesso, rettifica, cancellazione,
-            limitazione del trattamento, portabilità e opposizione (artt.
-            15-22 GDPR) e revocare il consenso in qualsiasi momento, senza
-            pregiudicare la liceità del trattamento precedente, scrivendo a{" "}
-            <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a> e
-            indicando il diritto che intendi esercitare. Potremmo chiederti di
-            verificare la tua identità. Risponderemo entro un mese.
+            Under the NDPA you have rights over your personal data, which
+            include the right to be informed, to access your data, to have it
+            corrected or erased, to restrict or object to its processing, to
+            data portability, and to withdraw your consent at any time without
+            affecting the lawfulness of the earlier processing. To exercise a
+            right, write to{" "}
+            <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a> and
+            say which right you want to use. We may ask you to verify your
+            identity. We aim to reply within one month.
           </p>
           <ul>
             <li>
-              Per annullare l&apos;iscrizione agli avvisi usa il link presente
-              in ogni email o la pagina di gestione dell&apos;avviso.
+              To cancel an alert, use the link in every alert email or the
+              alert management page.
             </li>
             <li>
-              Per accettare, rifiutare o revocare in qualsiasi momento il
-              consenso ai cookie di analisi usa «Impostazioni cookie» nel piè
-              di pagina.
+              To accept, refuse or withdraw consent for analytics cookies at any
+              time, use &quot;Cookie settings&quot; in the footer.
             </li>
           </ul>
 
-          <h2>6. Reclami</h2>
+          <h2>6. Complaints</h2>
           <p>
-            Se ritieni che i tuoi dati non siano trattati correttamente puoi
-            proporre reclamo al Garante per la protezione dei dati personali,
-            autorità di controllo in Italia:{" "}
+            If you think your data is not being handled properly, you can
+            complain to the Nigeria Data Protection Commission (NDPC):{" "}
             <a
-              href="https://www.garanteprivacy.it"
+              href="https://ndpc.gov.ng"
               target="_blank"
               rel="noopener noreferrer"
             >
-              www.garanteprivacy.it
+              ndpc.gov.ng
             </a>
             .
           </p>
 
-          <h2>7. Sicurezza</h2>
+          <h2>7. Security</h2>
           <p>
-            Adottiamo misure tecniche e organizzative ragionevoli: connessioni
-            cifrate (HTTPS), accesso limitato ai dati e all&apos;area di
-            amministrazione, token univoci per la gestione degli avvisi.
+            We use reasonable technical and organisational measures: encrypted
+            connections (HTTPS), restricted access to data and to the admin
+            area, and unique tokens to manage alerts.
           </p>
 
-          <h2>8. Modifiche a questa informativa</h2>
+          <h2>8. Changes to this policy</h2>
           <p>
-            Possiamo aggiornare questa informativa per riflettere cambiamenti
-            normativi o del servizio. Qui pubblichiamo sempre la versione
-            vigente con la relativa data.
+            We may update this policy to reflect changes in the law or in the
+            service. The current version is always published here, with its
+            date.
           </p>
         </article>
       </main>

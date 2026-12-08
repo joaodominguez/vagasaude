@@ -9,8 +9,8 @@ import { chmod, chown, mkdir, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
- * Statistiche di utilizzo proprie, senza cookie e senza identificatori.
- * Salva solo contatori aggregati per giorno UTC; mai IP, user agent o hash.
+ * Own usage statistics, without cookies and without identifiers.
+ * Stores only aggregate counters per UTC day; never IP, user agent or hashes.
  */
 
 export type DayStats = {
@@ -25,9 +25,9 @@ export type DayStats = {
   screens: Record<string, number>;
   events: Record<string, number>;
   applyBySlug: Record<string, number>;
-  /** Visualizzazioni umane delle schede offerta (D12): solo visitatori dall'Italia, 1 per visitatore/offerta/giorno. */
+  /** Human views of job pages: only visitors from Nigeria, 1 per visitor/job/day. */
   jobViews?: Record<string, number>;
-  /** Ritorno dopo «Candidati» e utilità (E15/D14): «evento|fonte» → conteggio (quali fonti danno candidature vere). */
+  /** Return after "Apply" and usefulness: "event|source" -> count (which sources give real applications). */
   feedback?: Record<string, number>;
   applyByPlacement: Record<string, number>;
 };
@@ -48,9 +48,9 @@ export type HitInput = {
   event?: string;
   slug?: string | null;
   placement?: string | null;
-  /** Solo per email_visit: campagna (utm_campaign) dell'email. */
+  /** Only for email_visit: campaign (utm_campaign) of the email. */
   eventCampaign?: string | null;
-  /** Slug dell'offerta vista (già filtrato dalla route: paese, bot, una volta al giorno per visitatore). */
+  /** Slug of the job viewed (already filtered by the route: country, bots, once a day per visitor). */
   jobView?: string | null;
 };
 
@@ -67,7 +67,7 @@ type Runtime = {
   exitHooked: boolean;
 };
 
-// globalThis: il route handler e le pagine possono essere bundle separati.
+// globalThis: the route handler and the pages may be separate bundles.
 const g = globalThis as unknown as { __siteStats?: Runtime };
 const rt: Runtime = (g.__siteStats ??= {
   data: null,
@@ -115,7 +115,7 @@ function load(): StatsFile {
       const parsed = JSON.parse(readFileSync(file, "utf8")) as StatsFile;
       if (parsed && typeof parsed === "object" && parsed.days) data = parsed;
     } catch {
-      // File corrotto: lo conserviamo per l'analisi invece di sovrascriverlo.
+      // Corrupt file: keep it for analysis instead of overwriting it.
       try {
         renameSync(file, `${file}.corrupt-${Date.now()}`);
       } catch {}
@@ -132,7 +132,7 @@ function bump(map: Record<string, number>, key: string, cap: number) {
   } else if (Object.keys(map).length < cap) {
     map[key] = 1;
   } else {
-    map["(altri)"] = (map["(altri)"] ?? 0) + 1;
+    map["(others)"] = (map["(others)"] ?? 0) + 1;
   }
 }
 
@@ -196,7 +196,7 @@ function scheduleFlush() {
   rt.timer.unref?.();
 }
 
-/** Scrittura atomica (file temporaneo + rename), come il job-store; una alla volta. */
+/** Atomic write (temporary file + rename), like job-store; one at a time. */
 export async function flushStats() {
   if (rt.flushing || !rt.dirty || !rt.data) return;
   rt.flushing = true;
@@ -215,7 +215,7 @@ export async function flushStats() {
     await rename(tmpPath, filePath);
   } catch (error) {
     rt.dirty = true;
-    console.error("site-stats: errore di scrittura", error);
+    console.error("site-stats: write error", error);
   } finally {
     rt.flushing = false;
     if (rt.dirty) scheduleFlush();
@@ -242,7 +242,7 @@ function hookExit() {
   process.on("beforeExit", flushSync);
 }
 
-/** Giorni più recenti (dal più vecchio al più recente), con i giorni vuoti riempiti. */
+/** Most recent days (oldest to newest), with empty days filled in. */
 export function getRecentDays(count: number) {
   const data = load();
   const out: Array<{ date: string; stats: DayStats }> = [];
@@ -254,7 +254,7 @@ export function getRecentDays(count: number) {
   return out;
 }
 
-/** Visualizzazioni di un'offerta negli ultimi `days` giorni (UTC, oggi incluso). Usato da /api/job-views/[slug]. */
+/** Views of a job in the last `days` days (UTC, today included). Used by /api/job-views/[slug]. */
 export function jobViewsLast(slug: string, days = 7) {
   return getRecentDays(days).reduce((sum, d) => sum + (d.stats.jobViews?.[slug] ?? 0), 0);
 }

@@ -6,24 +6,36 @@ import {
   isKnownProfession,
   type CategoryRef,
 } from "@/lib/categories";
-import { concorsiPath, countBy, listConcorsi } from "@/lib/concorsi";
-import { expiringItems, hubForProfession, professionPeople, EXPIRING_LONG_DAYS } from "@/lib/concorsi-hubs";
 import { displayTitle } from "@/lib/display-title";
-import { shortDate } from "@/lib/job-display";
-import { inRegione } from "@/lib/it-locative";
+import { formatDate } from "@/lib/format";
+import { inState, stateShort } from "@/lib/locative";
 import type { Job } from "@/lib/jobs";
 import { isPublicJob } from "@/lib/job-type";
-import { careerForProfession } from "@/lib/salary-tables";
 
-/** Soglia sotto la quale la combinazione professione × regione non riceve il blocco di testo dedicato. */
+/** Threshold below which a profession x state combination does not get its own text block. */
 export const COMBO_NARRATIVE_MIN = 5;
 
-const ordinal = (n: number) => `${n}ª`;
+const ordinal = (n: number) => {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  return `${n}${({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
+};
+
+function countBy(values: string[]) {
+  const counts = new Map<string, number>();
+  for (const value of values) {
+    if (!value) continue;
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en"));
+}
+
+const CLOSING_SOON_DAYS = 14;
 
 /**
- * Testo dedicato a una pagina professione × regione, generato dai dati reali:
- * posizione della regione per quella professione, mix pubblico/privato, enti, località,
- * scadenze vicine, FAQ con numeri e link interni (altre regioni, altre professioni, stipendi, concorsi).
+ * Dedicated text for a profession x state page, generated from real data:
+ * the state's rank for that profession, public/private mix, employers, towns,
+ * closing dates, and an FAQ with numbers and internal links (other states, other professions).
  */
 export function ComboNarrative({
   category,
@@ -39,13 +51,12 @@ export function ComboNarrative({
   const { profession, district } = category;
   if (category.kind !== "combo" || !profession || !district || jobs.length < COMBO_NARRATIVE_MIN) return null;
   const eligible = new Set(allCategoryRefs.map((ref) => ref.path));
-  const label = professionPeople(profession);
-  const Label = label.charAt(0).toUpperCase() + label.slice(1);
-  const where = inRegione(district);
+  const label = `${profession} jobs`;
+  const where = inState(district);
 
   const ofProfession = filterJobsForCategory(allJobs, profession, null);
-  const byRegion = countBy(ofProfession.map((job) => job.district).filter(isKnownDistrict));
-  const rank = byRegion.findIndex(([name]) => name === district) + 1;
+  const byState = countBy(ofProfession.map((job) => job.district).filter(isKnownDistrict));
+  const rank = byState.findIndex(([name]) => name === district) + 1;
   const share = ofProfession.length ? Math.round((jobs.length / ofProfession.length) * 100) : 0;
   const inDistrict = filterJobsForCategory(allJobs, null, district);
   const districtShare = inDistrict.length ? Math.round((jobs.length / inDistrict.length) * 100) : 0;
@@ -54,35 +65,37 @@ export function ComboNarrative({
   const priv = jobs.length - pub.length;
   const employers = countBy(jobs.map((job) => job.company).filter(Boolean)).slice(0, 4);
   const cities = countBy(jobs.map((job) => job.city).filter((c) => Boolean(c) && c !== district)).slice(0, 3);
-  const concorsi = listConcorsi(jobs);
-  const soon = expiringItems(concorsi, EXPIRING_LONG_DAYS);
-  const concorsiHref = concorsiPath(profession, district);
-  const hasConcorsiPage = concorsi.length >= 3;
+  const now = Date.now();
   const recent = jobs.filter((job) => {
     const t = Date.parse(job.publishedAt);
-    return !Number.isNaN(t) && t >= Date.now() - 7 * 86_400_000;
+    return !Number.isNaN(t) && t >= now - 7 * 86_400_000;
   }).length;
-  const career = careerForProfession(profession);
-  const hub = hubForProfession(profession);
+  const closing = jobs
+    .filter((job) => {
+      const t = job.expiresAt ? Date.parse(job.expiresAt) : NaN;
+      return !Number.isNaN(t) && t >= now && t <= now + CLOSING_SOON_DAYS * 86_400_000;
+    })
+    .sort((a, b) => Date.parse(a.expiresAt as string) - Date.parse(b.expiresAt as string));
+  const list = (items: Array<[string, number]>) => items.map(([n, c]) => `${n} (${c})`).join(", ");
 
   const paragraphs: string[] = [];
   paragraphs.push(
-    `${where.charAt(0).toUpperCase() + where.slice(1)} sono aperte ${jobs.length} offerte per ${label}${rank > 0 ? `: è la ${ordinal(rank)} regione per numero di offerte di questa professione su Offerte Sanità, con il ${share}% del totale nazionale (${ofProfession.length})` : ""}. Questa professione rappresenta il ${districtShare}% di tutte le offerte ${where} (${inDistrict.length}).`,
+    `There ${jobs.length === 1 ? "is" : "are"} ${jobs.length} open ${jobs.length === 1 ? "job" : "jobs"} for ${profession.toLowerCase()} ${where}${rank > 0 ? `. This is the ${ordinal(rank)} state by number of ${profession.toLowerCase()} jobs on MedJobs, with ${share}% of the national total (${ofProfession.length})` : ""}. This profession makes up ${districtShare}% of all jobs ${where} (${inDistrict.length}).`,
   );
   paragraphs.push(
-    `${pub.length > 0 ? `${pub.length} ${pub.length === 1 ? "offerta è" : "offerte sono"} del settore pubblico ${concorsi.length !== pub.length ? ` (${concorsi.length} tra concorsi, avvisi, mobilità e graduatorie)` : ""}` : "Nessuna offerta è del settore pubblico"}${priv > 0 ? `${pub.length > 0 ? " e " : ", "}${priv} ${priv === 1 ? "è" : "sono"} di strutture private o accreditate` : ""}. ${employers.length ? `Gli enti con più offerte: ${employers.map(([n, c]) => `${n} (${c})`).join(", ")}.` : ""}${cities.length ? ` Le località più presenti: ${cities.map(([n, c]) => `${n} (${c})`).join(", ")}.` : ""}${recent ? ` ${recent} ${recent === 1 ? "è stata pubblicata" : "sono state pubblicate"} negli ultimi 7 giorni.` : ""}`,
+    `${pub.length > 0 ? `${pub.length} ${pub.length === 1 ? "job is" : "jobs are"} in the public sector` : "No jobs are in the public sector"}${priv > 0 ? `${pub.length > 0 ? " and " : ", "}${priv} ${priv === 1 ? "is" : "are"} with private, NGO or international employers` : ""}. ${employers.length ? `Employers with the most jobs: ${list(employers)}.` : ""}${cities.length ? ` Towns with the most jobs: ${list(cities)}.` : ""}${recent ? ` ${recent} ${recent === 1 ? "was" : "were"} published in the last 7 days.` : ""}`,
   );
-  if (soon.length > 0) {
-    const first = soon[0].job;
+  if (closing.length > 0) {
+    const first = closing[0];
     paragraphs.push(
-      `${soon.length} ${soon.length === 1 ? "bando pubblico scade" : "bandi pubblici scadono"} entro ${EXPIRING_LONG_DAYS} giorni; il primo è «${displayTitle(first.title, first)}» (${first.company}), il ${shortDate(first.expiresAt)}.`,
+      `${closing.length} ${closing.length === 1 ? "job closes" : "jobs close"} within ${CLOSING_SOON_DAYS} days; the first is "${displayTitle(first.title, first)}" (${first.company}), closing on ${formatDate(first.expiresAt)}.`,
     );
   }
 
-  const otherRegions = byRegion
+  const otherStates = byState
     .filter(([name]) => name !== district && eligible.has(categoryPath(profession, name)))
     .slice(0, 6)
-    .map(([name, count]) => ({ label: name, count, href: categoryPath(profession, name) }));
+    .map(([name, count]) => ({ label: stateShort(name), count, href: categoryPath(profession, name) }));
   const otherProfessions = countBy(inDistrict.map((job) => job.profession).filter(isKnownProfession))
     .filter(([name]) => name !== profession && eligible.has(categoryPath(name, district)))
     .slice(0, 6)
@@ -90,23 +103,23 @@ export function ComboNarrative({
 
   const faq = [
     {
-      q: `Dove si cercano più ${label} ${where}?`,
+      q: `Where are most ${label} ${where}?`,
       a: cities.length
-        ? `Le località con più offerte aperte sono ${cities.map(([n, c]) => `${n} (${c})`).join(", ")}. Il numero cambia a ogni aggiornamento delle fonti.`
-        : `Le offerte sono distribuite in più località della regione.`,
+        ? `The towns with the most open jobs are ${list(cities)}. The numbers change every time our sources are updated.`
+        : `The jobs are spread across several towns in the state.`,
     },
     {
-      q: `Quali strutture assumono ${label} ${where}?`,
+      q: `Which employers hire for ${label} ${where}?`,
       a: employers.length
-        ? `Tra le strutture con più offerte: ${employers.map(([n, c]) => `${n} (${c})`).join(", ")}. ${pub.length > 0 && priv > 0 ? `L'elenco mescola enti pubblici (${pub.length} offerte) e strutture private o accreditate (${priv}).` : pub.length > 0 ? "Sono tutte offerte di enti pubblici." : "Sono tutte offerte di strutture private o accreditate."}`
-        : "Non ci sono strutture con più offerte in evidenza.",
+        ? `Employers with the most jobs: ${list(employers)}. ${pub.length > 0 && priv > 0 ? `The list mixes public employers (${pub.length} jobs) with private, NGO and international employers (${priv}).` : pub.length > 0 ? "All of these jobs are with public employers." : "All of these jobs are with private, NGO or international employers."}`
+        : "No employer stands out with several jobs.",
     },
     {
-      q: `Ci sono concorsi pubblici per ${label} ${where}?`,
+      q: `Are there federal or state government jobs for ${profession.toLowerCase()} ${where}?`,
       a:
-        concorsi.length > 0
-          ? `Sì: ${concorsi.length} ${concorsi.length === 1 ? "bando aperto" : "bandi aperti"} tra concorsi, avvisi, mobilità e graduatorie${soon.length ? `, ${soon.length} in scadenza entro ${EXPIRING_LONG_DAYS} giorni` : ""}. ${hasConcorsiPage ? "Li trovi nella pagina dedicata ai concorsi." : ""}`
-          : "Al momento no: le offerte aperte sono di strutture private o accreditate. Crea un avviso per essere avvisato quando esce un bando.",
+        pub.length > 0
+          ? `Yes: ${pub.length} open ${pub.length === 1 ? "job is" : "jobs are"} with public employers${closing.length ? `, ${closing.length} closing within ${CLOSING_SOON_DAYS} days` : ""}. Federal posts usually follow the CONMESS and CONHESS salary scales.`
+          : "Not at the moment: the open jobs are with private, NGO or international employers. Check back soon, as public employers advertise in batches.",
     },
   ];
 
@@ -115,33 +128,16 @@ export function ComboNarrative({
       <div className="page-container grid gap-8 py-10 lg:grid-cols-2">
         <div>
           <h2 className="text-xl font-extrabold">
-            Il lavoro per {label} {where}
+            Working in {profession.toLowerCase()} {where}
           </h2>
           <div className="mt-4 space-y-3 text-sm leading-7 text-muted">
             {paragraphs.map((text) => (
               <p key={text.slice(0, 30)}>{text}</p>
             ))}
           </div>
-          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-primary">
-            {hasConcorsiPage && (
-              <Link href={concorsiHref} className="hover:underline">
-                Concorsi per {label} {where} →
-              </Link>
-            )}
-            {hub && (
-              <Link href={hub.path} className="hover:underline">
-                {hub.h1Lead} 2026 →
-              </Link>
-            )}
-            {career && (
-              <Link href={`/salaries/${career.slug}`} className="hover:underline">
-                Stipendio {career.label} →
-              </Link>
-            )}
-          </div>
         </div>
         <div>
-          <h2 className="text-xl font-extrabold">Domande su {label} {where}</h2>
+          <h2 className="text-xl font-extrabold">Questions about {label} {where}</h2>
           <div className="mt-4 space-y-5">
             {faq.map((item) => (
               <div key={item.q}>
@@ -150,12 +146,12 @@ export function ComboNarrative({
               </div>
             ))}
           </div>
-          {(otherRegions.length > 0 || otherProfessions.length > 0) && (
+          {(otherStates.length > 0 || otherProfessions.length > 0) && (
             <div className="mt-6 space-y-4 text-sm">
-              {otherRegions.length > 0 && (
+              {otherStates.length > 0 && (
                 <p>
-                  <span className="font-extrabold">{Label} in altre regioni:</span>{" "}
-                  {otherRegions.map((r, i) => (
+                  <span className="font-extrabold">{profession} in other states:</span>{" "}
+                  {otherStates.map((r, i) => (
                     <span key={r.href}>
                       {i > 0 && ", "}
                       <Link href={r.href} className="font-semibold text-primary hover:underline">
@@ -168,7 +164,7 @@ export function ComboNarrative({
               )}
               {otherProfessions.length > 0 && (
                 <p>
-                  <span className="font-extrabold">Altre professioni {where}:</span>{" "}
+                  <span className="font-extrabold">Other professions {where}:</span>{" "}
                   {otherProfessions.map((r, i) => (
                     <span key={r.href}>
                       {i > 0 && ", "}
@@ -182,6 +178,9 @@ export function ComboNarrative({
               )}
             </div>
           )}
+          <Link href="/salaries" className="mt-5 inline-flex text-sm font-bold text-primary hover:underline">
+            See the CONMESS/CONHESS salary tables →
+          </Link>
         </div>
       </div>
     </section>

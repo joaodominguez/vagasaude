@@ -8,11 +8,14 @@ import { SocialAlertLinks } from "@/components/social-alert-links";
 import { trackEvent } from "@/lib/track-event";
 
 /**
- * Ritorno dopo «Candidati» (E15) + «ti è stata utile?» (D14).
- * Quando la persona clicca su «Candidati», va sul sito dell'ente e poi torna su questa scheda (scheda del browser di
- * nuovo visibile dopo almeno 4 secondi), compare una scheda: «Ti sei candidato/a?» → se sì, avviso con offerte simili
- * già compilato + canali WhatsApp/Telegram; in entrambi i casi «Ti è stata utile?» 👍/👎.
- * Una sola volta per offerta e per sessione (sessionStorage); nessun dato personale, solo conteggi per fonte.
+ * Follow-up after "Apply" + "was this useful?".
+ * When the visitor clicks "Apply", goes to the employer's site and then returns to this tab (browser tab visible
+ * again after at least 4 seconds), a sheet appears: "Did you apply?" -> if yes, a pre-filled alert for similar jobs
+ * + WhatsApp/Telegram channels (only when alerts are enabled); in both cases "Was this job useful?" thumbs up/down.
+ * Once per job and per session (sessionStorage); no personal data, only counts per source.
+ *
+ * Alerts: this is a client component, so the server parent passes `alertsEnabled={alertsEnabled()}`
+ * (src/lib/feature-flags.ts). When off, no alert form or social channels are shown.
  */
 type Step = "hidden" | "ask" | "yes" | "no" | "done";
 const AWAY_MS = 4000;
@@ -22,11 +25,13 @@ export function ApplyFollowUp({
   profession,
   district,
   source,
+  alertsEnabled = false,
 }: {
   slug: string;
   profession: string;
   district: string;
   source: string;
+  alertsEnabled?: boolean;
 }) {
   const [step, setStep] = useState<Step>("hidden");
   const [voted, setVoted] = useState(false);
@@ -62,7 +67,7 @@ export function ApplyFollowUp({
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", onVisible);
     };
-    // ev e key dipendono solo da slug/source
+    // ev and key only depend on slug/source
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, source]);
 
@@ -93,8 +98,8 @@ export function ApplyFollowUp({
     setVoted(true);
   };
 
-  // Portal su <body>: dentro della scheda un antenato crea un contesto di sovrapposizione e la barra fissa
-  // «Candidati» (z-40) finiva sopra il foglio su telefono.
+  // Portal on <body>: inside the job page an ancestor creates a stacking context and the fixed
+  // "Apply" bar (z-40) ended up above the sheet on phones.
   return createPortal(
     <div className="apply-fu-overlay" onClick={close} role="presentation">
       <div
@@ -105,7 +110,7 @@ export function ApplyFollowUp({
         onClick={(event) => event.stopPropagation()}
       >
         <span className="apply-fu-handle md:hidden" aria-hidden="true" />
-        <button type="button" onClick={close} className="apply-fu-close" aria-label="Chiudi">
+        <button type="button" onClick={close} className="apply-fu-close" aria-label="Close">
           <X size={18} aria-hidden="true" />
         </button>
 
@@ -116,16 +121,16 @@ export function ApplyFollowUp({
             </span>
             <div>
               <p id="apply-follow-up-title" className="apply-fu-title">
-                Ti sei candidato/a?
+                Did you apply?
               </p>
-              <p className="mt-1 text-sm text-muted">Ci aiuta a capire quali offerte funzionano davvero.</p>
+              <p className="mt-1 text-sm text-muted">It helps us see which jobs really work.</p>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" className="button button-primary" onClick={() => answer(true)}>
-                Sì, fatto
+                Yes, I did
               </button>
               <button type="button" className="button button-secondary" onClick={() => answer(false)}>
-                Non ancora
+                Not yet
               </button>
             </div>
           </div>
@@ -138,10 +143,10 @@ export function ApplyFollowUp({
             </span>
             <div>
               <p id="apply-follow-up-title" className="apply-fu-title">
-                In bocca al lupo!
+                Good luck!
               </p>
               <p className="mt-1 text-sm text-muted">
-                Ti avvisiamo noi quando escono offerte simili
+                {alertsEnabled ? "We will let you know when similar jobs are posted" : "Browse similar jobs any time"}
                 {profession || district ? (
                   <>
                     : <strong className="text-foreground">{[profession, district].filter(Boolean).join(" · ")}</strong>
@@ -150,11 +155,15 @@ export function ApplyFollowUp({
                 .
               </p>
             </div>
-            <AlertForm compact defaultDistrict={district} defaultProfession={profession} />
-            <div className="apply-fu-channels">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted">Oppure segui i canali</span>
-              <SocialAlertLinks />
-            </div>
+            {alertsEnabled && (
+              <>
+                <AlertForm enabled compact defaultDistrict={district} defaultProfession={profession} />
+                <div className="apply-fu-channels">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted">Or follow our channels</span>
+                  <SocialAlertLinks enabled />
+                </div>
+              </>
+            )}
           </div>
         )}
 
@@ -164,24 +173,24 @@ export function ApplyFollowUp({
               <Bookmark size={22} />
             </span>
             <p id="apply-follow-up-title" className="apply-fu-title">
-              Nessun problema
+              No problem
             </p>
-            <p className="text-sm text-muted">La ritrovi tra i preferiti o nella ricerca quando vuoi.</p>
+            <p className="text-sm text-muted">You can find it again in your saved jobs or in search whenever you like.</p>
           </div>
         )}
 
         {(step === "yes" || step === "no") && (
           <div className="apply-fu-feedback">
             {voted ? (
-              <span className="text-sm text-muted">Grazie del riscontro!</span>
+              <span className="text-sm text-muted">Thanks for your feedback!</span>
             ) : (
               <>
-                <span className="text-sm text-muted">Questa offerta ti è stata utile?</span>
+                <span className="text-sm text-muted">Was this job useful?</span>
                 <div className="flex gap-2">
-                  <button type="button" className="apply-fu-vote" onClick={() => vote(true)} aria-label="Sì, utile">
+                  <button type="button" className="apply-fu-vote" onClick={() => vote(true)} aria-label="Yes, useful">
                     👍
                   </button>
-                  <button type="button" className="apply-fu-vote" onClick={() => vote(false)} aria-label="No, non utile">
+                  <button type="button" className="apply-fu-vote" onClick={() => vote(false)} aria-label="No, not useful">
                     👎
                   </button>
                 </div>

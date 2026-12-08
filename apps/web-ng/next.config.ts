@@ -2,22 +2,20 @@ import { execFileSync } from "node:child_process";
 import type { NextConfig } from "next";
 
 /**
- * Cache-Control per HTML anonimo (Cloudflare).
- * - s-maxage: l edge puo servire 10 min senza interrogare l origine (come PT/BR, 2026-11-12)
- * - stale-while-revalidate: l edge serve stale mentre rivalida
- * /offerte (elenco con searchParams) resta fuori di proposito.
- * In CF (zona offertesanita.it, 2026-11-12): Cache Rule su /, /offerte/*, /aziende, /aziende/*,
- * /dati, che rispetta questo s-maxage ed esclude le richieste RSC senza _rsc.
+ * Cache-Control for anonymous HTML (Cloudflare).
+ * - s-maxage: the edge may serve for 10 min without asking the origin
+ * - stale-while-revalidate: the edge serves stale while it revalidates
+ * /jobs (listing with searchParams) is left out on purpose.
+ * Any Cloudflare Cache Rule (not set up yet) should respect this s-maxage and exclude RSC requests without _rsc.
  */
 const PUBLIC_HTML_CACHE =
   "public, s-maxage=600, stale-while-revalidate=600";
 
 /**
- * Id do deploy = SHA curto do commit. Num separador aberto antes de um deploy, o Next compara este id
- * com o da resposta RSC e faz um recarregamento completo (em vez de misturar JS antigo com payload novo);
- * os assets passam a levar ?dpl=<id> e as respostas RSC o header x-nextjs-deployment-id.
- * O build corre com `env -i` (sem variáveis), por isso vem do git. Se o git falhar fica undefined:
- * volta ao comportamento anterior (só o buildId), nunca um valor aleatório (o config é avaliado várias vezes).
+ * Deployment id = short commit SHA. In a tab opened before a deploy, Next compares this id with the RSC
+ * response and does a full reload (instead of mixing old JS with a new payload); assets carry ?dpl=<id>
+ * and RSC responses the x-nextjs-deployment-id header. The build runs with `env -i` (no variables), so it
+ * comes from git. If git fails it stays undefined: back to buildId only, never a random value.
  */
 function deploymentId(): string | undefined {
   const fromEnv = process.env.DEPLOYMENT_ID?.trim();
@@ -37,18 +35,13 @@ function deploymentId(): string | undefined {
 const nextConfig: NextConfig = {
   output: "standalone",
   deploymentId: deploymentId(),
-  // Gli articoli (notizie/guide) si leggono dal disco in runtime (ISR): includerli nel bundle standalone.
+  // Articles (guides) are read from disk at runtime (ISR): include them in the standalone bundle.
   outputFileTracingIncludes: {
-    "/*": ["./content/notizie/**/*"],
+    "/*": ["./content/news/**/*"],
   },
   poweredByHeader: false,
   async headers() {
     return [
-      {
-        // Loghi dei partner (nomi senza hash): cache di 1 giorno nel browser e nell'edge (Cloudflare 1015 a 02/12).
-        source: "/partners/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
-      },
       {
         source: "/",
         headers: [{ key: "Cache-Control", value: PUBLIC_HTML_CACHE }],

@@ -4,26 +4,25 @@ import { getJobs } from "@/lib/jobs-data";
 import { categoryPath, isCategoryEligible } from "@/lib/categories";
 import { CONTRACT_UNKNOWN, contractBucket } from "@/lib/contracts";
 import { listEmployers } from "@/lib/employers";
-import { parseMonthlySalaryEur } from "@/lib/salary-observatory";
+import { parseAnnouncedSalary } from "@/lib/seo";
 
 /**
- * Panorama del mercato del lavoro sanitario (pagina /dati): numeri aggregati delle offerte
- * attive del sito, citabili da giornalisti, blog e professionisti. Usa lo stesso elenco delle
- * liste e le stesse regole delle pagine di categoria, aziende e stipendi, così i numeri
- * coincidono in tutto il sito. Funziona anche con zero offerte.
+ * Overview of the healthcare job market (/data page): aggregate numbers for the site's open jobs,
+ * quotable by journalists, blogs and professionals. It uses the same list and the same rules as the
+ * category and employer pages, so the numbers match across the site. Works with zero jobs too.
  */
 export type PanoramaRow = {
   label: string;
   count: number;
-  /** Quota sul totale (0–1). */
+  /** Share of the total (0-1). */
   share: number;
-  /** Pagina del sito con queste offerte (solo se esiste ed è idonea). */
+  /** Site page with these jobs (only if it exists and is eligible). */
   href: string | null;
 };
 
 const DAY_MS = 86_400_000;
-/** Offerte senza regione propria (nazionali / da remoto) compaiono come "Italia". */
-const NATIONAL = "Italia";
+/** Jobs without a state of their own (nationwide / remote) appear as "Nigeria". */
+const NATIONAL = "Nigeria";
 
 function tally(jobs: Job[], key: (job: Job) => string | null | undefined) {
   const counts = new Map<string, number>();
@@ -32,7 +31,7 @@ function tally(jobs: Job[], key: (job: Job) => string | null | undefined) {
     if (!value) continue;
     counts.set(value, (counts.get(value) ?? 0) + 1);
   }
-  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "it"));
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en"));
 }
 
 function toRows(
@@ -58,13 +57,13 @@ export const getMarketPanorama = cache(async () => {
     total,
     (state) => (isCategoryEligible(jobs, null, state) ? categoryPath(null, state) : null),
   ).map((row) =>
-    row.label === NATIONAL ? { ...row, label: "Italia (nazionale o da remoto)" } : row,
+    row.label === NATIONAL ? { ...row, label: "Nigeria (nationwide or remote)" } : row,
   );
   const byProfession = toRows(
-    tally(jobs, (job) => (job.profession === "Other" ? "Altre aree" : job.profession)),
+    tally(jobs, (job) => (job.profession === "Other" ? "Other areas" : job.profession)),
     total,
     (profession) =>
-      profession !== "Altre aree" && isCategoryEligible(jobs, profession, null)
+      profession !== "Other areas" && isCategoryEligible(jobs, profession, null)
         ? categoryPath(profession, null)
         : null,
   );
@@ -79,12 +78,12 @@ export const getMarketPanorama = cache(async () => {
   const byContract = toRows(
     tally(jobs, (job) => {
       const bucket = contractBucket(job.contract);
-      return bucket === CONTRACT_UNKNOWN ? "Non indicato" : bucket;
+      return bucket === CONTRACT_UNKNOWN ? "Not specified" : bucket;
     }),
     total,
   );
 
-  const withSalary = jobs.filter((job) => parseMonthlySalaryEur(job.salary) != null).length;
+  const withSalary = jobs.filter((job) => parseAnnouncedSalary(job.salary) != null).length;
   const lastWeek = jobs.filter((job) => {
     const published = Date.parse(job.publishedAt);
     return !Number.isNaN(published) && now - published <= 7 * DAY_MS && published <= now;

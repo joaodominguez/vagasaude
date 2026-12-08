@@ -6,8 +6,8 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 export function CollapsibleList({
   children,
   limit = 6,
-  label = "Mostra tutti",
-  labelCollapse = "Mostra meno",
+  label = "Show all",
+  labelCollapse = "Show less",
 }: {
   children: React.ReactNode;
   limit?: number;

@@ -15,11 +15,11 @@ function readToken(request: Request) {
 export async function POST(request: Request) {
   const token = readToken(request);
   if (!token) {
-    return NextResponse.json({ error: "Token mancante." }, { status: 400 });
+    return NextResponse.json({ error: "Missing token." }, { status: 400 });
   }
   const alert = await unsubscribeAlert(token);
   if (!alert) {
-    return NextResponse.json({ error: "Avviso non trovato." }, { status: 404 });
+    return NextResponse.json({ error: "Alert not found." }, { status: 404 });
   }
   return NextResponse.json({ ok: true, status: alert.status });
 }

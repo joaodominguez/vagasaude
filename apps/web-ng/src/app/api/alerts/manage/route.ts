@@ -29,13 +29,13 @@ export async function PATCH(request: Request) {
   const action = typeof body?.action === "string" ? body.action.trim() : "";
 
   if (!token) {
-    return NextResponse.json({ error: "Token mancante." }, { status: 400 });
+    return NextResponse.json({ error: "Missing token." }, { status: 400 });
   }
 
   if (action === "unsubscribe") {
     const alert = await unsubscribeAlert(token);
     if (!alert) {
-      return NextResponse.json({ error: "Avviso non trovato." }, { status: 404 });
+      return NextResponse.json({ error: "Alert not found." }, { status: 404 });
     }
     return NextResponse.json({ ok: true, status: alert.status });
   }
@@ -43,7 +43,7 @@ export async function PATCH(request: Request) {
   if (action === "confirm") {
     const alert = await confirmAlert(token);
     if (!alert) {
-      return NextResponse.json({ error: "Avviso non trovato." }, { status: 404 });
+      return NextResponse.json({ error: "Alert not found." }, { status: 404 });
     }
     if (isEmailConfigured() && alert.status === "active") {
       await sendEmail({
@@ -61,11 +61,11 @@ export async function PATCH(request: Request) {
       sector: readFilter(body?.sector),
     };
     if (filters.sector && !SECTORS.has(filters.sector)) {
-      return NextResponse.json({ error: "Settore non valido." }, { status: 400 });
+      return NextResponse.json({ error: "Invalid sector." }, { status: 400 });
     }
     const alert = await updateAlertPreferences(token, filters);
     if (!alert) {
-      return NextResponse.json({ error: "Avviso non trovato." }, { status: 404 });
+      return NextResponse.json({ error: "Alert not found." }, { status: 404 });
     }
     return NextResponse.json({
       ok: true,
@@ -74,5 +74,5 @@ export async function PATCH(request: Request) {
     });
   }
 
-  return NextResponse.json({ error: "Azione non valida." }, { status: 400 });
+  return NextResponse.json({ error: "Invalid action." }, { status: 400 });
 }
