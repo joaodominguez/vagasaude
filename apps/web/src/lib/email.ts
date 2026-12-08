@@ -1,4 +1,5 @@
 import { renderCmsEmail } from "@/lib/cms-emails";
+import { emailApiKey, postEmail } from "@/lib/email-provider";
 import { SITE_URL } from "@/lib/seo";
 import type { StoredAlert } from "@/lib/alerts";
 import {
@@ -32,7 +33,7 @@ export type SendEmailResult =
 export type EmailContent = Omit<SendEmailInput, "to">;
 
 function getResendKey() {
-  return process.env.RESEND_API_KEY?.trim() || "";
+  return emailApiKey();
 }
 
 export function isEmailConfigured() {
@@ -58,13 +59,7 @@ export async function sendEmail(
     return { ok: false, error: "RESEND_API_KEY em falta." };
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
+  const response = await postEmail(apiKey, {
       from: getEmailFrom(),
       to: Array.isArray(input.to) ? input.to : [input.to],
       subject: input.subject,
@@ -75,8 +70,7 @@ export async function sendEmail(
         { name: "site", value: tagValue(new URL(SITE_URL).hostname) },
         ...(input.campaign ? [{ name: "campaign", value: tagValue(input.campaign) }] : []),
       ],
-    }),
-  });
+    });
 
   const raw = await response.text();
   let data: { id?: string; message?: string } = {};
