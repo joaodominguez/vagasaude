@@ -68,3 +68,8 @@ test("sin ciudad repetida: nombre en inglés y comunidad con lugar en el puesto"
   const c = jobTitleTag({ title: "Enfermero/a", company: "Sergas", city: "Galicia", district: "Galicia" });
   assert.match(c.title, /en Galicia/);
 });
+
+test("ciudad en formato INE: «Coruña, A» → «A Coruña»", () => {
+  const t = jobTitleTag({ title: "Gerocultor/a", company: "Ballesol", city: "Coruña, A", district: "Galicia" });
+  assert.equal(t.title, "Gerocultor/a en A Coruña — Ballesol");
+});

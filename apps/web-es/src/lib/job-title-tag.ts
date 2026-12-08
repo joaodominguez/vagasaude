@@ -110,7 +110,10 @@ export function jobTitleTag(job: {
   source?: string | null;
 }): JobTitleTag {
   const company = shortCompany(job.company);
-  const city = (job.city || "").trim();
+  // «Coruña, A», «Rozas de Madrid, Las» (formato del INE) → «A Coruña», «Las Rozas de Madrid».
+  const city = (job.city || "").trim().replace(/^(.+?),\s*(A|O|As|Os|La|El|Los|Las|L'|Es|Sa|Ses|Els)$/u, (_, name, art) =>
+    art.endsWith("'") ? `${art}${name}` : `${art} ${name}`,
+  );
   const base = isSneJob(job)
     ? sneRoleTitle(job.title)
     : displayTitle(job.title, { company: job.company, city: job.city, district: job.district });
