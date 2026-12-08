@@ -54,9 +54,9 @@ fi
 #     --state "$DATA_DIR/indexing-state.json" || true
 # fi
 
-# Digest of new jobs to subscribers: OFF by default (email provider is changing).
-# Set ALERTS_DIGEST_ENABLED=1 together with the provider key to turn it on.
-if [[ "${ALERTS_DIGEST_ENABLED:-0}" == "1" && -n "${RESEND_API_KEY:-}" && -n "${SCRAPER_API_TOKEN:-}" ]]; then
+# Digest of new jobs to subscribers: only when alerts are switched on (ALERTS_ENABLED=1) and an email
+# provider key is set (Emailit with EMAIL_PROVIDER=emailit, or Resend).
+if [[ "${ALERTS_ENABLED:-}" == "1" && -n "${EMAILIT_API_KEY:-}${RESEND_API_KEY:-}" && -n "${SCRAPER_API_TOKEN:-}" ]]; then
   curl -sS -X POST "http://127.0.0.1:3018/api/alerts/digest" \
     -H "Authorization: Bearer ${SCRAPER_API_TOKEN}" \
     -H "Content-Type: application/json" \
