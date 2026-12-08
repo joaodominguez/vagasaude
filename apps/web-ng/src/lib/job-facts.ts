@@ -194,6 +194,8 @@ function usefulValue(value: string | null | undefined): string | null {
 export function locationLabel(job: { city?: string | null; district?: string | null }): string | null {
   const city = usefulValue(job.city);
   const district = usefulValue(job.district);
+  // "Igbobi, Lagos" + state "Lagos": do not repeat the state when the city already ends with it.
+  if (city && district && foldText(city).split(/,\s*/).pop() === foldText(district)) return city;
   if (city && district && foldText(city) !== foldText(district)) return `${city}, ${district}`;
   return city ?? district;
 }

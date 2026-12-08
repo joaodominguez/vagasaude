@@ -65,6 +65,7 @@ export function ComboNarrative({
   const priv = jobs.length - pub.length;
   const employers = countBy(jobs.map((job) => job.company).filter(Boolean)).slice(0, 4);
   const cities = countBy(jobs.map((job) => job.city).filter((c) => Boolean(c) && c !== district)).slice(0, 3);
+  // eslint-disable-next-line react-hooks/purity -- server component with time-based ISR, the clock is intended
   const now = Date.now();
   const recent = jobs.filter((job) => {
     const t = Date.parse(job.publishedAt);

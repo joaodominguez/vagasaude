@@ -32,6 +32,7 @@ const GROUPS: Array<{ status: ExerciseStatus[]; title: string; intro: string }> 
 ];
 
 export default function RecruitmentPage() {
+  // eslint-disable-next-line react-hooks/purity -- server component with time-based ISR, the clock is intended
   const now = Date.now();
   const all = sortExercises(listExercises(), now);
   const lastChecked = all.map((e) => e.lastVerified).sort().at(-1);

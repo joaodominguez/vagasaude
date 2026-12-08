@@ -115,7 +115,7 @@ export const CONMESS_ROWS: ConmessRow[] = [
   { grade: "CONMESS 04", steps: 11, step1: 4_634_964, lastStep: 5_731_642, check: "scan-only", checkNote: "Read from the scan; second visual check pending." },
   { grade: "CONMESS 05", steps: 9, step1: 5_483_017, lastStep: 6_675_544, check: "scan-only", checkNote: "Read from the scan; second visual check pending." },
   { grade: "CONMESS 06", steps: 9, step1: 7_113_184, lastStep: 8_636_171, check: "scan-only", checkNote: "Read from the scan; second visual check pending." },
-  { grade: "CONMESS 07", note: "Consultant level (as labelled in our reading of the table)", steps: 9, step1: 9_952_637, lastStep: 11_979_154, check: "cross-checked", checkNote: "Monthly step 1 (N829,386) matches a secondary source." },
+  { grade: "CONMESS 07", steps: 9, step1: 9_952_637, lastStep: 11_979_154, check: "cross-checked", checkNote: "Monthly step 1 (N829,386) matches a secondary source." },
 ];
 
 export type ConhessRow = {

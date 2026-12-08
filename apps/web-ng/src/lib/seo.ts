@@ -261,9 +261,9 @@ export function buildJobPostingJsonLd(job: Job) {
       ? safeDatePosted(job.firstSeenAt)
       : safeDatePosted(job.publishedAt, job.firstSeenAt);
   const validThrough = jobValidThrough(job);
-  const description = [job.description, ...job.requirements, ...job.responsibilities]
-    .filter(Boolean)
-    .join("\n\n");
+  // job.description already holds the full advert text; requirements and responsibilities are parsed out of
+  // it for the page layout, so adding them again would only duplicate the text in the structured data.
+  const description = job.description;
   const baseSalary = buildBaseSalaryJsonLd(job);
 
   return {
