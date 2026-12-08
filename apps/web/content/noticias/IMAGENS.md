@@ -14,3 +14,4 @@ Todas do Pexels (Pexels License: uso comercial permitido, sem atribuição obrig
 | orcamento-estado-2027-saude-salarios | https://www.pexels.com/photo/doctors-and-nurses-in-a-hospital-6129507/ | RDNE Stock project | Pexels License |
 | vagas-enfermagem-por-cidade-2026-11 | https://www.pexels.com/photo/6129688/ | Ana Karotkaya | Pexels License |
 | greve-saude-20-novembro-2026-profissionais | https://www.pexels.com/photo/healthcare-workers-having-a-discussion-6129657/ | RDNE Stock project | Pexels License |
+| greve-enfermeiros-11-dezembro-2026-sep | https://www.pexels.com/photo/6129644/ | por confirmar (Pexels bloqueou a leitura automática) | Pexels License |
