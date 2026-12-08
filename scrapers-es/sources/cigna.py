@@ -7,6 +7,7 @@ Management") no los reconoce `is_clinical`, así que se mapean aquí de forma ex
 from __future__ import annotations
 
 import re
+import time
 
 from common.http import HttpClient
 from common.models import BaseScraper, JobPayload
@@ -49,6 +50,18 @@ def _is_spain(info: dict) -> bool:
     return (country.get("descriptor") or "").lower() in ("spain", "españa")
 
 
+def _patient(call, attempts: int = 3, wait: float = 20.0):
+    """Workday responde 429 a rachas (08/12/2026: servidor sempre, Mac às vezes): espera e repete."""
+    for attempt in range(attempts):
+        try:
+            return call()
+        except Exception as exc:  # noqa: BLE001
+            if "429" not in str(exc) or attempt == attempts - 1:
+                raise
+            time.sleep(wait * (attempt + 1))
+    return None
+
+
 class CignaScraper(BaseScraper):
     slug = "cigna"
     name = "Cigna Healthcare — Empleo clínico"
@@ -57,10 +70,8 @@ class CignaScraper(BaseScraper):
     def _listing(self, client: HttpClient) -> list[dict]:
         postings: list[dict] = []
         for page in range(MAX_PAGES):
-            data = client.post_json(
-                LIST_URL,
-                {"appliedFacets": {}, "limit": LIMIT, "offset": page * LIMIT, "searchText": "Spain"},
-            )
+            payload = {"appliedFacets": {}, "limit": LIMIT, "offset": page * LIMIT, "searchText": "Spain"}
+            data = _patient(lambda: client.post_json(LIST_URL, payload))
             batch = data.get("jobPostings") or []
             postings.extend(batch)
             if len(batch) < LIMIT:
@@ -69,7 +80,7 @@ class CignaScraper(BaseScraper):
         return postings
 
     def fetch(self) -> list[JobPayload]:
-        client = HttpClient(min_interval=1.0)
+        client = HttpClient(min_interval=2.5)
         jobs: list[JobPayload] = []
         seen: set[str] = set()
         try:
@@ -80,7 +91,7 @@ class CignaScraper(BaseScraper):
                     continue
                 seen.add(path)
                 try:
-                    info = client.get_json(DETAIL_URL.format(path=path)).get("jobPostingInfo") or {}
+                    info = _patient(lambda: client.get_json(DETAIL_URL.format(path=path))).get("jobPostingInfo") or {}
                 except Exception:  # noqa: BLE001
                     self.last_listings_complete = False
                     continue
