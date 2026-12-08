@@ -94,7 +94,7 @@ export async function sendEmail(
 // ---------------------------------------------------------------------------
 // Link
 
-type Campaign = "avviso_conferma" | "avviso_attivo" | "avviso_giornaliero";
+type Campaign = "avviso_conferma" | "avviso_attivo" | "avviso_giornaliero" | "articolo_settimana";
 
 /** URL assoluto con UTM (per misurare in GA4 il traffico che arriva dagli avvisi). */
 function trackedUrl(pathOrUrl: string, campaign: Campaign) {
@@ -500,11 +500,32 @@ ${button(listHref, ctaLabel)}`,
 }
 
 /** Riepilogo giornaliero. `jobs` = offerte da mostrare; `totalNew` = tutte le nuove (può essere maggiore). */
+/** Artigo da semana no resumo do fim do dia de terça (08/12): só o publicado nessa semana (ver alert-digest.ts). */
+export type DigestArticle = { title: string; description: string; path: string };
+
+function articleBlock(article: DigestArticle) {
+  const href = trackedUrl(article.path, "articolo_settimana");
+  const text = article.description.length > 200 ? `${article.description.slice(0, 197).trimEnd()}…` : article.description;
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 18px;">
+  <tr><td bgcolor="${C.primarySoft}" style="padding:16px 18px;border-radius:12px;font-family:${FONT};">
+    <p style="margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:${C.primary};">Articolo della settimana</p>
+    <p style="margin:0 0 6px;font-size:16px;line-height:1.4;font-weight:800;"><a href="${href}" style="color:${C.text};text-decoration:none;">${escapeHtml(article.title)}</a></p>
+    <p style="margin:0 0 8px;font-size:14px;line-height:1.55;color:${C.muted};">${escapeHtml(text)}</p>
+    <a href="${href}" style="font-size:14px;font-weight:700;color:${C.primary};text-decoration:none;">Leggi l'articolo →</a>
+  </td></tr>
+</table>`;
+}
+
+function articleText(article: DigestArticle) {
+  return `Articolo della settimana: ${article.title}\n${trackedUrl(article.path, "articolo_settimana")}\n\n`;
+}
+
 export function newJobsDigestEmail(
   alert: StoredAlert,
   jobs: JobCardData[],
   totalNew: number,
   allJobs: JobCardData[],
+  article: DigestArticle | null = null,
 ): EmailContent {
   const summary = alertSummary(alert);
   const listHref = trackedUrl(alertJobsPath(alert, allJobs), "avviso_giornaliero");
@@ -520,6 +541,9 @@ export function newJobsDigestEmail(
   const more = totalNew - jobs.length;
   const moreLabel = countLabel(more, "nuova offerta", "nuove offerte");
   const headline = totalNew === 1 ? "1 nuova offerta per te" : `${totalNew} nuove offerte per te`;
+  // O artigo vai no topo, antes da 1.ª vaga: entra no início de `jobs_html`/`jobs_text`, que todos os modelos do CMS têm.
+  const jobsHtml = (article ? articleBlock(article) : "") + jobList(jobs, "avviso_giornaliero");
+  const jobsText = (article ? articleText(article) : "") + jobs.map((job) => jobText(job, "avviso_giornaliero")).join("\n");
 
   const base: EmailContent = {
     campaign: "avviso_giornaliero",
@@ -529,7 +553,7 @@ export function newJobsDigestEmail(
       preheader,
       title: headline,
       body: `${paragraph(`${escapeHtml(capitalize(summary))}, pubblicate dall'ultima email.`)}
-${jobList(jobs, "avviso_giornaliero")}
+${jobsHtml}
 ${more > 0 ? paragraph(`<a href="${listHref}" style="color:${C.primary};font-weight:700;text-decoration:none;">+ ${moreLabel} →</a>`, "margin:4px 0 0;") : ""}
 ${button(listHref, "Vedi tutte le offerte di questo avviso")}`,
       footer: alertFooter(alert),
@@ -537,7 +561,7 @@ ${button(listHref, "Vedi tutte le offerte di questo avviso")}`,
     text: [
       `${totalNew === 1 ? "1 nuova offerta" : `${totalNew} nuove offerte`} — ${summary}`,
       "",
-      ...jobs.map((job) => jobText(job, "avviso_giornaliero")),
+      jobsText,
       ...(more > 0 ? ["", `+ ${moreLabel}`] : []),
       "",
       `Vedi tutte: ${listHref}`,
@@ -553,8 +577,8 @@ ${button(listHref, "Vedi tutte le offerte di questo avviso")}`,
     count_headline: totalNew === 1 ? "1 nuova offerta" : `${totalNew} nuove offerte`,
     alert_summary: summary,
     alert_summary_capitalized: capitalize(summary),
-    jobs_html: jobList(jobs, "avviso_giornaliero"),
-    jobs_text: jobs.map((job) => jobText(job, "avviso_giornaliero")).join("\n"),
+    jobs_html: jobsHtml,
+    jobs_text: jobsText,
     more_html:
       more > 0
         ? paragraph(`<a href="${listHref}" style="color:${C.primary};font-weight:700;text-decoration:none;">+ ${moreLabel} →</a>`, "margin:4px 0 0;")
