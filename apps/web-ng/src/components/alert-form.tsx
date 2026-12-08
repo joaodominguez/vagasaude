@@ -11,11 +11,11 @@ export function AlertForm({
   defaultDistrict = "",
   defaultProfession = "",
   defaultSector = "",
-  enabled = false,
+  enabled = true,
 }: {
   /**
-   * Alerts are hidden unless alertsEnabled() (src/lib/feature-flags.ts) is true. This is a client
-   * component, so the server parent must pass `enabled={alertsEnabled()}`; the default is off.
+   * Every server parent already renders this only when alertsEnabled() (src/lib/feature-flags.ts) is true,
+   * so the default is on; pass `enabled={false}` to hide it explicitly.
    */
   enabled?: boolean;
   /** Variant of the home page "Alerts" band (dark background): selects in a row + email + button. */
