@@ -11,6 +11,7 @@ import { listConcursos, listEligibleConcursos } from "@/lib/concursos";
 import { CAREERS } from "@/lib/salary-tables";
 import { dedupeBySlug, pickLastmod } from "@/lib/lastmod";
 import { SITE_URL } from "@/lib/seo";
+import { readGreves } from "@/lib/greves";
 import {
   listArticles,
   listNewsCategories,
@@ -56,6 +57,7 @@ function xmlResponse(body: string) {
 
 async function buildPagesSitemap() {
   const now = new Date();
+  const greves = await readGreves();
   const entries = [
     urlEntry(`${SITE_URL}/`, now, "weekly", "1.0"),
     urlEntry(`${SITE_URL}/vagas`, now, "daily", "0.9"),
@@ -66,6 +68,7 @@ async function buildPagesSitemap() {
     urlEntry(`${SITE_URL}/contacto`, now, "monthly", "0.4"),
     urlEntry(`${SITE_URL}/sobre-nos`, now, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/dados`, now, "daily", "0.7"),
+    urlEntry(`${SITE_URL}/greves`, greves?.updatedAt ? new Date(greves.updatedAt) : now, "daily", "0.6"),
     urlEntry(`${SITE_URL}/privacidade`, now, "weekly", "0.6"),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
