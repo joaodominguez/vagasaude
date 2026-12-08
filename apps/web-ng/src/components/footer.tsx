@@ -109,7 +109,7 @@ export async function Footer() {
       <div className="border-t border-border">
         <div className="page-container flex flex-col items-center gap-2 py-4 text-center text-xs text-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:text-left">
           <p>
-            © {new Date().getFullYear()} MedJobs Nigeria. Applications are made on the employers&apos; own websites. We never charge job seekers.
+            © {new Date().getFullYear()}{" "}MedJobs Nigeria. Applications are made on the employers&apos; own websites. We never charge job seekers.
           </p>
           <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 sm:justify-start">
             <span>Also in</span>
