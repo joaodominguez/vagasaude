@@ -674,9 +674,11 @@ def deliver_email(root: Path, out: Path, day: date) -> None:
     if not WHATSAPP_CHANNEL:
         print("[social] e-mail: mercado sem canal de WhatsApp — nada a enviar")
         return
-    key, sender, to = env.get("RESEND_API_KEY"), env.get("EMAIL_FROM"), env.get("ALERTS_TO")
+    emailit = (env.get("EMAIL_PROVIDER") or "").strip().lower() == "emailit"  # por omissão: Resend
+    key_name = "EMAILIT_API_KEY" if emailit else "RESEND_API_KEY"
+    key, sender, to = env.get(key_name), env.get("EMAIL_FROM"), env.get("ALERTS_TO")
     if not (key and sender and to):
-        print("[social] e-mail: falta RESEND_API_KEY/EMAIL_FROM/ALERTS_TO — pacote não enviado")
+        print(f"[social] e-mail: falta {key_name}/EMAIL_FROM/ALERTS_TO — pacote não enviado")
         return
     jobs = json.loads((out / "picks.json").read_text("utf-8"))
     # Texto em parágrafos normais (<br>), não em <pre>: algumas apps de email escondem o <pre>.
@@ -698,7 +700,12 @@ def deliver_email(root: Path, out: Path, day: date) -> None:
         "text": text,
         "attachments": [{"filename": f, "content": base64.b64encode((out / f).read_bytes()).decode()} for f in files],
     }
-    r = httpx.post("https://api.resend.com/emails", json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=60)
+    if emailit:  # Emailit: content_type obrigatório nos anexos em base64
+        import mimetypes
+        for att in payload["attachments"]:
+            att["content_type"] = mimetypes.guess_type(att["filename"])[0] or "application/octet-stream"
+    url = "https://api.emailit.com/v2/emails" if emailit else "https://api.resend.com/emails"
+    r = httpx.post(url, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=60)
     print(f"[social] e-mail do pacote: HTTP {r.status_code}" + ("" if r.status_code < 300 else f" — {r.text[:200]}"))
 
 

@@ -119,13 +119,14 @@ def check(data_dir: Path, base_url: str, prefix: str, previous: dict) -> tuple[l
 
 
 def send_email(subject: str, body: str) -> None:
-    key = os.environ.get("RESEND_API_KEY")
+    emailit = (os.environ.get("EMAIL_PROVIDER") or "").strip().lower() == "emailit"  # por omissão: Resend
+    key = os.environ.get("EMAILIT_API_KEY" if emailit else "RESEND_API_KEY")
     sender = os.environ.get("EMAIL_FROM")
     to = os.environ.get("ALERTS_TO")
     if not (key and sender and to):
         return
     httpx.post(
-        "https://api.resend.com/emails",
+        "https://api.emailit.com/v2/emails" if emailit else "https://api.resend.com/emails",
         headers={"Authorization": f"Bearer {key}"},
         json={
             "from": sender,
