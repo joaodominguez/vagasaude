@@ -56,7 +56,7 @@ class BraveSession:
             os.makedirs(PROFILE, exist_ok=True)
             subprocess.Popen(
                 [BRAVE, f"--user-data-dir={PROFILE}", f"--remote-debugging-port={PORT}", "--no-first-run",
-                 "--no-default-browser-check", "--window-position=-3000,-3000", "--window-size=1366,900", "about:blank"],
+                 "--no-default-browser-check", "--hide-crash-restore-bubble", "--window-position=-3000,-3000", "--window-size=1366,900", "about:blank"],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
             self._started = True
             for _ in range(40):
@@ -66,7 +66,11 @@ class BraveSession:
             else:
                 raise RuntimeError("Brave did not start")
         targets = httpx.get(f"http://127.0.0.1:{PORT}/json/list", timeout=5).json()
-        page = next((t for t in targets if t.get("type") == "page"), None)
+        pages = [t for t in targets if t.get("type") == "page"]
+        # One tab only: close anything left over (restored or opened by an earlier run). Port 9341 = our own profile.
+        for extra in pages[1:]:
+            httpx.get(f"http://127.0.0.1:{PORT}/json/close/{extra['id']}", timeout=5)
+        page = pages[0] if pages else None
         if page is None:
             page = httpx.put(f"http://127.0.0.1:{PORT}/json/new?about:blank", timeout=5).json()
         self._ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=60, suppress_origin=True)
