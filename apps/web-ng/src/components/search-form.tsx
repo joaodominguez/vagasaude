@@ -214,7 +214,19 @@ export function SearchForm({
       onSubmit={onSubmit}
       role="search"
     >
-      <div className="search-suggest min-w-0 flex-1" ref={wrapRef}>
+      <div
+        className="search-suggest min-w-0 flex-1"
+        ref={wrapRef}
+        onBlur={(event) => {
+          // Tab para fora da pesquisa: fecha a lista, senão tapa o campo seguinte (WCAG 2.4.11).
+          // Sem relatedTarget (clique sem foco, ex. Safari) quem fecha é o mousedown acima.
+          const next = event.relatedTarget as Node | null;
+          if (next && !event.currentTarget.contains(next)) {
+            setOpen(false);
+            setActiveIndex(-1);
+          }
+        }}
+      >
         <label className="search-field" ref={fieldRef}>
           <Search aria-hidden="true" size={19} />
           <span className="sr-only">Profession or keyword</span>

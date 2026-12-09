@@ -71,6 +71,21 @@
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
+  /* WCAG 2.4.11: o elemento com foco (Tab) não pode ficar tapado pelo cabeçalho fixo (64 px),
+     pela barra de candidatura do telemóvel nem pelo aviso de cookies (altura em --cookie-banner-h). */
+  scroll-padding-top: 5rem;
+  scroll-padding-bottom: calc(var(--apply-bar-h, 0px) + var(--cookie-banner-h, 0px) + 0.75rem);
+}
+
+@media (max-width: 767px) {
+  html:has(.mobile-apply-bar) {
+    --apply-bar-h: 4.75rem;
+  }
+}
+
+body {
+  /* Barra de candidatura e aviso de cookies: espaço para o fim da página poder sair de trás deles. */
+  padding-bottom: calc(var(--apply-bar-h, 0px) + var(--cookie-banner-h, 0px));
 }
 
 body {
@@ -436,7 +451,7 @@ select {
 .filter-chip {
   min-height: 2.1rem;
   padding-inline: 0.8rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   transition:
     border-color 160ms ease,
@@ -452,7 +467,7 @@ select {
 .tag {
   min-height: 1.4rem;
   padding-inline: 0.5rem;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
