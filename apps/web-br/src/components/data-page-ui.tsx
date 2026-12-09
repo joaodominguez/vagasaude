@@ -56,7 +56,7 @@ export function DataTable({
 }) {
   const Heading = level === 2 ? "h2" : "h3";
   return (
-    <section id={id} className="content-card scroll-mt-24 overflow-x-auto p-5">
+    <section id={id} className="content-card scroll-mt-4 overflow-x-auto p-5">
       <Heading className={level === 2 ? "text-lg font-extrabold" : "text-base font-extrabold"}>{heading}</Heading>
       {caption && <p className="mt-1 text-sm leading-6 text-muted">{caption}</p>}
       <table className="mt-4 w-full min-w-[20rem] text-left text-sm">
@@ -98,7 +98,7 @@ export function DataTable({
 
 export function Methodology({ children, updated }: { children: ReactNode; updated: string }) {
   return (
-    <section id="metodologia" className="scroll-mt-24 text-sm leading-7 text-muted">
+    <section id="metodologia" className="scroll-mt-4 text-sm leading-7 text-muted">
       <h2 className="text-base font-extrabold">Metodologia</h2>
       <p className="mt-2">
         Fonte: anúncios públicos de vagas reunidos pelo {SITE_NAME} em sites de carreira de hospitais, redes de

@@ -39,6 +39,21 @@ export function CookieConsent() {
     if (reopened) dialogRef.current?.focus();
   }, [reopened]);
 
+  // Altura do aviso em --cookie-banner-h: o CSS usa-a para o foco do Tab não ficar tapado (WCAG 2.4.11).
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (!visible || !el) return;
+    const root = document.documentElement;
+    const update = () => root.style.setProperty("--cookie-banner-h", `${Math.ceil(el.offsetHeight)}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--cookie-banner-h");
+    };
+  }, [visible]);
+
   function close() {
     setReopened(false);
     setConfiguring(false);
@@ -69,7 +84,9 @@ export function CookieConsent() {
       onKeyDown={(event) => {
         if (event.key === "Escape" && reopened) close();
       }}
-      className="fixed inset-x-0 bottom-0 z-50 p-2 sm:p-4"
+      className="fixed inset-x-0 z-50 p-2 sm:p-4"
+      // Por cima da barra de candidatura do telemóvel (quando existe), para não a tapar.
+      style={{ bottom: "var(--apply-bar-h, 0px)" }}
     >
       <div className="mx-auto max-h-[85vh] max-w-3xl overflow-y-auto rounded-2xl border border-border bg-surface-raised p-4 shadow-[var(--shadow)] sm:p-5">
         <h2 id="cookie-title" className="text-base font-extrabold">

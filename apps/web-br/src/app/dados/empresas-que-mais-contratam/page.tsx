@@ -178,7 +178,7 @@ export default async function EmployersRankingPage() {
         );
       })}
 
-      <section id="por-estado" className="scroll-mt-24 space-y-4">
+      <section id="por-estado" className="scroll-mt-4 space-y-4">
         <h2 className="text-lg font-extrabold">Quem mais contrata em cada estado</h2>
         <p className="text-sm leading-6 text-muted">
           Os estados com mais vagas de saúde e os empregadores que lideram em cada um, com a função em que mais
