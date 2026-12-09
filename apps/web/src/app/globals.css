@@ -435,7 +435,7 @@ select {
 .filter-chip {
   min-height: 2.1rem;
   padding-inline: 0.8rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem; /* 12 px: legível no telemóvel (era 11,5 px) */
   font-weight: 700;
   transition:
     border-color 160ms ease,
@@ -451,7 +451,7 @@ select {
 .tag {
   min-height: 1.4rem;
   padding-inline: 0.5rem;
-  font-size: 0.65rem;
+  font-size: 0.75rem; /* 12 px: legível no telemóvel (era 10,4 px) */
   font-weight: 700;
 }
 
