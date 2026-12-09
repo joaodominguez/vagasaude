@@ -52,6 +52,23 @@ export function HeaderClient({ socialLinks }: { socialLinks?: ComponentProps<typ
     };
   }, [open]);
 
+  // Menu aberto: o resto da página fica «inert» para o Tab não sair do menu para o que está por
+  // trás (WCAG 2.4.11). O aviso de cookies (role=dialog) fica de fora: está por cima do menu.
+  useEffect(() => {
+    if (!open) return;
+    const header = panelRef.current?.closest("header");
+    if (!header) return;
+    const made: Element[] = [];
+    for (let node: Element = header; node.parentElement && node !== document.body; node = node.parentElement) {
+      for (const sibling of Array.from(node.parentElement.children)) {
+        if (sibling === node || sibling.hasAttribute("inert") || sibling.matches("script, [role='dialog']")) continue;
+        sibling.setAttribute("inert", "");
+        made.push(sibling);
+      }
+    }
+    return () => made.forEach((el) => el.removeAttribute("inert"));
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     function onKey(event: KeyboardEvent) {

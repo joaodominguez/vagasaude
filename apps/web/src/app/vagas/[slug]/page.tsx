@@ -191,7 +191,7 @@ function ActiveJobView({
   return (
     <>
       <Header />
-      <main className="pb-24 md:pb-0">
+      <main>
         <div className="page-container py-5 sm:py-8">
           {/* O breadcrumb visível dá lugar a uma ligação curta; o JSON-LD BreadcrumbList não muda. */}
           <BreadcrumbJsonLd items={buildJobBreadcrumbs(job, allJobs)} />
@@ -361,7 +361,7 @@ function ActiveJobView({
         </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-border bg-surface/95 p-3 backdrop-blur md:hidden">
+      <div className="mobile-apply-bar fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-border bg-surface/95 p-3 backdrop-blur md:hidden">
         <a
           href={job.applicationUrl}
           target="_blank"
