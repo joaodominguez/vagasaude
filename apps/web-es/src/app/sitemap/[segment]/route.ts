@@ -22,6 +22,7 @@ import {
 import { CAREERS } from "@/lib/salary-tables";
 import { validLastmodMs } from "@/lib/lastmod";
 import { SITE_URL } from "@/lib/seo";
+import { readStrikes } from "@/lib/huelgas";
 
 export const dynamic = "force-dynamic";
 
@@ -75,11 +76,13 @@ async function buildPagesSitemap() {
   // lastmod = última publicación real (no «ahora»): Google/Bing solo se fían del lastmod si refleja cambios.
   const jobs = await getJobs();
   const latest = newestPublished(jobs, STATIC_PAGES_UPDATED);
+  const strikes = await readStrikes();
   const entries = [
     urlEntry(`${SITE_URL}/`, latest, "weekly", "1.0"),
     urlEntry(`${SITE_URL}/empleo`, latest, "daily", "0.9"),
     urlEntry(`${SITE_URL}${RECENT_PATH}`, latest, "hourly", "0.9"),
     urlEntry(`${SITE_URL}/alertas`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
+    urlEntry(`${SITE_URL}/huelgas`, strikes?.updatedAt ? new Date(strikes.updatedAt) : STATIC_PAGES_UPDATED, "daily", "0.6"),
     urlEntry(`${SITE_URL}/como-funciona`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/como-recopilamos-las-ofertas`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/datos`, latest, "daily", "0.7"),

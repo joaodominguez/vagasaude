@@ -41,6 +41,11 @@ export async function Footer() {
                 </Link>
               </li>
               <li>
+                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/huelgas">
+                  Huelgas
+                </Link>
+              </li>
+              <li>
                 <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/bolsas-de-empleo">
                   Bolsas de empleo
                 </Link>
@@ -106,6 +111,11 @@ export async function Footer() {
                 <li>
                   <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/salarios">
                     Salarios
+                  </Link>
+                </li>
+                <li>
+                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/huelgas">
+                    Huelgas
                   </Link>
                 </li>
                 <li>
