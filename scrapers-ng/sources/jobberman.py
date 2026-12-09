@@ -34,7 +34,8 @@ HIDDEN_EMPLOYER = re.compile(r"(?i)\bjobberman\b")
 # Jobberman's Healthcare industry is broad (funeral homes, pharma sales, HSE): these titles are not care jobs, and
 # management/support posts only count at a care provider (employer name or summary).
 NON_CARE_TITLE = re.compile(r"(?i)\b(hse|qhse|health,? safety|safety officer|sales|marketing|marketer|growth|"
-                            r"business development|brand)\b")
+                            r"business development|brand|lead generation|outbound|client outreach|customer (?:experience|operations|service)|"
+                            r"data entry|area manager|virtual assistant|medical rep\w*|representative)\b")
 CARE_PROVIDER = re.compile(r"(?i)\b(hospitals?|clinics?|medical|health\w*|pharm\w*|diagnostic\w*|laborator\w*|"
                            r"dental|eye|maternity|nursing|wellness|care)\b")
 NGO = re.compile(r"(?i)\b(foundation|initiative|m[ée]decins|msf|ngo|non-?profit|charity|relief|save the children|"

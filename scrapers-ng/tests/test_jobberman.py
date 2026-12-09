@@ -14,7 +14,7 @@ def _jb_detail(job_id, title, company, state, summary, desc, posted="2026-12-07"
     graph = {"@graph": [
         {"@type": "JobPosting", "@id": f"https://www.jobberman.com/#/schema/JobPosting/listing-{job_id}", "title": title,
          "description": desc, "datePosted": f"{posted}T00:00:00.000000Z", "validThrough": f"{valid}T00:00:00.000000Z",
-         "industry": industry, "occupationalCategory": JB_CATEGORY, "employmentType": "FULL_TIME",
+         "industry": industry, "occupationalCategory": JB_CATEGORY, "employmentType": ["FULL_TIME", "VOLUNTEER"],
          "baseSalary": {"@type": "MonetaryAmount", "currency": "NGN", "value": {"minValue": 150000, "maxValue": 250000, "unitText": "MONTH"}},
          "educationRequirements": {"@id": "https://www.jobberman.com/#/schema/EducationalOccupationalCredential/HND"},
          "qualifications": "Senior level", "experienceRequirements": {"monthsOfExperience": 60},
@@ -45,7 +45,7 @@ def test_jobberman_parse_and_payload():
     raw = core.parse_detail(_jb_detail(1283418, JB_GOOD_TITLE, JB_GOOD_COMPANY, "Imo", JB_SUMMARY,
                                        JB_DESC + " Send your CV to jobs@example.com or call 08031234567."), url)
     assert raw["id"] == "1283418" and raw["state"] == "Imo" and raw["company"] == JB_GOOD_COMPANY
-    assert raw["education"] == "HND" and raw["months_experience"] == 60
+    assert raw["education"] == "HND" and raw["months_experience"] == 60 and raw["employment_type"] == "FULL_TIME"
     assert jobberman.accept(raw)
     job = jobberman.to_payload(raw)
     assert job.source_id == "jobberman-1283418" and job.application_url == url
@@ -56,6 +56,7 @@ def test_jobberman_parse_and_payload():
     assert core.parse_detail("<html><body>Job is no longer available</body></html>", url) is None
     short = core.parse_detail(_jb_detail(2, JB_GOOD_TITLE, JB_GOOD_COMPANY, "Lagos", "Short.", "<p>Too short.</p>"), url)
     assert not jobberman.accept(short)
+    assert not jobberman.accept(dict(raw, title="Sales Executive"))
     outsourced = dict(raw, company="Jobberman (Outsourcing)")
     assert not jobberman.accept(outsourced)
 
