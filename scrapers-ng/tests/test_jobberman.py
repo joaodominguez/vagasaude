@@ -57,6 +57,7 @@ def test_jobberman_parse_and_payload():
     short = core.parse_detail(_jb_detail(2, JB_GOOD_TITLE, JB_GOOD_COMPANY, "Lagos", "Short.", "<p>Too short.</p>"), url)
     assert not jobberman.accept(short)
     assert not jobberman.accept(dict(raw, title="Sales Executive"))
+    assert jobberman.to_payload(dict(raw, employment_type=["PART_TIME"])).contract_type == "Part-time"  # old cache entries
     outsourced = dict(raw, company="Jobberman (Outsourcing)")
     assert not jobberman.accept(outsourced)
 

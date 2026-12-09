@@ -125,7 +125,7 @@ def to_payload(raw: dict) -> JobPayload:
         profession=guess_profession(title),
         specialty=None,
         sector=sector_of(raw),
-        contract_type=CONTRACT.get((raw.get("employment_type") or "").upper()),
+        contract_type=CONTRACT.get(core.first_text(raw.get("employment_type")).upper()),
         description=body,
         requirements=None,
         salary=salary_of(raw),

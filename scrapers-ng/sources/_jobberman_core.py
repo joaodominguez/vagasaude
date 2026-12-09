@@ -72,7 +72,7 @@ def _graph(soup: BeautifulSoup) -> list[dict]:
     return items
 
 
-def _first(value) -> str:
+def first_text(value) -> str:
     if isinstance(value, list):
         value = next((v for v in value if isinstance(v, str) and v), "")
     return value if isinstance(value, str) else ""
@@ -118,7 +118,7 @@ def parse_detail(html: str, url: str) -> dict | None:
         "industry": job.get("industry") or "",
         "category": job.get("occupationalCategory") or "",
         # a string, or a list such as ["INTERN", "VOLUNTEER"]: keep the first
-        "employment_type": _first(job.get("employmentType")),
+        "employment_type": first_text(job.get("employmentType")),
         "salary_min": salary.get("minValue"),
         "salary_max": salary.get("maxValue"),
         "salary_currency": base_salary.get("currency"),
