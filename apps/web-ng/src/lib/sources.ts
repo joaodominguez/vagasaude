@@ -52,6 +52,14 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     how: "First page only of the public ReliefWeb job list filtered to Nigeria and the Health theme (their robots.txt does not allow paging).",
   },
   {
+    id: "myjobmag",
+    name: "MyJobMag, Nigerian job board",
+    shortName: "MyJobMag",
+    url: "https://www.myjobmag.com/jobs-by-field/medical",
+    sector: "Private",
+    how: "MyJobMag's public aggregator feed (listed on myjobmag.com/feeds), read every hour. Only health posts with the full advert text are kept, without contact details; you apply on MyJobMag. Posts stay until their closing date or 30 days.",
+  },
+  {
     id: "nohil",
     name: "National Orthopaedic Hospital Igbobi, Lagos (NOHIL), vacancies",
     shortName: "NOHIL",

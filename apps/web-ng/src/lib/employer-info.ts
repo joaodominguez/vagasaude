@@ -51,7 +51,7 @@ export function employerRegions(jobs: Job[]) {
 }
 
 /** Sources that aggregate many employers: they are not the employer's own site. */
-const AGGREGATOR_SOURCES = new Set(["reliefweb", "fcc-recruitment"]);
+const AGGREGATOR_SOURCES = new Set(["reliefweb", "fcc-recruitment", "myjobmag"]);
 
 /**
  * Official "careers / vacancies" page of the employer, when we know it from our sources

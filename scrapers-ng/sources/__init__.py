@@ -21,6 +21,7 @@ from .irc import IrcScraper
 from .jhpiego import JhpiegoScraper
 from .kelina import KelinaScraper
 from .lily import LilyScraper
+from .myjobmag import MyJobMagScraper
 from .nohil import NohilScraper
 from .reliefweb import ReliefWebScraper
 
@@ -29,7 +30,7 @@ SCRAPERS: dict = {
     for scraper in (
         JhpiegoScraper, ReliefWebScraper,
         NohilScraper, KelinaScraper, LilyScraper, GarkiScraper, CedarcrestScraper,
-        FccRecruitmentScraper,
+        FccRecruitmentScraper, MyJobMagScraper,
     )
 }
 

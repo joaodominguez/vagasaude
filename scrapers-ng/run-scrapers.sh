@@ -19,6 +19,10 @@ if [[ -f "$APP_DIR/.env.production" ]]; then
 fi
 # Jhpiego: remember the non-Nigeria posts of the global sitemap (saves ~60 requests per run).
 export JHPIEGO_CACHE="${JHPIEGO_CACHE:-$DATA_DIR/jhpiego-cache.json}"
+export MYJOBMAG_CACHE="${MYJOBMAG_CACHE:-$DATA_DIR/myjobmag-cache.json}"
+# SCRAPER_SOURCE=myjobmag: hourly run of the MyJobMag feed only (it keeps just the last ~3 hours of posts);
+# health/integrity checks and the alerts digest stay on the full 6-hourly run.
+SCRAPER_SOURCE="${SCRAPER_SOURCE:-all}"
 # Set AFTER the .env (which may define PORT) so nothing overrides it.
 export INGEST_BASE_URL="http://127.0.0.1:3018"
 
@@ -30,19 +34,21 @@ fi
 # One failing source makes run.py exit with rc=1, but the good jobs were already sent.
 # Sources that return 0 items are never ingested (empty-run guard in run.py).
 scrape_rc=0
-python3 "$ROOT/run.py" --source all || scrape_rc=$?
+python3 "$ROOT/run.py" --source "$SCRAPER_SOURCE" || scrape_rc=$?
 if [[ "$scrape_rc" -ne 0 ]]; then
   echo "[run-scrapers-ng] run.py finished with rc=$scrape_rc (partial error); continuing."
 fi
 
 # Broken sources (last 4 runs with 0 jobs or errors) + integrity of jobs.json.
+if [[ "$SCRAPER_SOURCE" == "all" ]]; then
 (
   export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://medjobs.ng}"
   # Sources where 0 open jobs is normal for days (small careers pages, IHVN-style boards).
-  export HEALTH_ALLOW_EMPTY="${HEALTH_ALLOW_EMPTY:-lily-hospitals,nohil,cedarcrest,garki-hospital,fcc-recruitment,reliefweb,jhpiego,kelina}"
+  export HEALTH_ALLOW_EMPTY="${HEALTH_ALLOW_EMPTY:-lily-hospitals,nohil,cedarcrest,garki-hospital,fcc-recruitment,reliefweb,jhpiego,kelina,myjobmag}"
   python3 "$ROOT/tools/scraper_health.py" "$DATA_DIR/scraper-runs.json"
   python3 "$ROOT/tools/jobs_integrity.py" "$DATA_DIR" http://127.0.0.1:3018 /jobs/ || true
 ) || true
+fi
 
 # Google Indexing API (own Google Cloud project medjobs-ng, 200 requests/day): only if the key and the venv exist.
 INDEXING_KEY="${GOOGLE_INDEXING_KEY:-/home/portal/.config/vagasaude/indexing-key-ng.json}"
@@ -55,7 +61,7 @@ fi
 
 # Digest of new jobs to subscribers: only when alerts are switched on (ALERTS_ENABLED=1) and an email
 # provider key is set (Emailit with EMAIL_PROVIDER=emailit, or Resend).
-if [[ "${ALERTS_ENABLED:-}" == "1" && -n "${EMAILIT_API_KEY:-}${RESEND_API_KEY:-}" && -n "${SCRAPER_API_TOKEN:-}" ]]; then
+if [[ "$SCRAPER_SOURCE" == "all" && "${ALERTS_ENABLED:-}" == "1" && -n "${EMAILIT_API_KEY:-}${RESEND_API_KEY:-}" && -n "${SCRAPER_API_TOKEN:-}" ]]; then
   curl -sS -X POST "http://127.0.0.1:3018/api/alerts/digest" \
     -H "Authorization: Bearer ${SCRAPER_API_TOKEN}" \
     -H "Content-Type: application/json" \

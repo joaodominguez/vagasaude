@@ -8,7 +8,7 @@
 export type MethodSourceMeta = { id: string; name: string; shortName: string; url: string; sector: string };
 export type MethodJob = { source?: string | null; company?: string | null };
 
-export type SourceGroupKind = "public" | "private" | "ngo" | "agency";
+export type SourceGroupKind = "public" | "private" | "ngo" | "agency" | "board";
 export type SourceGroup = {
   kind: SourceGroupKind;
   label: string;
@@ -16,6 +16,7 @@ export type SourceGroup = {
   total: number;
 };
 
+const BOARD_RE = /\bjob board\b/i;
 const AGENCY_RE = /recruitment\s+(?:agency|firm|consult)|staffing|talent\s+(?:acquisition|solutions)|headhunt/i;
 
 const LABELS: Record<SourceGroupKind, string> = {
@@ -23,9 +24,11 @@ const LABELS: Record<SourceGroupKind, string> = {
   private: "Private hospitals and employers",
   ngo: "NGOs and international organisations",
   agency: "Recruitment agencies",
+  board: "Job boards (full adverts from their public feeds)",
 };
 
 export function sourceKind(meta: MethodSourceMeta): SourceGroupKind {
+  if (BOARD_RE.test(`${meta.name} ${meta.shortName}`)) return "board";
   if (AGENCY_RE.test(`${meta.name} ${meta.shortName}`)) return "agency";
   if (meta.sector === "Public") return "public";
   return meta.sector === "NGO & International" || meta.sector === "ngo" ? "ngo" : "private";
@@ -48,7 +51,7 @@ export function sourceGroups(jobs: MethodJob[], sources: MethodSourceMeta[]): So
     group.items.push({ id: meta.id, name: meta.name, url: meta.url, count });
     group.total += count;
   }
-  const order: SourceGroupKind[] = ["public", "private", "ngo", "agency"];
+  const order: SourceGroupKind[] = ["public", "private", "ngo", "agency", "board"];
   return order
     .map((kind) => groups.get(kind))
     .filter((g): g is SourceGroup => !!g)

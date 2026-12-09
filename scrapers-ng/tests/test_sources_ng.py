@@ -20,7 +20,7 @@ def no_contacts(text: str) -> bool:
 
 
 def test_registry():
-    assert set(SCRAPERS) == {"jhpiego", "reliefweb", "nohil", "kelina", "lily-hospitals", "garki-hospital", "cedarcrest", "fcc-recruitment"}
+    assert set(SCRAPERS) == {"jhpiego", "reliefweb", "nohil", "kelina", "lily-hospitals", "garki-hospital", "cedarcrest", "fcc-recruitment", "myjobmag"}
     assert set(DISABLED_SCRAPERS) == {"irc", "fhi360"}
     assert SCRAPERS["fcc-recruitment"].kind == "notices"
     for cls in SCRAPERS.values():
@@ -237,3 +237,30 @@ def test_workday_cloudflare_challenge_is_not_bypassed():
 
     with pytest.raises(_workday.WorkdayBlocked):
         _workday.check_response(R())
+
+
+# --- MyJobMag (aggregator feed, synthetic fixture) ---------------------------------------------------
+def test_myjobmag_feed():
+    from datetime import datetime, timezone
+    from sources import myjobmag
+
+    feed = myjobmag.parse_feed((FX / "myjobmag_aggregate_feed.xml").read_bytes())
+    assert len(feed) == 6
+    accepted = [raw for raw in feed if myjobmag.accept(raw)]
+    # 2 = too short (no summaries), 3 = sales, 4 = Cedarcrest (direct source), 6 = teacher (schooljobs.ng)
+    assert [raw["id"] for raw in accepted] == ["1", "5"]
+    job = myjobmag.to_payload(accepted[0])
+    assert job.title == "Medical Officer" and job.company == "Example Specialist Hospital"
+    assert job.location_district == "Lagos" and job.location_concelho is None
+    assert job.profession == "Doctors" and job.sector == "private" and job.contract_type == "Permanent"
+    assert job.expires_at == "2026-12-22" and job.published_at.startswith("2026-12-09T12:07:05")
+    assert job.application_url == "https://www.myjobmag.com/a_fields.php?id=1" and job.source_id == "myjobmag-1"
+    assert "₦400,000" in job.description and "Ã" not in job.description
+    assert no_contacts(job.description) and "08031234567" not in job.description and "Jane Doe" not in job.description
+    assert "Provide safe clinical care" in job.description and "item 5" in job.description  # full text, not an excerpt
+    # cache: kept until the closing date, dropped afterwards
+    now = datetime(2026, 12, 10, tzinfo=timezone.utc)
+    cache = myjobmag.merge({}, feed, now)
+    assert set(cache) == {"1", "5"}
+    assert set(myjobmag.merge(cache, [], datetime(2026, 12, 23, tzinfo=timezone.utc))) == {"5"}  # 5: no date -> 30 days
+    assert myjobmag.merge(cache, [], datetime(2027, 1, 9, tzinfo=timezone.utc)) == {}

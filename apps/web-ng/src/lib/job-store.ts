@@ -886,6 +886,7 @@ const AGGREGATOR_SOURCES = new Set<string>([
   // General job boards / aggregators (source ids): if the employer publishes the same
   // job directly, its own becomes the main one and the copy stays as a duplicate.
   "reliefweb",
+  "myjobmag",
 ]);
 
 export function ingestJobs(...args: Parameters<typeof ingestJobsUnlocked>) {
