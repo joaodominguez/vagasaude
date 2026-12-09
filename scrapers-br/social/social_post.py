@@ -766,8 +766,23 @@ def publish_instagram(httpx, out: Path, fb: dict, ig: dict) -> str:
             if st.get("status_code") == "ERROR":
                 raise RuntimeError("o Instagram recusou o carrossel (status ERROR)")
             time.sleep(5)
-        return _graph(httpx, ver, "POST", f"{ig_id}/media_publish",
-                      data={"creation_id": parent["id"], "access_token": token})["id"]
+        asked = time.time()
+        try:
+            return _graph(httpx, ver, "POST", f"{ig_id}/media_publish",
+                          data={"creation_id": parent["id"], "access_token": token})["id"]
+        except RuntimeError as e:
+            # O Meta responde por vezes 403 / subcódigo 2207051 («Application request limit reached») e publica
+            # o post na mesma (verificado 01–09/12/2026 nas 8 contas). Confirmar pelo último post da conta.
+            if "2207051" not in str(e):
+                raise
+            from datetime import datetime
+            last = _graph(httpx, ver, "GET", f"{ig_id}/media",
+                          params={"fields": "id,timestamp", "limit": 1, "access_token": token}).get("data") or []
+            ts = last[0].get("timestamp") if last else None
+            if ts and datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S%z").timestamp() >= asked - 120:
+                print("[social] instagram: o Meta respondeu 2207051, mas o post está publicado")
+                return last[0]["id"]
+            raise
     finally:
         for pid in staged:                                    # limpar as fotos auxiliares da página
             try:
