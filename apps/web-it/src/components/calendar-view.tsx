@@ -105,7 +105,7 @@ export function CalendarView({ entries, months, dayLabels, districts, profession
         {months.map((m) => {
           const days = byMonth.get(m.key);
           return (
-            <section key={m.key} id={`m-${m.key}`} className="scroll-mt-24">
+            <section key={m.key} id={`m-${m.key}`} className="scroll-mt-4">
               <h2 className="text-xl font-extrabold capitalize tracking-[-0.03em]">{m.label}</h2>
               {!days || days.size === 0 ? (
                 <p className="mt-3 text-sm text-muted">Nessuna scadenza con i filtri scelti.</p>

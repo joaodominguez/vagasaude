@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import { CookieConsent } from "@/components/cookie-consent";
+import { FocusVisibility } from "@/components/focus-visibility";
 import {
   ConsentModeDefaults,
   GoogleAnalytics,
@@ -119,6 +120,7 @@ export default function RootLayout({
         <GoogleAnalytics />
         <SiteStatsTracker />
         <CookieConsent />
+        <FocusVisibility />
       </body>
     </html>
   );

@@ -152,7 +152,7 @@ function GroupCard({ group, year }: { group: StrikeGroup; year: number }) {
 function Section({ id, title, intro, groups, year }: { id: string; title: string; intro?: string; groups: StrikeGroup[]; year: number }) {
   if (groups.length === 0) return null;
   return (
-    <section id={id} className="mt-10 scroll-mt-24">
+    <section id={id} className="mt-10 scroll-mt-4">
       <h2 className="text-2xl font-extrabold tracking-[-0.03em]">{title}</h2>
       {intro && <p className="mt-1 text-sm leading-6 text-muted">{intro}</p>}
       <div className="mt-4 grid items-start gap-4 md:grid-cols-2">
