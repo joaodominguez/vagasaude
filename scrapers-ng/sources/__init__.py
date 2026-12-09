@@ -20,6 +20,7 @@ from .fuzu import FuzuScraper
 from .garki import GarkiScraper
 from .irc import IrcScraper
 from .jhpiego import JhpiegoScraper
+from .jobberman import JobbermanScraper
 from .kelina import KelinaScraper
 from .lily import LilyScraper
 from .myjobmag import MyJobMagScraper
@@ -31,7 +32,7 @@ SCRAPERS: dict = {
     for scraper in (
         JhpiegoScraper, ReliefWebScraper,
         NohilScraper, KelinaScraper, LilyScraper, GarkiScraper, CedarcrestScraper,
-        FccRecruitmentScraper, MyJobMagScraper,
+        FccRecruitmentScraper, MyJobMagScraper, JobbermanScraper,
     )
 }
 

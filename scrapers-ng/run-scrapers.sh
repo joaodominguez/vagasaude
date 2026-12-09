@@ -20,6 +20,8 @@ fi
 # Jhpiego: remember the non-Nigeria posts of the global sitemap (saves ~60 requests per run).
 export JHPIEGO_CACHE="${JHPIEGO_CACHE:-$DATA_DIR/jhpiego-cache.json}"
 export MYJOBMAG_CACHE="${MYJOBMAG_CACHE:-$DATA_DIR/myjobmag-cache.json}"
+# Jobberman: job pages already read (the crawl only opens new ones; see sources/_jobberman_core.py).
+export JOBBERMAN_CACHE="${JOBBERMAN_CACHE:-$DATA_DIR/jobberman-cache.json}"
 # SCRAPER_SOURCE=myjobmag: hourly run of the MyJobMag feed only (it keeps just the last ~3 hours of posts);
 # health/integrity checks and the alerts digest stay on the full 6-hourly run.
 SCRAPER_SOURCE="${SCRAPER_SOURCE:-all}"
@@ -44,7 +46,7 @@ if [[ "$SCRAPER_SOURCE" == "all" ]]; then
 (
   export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://medjobs.ng}"
   # Sources where 0 open jobs is normal for days (small careers pages, IHVN-style boards).
-  export HEALTH_ALLOW_EMPTY="${HEALTH_ALLOW_EMPTY:-lily-hospitals,nohil,cedarcrest,garki-hospital,fcc-recruitment,reliefweb,jhpiego,kelina,myjobmag,fuzu}"
+  export HEALTH_ALLOW_EMPTY="${HEALTH_ALLOW_EMPTY:-lily-hospitals,nohil,cedarcrest,garki-hospital,fcc-recruitment,reliefweb,jhpiego,kelina,myjobmag,fuzu,jobberman}"
   python3 "$ROOT/tools/scraper_health.py" "$DATA_DIR/scraper-runs.json"
   python3 "$ROOT/tools/jobs_integrity.py" "$DATA_DIR" http://127.0.0.1:3018 /jobs/ || true
 ) || true

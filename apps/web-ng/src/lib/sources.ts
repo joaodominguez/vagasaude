@@ -68,6 +68,14 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     how: "Fuzu's Nigerian Medical & health listings, read twice a day with Fuzu's permission. Only full adverts are kept, without contact details; you apply on Fuzu. Posts leave when Fuzu closes them.",
   },
   {
+    id: "jobberman",
+    name: "Jobberman, Nigerian job board",
+    shortName: "Jobberman",
+    url: "https://www.jobberman.com/jobs/healthcare",
+    sector: "Private",
+    how: "Jobberman's Healthcare and Medical & Pharmaceutical listings, read every 6 hours with Jobberman's written permission and within its robots.txt. Only full health adverts are kept, without contact details; you apply on Jobberman. Posts stay until their closing date.",
+  },
+  {
     id: "nohil",
     name: "National Orthopaedic Hospital Igbobi, Lagos (NOHIL), vacancies",
     shortName: "NOHIL",

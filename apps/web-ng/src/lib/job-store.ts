@@ -888,6 +888,7 @@ const AGGREGATOR_SOURCES = new Set<string>([
   "reliefweb",
   "myjobmag",
   "fuzu",
+  "jobberman",
 ]);
 
 export function ingestJobs(...args: Parameters<typeof ingestJobsUnlocked>) {

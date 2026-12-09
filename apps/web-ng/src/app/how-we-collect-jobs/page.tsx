@@ -145,7 +145,7 @@ export default async function MethodologyPage() {
             </li>
             <li>
               <strong>You apply where the advert was published.</strong> Every job links to the employer&apos;s own
-              application page or, for adverts taken from a job board (MyJobMag, Fuzu), to that advert on the
+              application page or, for adverts taken from a job board (MyJobMag, Fuzu, Jobberman), to that advert on the
               job board. We do not receive CVs or applications.
             </li>
             <li>

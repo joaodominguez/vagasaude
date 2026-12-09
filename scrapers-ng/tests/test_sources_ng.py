@@ -20,7 +20,7 @@ def no_contacts(text: str) -> bool:
 
 
 def test_registry():
-    assert set(SCRAPERS) == {"jhpiego", "reliefweb", "nohil", "kelina", "lily-hospitals", "garki-hospital", "cedarcrest", "fcc-recruitment", "myjobmag"}
+    assert set(SCRAPERS) == {"jhpiego", "reliefweb", "nohil", "kelina", "lily-hospitals", "garki-hospital", "cedarcrest", "fcc-recruitment", "myjobmag", "jobberman"}
     assert set(DISABLED_SCRAPERS) == {"irc", "fhi360", "fuzu"}
     assert SCRAPERS["fcc-recruitment"].kind == "notices"
     for cls in SCRAPERS.values():

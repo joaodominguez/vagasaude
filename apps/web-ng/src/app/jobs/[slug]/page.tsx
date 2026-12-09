@@ -53,6 +53,9 @@ import { splitOffering } from "@/lib/job-sections";
 import { findEmployer } from "@/lib/employers";
 import { SOURCE_META } from "@/lib/sources";
 
+/** Job boards we take full adverts from: the candidate applies on the board's own advert page. */
+const BOARD_NAMES: Record<string, string> = { myjobmag: "MyJobMag", fuzu: "Fuzu", jobberman: "Jobberman" };
+
 // force-static + revalidate: on-demand ISR (revalidate alone is not enough
 // if the tree is treated as dynamic because of I/O).
 export const dynamic = "force-static";
@@ -319,8 +322,8 @@ function ActiveJobView({
                 />
                 <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted">
                   <ShieldCheck size={14} className="shrink-0 text-success" aria-hidden="true" />
-                  {job.source === "myjobmag" || job.source === "fuzu"
-                    ? `Applications are made on ${job.source === "fuzu" ? "Fuzu" : "MyJobMag"}, the job board where the employer published this advert.`
+                  {BOARD_NAMES[job.source ?? ""]
+                    ? `Applications are made on ${BOARD_NAMES[job.source ?? ""]}, the job board where the employer published this advert.`
                     : "Applications are made on the employer\u2019s own website."}
                 </p>
               </div>
