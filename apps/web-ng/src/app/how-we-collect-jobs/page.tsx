@@ -139,8 +139,9 @@ export default async function MethodologyPage() {
               do not get around any other access control.
             </li>
             <li>
-              <strong>You apply on the employer&apos;s page.</strong> Every job links to the employer&apos;s own
-              application page. We do not receive CVs or applications.
+              <strong>You apply where the advert was published.</strong> Every job links to the employer&apos;s own
+              application page or, for adverts taken from a job board&apos;s public feed (MyJobMag), to that advert on the
+              job board. We do not receive CVs or applications.
             </li>
             <li>
               <strong>We never charge candidates and never ask for payment.</strong> Nor should any genuine employer.
@@ -189,7 +190,7 @@ export default async function MethodologyPage() {
 
           <h2>We are not the employer</h2>
           <p>
-            We do not select candidates and do not receive CVs. You always apply on the employer&apos;s website, which
+            We do not select candidates and do not receive CVs. You always apply on the employer&apos;s website (or on the job board that published the advert), which
             stays the reference for requirements and deadlines. More in <Link href="/how-it-works">How it works</Link>{" "}
             and <Link href="/about">About us</Link>.
           </p>

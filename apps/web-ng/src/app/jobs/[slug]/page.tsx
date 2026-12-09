@@ -319,7 +319,9 @@ function ActiveJobView({
                 />
                 <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted">
                   <ShieldCheck size={14} className="shrink-0 text-success" aria-hidden="true" />
-                  Applications are made on the employer&apos;s own website.
+                  {job.source === "myjobmag"
+                    ? "Applications are made on MyJobMag, the job board where the employer published this advert."
+                    : "Applications are made on the employer\u2019s own website."}
                 </p>
               </div>
 

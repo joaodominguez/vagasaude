@@ -264,3 +264,17 @@ def test_myjobmag_feed():
     assert set(cache) == {"1", "5"}
     assert set(myjobmag.merge(cache, [], datetime(2026, 12, 23, tzinfo=timezone.utc))) == {"5"}  # 5: no date -> 30 days
     assert myjobmag.merge(cache, [], datetime(2027, 1, 9, tzinfo=timezone.utc)) == {}
+
+
+def test_myjobmag_mojibake():
+    from sources.myjobmag import fix_mojibake
+
+    def enc(text, times):
+        for _ in range(times):
+            text = text.encode("utf-8").decode("latin-1")
+        return text
+
+    assert fix_mojibake("century." + enc("\u00a0", 4) + " Pay ₦5") == "century.  Pay ₦5"
+    assert fix_mojibake("Salary " + enc("₦", 3) + "400,000") == "Salary ₦400,000"
+    assert fix_mojibake("It" + "’".encode("utf-8").decode("cp1252") + "s fine") == "It’s fine"
+    assert fix_mojibake("Ação já, café") == "Ação já, café"

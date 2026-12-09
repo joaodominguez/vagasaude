@@ -65,25 +65,48 @@ def _date(value: str) -> datetime | None:
     return when if when.tzinfo else when.replace(tzinfo=LAGOS)
 
 
-_MOJIBAKE = re.compile("[\u00c2\u00c3\u00e2][\u0080-\u00bf]")
+# cp1252 characters that stand for bytes 0x80-0x9f when UTF-8 text was decoded as Windows-1252.
+_CP1252 = {ch: bytes([b]) for b in range(0x80, 0xA0) for ch in [bytes([b]).decode("cp1252", errors="ignore")] if ch}
+_RUN = re.compile("(?:[\u00c2-\u00f4][\u0080-\u00bf" + "".join(_CP1252) + "]+)+")
+
+
+def _bytes_of(run: str) -> bytes | None:
+    out = bytearray()
+    for ch in run:
+        if ord(ch) < 256:
+            out.append(ord(ch))
+        elif ch in _CP1252:
+            out += _CP1252[ch]
+        else:
+            return None
+    return bytes(out)
+
+
+def _fix_run(match: "re.Match[str]") -> str:
+    run = match.group(0)
+    for _ in range(5):
+        raw = _bytes_of(run)
+        if raw is None:
+            break
+        try:
+            fixed = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            break
+        if fixed == run:
+            break
+        run = fixed
+    return run
 
 
 def fix_mojibake(text: str) -> str:
-    """The feed is UTF-8 but some posts were encoded twice or three times ('Ã\x83Â¢...' for '₦'): undo it."""
-    for _ in range(4):
-        if not _MOJIBAKE.search(text):
-            break
-        try:
-            fixed = text.encode("latin-1").decode("utf-8")
-        except (UnicodeEncodeError, UnicodeDecodeError):
-            try:
-                fixed = text.encode("cp1252").decode("utf-8")
-            except (UnicodeEncodeError, UnicodeDecodeError):
-                break
+    """The feed is UTF-8 but some posts were encoded two to four times ('Ã\x83Â¢...' for '₦', 'â€™' for '’'):
+    undo it run by run, so a field that also has correct non-Latin characters is still repaired."""
+    for _ in range(5):
+        fixed = _RUN.sub(_fix_run, text)
         if fixed == text:
             break
         text = fixed
-    return text
+    return text.replace("\u00a0", " ")
 
 
 def parse_feed(xml: str | bytes) -> list[dict]:
@@ -222,6 +245,8 @@ def _save_cache(path: str | None, cache: dict) -> None:
 
 def merge(cache: dict, feed: list[dict], now: datetime) -> dict:
     """Add the accepted feed items to the cache and drop the ones past their expiry."""
+    # posts cached before a fix_mojibake improvement are repaired too
+    cache = {k: {f: fix_mojibake(v) if isinstance(v, str) else v for f, v in raw.items()} for k, raw in cache.items()}
     for raw in feed:
         if accept(raw):
             cache[raw["id"]] = raw
