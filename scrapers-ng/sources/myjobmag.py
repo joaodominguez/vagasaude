@@ -168,7 +168,8 @@ def to_payload(raw: dict) -> JobPayload:
     for label, key in (("Experience", "experience"), ("Qualification", "studies"), ("Contract", "contract"),
                        ("Working hours", "working_hours")):
         value = re.sub(r"\s+", " ", raw.get(key) or "").strip(" -")
-        if value and value != "0":
+        value = re.sub(r"^(\d+)\s*-\s*years$", r"\1+ years", value)  # "8 -  years" -> "8+ years"
+        if value and value != "0" and not (key == "experience" and not re.search(r"\d", value)):
             extra.append(f"{label}: {value}")
     body = clip(text, 9000)
     if extra:
