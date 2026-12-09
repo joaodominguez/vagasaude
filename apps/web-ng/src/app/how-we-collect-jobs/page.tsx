@@ -32,20 +32,23 @@ export const revalidate = 3600;
 
 const nf = new Intl.NumberFormat(LOCALE);
 
-const GROUPS: Array<{ sector: JobSourceMeta["sector"]; label: string }> = [
-  { sector: "Public", label: "Public bodies and official portals" },
-  { sector: "Private", label: "Private hospitals and health groups" },
-  { sector: "NGO & International", label: "NGOs and international organisations" },
+const isJobBoard = (source: JobSourceMeta) => /\bjob board\b/i.test(source.name);
+
+const GROUPS: Array<{ key: string; label: string; match: (source: JobSourceMeta) => boolean }> = [
+  { key: "public", label: "Public bodies and official portals", match: (s) => s.sector === "Public" && !isJobBoard(s) },
+  { key: "private", label: "Private hospitals and health groups", match: (s) => s.sector === "Private" && !isJobBoard(s) },
+  { key: "ngo", label: "NGOs and international organisations", match: (s) => s.sector === "NGO & International" && !isJobBoard(s) },
+  { key: "board", label: "Job boards (full adverts from their public feeds)", match: isJobBoard },
 ];
 
 function SourcesList({ counts }: { counts: Map<string, number> }) {
   return (
     <>
       {GROUPS.map((group) => {
-        const items = JOB_SOURCES.filter((source) => source.sector === group.sector);
+        const items = JOB_SOURCES.filter(group.match);
         if (items.length === 0) return null;
         return (
-          <section key={group.sector}>
+          <section key={group.key}>
             <h3>{group.label}</h3>
             <ul>
               {items.map((item) => {
