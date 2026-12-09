@@ -41,15 +41,29 @@ export type StrikesFile = {
 /** Sector del sitio: VacantesSalud → sanidad. */
 export const STRIKE_SECTOR: StrikeSector = "sanidad";
 
-/** Fuentes que se leen (orden de «Sobre los datos»). */
+/** Fuentes que se leen (orden de «Sobre los datos»). Cataluña e Illes Balears (robots.txt), La Rioja y Murcia
+ * (desafío anti-robots) y Castilla-La Mancha (robots.txt) no se pueden leer automáticamente. */
 export const SOURCES = [
   { name: "BOE", region: "Estado", url: "https://www.boe.es/" },
-  { name: "BOCM", region: "Comunidad de Madrid", url: "https://www.bocm.es/" },
   { name: "BOJA", region: "Andalucía", url: "https://www.juntadeandalucia.es/eboja.html" },
+  { name: "BOA", region: "Aragón", url: "https://www.boa.aragon.es/" },
+  { name: "BOPA", region: "Asturias", url: "https://miprincipado.asturias.es/bopa" },
+  { name: "BOC", region: "Canarias", url: "https://www.gobiernodecanarias.org/boc/" },
+  { name: "BOC", region: "Cantabria", url: "https://boc.cantabria.es/boces/" },
+  { name: "BOCYL", region: "Castilla y León", url: "https://bocyl.jcyl.es/" },
+  { name: "BOCM", region: "Comunidad de Madrid", url: "https://www.bocm.es/" },
   {
     name: "Generalitat Valenciana",
     region: "Comunitat Valenciana",
     url: "https://habitatge.gva.es/es/web/dg-trabajo/vagues-serveis-minims",
+  },
+  { name: "DOE", region: "Extremadura", url: "https://doe.juntaex.es/" },
+  { name: "DOG", region: "Galicia", url: "https://www.xunta.gal/diario-oficial-galicia" },
+  { name: "BON", region: "Navarra", url: "https://bon.navarra.es/" },
+  {
+    name: "Gobierno Vasco",
+    region: "País Vasco",
+    url: "https://www.euskadi.eus/ordenes-servicios-minimos/web01-a2langiz/es/",
   },
 ];
 
@@ -58,6 +72,15 @@ export const REGION_PATH: Record<string, string> = {
   "Comunidad de Madrid": "/empleo/madrid",
   Andalucía: "/empleo/andalucia",
   "Comunitat Valenciana": "/empleo/comunidad-valenciana",
+  Aragón: "/empleo/aragon",
+  Navarra: "/empleo/navarra",
+  "País Vasco": "/empleo/pais-vasco",
+  Galicia: "/empleo/galicia",
+  Asturias: "/empleo/asturias",
+  Cantabria: "/empleo/cantabria",
+  "Castilla y León": "/empleo/castilla-y-leon",
+  Extremadura: "/empleo/extremadura",
+  Canarias: "/empleo/canarias",
 };
 
 function dataDir() {

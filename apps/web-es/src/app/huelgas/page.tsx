@@ -214,7 +214,7 @@ export default async function HuelgasPage() {
             </p>
             {updated && (
               <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-muted">
-                <CalendarDays size={14} aria-hidden="true" /> Actualizado el {updated} · fuentes: {SOURCES.map((s) => s.name).join(", ")}
+                <CalendarDays size={14} aria-hidden="true" /> Actualizado el {updated} · fuentes: BOE y boletines de {SOURCES.length - 1} comunidades autónomas
               </p>
             )}
           </div>
@@ -253,14 +253,15 @@ export default async function HuelgasPage() {
               <p>
                 Recogemos automáticamente, varias veces al día, las resoluciones y órdenes de servicios mínimos publicadas en:{" "}
                 {SOURCES.map((s, i) => (
-                  <span key={s.name}>
+                  <span key={`${s.name}-${s.region}`}>
                     <a className="font-semibold text-primary hover:underline" href={s.url} rel="noopener" target="_blank">
                       {s.name}
                     </a>{" "}
                     ({s.region}){i < SOURCES.length - 1 ? ", " : "."}
                   </span>
                 ))}{" "}
-                Iremos añadiendo más comunidades autónomas.
+                Cataluña, Illes Balears, Castilla-La Mancha, Región de Murcia y La Rioja no permiten leer sus boletines de forma
+                automática; de esas comunidades sólo aparecen las huelgas generales y estatales (BOE).
               </p>
               <p>
                 Una huelga sólo aparece aquí cuando sus servicios mínimos se han publicado; algunas convocatorias se anuncian
