@@ -90,7 +90,9 @@ export function buildCareerSalaryMetadata(career: Career): Metadata {
   const entry = careerEntry(career);
   const net = netMonthly(entry.gross).net;
   // 25s (09/12): «2026 e 2027» — as pesquisas de 2027 caíam no artigo do OE2027. URL igual.
-  const title = `Salário de ${career.label} ${SALARY_YEAR} e ${SALARY_YEAR + 1}: tabela do SNS`;
+  // Carreiras por escalões (sem estimativa de 2027) ficam com o título de 2026.
+  const years = career2027(career) ? `${SALARY_YEAR} e ${SALARY_YEAR + 1}` : `${SALARY_YEAR}`;
+  const title = `Salário de ${career.label} ${years}: tabela do SNS`;
   const description = truncateMeta(
     `Quanto ganha um ${career.label} em Portugal: ${formatEur(entry.gross)} brutos no início da carreira no SNS (cerca de ${formatEur(net)} líquidos). Tabela completa por categoria e posição, salários no privado e simulador.`,
     160,
@@ -131,7 +133,7 @@ export function SalaryCareerView({
     "@type": "WebPage",
     "@id": pageUrl,
     url: pageUrl,
-    name: `Salário de ${career.label} em ${SALARY_YEAR} e ${SALARY_YEAR + 1}`,
+    name: `Salário de ${career.label} em ${next ? `${SALARY_YEAR} e ${SALARY_YEAR + 1}` : SALARY_YEAR}`,
     inLanguage: "pt-PT",
     datePublished: SALARY_PUBLISHED_AT,
     dateModified: SALARY_CHECKED_AT,
@@ -184,7 +186,7 @@ export function SalaryCareerView({
               ]}
             />
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">
-              Salário de {career.label} em {SALARY_YEAR} e {SALARY_YEAR + 1}
+              Salário de {career.label} em {next ? `${SALARY_YEAR} e ${SALARY_YEAR + 1}` : SALARY_YEAR}
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
               {career.intro} No início da carreira no SNS, um {career.label} ganha{" "}
@@ -325,7 +327,7 @@ export function SalaryCareerView({
                       <thead className="text-[0.7rem] uppercase tracking-wider text-muted">
                         <tr className="border-b border-border">
                           <th className={TH}>Posição</th>
-                          {next.levelShift > 0 && <th className={`${TH} pl-3`}>Nível {SALARY_YEAR + 1}</th>}
+                          {next.levelShift > 0 && <th className={`${TH} pl-3`}>Nível TRU</th>}
                           <th className={TH_NUM}>{SALARY_YEAR}</th>
                           <th className={TH_NUM}>{SALARY_YEAR + 1} (estim.)</th>
                         </tr>
