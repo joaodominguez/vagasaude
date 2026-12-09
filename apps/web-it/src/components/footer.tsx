@@ -60,6 +60,11 @@ export async function Footer() {
                   Stipendi
                 </Link>
               </li>
+              <li>
+                <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/scioperi">
+                  Scioperi
+                </Link>
+              </li>
             </ul>
           </div>
           <div>
@@ -146,6 +151,11 @@ export async function Footer() {
                 <li>
                   <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/stipendi">
                     Stipendi
+                  </Link>
+                </li>
+                <li>
+                  <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/scioperi">
+                    Scioperi
                   </Link>
                 </li>
             </ul>

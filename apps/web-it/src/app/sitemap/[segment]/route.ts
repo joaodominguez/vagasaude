@@ -23,6 +23,7 @@ import { listExpiredRedirectTargets } from "@/lib/expired-redirect";
 import { RECENT_PATH } from "@/lib/recent-jobs";
 import { validLastmodMs } from "@/lib/lastmod";
 import { SITE_URL } from "@/lib/seo";
+import { readStrikes } from "@/lib/scioperi";
 import { REGIONI, ZC_HUB_PATH, hubLastmod, regionLastmod, zcRegionPath } from "@/lib/zone-carenti";
 
 export const dynamic = "force-dynamic";
@@ -76,11 +77,13 @@ function newestPublished(jobs: Array<{ publishedAt: string }>, fallback: Date): 
 async function buildPagesSitemap() {
   // lastmod = ultima pubblicazione reale (non «adesso»): Google/Bing si fidano del lastmod solo se riflette cambi veri.
   const latest = newestPublished(await getJobs(), STATIC_PAGES_UPDATED);
+  const strikes = await readStrikes();
   const entries = [
     urlEntry(`${SITE_URL}/`, latest, "weekly", "1.0"),
     urlEntry(`${SITE_URL}/offerte`, latest, "daily", "0.9"),
     urlEntry(`${SITE_URL}${RECENT_PATH}`, latest, "hourly", "0.9"),
     urlEntry(`${SITE_URL}/avvisi`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
+    urlEntry(`${SITE_URL}/scioperi`, strikes?.updatedAt ? new Date(strikes.updatedAt) : STATIC_PAGES_UPDATED, "daily", "0.6"),
     urlEntry(`${SITE_URL}/come-funziona`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/chi-siamo`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/come-raccogliamo-le-offerte`, STATIC_PAGES_UPDATED, "monthly", "0.5"),

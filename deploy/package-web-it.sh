@@ -39,7 +39,7 @@ fi
 # no VPS regenerar a partir de /var/www/offertesanita/data.
 # O mesmo para outras páginas estáticas que dependem dos dados (hub de
 # concorsi, índice de stipendi, aziende e dati): senão saem vazias/noindex até ao 1º revalidate.
-for page in index concorsi stipendi aziende dati chi-siamo; do
+for page in index concorsi stipendi aziende dati chi-siamo scioperi; do
   rm -f "$STAGE/.next/server/app/$page.html" \
     "$STAGE/.next/server/app/$page.rsc" \
     "$STAGE/.next/server/app/$page.meta"
