@@ -9,6 +9,7 @@ import {
 import { cmsJobsEnabled, getCmsJobs } from "@/lib/cms-jobs";
 import { normalizeInlineLists } from "@/lib/format-job-text";
 import { shortenJobTitle, tidyTitleEnd } from "@/lib/shorten-job-title";
+import { expireLongUnseen } from "./unseen-expiry";
 
 export type StoredJob = {
   id: string;
@@ -1482,6 +1483,8 @@ async function ingestJobsUnlocked(
     }
   }
 
+  // 25y: fonte a 0 → vagas dela não vistas há > 7 dias; qualquer vaga não vista há > 30 dias (ver unseen-expiry.ts).
+  expireLongUnseen(file.jobs, source, incoming.length === 0, now);
   file.updatedAt = now;
   await writeJobsFile(file);
 
