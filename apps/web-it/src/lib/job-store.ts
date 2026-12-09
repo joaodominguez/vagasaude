@@ -13,6 +13,7 @@ import { isPublicJob } from "@/lib/job-type";
 import { EXPIRED_INDEXABLE_DAYS } from "@/lib/expired-concorso";
 import { cmsJobsEnabled, getCmsJobs } from "@/lib/cms-jobs";
 import { expireLongUnseen } from "./unseen-expiry";
+import { salaryFromText } from "./salary-from-text";
 
 export type StoredJob = {
   id: string;
@@ -526,7 +527,8 @@ export function toJobCard(job: StoredJob): JobCardData {
         ? responsibilitySource.slice(0, 5)
         : ["Consulta la descrizione completa sulla pagina dell'ente."],
     applicationUrl: job.applicationUrl,
-    salary: job.salary,
+    // Sem campo da fonte: retribuição escrita no texto do anúncio (D21), só com unidade explícita.
+    salary: job.salary || salaryFromText(`${job.description}\n${job.requirements ?? ""}`),
   };
 }
 
