@@ -4,6 +4,8 @@ import { employerLogo } from "@/lib/sources";
 import { mapEmploymentType } from "@/lib/employment-type";
 import { jsonLdSalary } from "@/lib/jsonld-salary";
 import { emLocal } from "@/lib/pt-locative";
+import { jobTitleTag } from "@/lib/job-title-tag";
+import { classifyJob } from "@/lib/job-type";
 import { PARENT_BRAND } from "@/lib/legal-owner";
 
 export const SITE_URL =
@@ -125,9 +127,10 @@ export function buildJobMetadata(
   options?: { expired?: boolean; canonicalSlug?: string },
 ): Metadata {
   const expired = Boolean(options?.expired);
-  const title = expired
-    ? `${job.title} (vaga encerrada) — ${job.company}`
-    : `${job.title} — ${job.company}`;
+  // 25t (09/12): título limpo, «Cargo em Cidade — Empresa», ≤ 60 caracteres (lib/job-title-tag.ts).
+  const tag = jobTitleTag(job, { bando: classifyJob(job) !== "oferta" });
+  const title = expired ? `${tag.title} (vaga encerrada)` : tag.title;
+  const titleMeta: Metadata["title"] = !expired && tag.absolute ? { absolute: title } : title;
   const description = expired
     ? truncateMeta(
         `Esta vaga de ${job.profession} ${emLocal(job.city)} já não está ativa. Explora ofertas semelhantes de saúde no VagaSaúde.`,
@@ -139,7 +142,7 @@ export function buildJobMetadata(
   const canonical = jobPath(options?.canonicalSlug || job.slug);
 
   return {
-    title,
+    title: titleMeta,
     description,
     alternates: { canonical },
     robots: expired
