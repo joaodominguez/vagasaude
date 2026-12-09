@@ -452,7 +452,7 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
               {job.company} · {job.city}
             </p>
             <p className="mt-4 text-sm leading-6 text-muted">
-              Esta vaga já não está activa. Podes explorar oportunidades
+              Esta vaga já não está ativa. Podes explorar oportunidades
               semelhantes abaixo ou criar um alerta para {job.profession}
               {job.district ? ` ${emLocal(job.district)}` : ""}.
             </p>
@@ -478,7 +478,7 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
                 </div>
               ) : (
                 <p className="mt-4 text-sm text-muted">
-                  Neste momento não há vagas semelhantes activas.{" "}
+                  Neste momento não há vagas semelhantes ativas.{" "}
                   <Link href="/vagas" className="font-bold text-primary">
                     Ver todas
                   </Link>

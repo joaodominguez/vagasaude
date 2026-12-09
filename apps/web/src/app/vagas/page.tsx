@@ -31,12 +31,12 @@ const PAGE_SIZE = 20;
 const LISTING_METADATA: Metadata = {
   title: "Vagas de saúde em Portugal — pesquisa e filtros",
   description:
-    "Pesquisa vagas de enfermagem, medicina, fisioterapia e outras profissões de saúde em Portugal. Filtra por distrito, sector e contrato.",
+    "Pesquisa vagas de enfermagem, medicina, fisioterapia e outras profissões de saúde em Portugal. Filtra por distrito, setor e contrato.",
   alternates: { canonical: "/vagas" },
   openGraph: {
     title: "Vagas de saúde em Portugal — pesquisa e filtros",
     description:
-      "Pesquisa vagas de enfermagem, medicina, fisioterapia e outras profissões de saúde em Portugal. Filtra por distrito, sector e contrato.",
+      "Pesquisa vagas de enfermagem, medicina, fisioterapia e outras profissões de saúde em Portugal. Filtra por distrito, setor e contrato.",
     url: "/vagas",
     type: "website",
   },
@@ -44,7 +44,7 @@ const LISTING_METADATA: Metadata = {
     card: "summary_large_image",
     title: "Vagas de saúde em Portugal — pesquisa e filtros",
     description:
-      "Pesquisa vagas de enfermagem, medicina, fisioterapia e outras profissões de saúde em Portugal. Filtra por distrito, sector e contrato.",
+      "Pesquisa vagas de enfermagem, medicina, fisioterapia e outras profissões de saúde em Portugal. Filtra por distrito, setor e contrato.",
   },
 };
 

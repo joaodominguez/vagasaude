@@ -15,14 +15,14 @@ import { effectiveSince, weeklySentEmails, weeklyArticleFor } from "@/lib/alert-
 import { listArticles, newsPath } from "@/lib/news";
 import { listJobCards, type JobCardData } from "@/lib/job-store";
 
-/** Email de confirmação, com o nº de vagas activas hoje para o filtro. */
+/** Email de confirmação, com o nº de vagas ativas hoje para o filtro. */
 export async function buildAlertConfirmEmail(alert: StoredAlert) {
   const jobs = await listJobCards();
   const matching = jobs.filter((job) => alertMatchesJob(alert, job)).length;
   return alertConfirmEmail(alert, matching);
 }
 
-/** Email de alerta activo, já com as vagas mais recentes do filtro. */
+/** Email de alerta ativo, já com as vagas mais recentes do filtro. */
 export async function buildAlertConfirmedEmail(alert: StoredAlert) {
   const jobs = await listJobCards();
   const matching = jobs.filter((job) => alertMatchesJob(alert, job));

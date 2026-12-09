@@ -16,7 +16,7 @@ const ISSUE_LABEL: Record<string, string> = {
 };
 
 const STATUS_LABEL: Record<string, string> = {
-  active: "Activo",
+  active: "Ativo",
   pending_confirm: "Por confirmar",
   unsubscribed: "Cancelado",
 };
@@ -41,7 +41,7 @@ export default async function AdminAlertsPage() {
           </h1>
           <p className="mt-1 text-sm text-muted">
             {alerts.length} email{alerts.length === 1 ? "" : "s"} · {active}{" "}
-            activo{active === 1 ? "" : "s"} · {pending} por confirmar
+            ativo{active === 1 ? "" : "s"} · {pending} por confirmar
           </p>
         </header>
 
@@ -53,7 +53,7 @@ export default async function AdminAlertsPage() {
           }`}
         >
           {resendConfigured
-            ? "Resend activo — confirmações e digests de novas vagas podem ser enviados."
+            ? "Resend ativo — confirmações e digests de novas vagas podem ser enviados."
             : "Resend ainda não está configurado. Os emails ficam só guardados."}
         </div>
 

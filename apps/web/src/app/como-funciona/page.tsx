@@ -33,7 +33,7 @@ const FAQ = [
   },
   {
     q: "De onde vêm as vagas?",
-    a: "De fontes públicas (como BEP e Diário da República) e portais de empregadores de saúde (hospitais, clínicas, IPSS e grupos privados). Actualizamos as fontes regularmente e removemos anúncios expirados.",
+    a: "De fontes públicas (como BEP e Diário da República) e portais de empregadores de saúde (hospitais, clínicas, IPSS e grupos privados). Atualizamos as fontes regularmente e removemos anúncios expirados.",
   },
   {
     q: "Como funcionam os alertas?",
@@ -69,7 +69,7 @@ export default async function HowItWorksPage() {
           <h1>Como funciona</h1>
           <p>
             O VagaSaúde existe para poupar tempo a quem procura emprego em
-            saúde em Portugal: um sítio simples, actualizado, com filtros que
+            saúde em Portugal: um sítio simples, atualizado, com filtros que
             fazem sentido para a área.
           </p>
 

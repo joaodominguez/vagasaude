@@ -13,6 +13,7 @@ import {
   listConcursos,
 } from "@/lib/concursos";
 import { listEligibleConcelhos } from "@/lib/concelhos";
+import { companyDisplay } from "@/lib/job-display";
 import { articlesForCategory, newsPath } from "@/lib/news";
 import { emLocal } from "@/lib/pt-locative";
 import { careerForProfession } from "@/lib/salary-tables";
@@ -69,8 +70,9 @@ export function CategoryInsights({
   const news = articlesForCategory(category.profession, category.district);
   const recent = countRecentJobs(jobs, 7);
   const withSalary = jobs.filter((job) => job.salary).length;
+  // Sem «Entidade anunciante (via IEFP)» e afins: não são o empregador real.
   const employers = countBy(
-    jobs.map((job) => job.company),
+    jobs.filter((job) => !companyDisplay(job.company).generic).map((job) => job.company),
     8,
   );
   const what = category.profession
@@ -162,7 +164,7 @@ export function CategoryInsights({
   const faq = [
     {
       q: `Quantas vagas de ${what} há ${where}?`,
-      a: `Neste momento há ${jobs.length.toLocaleString("pt-PT")} ${jobs.length === 1 ? "vaga activa" : "vagas activas"}${recent ? `, ${recent} ${recent === 1 ? "publicada" : "publicadas"} nos últimos 7 dias` : ""}. A lista é actualizada várias vezes por dia a partir dos sites das próprias entidades.`,
+      a: `Neste momento há ${jobs.length.toLocaleString("pt-PT")} ${jobs.length === 1 ? "vaga ativa" : "vagas ativas"}${recent ? `, ${recent} ${recent === 1 ? "publicada" : "publicadas"} nos últimos 7 dias` : ""}. A lista é atualizada várias vezes por dia a partir dos sites das próprias entidades.`,
     },
     topEmployers && {
       q: `Quem está a recrutar ${category.profession ? `para ${what}` : "na saúde"} ${where}?`,
@@ -174,7 +176,7 @@ export function CategoryInsights({
     },
     {
       q: "Como me candidato?",
-      a: "Abre a vaga e carrega em “Candidatar”: a candidatura é feita directamente no site da entidade, sem custos. Também podes criar um alerta para receberes novas vagas por email.",
+      a: "Abre a vaga e carrega em “Candidatar”: a candidatura é feita diretamente no site da entidade, sem custos. Também podes criar um alerta para receberes novas vagas por email.",
     },
   ].filter(Boolean) as Array<{ q: string; a: string }>;
 

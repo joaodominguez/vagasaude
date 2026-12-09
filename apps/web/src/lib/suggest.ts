@@ -5,7 +5,7 @@ export type SuggestItem = {
   label: string;
   value: string;
   kind: "profession" | "district" | "role" | "company";
-  /** Se existir, navegar directamente (ex.: landing de categoria). */
+  /** Se existir, navegar diretamente (ex.: landing de categoria). */
   href?: string;
   hint?: string;
 };

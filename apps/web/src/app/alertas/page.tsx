@@ -64,7 +64,7 @@ export default function AlertsPage() {
             Criar o meu alerta
           </h2>
           <p className="mt-2 mb-6 text-sm leading-6 text-muted">
-            Escolhe distrito, profissão ou sector (opcional) e confirma o email
+            Escolhe distrito, profissão ou setor (opcional) e confirma o email
             para activar. Podes alterar ou cancelar a qualquer momento.
           </p>
           <AlertForm />

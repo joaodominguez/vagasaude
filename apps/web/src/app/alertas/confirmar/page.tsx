@@ -91,7 +91,7 @@ async function ConfirmBody({ token }: { token?: string }) {
       <>
         <h1 className="text-2xl font-extrabold tracking-[-0.04em]">Já confirmado</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          O alerta para <strong>{existing.email}</strong> já está activo.
+          O alerta para <strong>{existing.email}</strong> já está ativo.
         </p>
         <p className="mt-6">
           <Link
@@ -136,7 +136,7 @@ async function ConfirmBody({ token }: { token?: string }) {
       <TrackOnMount event="alert_confirm" />
       <h1 className="text-2xl font-extrabold tracking-[-0.04em]">Alerta confirmado</h1>
       <p className="mt-3 text-sm leading-6 text-muted">
-        A inscrição de <strong>{alert.email}</strong> está activa. Vamos enviar
+        A inscrição de <strong>{alert.email}</strong> está ativa. Vamos enviar
         vagas novas quando corresponderem às tuas preferências.
       </p>
       <p className="mt-6 flex flex-wrap gap-4 text-sm">

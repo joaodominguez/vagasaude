@@ -3,6 +3,7 @@ import {
   districts as categoryDistricts,
   professions as taxonomyProfessions,
 } from "@/lib/taxonomies";
+import { companyDisplay, knownValue } from "@/lib/job-display";
 import { emLocal } from "@/lib/pt-locative";
 import { absoluteUrl, SITE_NAME, truncateMeta } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -214,16 +215,18 @@ export function buildCategoryStats(jobs: Job[]): CategoryStats {
   return {
     jobs,
     count: jobs.length,
+    // Sem «Entidade anunciante (via IEFP)» e afins: não são o empregador real.
     topCompanies: topCounts(
-      jobs.map((job) => job.company),
+      jobs.filter((job) => !companyDisplay(job.company).generic).map((job) => job.company),
       5,
     ),
     sectorCounts: topCounts(
       jobs.map((job) => job.sector),
       3,
     ),
+    // Sem «a definir», «a combinar»…: não são tipos de contrato.
     contractCounts: topCounts(
-      jobs.map((job) => job.contract),
+      jobs.map((job) => knownValue(job.contract)).filter((value): value is string => Boolean(value)),
       4,
     ),
     districtCounts: topCounts(
@@ -320,6 +323,14 @@ export function isCategoryEligible(
   );
 }
 
+/** «Público» → «público», «IPSS» → «IPSS»: minúsculas, mas as siglas ficam em maiúsculas. */
+export function sectorPhrase(name: string) {
+  return name
+    .split(/\s+/)
+    .map((word) => (/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{2,}$/.test(word) ? word : word.toLowerCase()))
+    .join(" ");
+}
+
 export function buildCategoryIntro(
   stats: CategoryStats,
   profession: string | null,
@@ -334,7 +345,7 @@ export function buildCategoryIntro(
     .map((item) => item.name)
     .join(", ");
   const sectors = stats.sectorCounts
-    .map((item) => `${item.count} no setor ${item.name.toLowerCase()}`)
+    .map((item) => `${item.count} no setor ${sectorPhrase(item.name)}`)
     .join(", ");
   const contracts = stats.contractCounts
     .slice(0, 3)
@@ -343,9 +354,9 @@ export function buildCategoryIntro(
 
   const focus =
     profession && district
-      ? `Esta página reúne oportunidades de ${profession.toLowerCase()} ${where}, actualizadas a partir de fontes públicas e privadas.`
+      ? `Esta página reúne oportunidades de ${profession.toLowerCase()} ${where}, atualizadas a partir de fontes públicas e privadas.`
       : profession
-        ? `Aqui encontras ${what} em vários distritos, com filtros por localização e sector.`
+        ? `Aqui encontras ${what} em vários distritos, com filtros por localização e setor.`
         : `Aqui encontras ${what} ${where}, agregadas de hospitais, laboratórios e outras entidades.`;
 
   const employerLine = companies
@@ -353,15 +364,15 @@ export function buildCategoryIntro(
     : `As ofertas vêm de entidades de saúde em todo o país.`;
 
   const mixLine = sectors
-    ? `Neste momento há ${stats.count} ${stats.count === 1 ? "oferta" : "ofertas"} activas: ${sectors}.`
-    : `Neste momento há ${stats.count} ${stats.count === 1 ? "oferta activa" : "ofertas activas"}.`;
+    ? `Neste momento há ${stats.count} ${stats.count === 1 ? "oferta ativa" : "ofertas ativas"}: ${sectors}.`
+    : `Neste momento há ${stats.count} ${stats.count === 1 ? "oferta ativa" : "ofertas ativas"}.`;
 
   const contractLine = contracts
     ? `Os tipos de contrato mais comuns são ${contracts}.`
     : "";
 
   const cta =
-    "Podes candidatar-te directamente no site da entidade ou criar um alerta para receber novas oportunidades por email.";
+    "Podes candidatar-te diretamente no site da entidade ou criar um alerta para receber novas oportunidades por email.";
 
   const text = [focus, mixLine, employerLine, contractLine, cta]
     .filter(Boolean)
@@ -462,12 +473,12 @@ function professionDistrictDescription(
       ? ` ${recent} ${recent === 1 ? "nova" : "novas"} nos últimos 7 dias.`
       : "";
   if (ref.kind === "combo" && ref.district) {
-    return `${n} de ${ref.profession} ${emLocal(ref.district)}, actualizadas hoje.${fresh} Hospitais, clínicas e IPSS — candidata-te no site da entidade.`;
+    return `${n} de ${ref.profession} ${emLocal(ref.district)}, atualizadas hoje.${fresh} Hospitais, clínicas e IPSS — candidata-te no site da entidade.`;
   }
   if (ref.kind === "profession") {
-    return `${n} de ${ref.profession} em Portugal, actualizadas hoje.${fresh} Público, privado e IPSS num só sítio — filtra por distrito.`;
+    return `${n} de ${ref.profession} em Portugal, atualizadas hoje.${fresh} Público, privado e IPSS num só sítio — filtra por distrito.`;
   }
-  return `${n} de saúde ${emLocal(ref.district ?? "Portugal")}, actualizadas hoje.${fresh} Enfermagem, medicina, técnicos e mais — cria alertas grátis.`;
+  return `${n} de saúde ${emLocal(ref.district ?? "Portugal")}, atualizadas hoje.${fresh} Enfermagem, medicina, técnicos e mais — cria alertas grátis.`;
 }
 
 /** `jobs` = vagas da página atual. */

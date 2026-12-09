@@ -80,7 +80,7 @@ export function PortugalJobsMap({ counts, total }: PortugalJobsMapProps) {
               <a
                 key={district.name}
                 href={districtHref(district.name, district.count)}
-                aria-label={`${district.count} vagas em ${district.name}`}
+                aria-label={`${district.count} ${district.count === 1 ? "vaga" : "vagas"} em ${district.name}`}
                 className="map-marker-group"
               >
                 {marker}

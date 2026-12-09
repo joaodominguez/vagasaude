@@ -43,7 +43,7 @@ export function ManageAlertClient({ token, email, status, filters }: Props) {
         setError(payload.error || "Não foi possível guardar.");
         return;
       }
-      setMessage("Preferências actualizadas.");
+      setMessage("Preferências atualizadas.");
     } catch {
       setError("Erro de rede.");
     } finally {
@@ -127,7 +127,7 @@ export function ManageAlertClient({ token, email, status, filters }: Props) {
       </label>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-semibold">Sector</span>
+        <span className="mb-2 block text-sm font-semibold">Setor</span>
         <select
           value={sector}
           onChange={(event) => setSector(event.target.value)}

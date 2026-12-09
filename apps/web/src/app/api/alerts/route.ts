@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     ? emailSent
       ? "Enviámos um email de confirmação. Confirma a inscrição para activar o alerta."
       : "O teu email ficou registado. Se não receberes a confirmação, verifica mais tarde."
-    : "Preferências actualizadas. O teu alerta continua activo.";
+    : "Preferências atualizadas. O teu alerta continua ativo.";
 
   return NextResponse.json(
     {

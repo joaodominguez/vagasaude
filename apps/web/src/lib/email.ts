@@ -375,7 +375,7 @@ function detailRow([label, value]: [string, string]) {
   <tr><td style="padding:2px 16px 12px;font-family:${FONT};font-size:15px;line-height:1.5;color:${C.text};">${escapeHtml(value)}</td></tr>`;
 }
 
-/** Pedido de confirmação (double opt-in). `matchingCount` = vagas activas hoje para o filtro. */
+/** Pedido de confirmação (double opt-in). `matchingCount` = vagas ativas hoje para o filtro. */
 export function alertConfirmEmail(
   alert: StoredAlert,
   matchingCount: number,
@@ -388,7 +388,7 @@ export function alertConfirmEmail(
   if (matchingCount > 0) {
     rows.push([
       "Neste momento",
-      `${countLabel(matchingCount, "vaga activa", "vagas activas")} para este alerta`,
+      `${countLabel(matchingCount, "vaga ativa", "vagas ativas")} para este alerta`,
     ]);
   }
   const details = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:6px 0 0;background:${C.primarySoft};border-radius:12px;">
@@ -455,18 +455,18 @@ export function alertConfirmedEmail(
 
   const base: EmailContent = {
     campaign: "alerta_ativo",
-    subject: `Alerta activo: ${summary}`,
+    subject: `Alerta ativo: ${summary}`,
     html: layout({
       campaign: "alerta_ativo",
       preheader: confirmedPreheader,
-      title: "O teu alerta está activo",
+      title: "O teu alerta está ativo",
       body: `${paragraph(escapeHtml(intro))}
 ${latest.length > 0 ? jobList(latest, "alerta_ativo") : ""}
 ${button(listHref, ctaLabel)}`,
       footer: alertFooter(alert),
     }),
     text: [
-      "O teu alerta VagaSaúde está activo",
+      "O teu alerta VagaSaúde está ativo",
       "",
       intro,
       ...(latest.length > 0

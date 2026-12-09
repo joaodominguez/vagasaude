@@ -27,9 +27,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const employer = findEmployer(await getJobs(), slug);
   if (!employer) return { title: "Empresa não encontrada", robots: { index: false } };
   const count = employer.jobs.length;
-  const title = `${employer.name}: ${count} vagas de emprego e recrutamento`;
+  const title = `${employer.name}: ${count} ${count === 1 ? "vaga" : "vagas"} de emprego e recrutamento`;
   const description = truncateMeta(
-    `${count} vagas abertas em ${employer.name}: veja as áreas, os distritos, os salários anunciados e como se candidatar. Atualizado todos os dias no ${SITE_NAME}.`,
+    `${count} ${count === 1 ? "vaga aberta" : "vagas abertas"} em ${employer.name}: veja as áreas, os distritos, os salários anunciados e como se candidatar. Atualizado todos os dias no ${SITE_NAME}.`,
     160,
   );
   return {

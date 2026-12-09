@@ -52,7 +52,7 @@ export default async function EmployersIndexPage() {
                   className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 hover:border-primary"
                 >
                   <span className="font-semibold">{employer.name}</span>
-                  <span className="shrink-0 text-sm text-muted">{employer.jobs.length} vagas</span>
+                  <span className="shrink-0 text-sm text-muted">{employer.jobs.length} {employer.jobs.length === 1 ? "vaga" : "vagas"}</span>
                 </Link>
               </li>
             ))}

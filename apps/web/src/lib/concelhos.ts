@@ -6,8 +6,10 @@ import {
   categoryPagePath,
   districtFromSlug,
   isKnownDistrict,
+  sectorPhrase,
   toCategorySlug,
 } from "@/lib/categories";
+import { companyDisplay } from "@/lib/job-display";
 import { CONCELHOS_BY_DISTRICT, CONCELHO_ALIASES } from "@/lib/concelhos-data";
 import { emLocal } from "@/lib/pt-locative";
 import { absoluteUrl, SITE_NAME, truncateMeta } from "@/lib/seo";
@@ -171,9 +173,12 @@ export function buildConcelhoIntro(
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt"))
       .slice(0, limit);
   };
-  const companies = countBy(jobs.map((job) => job.company), 3).map(([name]) => name);
+  const companies = countBy(
+    jobs.filter((job) => !companyDisplay(job.company).generic).map((job) => job.company),
+    3,
+  ).map(([name]) => name);
   const sectors = countBy(jobs.map((job) => job.sector), 3).map(
-    ([name, n]) => `${n} no setor ${name.toLowerCase()}`,
+    ([name, n]) => `${n} no setor ${sectorPhrase(name)}`,
   );
   const professions = countBy(jobs.map((job) => job.profession), 3).map(([name]) =>
     name.toLowerCase(),

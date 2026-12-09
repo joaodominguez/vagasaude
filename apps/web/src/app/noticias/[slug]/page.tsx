@@ -157,7 +157,7 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
               {article.updated && article.updated !== article.date && (
                 <>
                   {" "}
-                  · Actualizado em{" "}
+                  · Atualizado em{" "}
                   <time dateTime={article.updated}>{formatNewsDate(article.updated)}</time>
                 </>
               )}

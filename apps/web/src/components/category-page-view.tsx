@@ -84,7 +84,7 @@ export function CategoryPageView({
             </h1>
             <p className="mt-2 text-sm font-semibold text-primary">
               {stats.count}{" "}
-              {stats.count === 1 ? "oferta activa" : "ofertas activas"}
+              {stats.count === 1 ? "oferta ativa" : "ofertas ativas"}
               {totalPages > 1 && (
                 <span className="text-muted">
                   {" "}

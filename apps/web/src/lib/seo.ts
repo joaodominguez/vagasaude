@@ -32,7 +32,7 @@ export const HOME_HREFLANG = {
 export function buildHomeMetadata(jobCount?: number): Metadata {
   const countLine =
     typeof jobCount === "number" && jobCount > 0
-      ? ` Mais de ${jobCount} ofertas activas.`
+      ? ` Mais de ${jobCount} ofertas ativas.`
       : "";
   const description = truncateMeta(`${HOME_DESCRIPTION}${countLine}`, 160);
   const title = HOME_TITLE;
@@ -130,7 +130,7 @@ export function buildJobMetadata(
     : `${job.title} — ${job.company}`;
   const description = expired
     ? truncateMeta(
-        `Esta vaga de ${job.profession} ${emLocal(job.city)} já não está activa. Explora ofertas semelhantes de saúde no VagaSaúde.`,
+        `Esta vaga de ${job.profession} ${emLocal(job.city)} já não está ativa. Explora ofertas semelhantes de saúde no VagaSaúde.`,
         160,
       )
     : jobMetaDescription(job);

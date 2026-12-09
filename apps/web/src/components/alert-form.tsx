@@ -70,7 +70,7 @@ export function AlertForm({
         "O teu email ficou registado. Se não receberes a confirmação, verifica mais tarde.",
       );
     } else {
-      setMessage("Preferências actualizadas. O teu alerta continua activo.");
+      setMessage("Preferências atualizadas. O teu alerta continua ativo.");
     }
 
     trackEvent("alert_signup");
@@ -196,7 +196,7 @@ export function AlertForm({
           </label>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold">Sector</span>
+            <span className="mb-2 block text-sm font-semibold">Setor</span>
             <select
               name="sector"
               defaultValue={defaultSector}
