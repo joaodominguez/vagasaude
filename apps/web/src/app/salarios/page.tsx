@@ -24,7 +24,8 @@ const eur = (value: number) => EUR.format(value);
 export const dynamic = "force-static";
 export const revalidate = 3600;
 
-const title = `Salários na saúde em ${SALARY_YEAR}: tabelas do SNS e privado`;
+// 25s (09/12): «2026 e 2027», URL igual.
+const title = `Salários na saúde em ${SALARY_YEAR} e ${SALARY_YEAR + 1}: tabelas do SNS`;
 const description =
   "Quanto ganham enfermeiros, médicos, técnicos de diagnóstico e terapêutica, técnicos auxiliares de saúde e farmacêuticos em Portugal: tabelas salariais do SNS, salários no privado e simulador de líquido.";
 
@@ -62,13 +63,21 @@ export default async function SalariesIndexPage() {
               items={[{ label: "Início", href: "/" }, { label: "Salários" }]}
             />
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">
-              Salários na saúde em {SALARY_YEAR}
+              Salários na saúde em {SALARY_YEAR} e {SALARY_YEAR + 1}
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
               Quanto se ganha, de facto, na saúde em Portugal: as tabelas
               salariais oficiais das carreiras do SNS, com o líquido estimado, e
               os salários anunciados no privado nas vagas que agregamos todos os
               dias.
+            </p>
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-muted">
+              {SALARY_YEAR + 1}: a tabela ainda não foi publicada. Em cada carreira mostramos o que já está decidido e
+              uma estimativa — por exemplo, a{" "}
+              <Link href="/salarios/enfermeiro#2027" className="font-semibold text-primary underline">
+                tabela de enfermagem de {SALARY_YEAR + 1}
+              </Link>
+              , que sobe dois níveis a 1 de janeiro.
             </p>
           </div>
         </section>

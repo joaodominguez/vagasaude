@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { NetSalarySimulator } from "@/components/net-salary-simulator";
+import { BRAP_2026, BRAP_2027, career2027, RAISE_2027_MIN, SALARY_2027_CHECKED_AT } from "@/lib/salary-2027";
 import type { getPrivateSalaryData } from "@/lib/salary-observatory";
 import {
   careerEntry,
@@ -32,7 +33,7 @@ function longDate(iso: string) {
 }
 
 /** L5 (04/12): fontes oficiais por baixo de cada tabela, num bloco que abre e fecha, com a data de verificação. */
-export function TableSource({ sources }: { sources: SalarySource[] }) {
+export function TableSource({ sources, checkedAt = SALARY_CHECKED_AT }: { sources: SalarySource[]; checkedAt?: string }) {
   if (!sources.length) return null;
   return (
     <details className="group mt-4 border-t border-border pt-3 text-xs leading-5 text-muted">
@@ -41,7 +42,7 @@ export function TableSource({ sources }: { sources: SalarySource[] }) {
           <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <span>
-          {sources.length > 1 ? "Fontes oficiais verificadas" : "Fonte oficial verificada"} a {formatSourceDate(SALARY_CHECKED_AT)}
+          {sources.length > 1 ? "Fontes oficiais verificadas" : "Fonte oficial verificada"} a {formatSourceDate(checkedAt)}
         </span>
         <span aria-hidden="true" className="hidden sm:inline">·</span>
         <span className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-primary underline-offset-2 group-hover:underline">
@@ -88,7 +89,8 @@ function capitalize(text: string) {
 export function buildCareerSalaryMetadata(career: Career): Metadata {
   const entry = careerEntry(career);
   const net = netMonthly(entry.gross).net;
-  const title = `Salário de ${career.label} em ${SALARY_YEAR}: tabela do SNS e líquido`;
+  // 25s (09/12): «2026 e 2027» — as pesquisas de 2027 caíam no artigo do OE2027. URL igual.
+  const title = `Salário de ${career.label} ${SALARY_YEAR} e ${SALARY_YEAR + 1}: tabela do SNS`;
   const description = truncateMeta(
     `Quanto ganha um ${career.label} em Portugal: ${formatEur(entry.gross)} brutos no início da carreira no SNS (cerca de ${formatEur(net)} líquidos). Tabela completa por categoria e posição, salários no privado e simulador.`,
     160,
@@ -116,14 +118,20 @@ export function SalaryCareerView({
   const range = careerRange(career);
   const byStep = career.scale === "escalao";
   const firstStep = byStep ? "1.º escalão" : "1.ª posição";
-  const allSources = [...SALARY_SOURCES, ...(career.notice ? [{ label: career.notice.label, url: career.notice.url }] : [])];
+  const next = career2027(career);
+  const nextEntry = next?.categories[0]?.positions[0];
+  const allSources = [
+    ...SALARY_SOURCES,
+    ...(career.notice ? [{ label: career.notice.label, url: career.notice.url }] : []),
+    ...(next?.sources ?? []),
+  ];
   const pageUrl = `${SITE_URL}/salarios/${career.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "@id": pageUrl,
     url: pageUrl,
-    name: `Salário de ${career.label} em ${SALARY_YEAR}`,
+    name: `Salário de ${career.label} em ${SALARY_YEAR} e ${SALARY_YEAR + 1}`,
     inLanguage: "pt-PT",
     datePublished: SALARY_PUBLISHED_AT,
     dateModified: SALARY_CHECKED_AT,
@@ -144,6 +152,14 @@ export function SalaryCareerView({
       q: `Qual é o salário máximo de um ${career.label} no SNS?`,
       a: `Na tabela de ${SALARY_YEAR}, os valores da carreira vão de ${formatEur(range.min)} a ${formatEur(range.max)} brutos por mês, consoante a categoria e ${byStep ? "o escalão" : "a posição remuneratória"}.`,
     },
+    ...(next && nextEntry
+      ? [
+          {
+            q: `Quanto vai ganhar um ${career.label} em ${SALARY_YEAR + 1}?`,
+            a: `A tabela de ${SALARY_YEAR + 1} ainda não foi publicada. Com o acordo plurianual da função pública (60,52 € ou 2,30%, o que for maior)${next.levelShift ? ` e a subida de ${next.levelShift} níveis da tabela de enfermagem a 1 de janeiro de ${SALARY_YEAR + 1} (Decreto-Lei n.º 111/2024)` : ""}, a ${firstStep} de ${next.categories[0].name.toLowerCase()} deverá ficar em cerca de ${formatEur(nextEntry.estimate2027)} brutos por mês (hoje ${formatEur(nextEntry.gross2026)}). É uma estimativa nossa; o valor oficial sai no decreto-lei de atualização da tabela.`,
+          },
+        ]
+      : []),
     ...(privateData
       ? [
           {
@@ -168,7 +184,7 @@ export function SalaryCareerView({
               ]}
             />
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">
-              Salário de {career.label} em {SALARY_YEAR}
+              Salário de {career.label} em {SALARY_YEAR} e {SALARY_YEAR + 1}
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
               {career.intro} No início da carreira no SNS, um {career.label} ganha{" "}
@@ -279,6 +295,67 @@ export function SalaryCareerView({
             </section>
           ))}
 
+          {next && (
+            <section id="2027" className="content-card min-w-0 scroll-mt-4 p-5">
+              <h2 className="text-lg font-extrabold">E em {SALARY_YEAR + 1}? O que já se sabe</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted">
+                <li>
+                  O acordo plurianual assinado pelo Governo com a FESAP e a Frente Sindical (21 de janeiro de{" "}
+                  {SALARY_YEAR}) prevê para {SALARY_YEAR + 1} um aumento de {NUM2.format(RAISE_2027_MIN)} € ou de 2,30%,
+                  o que for maior. A base remuneratória da Administração Pública passa de {NUM2.format(BRAP_2026)} € para{" "}
+                  {NUM2.format(BRAP_2027)} €.
+                </li>
+                {next.levelShift > 0 && (
+                  <li>
+                    Na carreira de enfermagem, o Decreto-Lei n.º 111/2024 já fixou que a 1 de janeiro de{" "}
+                    {SALARY_YEAR + 1} todas as posições sobem {next.levelShift} níveis da tabela remuneratória única (anexo IV).
+                  </li>
+                )}
+                <li>
+                  Os valores oficiais só saem com o decreto-lei de atualização da tabela (o de {SALARY_YEAR} foi publicado a 30
+                  de janeiro). Os valores abaixo são <strong className="text-foreground">estimativas nossas</strong>, com
+                  essas regras.
+                </li>
+              </ul>
+              {next.categories.map((category) => (
+                <div key={category.name} className="mt-5">
+                  <h3 className="font-bold">{category.name}</h3>
+                  <div className="mt-2 overflow-x-auto">
+                    <table className="w-full min-w-[17rem] text-left text-sm tabular-nums sm:min-w-[21rem]">
+                      <thead className="text-[0.7rem] uppercase tracking-wider text-muted">
+                        <tr className="border-b border-border">
+                          <th className={TH}>Posição</th>
+                          {next.levelShift > 0 && <th className={`${TH} pl-3`}>Nível {SALARY_YEAR + 1}</th>}
+                          <th className={TH_NUM}>{SALARY_YEAR}</th>
+                          <th className={TH_NUM}>{SALARY_YEAR + 1} (estim.)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {category.positions.map((position) => (
+                          <tr key={position.position} className="border-b border-border last:border-0">
+                            <td className="py-2.5">{category.positions.length > 1 ? `${position.position}.ª` : "—"}</td>
+                            {next.levelShift > 0 && (
+                              <td className="py-2.5 pl-3 text-muted">
+                                {position.level2026} → {position.level2027}
+                              </td>
+                            )}
+                            <td className={`${TD_NUM} text-muted`}>{NUM2.format(position.gross2026)}</td>
+                            <td className={`${TD_NUM} font-semibold`}>{NUM2.format(position.estimate2027)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
+              <p className="mt-3 text-xs leading-5 text-muted">
+                Valores brutos mensais em euros. Estimativa de {SALARY_YEAR + 1}: valor de {SALARY_YEAR} do nível
+                {next.levelShift > 0 ? ` de ${SALARY_YEAR + 1}` : ""} mais {NUM2.format(RAISE_2027_MIN)} € ou 2,30% (o maior),
+                arredondado ao cêntimo. Pode diferir do valor oficial.
+              </p>
+              <TableSource sources={next.sources} checkedAt={SALARY_2027_CHECKED_AT} />
+            </section>
+          )}
 
           {!(privateData && privateData.recent.length > 0) && (
             <Link href={jobsHref} className="button button-secondary inline-flex">
