@@ -8,6 +8,8 @@ import { JobIcon } from "@/components/profession-icon";
 import { JobCard } from "@/components/job-card";
 import { ExerciseCard } from "@/components/exercise-card";
 import { NigeriaJobsMap } from "@/components/nigeria-jobs-map";
+import { Partners } from "@/components/partners";
+import { NOTICE_SOURCES } from "@/lib/sources";
 import { SearchForm } from "@/components/search-form";
 import { categoryPath, isCategoryEligible, listCategoryChips } from "@/lib/categories";
 import { getJobs } from "@/lib/jobs-data";
@@ -255,6 +257,18 @@ export default async function Home() {
             <NigeriaJobsMap counts={districtCounts} total={jobs.length} />
           </section>
         )}
+
+        <Partners
+          activeSourceIds={[
+            ...jobs.map((job) => job.source ?? ""),
+            // FCC adverts live in /recruitment (exercises), not in jobs: shown while one is open.
+            ...(exercises.some((e) => [e.officialUrl, ...e.newsSources.map((n) => n.url)].some((u) => u.includes("fcc.gov.ng")))
+              ? ["fcc-recruitment"]
+              : []),
+          ]}
+          extraSources={NOTICE_SOURCES}
+          intro="We collect the adverts of {n} hospitals, public bodies, international organisations and job boards."
+        />
 
         <section className="page-container pb-14 sm:pb-16">
           <div className="home-head">

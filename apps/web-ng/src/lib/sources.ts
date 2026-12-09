@@ -8,12 +8,13 @@ export type JobSourceMeta = {
   how: string;
   /** "paused": the source blocks automated access today; we do not bypass it, so no jobs are collected from it. */
   status?: "active" | "paused";
-  /** Optional logo path in /public. None are used yet: no logo licences have been verified. */
+  /** Logo in /public/partners (home strip). Only hospitals and public bodies, from their own websites; NGOs,
+   * international organisations and job boards show their name (no logo licence). */
   logo?: string;
 };
 
 /**
- * Job sources. Names and URLs only (no logos). Every scraper in scrapers-ng/sources/ must have an entry
+ * Job sources. Every scraper in scrapers-ng/sources/ must have an entry
  * here with the same `id` (the scraper `slug`). robots.txt was re-checked on 08/12/2026 before each source was built.
  */
 export const JOB_SOURCES: JobSourceMeta[] = [
@@ -80,6 +81,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "National Orthopaedic Hospital Igbobi, Lagos (NOHIL), vacancies",
     shortName: "NOHIL",
     url: "https://www.nohlagos.gov.ng/vacancy/",
+    logo: "/partners/nohil.webp",
     sector: "Public",
     how: "The hospital's public vacancy page.",
   },
@@ -88,6 +90,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Kelina Hospital, careers",
     shortName: "Kelina Hospital",
     url: "https://www.kelinahospital.com/career/",
+    logo: "/partners/kelina.webp",
     sector: "Private",
     how: "The hospital's public careers page (read at no more than one request every 10 seconds, as its robots.txt asks).",
   },
@@ -96,6 +99,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Lily Hospitals, careers",
     shortName: "Lily Hospitals",
     url: "https://lilyhospitals.com/careers/",
+    logo: "/partners/lily-hospitals.webp",
     sector: "Private",
     how: "The hospital group's public careers page.",
   },
@@ -104,6 +108,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Garki Hospital Abuja, vacancies",
     shortName: "Garki Hospital",
     url: "https://garkihospital.com/category/vacancies/",
+    logo: "/partners/garki-hospital.webp",
     sector: "Private",
     how: "The hospital's public vacancies posts.",
   },
@@ -112,17 +117,20 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     name: "Cedarcrest Hospitals, find jobs",
     shortName: "Cedarcrest Hospitals",
     url: "https://cedarcresthospitals.com/find-jobs/",
+    logo: "/partners/cedarcrest.webp",
     sector: "Private",
     how: "The hospital's public job board page.",
   },
 ];
 
 /** Sources of recruitment notices (the /recruitment section: aggregated adverts, never JobPostings). */
-export const NOTICE_SOURCES: Array<{ id: string; name: string; url: string; how: string }> = [
+export const NOTICE_SOURCES: Array<{ id: string; name: string; shortName: string; url: string; logo?: string; how: string }> = [
   {
     id: "fcc-recruitment",
     name: "Federal Character Commission, recruitment notices",
+    shortName: "Federal Character Commission",
     url: "https://fcc.gov.ng/recruitment/",
+    logo: "/partners/fcc.webp",
     how: "Health-sector adverts of federal bodies published on the commission's public recruitment page. We summarise them and always link to the original advert.",
   },
 ];

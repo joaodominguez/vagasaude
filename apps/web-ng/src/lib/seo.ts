@@ -208,7 +208,7 @@ function explicitSalaryUnit(salary: string): "HOUR" | "MONTH" | "YEAR" | null {
 /**
  * Employer site (sameAs): only for sources that are the employer's own site with a single employer.
  * Aggregators (several employers) and third-party applicant tracking systems are excluded.
- * No logos are published (no logo licences yet).
+ * No logo in the JobPosting data: source logos only appear in the home strip (components/partners.tsx).
  */
 const MULTI_EMPLOYER_SOURCES = new Set(["reliefweb"]);
 const THIRD_PARTY_ATS = /myworkdayjobs\.com|icims\.com|reliefweb\.int/i;
