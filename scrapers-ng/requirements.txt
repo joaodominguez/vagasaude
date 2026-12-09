@@ -2,3 +2,4 @@ httpx>=0.27.0
 beautifulsoup4>=4.12.0
 lxml>=5.0.0
 # Tests: pytest
+# Mac only (sources run from run-off-vps.sh in Brave, e.g. fuzu): websocket-client

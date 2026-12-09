@@ -16,6 +16,7 @@ honest User-Agent); they are not run by `--source all`.
 from .cedarcrest import CedarcrestScraper
 from .fcc_recruitment import FccRecruitmentScraper
 from .fhi360 import Fhi360Scraper
+from .fuzu import FuzuScraper
 from .garki import GarkiScraper
 from .irc import IrcScraper
 from .jhpiego import JhpiegoScraper
@@ -35,4 +36,6 @@ SCRAPERS: dict = {
 }
 
 # Implemented, tested on synthetic fixtures, but blocked by a Cloudflare challenge (08/12/2026): see sources/_workday.py.
-DISABLED_SCRAPERS: dict = {scraper.slug: scraper for scraper in (IrcScraper, Fhi360Scraper)}
+# Fuzu (permission given to the owner 09/12/2026): Cloudflare challenges the server, so it runs only from the Mac in a
+# real Brave window (run-off-vps.sh fuzu, LaunchAgent ng.medjobs.offvps); `--source all` on the server skips it.
+DISABLED_SCRAPERS: dict = {scraper.slug: scraper for scraper in (IrcScraper, Fhi360Scraper, FuzuScraper)}

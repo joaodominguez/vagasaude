@@ -138,7 +138,7 @@ def main() -> int:
         "--source",
         choices=sorted(SCRAPERS.keys()) + sorted(DISABLED_SCRAPERS.keys()) + ["all"],
         default="all",
-        help="Source to run ('all' skips DISABLED_SCRAPERS: irc, fhi360)",
+        help="Source to run ('all' skips DISABLED_SCRAPERS: irc, fhi360, fuzu)",
     )
     parser.add_argument(
         "--dry-run",

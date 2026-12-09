@@ -44,7 +44,7 @@ if [[ "$SCRAPER_SOURCE" == "all" ]]; then
 (
   export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://medjobs.ng}"
   # Sources where 0 open jobs is normal for days (small careers pages, IHVN-style boards).
-  export HEALTH_ALLOW_EMPTY="${HEALTH_ALLOW_EMPTY:-lily-hospitals,nohil,cedarcrest,garki-hospital,fcc-recruitment,reliefweb,jhpiego,kelina,myjobmag}"
+  export HEALTH_ALLOW_EMPTY="${HEALTH_ALLOW_EMPTY:-lily-hospitals,nohil,cedarcrest,garki-hospital,fcc-recruitment,reliefweb,jhpiego,kelina,myjobmag,fuzu}"
   python3 "$ROOT/tools/scraper_health.py" "$DATA_DIR/scraper-runs.json"
   python3 "$ROOT/tools/jobs_integrity.py" "$DATA_DIR" http://127.0.0.1:3018 /jobs/ || true
 ) || true

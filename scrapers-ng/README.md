@@ -35,3 +35,6 @@ INGEST_BASE_URL=http://127.0.0.1:3018 SCRAPER_API_TOKEN=... python3 run.py --sou
 
 Active: jhpiego, reliefweb, nohil, kelina, lily-hospitals, garki-hospital, cedarcrest, fcc-recruitment (notices).
 Disabled (`DISABLED_SCRAPERS`): irc, fhi360 (Workday behind a Cloudflare managed challenge for our bot UA).
+Run from the Mac only (`run-off-vps.sh <source>`, SSH tunnel to the local API; LaunchAgent `ng.medjobs.offvps`):
+fuzu (09/12/2026, with Fuzu's permission; Cloudflare challenges the server, so it is read in a real Brave window via
+`common/brave_cdp.py`, at a person's pace, stopping at the first challenge). Needs `websocket-client` in the Mac venv.

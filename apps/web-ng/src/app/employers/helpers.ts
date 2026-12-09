@@ -21,7 +21,7 @@ export function employerStates(jobs: Job[]) {
 }
 
 /** Sources that aggregate many employers: they are not the employer's own website. */
-const AGGREGATOR_RE = /reliefweb|myjobmag|job board|federal character|fcsc|civil service/i;
+const AGGREGATOR_RE = /reliefweb|myjobmag|fuzu|job board|federal character|fcsc|civil service/i;
 
 /** The employer's own careers page, when we know it from one of its own sources (never an aggregator). */
 export function officialJobsLink(jobs: Job[]): { url: string; label: string } | null {

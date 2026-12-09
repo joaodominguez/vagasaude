@@ -887,6 +887,7 @@ const AGGREGATOR_SOURCES = new Set<string>([
   // job directly, its own becomes the main one and the copy stays as a duplicate.
   "reliefweb",
   "myjobmag",
+  "fuzu",
 ]);
 
 export function ingestJobs(...args: Parameters<typeof ingestJobsUnlocked>) {

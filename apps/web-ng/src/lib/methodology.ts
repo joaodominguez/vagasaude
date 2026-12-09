@@ -24,7 +24,7 @@ const LABELS: Record<SourceGroupKind, string> = {
   private: "Private hospitals and employers",
   ngo: "NGOs and international organisations",
   agency: "Recruitment agencies",
-  board: "Job boards (full adverts from their public feeds)",
+  board: "Job boards (full adverts, from public feeds or with the board\u2019s permission)",
 };
 
 export function sourceKind(meta: MethodSourceMeta): SourceGroupKind {

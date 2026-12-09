@@ -60,6 +60,14 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     how: "MyJobMag's public aggregator feed (listed on myjobmag.com/feeds), read every hour. Only health posts with the full advert text are kept, without contact details; you apply on MyJobMag. Posts stay until their closing date or 30 days.",
   },
   {
+    id: "fuzu",
+    name: "Fuzu, Pan-African job board",
+    shortName: "Fuzu",
+    url: "https://www.fuzu.com/nigeria/job/medical-health",
+    sector: "Private",
+    how: "Fuzu's Nigerian Medical & health listings, read twice a day with Fuzu's permission. Only full adverts are kept, without contact details; you apply on Fuzu. Posts leave when Fuzu closes them.",
+  },
+  {
     id: "nohil",
     name: "National Orthopaedic Hospital Igbobi, Lagos (NOHIL), vacancies",
     shortName: "NOHIL",

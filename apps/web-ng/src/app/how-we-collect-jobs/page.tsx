@@ -38,7 +38,7 @@ const GROUPS: Array<{ key: string; label: string; match: (source: JobSourceMeta)
   { key: "public", label: "Public bodies and official portals", match: (s) => s.sector === "Public" && !isJobBoard(s) },
   { key: "private", label: "Private hospitals and health groups", match: (s) => s.sector === "Private" && !isJobBoard(s) },
   { key: "ngo", label: "NGOs and international organisations", match: (s) => s.sector === "NGO & International" && !isJobBoard(s) },
-  { key: "board", label: "Job boards (full adverts from their public feeds)", match: isJobBoard },
+  { key: "board", label: "Job boards (full adverts, from public feeds or with the board\u2019s permission)", match: isJobBoard },
 ];
 
 function SourcesList({ counts }: { counts: Map<string, number> }) {
@@ -135,7 +135,9 @@ export default async function MethodologyPage() {
               not overload it.
             </li>
             <li>
-              <strong>We identify ourselves.</strong> Our collector uses an honest user agent, not a disguise.
+              <strong>We identify ourselves.</strong> Our collector uses an honest user agent, not a disguise. The one
+              exception is Fuzu, which gave us permission to use its listings: its site only opens in a normal browser,
+              so we read it in one, slowly, like a visitor.
             </li>
             <li>
               <strong>No bypassing.</strong> We do not log in to restricted areas, do not solve or bypass captchas, and
@@ -143,7 +145,7 @@ export default async function MethodologyPage() {
             </li>
             <li>
               <strong>You apply where the advert was published.</strong> Every job links to the employer&apos;s own
-              application page or, for adverts taken from a job board&apos;s public feed (MyJobMag), to that advert on the
+              application page or, for adverts taken from a job board (MyJobMag, Fuzu), to that advert on the
               job board. We do not receive CVs or applications.
             </li>
             <li>

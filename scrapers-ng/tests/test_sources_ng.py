@@ -21,7 +21,7 @@ def no_contacts(text: str) -> bool:
 
 def test_registry():
     assert set(SCRAPERS) == {"jhpiego", "reliefweb", "nohil", "kelina", "lily-hospitals", "garki-hospital", "cedarcrest", "fcc-recruitment", "myjobmag"}
-    assert set(DISABLED_SCRAPERS) == {"irc", "fhi360"}
+    assert set(DISABLED_SCRAPERS) == {"irc", "fhi360", "fuzu"}
     assert SCRAPERS["fcc-recruitment"].kind == "notices"
     for cls in SCRAPERS.values():
         assert cls.slug and cls.name
@@ -278,3 +278,90 @@ def test_myjobmag_mojibake():
     assert fix_mojibake("Salary " + enc("₦", 3) + "400,000") == "Salary ₦400,000"
     assert fix_mojibake("It" + "’".encode("utf-8").decode("cp1252") + "s fine") == "It’s fine"
     assert fix_mojibake("Ação já, café") == "Ação já, café"
+
+
+INDUSTRY = "Health care, medical"
+GOOD_TITLE = "Theatre Nurse"
+LONG_TEXT = ("We are seeking an experienced theatre nurse to support safe perioperative care in a busy surgical unit. "
+             "Key responsibilities: preoperative assessment, scrub and circulating duties, instrument counts, infection "
+             "prevention and documentation. Requirements: BNSc or RN/RM, valid practising licence, three years of theatre "
+             "experience, BLS certification and good teamwork. The hospital offers training and a structured career path.")
+TEMPLATE_TEXT = ("Requirements: candidates must possess a recognised degree in the relevant field with registration of the "
+                 "professional council, NYSC discharge or exemption certificate and computer literacy. Salary grade CONHESS 07. "
+                 "Applicants must apply online on the recruitment portal of the institution with scanned credentials.")
+
+
+# --- Fuzu (browser collection on the Mac; parsing tested on synthetic jobs) ---------------------------------------
+def _fuzu_job(i, title, text, *, company="Example Care Network", industry=None, start=None, days=30, **extra):
+    from datetime import datetime, timedelta, timezone
+    start = start or datetime.now(timezone.utc) - timedelta(days=2)
+    job = {
+        "id": i, "title": title, "description": f"<p>{text}</p>", "company_name": company,
+        "hide_employer_name": False, "expired": False, "path": f"/nigeria/jobs/job-{i}",
+        "location": "Port Harcourt, Nigeria", "geonames": [{"name": "Port Harcourt"}],
+        "campaign_start_date": int(start.timestamp()), "campaign_end_date": int((start + timedelta(days=days)).timestamp()),
+        "industry": industry or INDUSTRY, "job_type": "Full time", "permanent_position": "permanent",
+        "workplace_type": "onsite", "salary_min": 0, "salary_max": 0, "salary_info": "",
+        "requirements": {"education": "Bachelor's degree", "work_experience": "0 months", "languages": ["English"]},
+        "external_fields": {"external_url": "https://careers.example.org/1"},
+    }
+    job.update(extra)
+    return job
+
+
+def test_fuzu_filters_and_payload(monkeypatch, tmp_path):
+    from sources import fuzu
+
+    long_text = LONG_TEXT + " Contact hr@example.org or +234 803 123 4567."
+    jobs = [
+        _fuzu_job(1, GOOD_TITLE, long_text),
+        _fuzu_job(2, GOOD_TITLE + " II", "Too short to be a full advert."),
+        _fuzu_job(3, GOOD_TITLE + " III", LONG_TEXT, hide_employer_name=True),
+        _fuzu_job(4, GOOD_TITLE + " IV", LONG_TEXT, expired=True),
+        _fuzu_job(5, GOOD_TITLE + " V", LONG_TEXT, days=3),  # short Fuzu campaign: no closing date published
+    ] + [_fuzu_job(10 + k, f"{GOOD_TITLE} ({s})", TEMPLATE_TEXT, company="Federal College Example")
+         for k, s in enumerate(("A", "B", "C"))]
+    src = tmp_path / "fuzu.json"
+    src.write_text(json.dumps(jobs), encoding="utf-8")
+    monkeypatch.setenv("FUZU_FROM", str(src))
+    scraper = fuzu.FuzuScraper()
+    out = scraper.fetch()
+    assert scraper.last_listings_complete is False  # a saved file never expires the others
+    assert [j.source_id for j in out] == ["fuzu-1", "fuzu-5"]
+    job = out[0]
+    assert job.application_url == "https://www.fuzu.com/nigeria/jobs/job-1" and job.source == "fuzu"
+    assert job.location_district == "Rivers" and job.location_concelho == "Port Harcourt"
+    assert "@" not in job.description and "803 123" not in job.description
+    assert "Education: Bachelor's degree" in job.description and "0 months" not in job.description
+    assert job.expires_at and out[1].expires_at is None
+    assert job.contract_type == "Permanent"
+
+
+def test_fuzu_page_info_from_html():
+    from sources import fuzu
+
+    html = '<script>window.__S={"x":1,"page_info":{"jobs":[{"id":7}],"total_count":1,"active_count":1}};</script>'
+    info = fuzu.page_info_from_html(html)
+    assert info["active_count"] == 1 and info["jobs"][0]["id"] == 7
+    assert fuzu.page_path("medical-health", 2).endswith("path=/nigeria/job/medical-health&filters[country_id]=165&page=2")
+
+
+def test_fuzu_collect_stops_at_closed_jobs(monkeypatch):
+    from common import brave_cdp
+    from sources import fuzu
+
+    monkeypatch.setattr(brave_cdp, "human_pause", lambda *a, **k: None)
+    pages = {1: [{"id": 1, "expired": False}, {"id": 2, "expired": False}], 2: [{"id": 3, "expired": True}]}
+    calls = []
+
+    class FakeSession:
+        def open(self, url):
+            calls.append(url)
+
+        def get_json(self, path):
+            page = int(path.rsplit("=", 1)[1])
+            calls.append(page)
+            return {"page_info": {"jobs": pages.get(page, []), "active_count": 2}}
+
+    jobs, complete = fuzu.collect(FakeSession(), "x")
+    assert [j["id"] for j in jobs] == [1, 2] and complete is True and calls[1:] == [1, 2]

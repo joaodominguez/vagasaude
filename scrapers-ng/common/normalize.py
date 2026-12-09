@@ -60,7 +60,7 @@ _CITIES: dict[str, list[str]] = {
     "Ogun": ["Abeokuta", "Ijebu-Ode", "Ijebu Ode", "Sagamu", "Ota", "Ifo", "Ilaro", "Ikenne", "Shagamu"],
     "Imo": ["Owerri", "Orlu", "Okigwe"],
     "Akwa Ibom": ["Uyo", "Eket", "Ikot Ekpene", "Oron"],
-    "Cross River": ["Calabar", "Ogoja", "Ikom"],
+    "Cross River": ["Calabar", "Ogoja", "Ikom", "Obudu"],
     "Sokoto": ["Sokoto"],
     "Borno": ["Maiduguri", "Monguno", "Ngala", "Bama", "Dikwa", "Gwoza", "Damboa", "Konduga", "Biu"],
     "Adamawa": ["Yola", "Mubi", "Jimeta", "Numan", "Ganye"],
