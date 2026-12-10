@@ -76,7 +76,8 @@ html {
   scroll-padding-bottom: calc(var(--apply-bar-h, 0px) + var(--cookie-banner-h, 0px) + 0.75rem);
 }
 
-@media (max-width: 767px) {
+/* Até 1023px: no tablet o botão «Candidatar» da coluna lateral (só lg) não aparece, por isso a barra fica visível. */
+@media (max-width: 1023px) {
   html:has(.mobile-apply-bar) {
     --apply-bar-h: 4.75rem;
   }
