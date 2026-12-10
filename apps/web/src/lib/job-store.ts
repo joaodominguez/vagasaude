@@ -1060,8 +1060,17 @@ export type IngestJobInput = {
  * a descrição completa vem da página de detalhe, corrida fora do VPS. Um
  * excerto curto não substitui uma descrição mais completa da mesma vaga.
  */
+const EXCERPT_END = /(?:\.\.\.|…)\s*$/;
+
 function keepFullerDescription(existing: StoredJob | undefined, incoming: string) {
   const current = existing?.description || "";
+  // 10/12/2026: só anúncios completos. O anúncio completo substitui sempre um excerto do RSS («...»),
+  // mesmo que seja mais curto (anúncios de uma frase ficavam com o excerto e o «envia CV para ---@---»),
+  // e um excerto nunca substitui um anúncio completo do Net-Empregos.
+  const currentIsExcerpt = EXCERPT_END.test(current);
+  const incomingIsExcerpt = EXCERPT_END.test(incoming);
+  if (currentIsExcerpt && incoming.trim() && !incomingIsExcerpt) return incoming;
+  if (incomingIsExcerpt && current.trim() && !currentIsExcerpt && existing?.source === "net_empregos") return current;
   if (current.length <= incoming.length || incoming.length >= 400) return incoming;
   const head = normalize(incoming.replace(/(?:\.\.\.|…)\s*$/, "")).slice(0, 60);
   const sameText = Boolean(head) && normalize(current).includes(head);
