@@ -6,6 +6,7 @@ import {
   toCategorySlug,
 } from "@/lib/categories";
 import { getListingJobs } from "@/lib/jobs-data";
+import { reportStats } from "@/lib/salary-reports";
 
 /**
  * Observatório de salários: salários reais anunciados pelos próprios empregadores
@@ -315,6 +316,8 @@ export async function getSalaryPage(roleSlug: string, stateSlug?: string) {
       pages.filter((p) => p.role.slug === role.slug && p.district).map((p) => p.path),
     ),
     updatedAt: observations.reduce((latest, o) => (o.seenAt > latest ? o.seenAt : latest), ""),
+    // D13: salários informados por profissionais (null abaixo de 5 respostas).
+    reports: await reportStats(role.slug, district),
   };
 }
 

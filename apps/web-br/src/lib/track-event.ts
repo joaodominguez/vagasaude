@@ -19,7 +19,9 @@ export type TrackEventName =
   | "applied_yes"
   | "applied_no"
   | "job_useful"
-  | "job_not_useful";
+  | "job_not_useful"
+  // D13: partilha anónima de salário (só a função, nunca o valor).
+  | "salary_report";
 
 type Params = Record<string, string | number | undefined>;
 

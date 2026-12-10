@@ -5,6 +5,7 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { formatBRL } from "@/lib/salary-benchmarks";
 import { NetSalarySimulator } from "@/components/net-salary-simulator";
+import { SalaryReportForm } from "@/components/salary-report-form";
 import { SalaryOfficialTables } from "@/components/salary-official-tables";
 import { SITE_NAME, SITE_URL, truncateMeta } from "@/lib/seo";
 import {
@@ -18,6 +19,7 @@ import {
   type OfficialSource,
 } from "@/lib/salary-tables";
 import {
+  SALARY_ROLES,
   salaryPath,
   type getSalaryPage,
   type SalaryRole,
@@ -322,6 +324,32 @@ export function SalaryPageView({
                 Abrir o simulador de salário líquido
               </Link>
             </p>
+          </section>
+
+          <section className="content-card p-5" aria-labelledby="salarios-informados">
+            <h2 id="salarios-informados" className="text-lg font-extrabold">
+              Salários informados por profissionais
+            </h2>
+            {data.reports ? (
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Em <strong className="text-foreground">{data.reports.count} respostas anônimas</strong> para{" "}
+                {role.label} {where(district)} nos últimos 12 meses, o salário bruto mediano é{" "}
+                <strong className="text-foreground">{money(data.reports.median)} por mês</strong>. Metade das respostas
+                fica entre {money(data.reports.p25)} e {money(data.reports.p75)}.
+              </p>
+            ) : (
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Trabalha como {role.label}? Conte quanto ganha, sem se identificar. Quando houver pelo menos 5
+                respostas para esta função, mostramos aqui a mediana ao lado dos valores dos anúncios.
+              </p>
+            )}
+            <div className="mt-4">
+              <SalaryReportForm
+                roles={SALARY_ROLES.map((r) => ({ slug: r.slug, label: r.label }))}
+                defaultRole={role.slug}
+                defaultState={district ?? ""}
+              />
+            </div>
           </section>
 
           <section className="content-card p-5">

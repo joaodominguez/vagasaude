@@ -67,6 +67,11 @@ export default async function PrivacyPage() {
                   <td>Agregado, sem identificação</td>
                 </tr>
                 <tr>
+                  <td>Respostas anônimas de salário (páginas de salários)</td>
+                  <td>Mostrar a mediana dos salários informados por profissionais. Guardamos só função, estado, setor, faixa de experiência, valor e dia; sem nome, e-mail nem IP. Só publicamos valores agregados com 5 ou mais respostas. Base: legítimo interesse, com participação voluntária.</td>
+                  <td>12 meses</td>
+                </tr>
+                <tr>
                   <td>Favoritos e tema (armazenamento local)</td>
                   <td>Funcionalidade solicitada por você; ficam só no seu dispositivo.</td>
                   <td>Até você apagar</td>
@@ -124,6 +129,12 @@ export default async function PrivacyPage() {
                   <td>vagasaude-theme</td>
                   <td>localStorage próprio</td>
                   <td>Lembra o tema claro ou escuro.</td>
+                  <td>Até você apagar</td>
+                </tr>
+                <tr>
+                  <td>salary-report-sent</td>
+                  <td>localStorage próprio</td>
+                  <td>Lembra que você já enviou seu salário, para não pedir de novo.</td>
                   <td>Até você apagar</td>
                 </tr>
                 <tr>
