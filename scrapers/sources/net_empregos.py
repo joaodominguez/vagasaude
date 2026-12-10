@@ -13,6 +13,7 @@ from bs4 import BeautifulSoup
 
 from common.http import HttpClient
 from common.models import BaseScraper, JobPayload
+from common.contact_stub import strip_contact
 from common.normalize import (
     CITY_TO_DISTRICT,
     guess_contract,
@@ -173,6 +174,10 @@ class NetEmpregosScraper(BaseScraper):
         if cache_path:
             detailed = _enrich_with_details(jobs, cache_path)
         _hold_excerpt_only(jobs, detailed)
+        # 10/12: tirar as frases com o e-mail escondido do Net-Empregos («envia CV para ---@---»).
+        # Depois de decidir o que é excerto (a decisão usa o «...» do RSS, que muitas vezes vem nessa frase).
+        for job in jobs:
+            job.description = strip_contact(job.description or "")
         return jobs
 
     def _fetch_html_listings(self) -> list[dict]:
@@ -591,7 +596,10 @@ def _enrich_with_details(jobs: list[JobPayload], cache_path: str) -> set[str]:
                 }
                 cache[job.source_id] = entry
             detailed.add(job.source_id)
-            if len(entry["description"]) <= len(job.description or ""):
+            # O RSS acaba em «...» (excerto): o anúncio da página é o completo, mesmo que seja mais curto
+            # (10/12: anúncios de uma frase ficavam publicados com o excerto e o «envia CV para ---@---»).
+            is_excerpt = (job.description or "").rstrip().endswith(("...", "…"))
+            if len(entry["description"]) <= len(job.description or "") and not is_excerpt:
                 continue
             job.description = entry["description"]
             job.salary = job.salary or _salary(job.title, job.description)
