@@ -128,8 +128,8 @@ export default async function CookiesPage() {
           <p>
             Nos permiten medir el uso del Sitio y mejorarlo. Solo se instalan
             si pulsas «Aceptar» en el banner de cookies. Si pulsas «Rechazar»
-            (o no eliges nada), Google Analytics no instala ninguna cookie en
-            tu dispositivo. No usamos cookies publicitarias.
+            (o no eliges nada), ni Google Analytics ni Microsoft Clarity
+            instalan ninguna cookie en tu dispositivo. No usamos cookies publicitarias.
           </p>
           <div className="table-wrap">
             <table>
@@ -154,9 +154,28 @@ export default async function CookiesPage() {
                   <td>Mantiene el estado de la sesión.</td>
                   <td>2 años</td>
                 </tr>
+                <tr>
+                  <td>_clck</td>
+                  <td>Microsoft Clarity (Microsoft Ireland Operations Limited)</td>
+                  <td>Distingue usuarios de forma pseudónima entre visitas.</td>
+                  <td>1 año</td>
+                </tr>
+                <tr>
+                  <td>_clsk</td>
+                  <td>Microsoft Clarity (Microsoft Ireland Operations Limited)</td>
+                  <td>Agrupa las páginas vistas en la misma sesión.</td>
+                  <td>1 día</td>
+                </tr>
               </tbody>
             </table>
           </div>
+          <p>
+            Usamos también Microsoft Clarity para ver de forma anónima cómo se
+            usan las páginas (clics, desplazamiento y movimientos) y mejorar el
+            Sitio; todo el texto se oculta antes del envío. Como Google
+            Analytics, solo se carga si pulsas «Aceptar»; si retiras el
+            consentimiento, deja de cargarse y eliminamos sus cookies.
+          </p>
           <p>
             Las duraciones son las indicadas por el proveedor y pueden cambiar.
             No hay ninguna cookie de publicidad ni de personalización de
@@ -192,8 +211,18 @@ export default async function CookiesPage() {
             >
               Google
             </a>
-            . Otros terceros que tratan datos técnicos (Cloudflare como CDN y
-            Hetzner como alojamiento) se describen en la{" "}
+            {" "}y de{" "}
+            <a
+              href="https://privacy.microsoft.com/privacystatement"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Microsoft
+            </a>{" "}
+            (Microsoft Ireland Operations Limited y Microsoft Corporation, para
+            Microsoft Clarity, con las mismas garantías). Otros terceros que
+            tratan datos técnicos (Cloudflare como CDN y netcup como
+            alojamiento) se describen en la{" "}
             <Link href="/privacidad">política de privacidad</Link>; no instalan
             cookies de seguimiento en tu dispositivo.
           </p>
@@ -203,7 +232,7 @@ export default async function CookiesPage() {
             Puedes cambiar de idea en cualquier momento:{" "}
             <CookieSettingsButton className="link-button" /> (también en el pie
             de cada página). Si rechazas o retiras el consentimiento, dejamos
-            de enviar eventos a Google Analytics y eliminamos sus cookies; tu
+            de enviar eventos a Google Analytics y Microsoft Clarity y eliminamos sus cookies; tu
             elección se guarda durante 13 meses y después volveremos a
             preguntarte.
           </p>

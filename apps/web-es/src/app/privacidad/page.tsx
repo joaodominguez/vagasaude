@@ -96,17 +96,20 @@ export default async function PrivacyPage() {
                 </tr>
                 <tr>
                   <td>
-                    Analítica web (Google Analytics 4): medir el uso del Sitio y
-                    mejorarlo. Solo si la aceptas.
+                    Analítica web (Google Analytics 4) y mapas de clics y
+                    grabaciones anónimas de navegación (Microsoft Clarity): medir
+                    el uso del Sitio y mejorarlo. Solo si la aceptas.
                   </td>
                   <td>
                     Identificadores en cookies, páginas visitadas, interacciones,
-                    dispositivo y navegador, ubicación aproximada.
+                    dispositivo y navegador, ubicación aproximada; en Clarity,
+                    clics, desplazamiento y movimientos en la página, con todo el
+                    texto oculto (incluido lo que escribas en formularios).
                   </td>
                   <td>
                     Consentimiento (art. 6.1.a RGPD y art. 22.2 LSSI), que
                     prestas con «Aceptar» en el banner de cookies. Hasta que lo
-                    aceptes, Google Analytics no instala cookies. Puedes
+                    aceptes, ni Google Analytics ni Microsoft Clarity instalan cookies. Puedes
                     retirarlo en cualquier momento desde «Configurar cookies».
                   </td>
                 </tr>
@@ -162,7 +165,7 @@ export default async function PrivacyPage() {
           </p>
           <ul>
             <li>
-              <strong>Hetzner Online GmbH (Alemania, UE):</strong> alojamiento
+              <strong>netcup GmbH (Alemania, UE):</strong> alojamiento
               del servidor donde se almacenan los datos de alertas y registros.
             </li>
             <li>
@@ -186,6 +189,14 @@ export default async function PrivacyPage() {
               aceptas las cookies analíticas. Puede implicar transferencias a
               Estados Unidos bajo el Marco de Privacidad de Datos UE-EE. UU. y/o
               cláusulas contractuales tipo. No usamos Google para publicidad.
+            </li>
+            <li>
+              <strong>Microsoft Ireland Operations Limited / Microsoft
+              Corporation (Microsoft Clarity):</strong> mapas de clics y
+              grabaciones anónimas de navegación, únicamente si aceptas las
+              cookies analíticas. Puede implicar transferencias a Estados Unidos
+              bajo el Marco de Privacidad de Datos UE-EE. UU. y/o cláusulas
+              contractuales tipo.
             </li>
           </ul>
           <p>

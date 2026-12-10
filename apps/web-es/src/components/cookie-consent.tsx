@@ -85,7 +85,7 @@ export function CookieConsent() {
           Tu privacidad
         </h2>
         <p id="cookie-desc" className="mt-2 text-sm leading-6 text-muted">
-          Usamos cookies técnicas necesarias y, solo si las aceptas, cookies analíticas de Google Analytics para medir el uso del sitio. No usamos cookies de publicidad. Puedes cambiar tu elección en cualquier momento desde «Configurar cookies» en el pie de página. Más información en la{" "}
+          Usamos cookies técnicas necesarias y, solo si las aceptas, cookies analíticas de Google Analytics y Microsoft Clarity para medir el uso del sitio. No usamos cookies de publicidad. Puedes cambiar tu elección en cualquier momento desde «Configurar cookies» en el pie de página. Más información en la{" "}
           <Link className="font-bold text-primary underline" href="/cookies">
             política de cookies
           </Link>

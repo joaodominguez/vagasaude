@@ -1,3 +1,4 @@
+import { MicrosoftClarity } from "@/components/microsoft-clarity";
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import { CookieConsent } from "@/components/cookie-consent";
@@ -118,6 +119,7 @@ export default function RootLayout({
         <CardIconSprite />
         {children}
         <GoogleAnalytics />
+        <MicrosoftClarity />
         <SiteStatsTracker />
         <CookieConsent />
         <FocusVisibility />
