@@ -22,6 +22,9 @@ UF_RE = re.compile(
     r")\b"
 )
 REGION_HINTS = (
+    # DSEI Guamá-Tocantins tem sede em Belém (PA): tem de vir antes de "tocantins".
+    ("guamá", "Pará"),
+    ("guama", "Pará"),
     ("amazonas", "Amazonas"),
     ("manaus", "Amazonas"),
     ("roraima", "Roraima"),
@@ -139,7 +142,8 @@ class AgsusScraper(BaseScraper):
             SEARCH,
             params={
                 "path.query": "/trabalhe-na-agsus",
-                "portal_type": "News Item",
+                # Desde 11/2026 os editais novos são do tipo "ProcessoSeletivo" (os antigos, "News Item").
+                "portal_type": ["News Item", "ProcessoSeletivo"],
                 "Subject": OPEN_SUBJECT,
                 "sort_on": "effective",
                 "sort_order": "descending",
