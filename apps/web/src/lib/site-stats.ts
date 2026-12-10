@@ -26,6 +26,8 @@ export type DayStats = {
   events: Record<string, number>;
   applyBySlug: Record<string, number>;
   applyByPlacement: Record<string, number>;
+  /** Retorno depois de «Candidatar» (E15): «evento|fonte» → contagem (que fontes dão candidaturas reais). */
+  feedback?: Record<string, number>;
 };
 
 type StatsFile = { days: Record<string, DayStats> };
@@ -49,7 +51,8 @@ export type HitInput = {
 };
 
 const MAX_DAYS = 400;
-const CAPS = { paths: 500, referrers: 200, utm: 100, campaigns: 100, slugs: 500 };
+const FEEDBACK_EVENTS = new Set(["apply_return", "applied_yes", "applied_no", "apply_similar_click"]);
+const CAPS = { paths: 500, referrers: 200, utm: 100, campaigns: 100, slugs: 500, feedback: 2000 };
 const FLUSH_MS = 30_000;
 
 type Runtime = {
@@ -158,6 +161,10 @@ export function recordHit(input: HitInput) {
     if (input.event === "apply_click") {
       if (input.slug) bump(day.applyBySlug, input.slug, CAPS.slugs);
       if (input.placement) bump(day.applyByPlacement, input.placement, 30);
+    }
+    if (FEEDBACK_EVENTS.has(input.event)) {
+      day.feedback ??= {};
+      bump(day.feedback, `${input.event}|${input.placement || "?"}`, CAPS.feedback);
     }
   }
 

@@ -9,6 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { AlertForm } from "@/components/alert-form";
+import { ApplyFollowUp } from "@/components/apply-follow-up";
 import { BreadcrumbJsonLd, Breadcrumbs, type BreadcrumbItem } from "@/components/breadcrumbs";
 import { applyTrackingProps } from "@/lib/analytics";
 import { CategoryPageView } from "@/components/category-page-view";
@@ -361,6 +362,13 @@ function ActiveJobView({
         </div>
       </main>
 
+      <ApplyFollowUp
+        slug={job.slug}
+        profession={job.profession}
+        district={job.district ?? ""}
+        source={job.source ?? ""}
+        similarHref={relatedJobsHref(job, allJobs)}
+      />
       <div className="mobile-apply-bar fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-border bg-surface/95 p-3 backdrop-blur md:hidden">
         <a
           href={job.applicationUrl}

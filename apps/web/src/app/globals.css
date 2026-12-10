@@ -2106,3 +2106,96 @@ select:not([multiple]):not([size])::-ms-expand { display: none; }
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* E15 — «Candidataste-te?»: painel que sobe do fundo no telemóvel, janela centrada no desktop, fundo escurecido. */
+.apply-fu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(15 23 42 / 0.55);
+  backdrop-filter: blur(3px);
+  animation: mobile-nav-fade 180ms ease;
+}
+.dark .apply-fu-overlay {
+  background: rgb(0 0 0 / 0.7);
+}
+.apply-fu-sheet {
+  position: relative;
+  width: 100%;
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.75rem 1.25rem calc(env(safe-area-inset-bottom, 0px) + 1.5rem);
+  border-top: 4px solid var(--primary);
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: var(--surface-raised);
+  box-shadow: 0 -18px 40px rgb(15 23 42 / 0.25);
+  animation: apply-fu-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (min-width: 768px) {
+  .apply-fu-overlay {
+    align-items: center;
+    padding: 1.5rem;
+  }
+  .apply-fu-sheet {
+    max-width: 440px;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: 1.5rem;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+  }
+}
+@keyframes apply-fu-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.apply-fu-handle {
+  position: absolute;
+  top: 0.6rem;
+  left: 50%;
+  width: 2.5rem;
+  height: 0.3rem;
+  margin-left: -1.25rem;
+  border-radius: 999px;
+  background: var(--border);
+}
+.apply-fu-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  border-radius: 999px;
+  padding: 0.35rem;
+  color: var(--muted);
+}
+.apply-fu-close:hover {
+  color: var(--foreground);
+  background: var(--primary-soft);
+}
+.apply-fu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.9rem;
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.apply-fu-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--foreground);
+}
+.apply-fu-channels {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}

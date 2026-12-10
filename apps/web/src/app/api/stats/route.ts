@@ -7,6 +7,10 @@ export const dynamic = "force-dynamic";
 const MAX_BODY = 2048;
 const EVENTS = new Set([
   "apply_click",
+  "apply_return",
+  "applied_yes",
+  "applied_no",
+  "apply_similar_click",
   "alert_signup",
   "alert_confirm",
   "email_visit",
