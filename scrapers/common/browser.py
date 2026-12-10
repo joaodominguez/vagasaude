@@ -305,3 +305,17 @@ class BrowserSession:
     def get_text(self, url: str, *, wait_selector: str | None = None, settle_ms: int = 1500) -> str:
         self.open(url, wait_selector=wait_selector, settle_ms=settle_ms)
         return self.html()
+
+    def download(self, url: str, *, max_bytes: int = 15_000_000) -> bytes | None:
+        """Descarrega um ficheiro (ex.: PDF do anúncio) com os cookies da sessão."""
+        self._throttle()
+        try:
+            resp = self._ctx.request.get(url, timeout=self.timeout)
+        except Exception:
+            return None
+        if not resp.ok:
+            return None
+        body = resp.body()
+        if len(body) > max_bytes:
+            return None
+        return body

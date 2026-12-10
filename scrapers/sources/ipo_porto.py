@@ -6,10 +6,16 @@ from html import unescape
 from common.browser import BrowserSession
 from common.models import BaseScraper, JobPayload
 from common.normalize import guess_profession, html_to_text
+from common.pdf_text import pdf_to_text
 from common.title import shorten_job_title
 
 BASE = "https://ipoporto.pt"
 LIST_URL = f"{BASE}/nos-ipo/emprego-e-carreira/"
+
+# O anúncio completo está no PDF anexo (edital / aviso / anúncio); as atas,
+# listas de candidatos e formulários não servem como descrição.
+AD_PDF_RE = re.compile(r"edital|aviso|an(u|%c3%ba|ú)ncio|oferta|recrutamento", re.I)
+SKIP_PDF_RE = re.compile(r"(^|[-_/])(ata|ld|lp|lista|formul|consent|homolog|minuta)", re.I)
 
 CLOSED_RE = re.compile(
     r"homologa[cç][aã]o|lista (unit[aá]ria|de ordena)|"
@@ -57,9 +63,18 @@ class IpoPortoScraper(BaseScraper):
         title = _page_title(html) or item["title"]
         if CLOSED_RE.search(title):
             return None
-        description = _extract_body(html) or title
-        if CLOSED_RE.search(description[:500]):
+        body = _extract_body(html)
+        if CLOSED_RE.search(body[:500]):
             return None
+        # A página só tem o título; o anúncio completo vem do PDF. Sem ele a
+        # descrição fica vazia e o CMS guarda a vaga para revisão em vez de a
+        # publicar só com o título.
+        ad_text = _ad_pdf_text(browser, html)
+        description = ad_text if len(ad_text) > max(len(body), 200) else (body if len(body) > len(title) + 80 else "")
+        # Sem texto (PDF digitalizado ou em falta): nunca publicar só o título.
+        # Motivo próprio (não o «Aguarda o anúncio completo» do Net-Empregos),
+        # para que uma vaga já publicada também saia.
+        hold = not description
 
         source_id = item["url"].rstrip("/").rsplit("/", 1)[-1]
         published = _published_at(html)
@@ -73,14 +88,36 @@ class IpoPortoScraper(BaseScraper):
             specialty=None,
             sector="publico",
             contract_type="Contrato",
-            description=description,
+            description=description or title,
             requirements=None,
             salary=None,
             application_url=item["url"],
             source=self.slug,
             source_id=source_id,
             published_at=published,
+            status="pending_review" if hold else "published",
+            review_reason="IPO Porto: anúncio só em PDF digitalizado, sem texto" if hold else None,
         )
+
+
+def _ad_pdf_links(html: str) -> list[str]:
+    links: list[str] = []
+    for href in re.findall(r'href="([^"]+\.pdf)"', html, re.I):
+        href = unescape(href)
+        if href.startswith("/"):
+            href = BASE + href
+        name = href.rsplit("/", 1)[-1]
+        if AD_PDF_RE.search(name) and not SKIP_PDF_RE.search(name) and href not in links:
+            links.append(href)
+    return links
+
+
+def _ad_pdf_text(browser: BrowserSession, html: str) -> str:
+    for href in _ad_pdf_links(html)[:2]:
+        text = pdf_to_text(browser.download(href) or b"")
+        if len(text) >= 200:
+            return text
+    return ""
 
 
 def _page_title(html: str) -> str:
