@@ -127,12 +127,9 @@ export function ApplyFollowUp({
             <span className="apply-fu-icon" aria-hidden="true">
               <Send size={22} />
             </span>
-            <div>
-              <p id="apply-follow-up-title" className="apply-fu-title">
-                Candidataste-te?
-              </p>
-              <p className="mt-1 text-sm text-muted">Ajuda-nos a saber que vagas funcionam mesmo.</p>
-            </div>
+            <p id="apply-follow-up-title" className="apply-fu-title">
+              Candidataste-te?
+            </p>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" className="button button-primary" onClick={() => answer(true)}>
                 Sim, já me candidatei
