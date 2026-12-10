@@ -5,6 +5,7 @@ import argparse
 import contextlib
 import fcntl
 import json
+import re
 import os
 import sys
 import time
@@ -23,6 +24,32 @@ from sources import SCRAPERS
 # net_empregos passou a RSS multi-query (sem Chrome); HTML é opcional via httpx.
 CHROME_SERIALIZED_SOURCES = {"ipo_porto", "pharmabsc", "aefful"}
 CHROME_LOCK_PATH = "/tmp/vagasaude-chrome-scraper.lock"
+
+
+TITLE_ONLY_REASON = "Só o título, sem o anúncio completo"
+
+
+def _plain(text: str | None) -> str:
+    return re.sub(r"[^0-9a-zà-ÿ]+", " ", (text or "").lower()).strip()
+
+
+def hold_title_only(jobs) -> int:
+    """10/12/2026: nunca publicar uma vaga só com o título (ou quase nada).
+
+    O CMS usa o título como descrição quando ela vem vazia, por isso a vaga
+    seguia publicada. Ficam em revisão (reversível) até haver anúncio completo.
+    Motivo próprio, para que uma vaga já publicada também saia.
+    """
+    held = 0
+    for job in jobs:
+        if job.status != "published":
+            continue
+        desc = _plain(job.description)
+        if len(desc) < 40 or desc == _plain(job.title):
+            job.status = "pending_review"
+            job.review_reason = TITLE_ONLY_REASON
+            held += 1
+    return held
 
 
 @contextlib.contextmanager
@@ -78,6 +105,9 @@ def run_source(slug: str, dry_run: bool = False) -> dict:
                         f"[{slug}] soft-expire desligado "
                         f"(lote incompleto: {len(jobs)} vagas)"
                     )
+            held = hold_title_only(jobs)
+            if held:
+                print(f"[{slug}] {held} vagas só com o título ficam para revisão")
             ingest = ingest_jobs(slug, jobs, expire_missing=expire_missing)
             print(f"[{slug}] ingestão: {ingest}")
             result = {
