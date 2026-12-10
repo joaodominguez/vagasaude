@@ -94,7 +94,7 @@ export function CookieConsent() {
         </h2>
         <p id="cookie-desc" className="mt-2 text-sm leading-6 text-muted">
           Usamos armazenamento técnico necessário e, só se aceitares, cookies de
-          análise (Google Analytics) para medir e melhorar o serviço. Podes
+          análise (Google Analytics e Microsoft Clarity) para medir e melhorar o serviço. Podes
           recusar sem perder nenhuma funcionalidade e mudar de ideias quando
           quiseres. Mais informação na{" "}
           <Link className="font-bold text-primary underline" href="/privacidade#cookies">
@@ -128,7 +128,7 @@ export function CookieConsent() {
               <span>
                 <span className="block font-bold">Análise</span>
                 <span className="mt-1 block text-muted">
-                  Google Analytics: medição de visitas, com cookies. Desativada
+                  Google Analytics e Microsoft Clarity: medição de visitas e mapas de cliques, com cookies. Desativada
                   por defeito.
                 </span>
               </span>

@@ -72,8 +72,8 @@ export default async function PrivacyPage() {
                   <td>Até os apagares</td>
                 </tr>
                 <tr>
-                  <td>Cookies de análise (Google Analytics)</td>
-                  <td>Medir e melhorar o serviço. Base: consentimento (só se aceitares).</td>
+                  <td>Cookies de análise (Google Analytics e Microsoft Clarity)</td>
+                  <td>Medir e melhorar o serviço; no Clarity, mapas de cliques e gravações anónimas de navegação, com o texto dos formulários (por exemplo, o email dos alertas) ocultado. Base: consentimento (só se aceitares).</td>
                   <td>Ver tabela abaixo</td>
                 </tr>
               </tbody>
@@ -95,7 +95,8 @@ export default async function PrivacyPage() {
           <h2 id="cookies">Cookies e armazenamento local</h2>
           <p>
             Além das estatísticas internas, só medimos a utilização com o
-            Google Analytics 4 (Google Ireland Ltd.) se aceitares. Não usamos
+            Google Analytics 4 (Google Ireland Ltd.) e o Microsoft Clarity
+            (Microsoft Ireland Operations Limited) se aceitares. Não usamos
             cookies de publicidade nem de personalização de anúncios: no Google
             Consent Mode, <em>ad_storage</em>, <em>ad_user_data</em> e{" "}
             <em>ad_personalization</em> ficam sempre negados.
@@ -160,14 +161,29 @@ export default async function PrivacyPage() {
                   <td>Mantém o estado da sessão.</td>
                   <td>2 anos</td>
                 </tr>
+                <tr>
+                  <td>_clck</td>
+                  <td>Microsoft Clarity (Microsoft Ireland Operations Limited)</td>
+                  <td>Distingue visitantes de forma pseudonimizada entre visitas.</td>
+                  <td>1 ano</td>
+                </tr>
+                <tr>
+                  <td>_clsk</td>
+                  <td>Microsoft Clarity (Microsoft Ireland Operations Limited)</td>
+                  <td>Junta as páginas vistas na mesma sessão.</td>
+                  <td>1 dia</td>
+                </tr>
               </tbody>
             </table>
           </div>
           <p>
             Estas cookies só são gravadas depois de carregares em «Aceitar».
-            Nenhum script da Google é carregado antes de aceitares (nem se
-            recusares): o navegador não contacta a Google e esta não recebe o
-            teu endereço IP nem outros dados técnicos. O Google pode tratar dados fora do Espaço Económico
+            Nenhum script da Google nem da Microsoft é carregado antes de
+            aceitares (nem se recusares): o navegador não as contacta e não
+            recebem o teu endereço IP nem outros dados técnicos. O Microsoft
+            Clarity mostra-nos de forma anónima como as páginas são usadas
+            (cliques, deslocamento e movimentos); o texto escrito nos
+            formulários é ocultado antes do envio. O Google pode tratar dados fora do Espaço Económico
             Europeu, ao abrigo do Quadro de Privacidade de Dados UE-EUA ou de
             cláusulas contratuais-tipo. Mais informação na{" "}
             <a
@@ -177,22 +193,31 @@ export default async function PrivacyPage() {
             >
               política de privacidade da Google
             </a>
+            {" "}e na{" "}
+            <a
+              href="https://privacy.microsoft.com/privacystatement"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              declaração de privacidade da Microsoft
+            </a>
             . As durações são as indicadas pelo fornecedor e podem mudar.
           </p>
           <p>
             <strong>Como recusar ou retirar o consentimento:</strong> em
             qualquer altura, em <CookieSettingsButton className="link-button" />
             {" "}(também no rodapé de todas as páginas). Ao recusar, apagamos as
-            cookies do Google Analytics e deixamos de as gravar. A tua escolha é
+            cookies do Google Analytics e do Microsoft Clarity e deixamos de as gravar. A tua escolha é
             guardada durante 13 meses. Podes ainda bloquear ou apagar cookies
             nas definições do navegador.
           </p>
           <h2>Subcontratantes e transferências</h2>
           <ul>
-            <li>Hetzner Online (alojamento do servidor, Alemanha, UE).</li>
+            <li>netcup GmbH (alojamento do servidor, Alemanha, UE).</li>
             <li>Cloudflare (rede de distribuição e segurança, EUA; Quadro de Privacidade de Dados UE-EUA e cláusulas contratuais-tipo).</li>
             <li>Resend (envio de emails, EUA; Quadro de Privacidade de Dados UE-EUA e cláusulas contratuais-tipo).</li>
             <li>Google Ireland / Google LLC (Google Analytics 4), só se aceitares a análise.</li>
+            <li>Microsoft Ireland Operations Limited / Microsoft Corporation (Microsoft Clarity: mapas de cliques e gravações anónimas de navegação), só se aceitares a análise; pode implicar transferência para os EUA ao abrigo do Quadro de Privacidade de Dados UE-EUA e/ou de cláusulas contratuais-tipo.</li>
           </ul>
           <h2>Os teus direitos</h2>
           <p>
