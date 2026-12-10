@@ -204,6 +204,27 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
 
           <div className="news-prose" dangerouslySetInnerHTML={{ __html: html }} />
 
+          {article.category === "mercado-de-trabalho" && (
+            <aside aria-labelledby="como-fizemos" className="content-card mt-10 p-5">
+              <h2 id="como-fizemos" className="text-sm font-extrabold uppercase tracking-wider text-muted">
+                Como fizemos este artigo
+              </h2>
+              <p className="mt-3 text-sm leading-6">
+                Os números deste artigo vêm das vagas ativas no {SITE_NAME} na data indicada no texto. As vagas são
+                recolhidas todos os dias em fontes públicas (sites de hospitais, redes de saúde e órgãos públicos), os
+                anúncios encerrados ou repetidos são retirados e cada vaga leva ao anúncio original.{" "}
+                <Link href="/como-recolhemos-as-vagas" className="font-semibold text-primary hover:underline">
+                  Veja como recolhemos as vagas
+                </Link>
+                . Encontrou um erro?{" "}
+                <Link href="/contato" className="font-semibold text-primary hover:underline">
+                  Escreva para nós
+                </Link>
+                .
+              </p>
+            </aside>
+          )}
+
           {article.sources.length > 0 && (
             <section className="mt-10" aria-labelledby="fontes">
               <h2 id="fontes" className="text-lg font-extrabold">

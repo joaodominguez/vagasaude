@@ -77,6 +77,21 @@ export function publishedSentence(publishedAt: string): string | null {
   return rel ? `Publicada ${rel}` : null;
 }
 
+/**
+ * «10 dez 2026»: dia (hora de Brasília) da última vez que o scraper viu o anúncio na fonte (lastSeenAt; sem ele,
+ * updatedAt). E-E-A-T (10/12): mostra que a vaga foi confirmada na origem, não só copiada uma vez.
+ */
+export function seenAtSourceDate(job: { lastSeenAt?: string | null; updatedAt?: string | null }): string | null {
+  const value = job.lastSeenAt || job.updatedAt;
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date
+    .toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Sao_Paulo" })
+    .replace(/\./g, "")
+    .replace(/ de /g, " ");
+}
+
 /** «17 nov. 2026» → «17 nov 2026». */
 export function shortDate(value: string | null | undefined): string | null {
   if (!value) return null;

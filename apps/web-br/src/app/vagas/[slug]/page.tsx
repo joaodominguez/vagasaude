@@ -45,6 +45,7 @@ import {
   deadlineLabel,
   distinctItems,
   publishedSentence,
+  seenAtSourceDate,
   trimTruncatedExcerpt,
 } from "@/lib/job-display";
 import {
@@ -186,6 +187,7 @@ function ActiveJobView({
 
   const type = classifyJob(job);
   const isEdital = concurso || type !== "oferta";
+  const seenAt = seenAtSourceDate(job);
   const isPublic = isPublicJob(job);
   // H1: nos concursos/editais o título completo; nas vagas, o título limpo.
   const title = isEdital ? job.title : displayTitle(job.title, job);
@@ -381,6 +383,12 @@ function ActiveJobView({
                   <ShieldCheck size={14} className="shrink-0 text-success" aria-hidden="true" />
                   A candidatura é feita no site da entidade.
                 </p>
+                {seenAt && (
+                  <p className="text-center text-xs text-muted">
+                    {isEdital ? "Edital confirmado" : "Anúncio confirmado"} na fonte em{" "}
+                    <time dateTime={job.lastSeenAt ?? undefined}>{seenAt}</time>
+                  </p>
+                )}
               </div>
 
               {!concurso && <SalaryInsight job={job} />}
