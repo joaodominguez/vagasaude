@@ -77,7 +77,8 @@ html {
   scroll-padding-bottom: calc(var(--apply-bar-h, 0px) + var(--cookie-banner-h, 0px) + 0.75rem);
 }
 
-@media (max-width: 767px) {
+/* Up to 1023px: on tablets the sidebar «Apply» button (lg only) is hidden, so the bar stays visible. */
+@media (max-width: 1023px) {
   html:has(.mobile-apply-bar) {
     --apply-bar-h: 4.75rem;
   }
