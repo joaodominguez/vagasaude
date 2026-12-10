@@ -32,8 +32,8 @@ export type LocalCopy = {
   label: string;
   /** Preposição + artigo do local: "em" / "no". */
   prep: "em" | "no";
-  /** Função do observatório de salários. */
-  roleSlug: string;
+  /** Função do observatório de salários (null: landing mista, sem mediana própria). */
+  roleSlug: string | null;
   /** Texto a seguir ao número de vagas na meta description. */
   setting: string;
   /** Cargo na meta description, se diferente do título (landing mista). */
@@ -41,7 +41,7 @@ export type LocalCopy = {
   /** Introdução editorial (sem números: os números vêm no parágrafo dinâmico). */
   intro: string;
   /** Registo profissional (resposta da FAQ). */
-  council: "coren" | "crefito" | "crf";
+  council: "coren" | "crefito" | "crf" | "crm" | null;
   /** Empresa de referência para ligação interna (só se tiver página). */
   employerSlug?: string;
   faq: FaqKey[];
@@ -116,8 +116,124 @@ export const LOCAL_COPY: Record<string, LocalCopy> = {
   },
 };
 
-export function getLocalCopy(path: string) {
-  return LOCAL_COPY[path] ?? null;
+/** Texto escrito à mão (E14a) ou, nas outras landings, o modelo da profissão (D5). */
+export function getLocalCopy(ref: LocalRef): LocalCopy | null {
+  return LOCAL_COPY[ref.path] ?? generatedLocalCopy(ref);
+}
+
+/** Preposição da cidade: «no Rio de Janeiro», «em Curitiba». */
+function cityPrep(city: string): "em" | "no" {
+  return city === "Rio de Janeiro" ? "no" : "em";
+}
+
+const STATE_DA = new Set(["Bahia", "Paraíba"]);
+const STATE_DO = new Set([
+  "Acre", "Amapá", "Amazonas", "Ceará", "Espírito Santo", "Maranhão", "Pará", "Paraná", "Piauí",
+  "Rio de Janeiro", "Rio Grande do Norte", "Rio Grande do Sul", "Tocantins",
+]);
+
+/** «no estado de São Paulo», «no estado da Bahia», «no Distrito Federal». */
+export function inState(state: string) {
+  if (state === "Distrito Federal") return "no Distrito Federal";
+  return `no estado ${STATE_DA.has(state) ? "da" : STATE_DO.has(state) ? "do" : "de"} ${state}`;
+}
+
+type Template = Omit<LocalCopy, "prep" | "intro" | "titleWithUf"> & {
+  intro: (where: string, uf: string) => string;
+};
+
+const ALERT = "Crie um alerta gratuito para receber as vagas novas e candidate-se direto no site da entidade.";
+
+/**
+ * D5: um modelo por profissão; os números de cada cidade vêm no parágrafo dinâmico e na FAQ.
+ * Sem Fisioterapia (decisão do utilizador 02/12/2026: a categoria mistura vagas que não são de
+ * fisioterapeuta) nem as categorias mistas «Técnico de Saúde» e «Auxiliares».
+ */
+const TEMPLATES: Record<string, Template> = {
+  "Técnico de Enfermagem": {
+    label: "Técnico de Enfermagem",
+    roleSlug: "tecnico-de-enfermagem",
+    setting: "hospitais, clínicas e outras entidades de saúde",
+    council: "coren",
+    faq: ["salario", "registro", "escala", "regime"],
+    intro: (where, uf) =>
+      `Procurando vaga de técnico de enfermagem ${where}? Aqui estão as ofertas abertas em hospitais, clínicas e outras entidades de saúde, reunidas a partir dos sites de quem contrata e atualizadas todos os dias. Para atuar é preciso ter o curso técnico e a inscrição ativa no Coren-${uf}. ${ALERT}`,
+  },
+  "Auxiliar de Enfermagem": {
+    label: "Auxiliar de Enfermagem",
+    roleSlug: "auxiliar-de-enfermagem",
+    setting: "hospitais, clínicas e outras entidades de saúde",
+    council: "coren",
+    faq: ["salario", "registro", "auxTecnico", "escala"],
+    intro: (where, uf) =>
+      `Se você é auxiliar de enfermagem e busca emprego ${where}, veja as vagas abertas em hospitais, clínicas e outras entidades de saúde, atualizadas todos os dias a partir dos sites de quem contrata. Para trabalhar é preciso ter o curso de auxiliar e a inscrição ativa no Coren-${uf}. ${ALERT}`,
+  },
+  Enfermeiro: {
+    label: "Enfermeiro",
+    roleSlug: "enfermeiro",
+    setting: "hospitais, clínicas e outras entidades de saúde",
+    council: "coren",
+    faq: ["salario", "registro", "junior", "escala"],
+    intro: (where, uf) =>
+      `Está atrás de uma vaga de enfermeiro ${where}? Esta página reúne as ofertas abertas em hospitais, clínicas e outras entidades de saúde, atualizadas todos os dias a partir dos sites de quem contrata. Para atuar é necessário o diploma de enfermagem e a inscrição ativa no Coren-${uf}. ${ALERT}`,
+  },
+  Enfermagem: {
+    label: "Enfermagem",
+    metaCargo: "enfermagem",
+    roleSlug: null,
+    setting: "enfermeiro, técnico e auxiliar de enfermagem",
+    council: "coren",
+    faq: ["registro", "auxTecnico", "escala", "regime"],
+    intro: (where, uf) =>
+      `Vagas de enfermagem ${where}: enfermeiro, técnico e auxiliar de enfermagem em hospitais, clínicas e outras entidades de saúde, reunidas a partir dos sites de quem contrata e atualizadas todos os dias. Em todos os níveis é obrigatória a inscrição ativa no Coren-${uf}. ${ALERT}`,
+  },
+  Farmácia: {
+    label: "Farmácia e Farmacêutico",
+    metaCargo: "farmácia",
+    roleSlug: "farmaceutico",
+    setting: "farmacêutico, auxiliar e técnico de farmácia",
+    council: "crf",
+    faq: ["salario", "registro", "empregadores", "apoioFarmacia"],
+    intro: (where, uf) =>
+      `Procurando vaga de farmacêutico ou de farmácia ${where}? Esta página reúne as ofertas da área em hospitais, redes de drogarias e outras entidades, incluindo cargos de apoio como auxiliar e técnico de farmácia, atualizadas todos os dias a partir dos sites de quem contrata. Para atuar como farmacêutico é preciso diploma e registro ativo no CRF-${uf}. ${ALERT}`,
+  },
+  Medicina: {
+    label: "Medicina",
+    metaCargo: "medicina",
+    roleSlug: null,
+    setting: "médicos e outros cargos em hospitais e clínicas",
+    council: "crm",
+    faq: ["registro", "empregadores", "regime"],
+    intro: (where, uf) =>
+      `Vagas de medicina ${where}: médicos de clínica geral e de especialidades, além de outros cargos da área, em hospitais, clínicas e outras entidades de saúde, reunidas a partir dos sites de quem contrata e atualizadas todos os dias. Para exercer como médico é preciso a inscrição no CRM-${uf}. ${ALERT}`,
+  },
+  Nutrição: {
+    label: "Nutricionista",
+    metaCargo: "nutrição",
+    roleSlug: "nutricionista",
+    setting: "hospitais, clínicas e serviços de alimentação",
+    council: null,
+    faq: ["salario", "empregadores", "regime"],
+    intro: (where) =>
+      `Vagas de nutrição ${where} em hospitais, clínicas e serviços de alimentação, reunidas a partir dos sites de quem contrata e atualizadas todos os dias. ${ALERT}`,
+  },
+  Psicologia: {
+    label: "Psicólogo",
+    metaCargo: "psicologia",
+    roleSlug: "psicologo",
+    setting: "hospitais, clínicas e outras entidades de saúde",
+    council: null,
+    faq: ["salario", "empregadores", "regime"],
+    intro: (where) =>
+      `Vagas de psicologia ${where} em hospitais, clínicas e outras entidades de saúde, reunidas a partir dos sites de quem contrata e atualizadas todos os dias. ${ALERT}`,
+  },
+};
+
+function generatedLocalCopy(ref: LocalRef): LocalCopy | null {
+  const t = TEMPLATES[ref.profession];
+  if (!t) return null;
+  const prep = cityPrep(ref.city.name);
+  return { ...t, prep, titleWithUf: true, intro: t.intro(`${prep} ${ref.city.name}`, ref.city.uf) };
 }
 
 const vagas = (n: number) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "vaga" : "vagas"}`;
@@ -155,6 +271,7 @@ const SRC = {
   crf: { label: "Lei 3.820/1960, arts. 13 e 22", url: "https://www.planalto.gov.br/ccivil_03/leis/l3820.htm" },
   clt59a: { label: "Lei 13.467/2017 (art. 59-A da CLT)", url: "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13467.htm" },
   fisio30: { label: "Lei 8.856/1994", url: "https://www.planalto.gov.br/ccivil_03/leis/l8856.htm" },
+  crm: { label: "Lei 3.268/1957, art. 17", url: "https://www.planalto.gov.br/ccivil_03/leis/l3268.htm" },
   piso: { label: "Lei 14.434/2022 (piso)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14434.htm" },
 };
 
@@ -170,13 +287,14 @@ export type SalaryView = {
 
 /** Mediana do observatório para o estado da landing (ou nacional, se o estado não tem amostra mínima). */
 export async function localSalaryView(ref: LocalRef, copy: LocalCopy): Promise<SalaryView | null> {
+  if (!copy.roleSlug) return null;
   const stateSlug = toCategorySlug(ref.city.district);
   const state = await getSalaryPage(copy.roleSlug, stateSlug);
   const page = state ?? (await getSalaryPage(copy.roleSlug));
   if (!page) return null;
   const base = `/salarios/${copy.roleSlug}`;
   return {
-    place: state ? `no estado ${copy.prep === "no" ? "do" : "de"} ${ref.city.district}` : "no Brasil",
+    place: state ? inState(ref.city.district) : "no Brasil",
     count: page.stats.count,
     median: page.stats.median,
     p25: page.stats.p25,
@@ -193,7 +311,7 @@ export function formatDatePt(iso: string) {
 }
 
 export function salarySentence(copy: LocalCopy, view: SalaryView) {
-  const role = roleFromSlug(copy.roleSlug);
+  const role = copy.roleSlug ? roleFromSlug(copy.roleSlug) : null;
   const date = formatDatePt(view.updatedAt);
   return `Mediana de ${formatBRL(Math.round(view.median))} brutos por mês (metade das vagas fica entre ${formatBRL(Math.round(view.p25))} e ${formatBRL(Math.round(view.p75))}), com base em ${vagas(view.count)} de ${role?.label ?? copy.label.toLowerCase()} ${view.place} com salário anunciado pelo empregador, ativas ou expiradas nos últimos ${LOOKBACK_DAYS} dias${date ? ` (dados até ${date})` : ""}.`;
 }
@@ -213,15 +331,18 @@ const SALARY_QUESTION: Record<string, string> = {
   enfermeiro: "um enfermeiro",
   fisioterapeuta: "um fisioterapeuta",
   farmaceutico: "um farmacêutico",
+  nutricionista: "um nutricionista",
+  psicologo: "um psicólogo",
 };
 
 export function buildLocalFaq(ref: LocalRef, copy: LocalCopy, salary: SalaryView | null): FaqItem[] {
-  const role = roleFromSlug(copy.roleSlug);
+  const role = copy.roleSlug ? roleFromSlug(copy.roleSlug) : null;
   const uf = ref.city.uf;
   const items: FaqItem[] = [];
   for (const key of copy.faq) {
     switch (key) {
       case "salario": {
+        if (!copy.roleSlug) break;
         const parts: string[] = [];
         if (role?.floor) {
           parts.push(
@@ -235,7 +356,7 @@ export function buildLocalFaq(ref: LocalRef, copy: LocalCopy, salary: SalaryView
           );
         }
         items.push({
-          q: `Quanto ganha ${SALARY_QUESTION[copy.roleSlug]} ${copy.prep} ${ref.city.name}?`,
+          q: `Quanto ganha ${SALARY_QUESTION[copy.roleSlug] ?? copy.label.toLowerCase()} ${copy.prep} ${ref.city.name}?`,
           a: parts.join(" "),
           source: role?.floor ? SRC.piso : undefined,
         });
@@ -251,14 +372,20 @@ export function buildLocalFaq(ref: LocalRef, copy: LocalCopy, salary: SalaryView
         } else if (copy.council === "crefito") {
           items.push({
             q: "Preciso de Crefito ativo?",
-            a: "Sim. A lei que criou os conselhos de fisioterapia vincula o exercício da profissão à carteira profissional emitida pelo conselho regional; em São Paulo, o Crefito-3.",
+            a: `Sim. A lei que criou os conselhos de fisioterapia vincula o exercício da profissão à carteira profissional emitida pelo conselho regional${uf === "SP" ? "; em São Paulo, o Crefito-3" : " (o Crefito da região onde vai trabalhar)"}.`,
             source: SRC.crefito,
           });
-        } else {
+        } else if (copy.council === "crf") {
           items.push({
             q: "Preciso de registro no CRF?",
-            a: "Para farmacêutico, sim: só os inscritos nos Conselhos Regionais de Farmácia podem exercer a profissão; em São Paulo, o CRF-SP.",
+            a: `Para farmacêutico, sim: só os inscritos nos Conselhos Regionais de Farmácia podem exercer a profissão; ${copy.prep} ${ref.city.name}, o CRF-${uf}.`,
             source: SRC.crf,
+          });
+        } else if (copy.council === "crm") {
+          items.push({
+            q: `Preciso de CRM-${uf} para trabalhar ${copy.prep} ${ref.city.name}?`,
+            a: `Sim. Os médicos só podem exercer legalmente a medicina depois do registro do diploma e da inscrição no Conselho Regional de Medicina com jurisdição no local de atividade; ${copy.prep} ${ref.city.name}, o CRM-${uf}.`,
+            source: SRC.crm,
           });
         }
         break;
@@ -305,7 +432,7 @@ export function buildLocalFaq(ref: LocalRef, copy: LocalCopy, salary: SalaryView
         const top = countTop(ref.jobs.map((job) => job.company), 3);
         if (top.length > 0) {
           items.push({
-            q: "Quem mais publica vagas de farmácia em São Paulo?",
+            q: `Quem mais publica vagas de ${copy.metaCargo ?? copy.label.toLowerCase()} ${copy.prep} ${ref.city.name}?`,
             a: `Neste momento, as entidades com mais vagas nesta página são ${joinList(top.map(([name, count]) => `${name} (${count})`))}.`,
           });
         }

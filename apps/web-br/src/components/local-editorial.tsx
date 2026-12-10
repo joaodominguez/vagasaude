@@ -19,8 +19,8 @@ import { roleFromSlug } from "@/lib/salary-observatory";
 export async function LocalEditorial({ local, copy }: { local: LocalRef; copy: LocalCopy }) {
   const salary = await localSalaryView(local, copy);
   const faq = buildLocalFaq(local, copy, salary);
-  const tables = OFFICIAL_TABLES[copy.roleSlug] ?? [];
-  const role = roleFromSlug(copy.roleSlug);
+  const tables = copy.roleSlug ? (OFFICIAL_TABLES[copy.roleSlug] ?? []) : [];
+  const role = copy.roleSlug ? roleFromSlug(copy.roleSlug) : null;
   const heading = `Salário de ${role?.label ?? copy.label.toLowerCase()} ${copy.prep} ${local.city.name}`;
 
   return (

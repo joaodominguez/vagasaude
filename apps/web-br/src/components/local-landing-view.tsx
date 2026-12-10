@@ -37,7 +37,7 @@ export async function LocalLandingView({
   allJobs: Job[];
 }) {
   const { city, profession, jobs } = local;
-  const copy = getLocalCopy(local.path);
+  const copy = getLocalCopy(local);
   const h1 = copy ? localHeadings(local, copy).h1 : local.h1;
   const stats = buildCategoryStats(jobs);
   const totalPages = categoryTotalPages(jobs.length);
