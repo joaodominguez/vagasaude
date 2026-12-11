@@ -108,7 +108,16 @@ export function HeaderClient({
             .map((item) => (
               <Link
                 key={item.href}
-                className="nav-link"
+                // At 768-1023 px six links overlap the logo and the alert button: Saved shows from lg
+                // (the favourites badge links to /saved when there are saved jobs), Employers from xl
+                // (also in the footer). As on schooljobs.ng.
+                className={
+                  item.href === "/saved"
+                    ? "nav-link hidden lg:inline"
+                    : item.href === "/employers"
+                      ? "nav-link hidden xl:inline"
+                      : "nav-link"
+                }
                 href={item.href}
                 prefetch={false}
               >
