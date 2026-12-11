@@ -17,6 +17,8 @@ import { JobSintesi } from "@/components/job-sintesi";
 import { SocialAlertLinks } from "@/components/social-alert-links";
 import { JobDescription } from "@/components/job-description";
 import { SalaryInsight } from "@/components/salary-insight";
+import { AdvertPayCard } from "@/components/advert-pay";
+import { advertPay } from "@/lib/advert-pay";
 import { SaveShareRow } from "@/components/share-buttons";
 import {
   buildCategoryMetadata,
@@ -33,7 +35,7 @@ import { relatedJobs } from "@/lib/related-jobs";
 import { getJob, getJobs } from "@/lib/jobs-data";
 import { ApplyFollowUp } from "@/components/apply-follow-up";
 import { JobViews } from "@/components/job-views";
-import { buildJobMetadata, buildJobPostingJsonLd, jobUrl } from "@/lib/seo";
+import { buildJobMetadata, buildJobPostingJsonLd, jobUrl, SITE_NAME } from "@/lib/seo";
 import { inState, stateShort } from "@/lib/locative";
 import { formatDate } from "@/lib/format";
 import { alertsEnabled } from "@/lib/feature-flags";
@@ -156,6 +158,7 @@ function ActiveJobView({
   const title = displayTitle(job.title, job);
   const contract = contractBesideType(job);
   const salary = announcedSalaryLabel(job.salary);
+  const similarPay = advertPay(job.profession, allJobs);
   const published = isEvergreen(job) ? "Open until filled" : publishedSentence(job.publishedAt);
   const deadline = deadlineLabel(job.expiresAt);
   const text = jobFullText(job);
@@ -329,6 +332,8 @@ function ActiveJobView({
               </div>
 
               {job.salary?.trim() ? <SalaryInsight job={job} /> : null}
+
+              {similarPay ? <AdvertPayCard pay={similarPay} siteName={SITE_NAME} /> : null}
 
               <div
                 role="note"

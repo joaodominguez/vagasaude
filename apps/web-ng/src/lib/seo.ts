@@ -170,7 +170,13 @@ export function parseAnnouncedSalary(salary: string | null | undefined): {
   maxValue?: number;
 } | null {
   if (!salary?.trim()) return null;
-  const text = salary.trim();
+  // "NGN 150,000-250,000 per month": the second figure of a range has no currency sign of its own.
+  const text = salary
+    .trim()
+    .replace(
+      /((?:₦|\bngn\b|\bnaira\b|\bN(?=\s?\d))\s*\d[\d,]*(?:\.\d+)?)\s*(?:-|–|—|\bto\b)\s*(\d[\d,]*(?:\.\d+)?)(?![\d,])/gi,
+      (_m, a: string, b: string) => `${a} - ₦${b}`,
+    );
   const amounts = [
     ...text.matchAll(/(?:₦|\bngn\b|\bnaira\b|\bN(?=\s?\d))\s*(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s*(?:naira|ngn)\b/gi),
   ]
