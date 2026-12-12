@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { RECRUITMENT_SEED } from "@/data/recruitment-seed";
+import { cmsRecruitmentFeed, mirrorRecruitmentToCms } from "@/lib/cms-recruitment";
 import { isKnownDistrict } from "@/lib/categories";
 
 /**
@@ -12,7 +13,8 @@ import { isKnownDistrict } from "@/lib/categories";
  *  - closed exercises are never deleted: they stay as archive pages with a "closed" banner.
  *
  * Sources: the seed in src/data/recruitment-seed.ts plus notices ingested from the scrapers
- * (POST /api/recruitment/ingest, stored in DATA_DIR/recruitment.json).
+ * (POST /api/recruitment/ingest, stored in DATA_DIR/recruitment.json). With CMS_RECRUITMENT=1 the stored list is also sent to
+ * the CMS and the pages read the CMS copy (see cms-recruitment.ts); recruitment.json stays the fallback.
  */
 
 export type ExerciseStatus = "open" | "closing_soon" | "announced" | "closed";
@@ -121,20 +123,27 @@ function readFeed(): Exercise[] {
   }
 }
 
-let cache: { mtime: number; list: Exercise[] } | null = null;
+let cache: { key: string; list: Exercise[] } | null = null;
 
 /** All exercises: seed merged with the feed (same official URL: feed fields win, the seed's news sources and override are kept). */
 export function listExercises(): Exercise[] {
-  let mtime = 0;
-  try {
-    mtime = fs.statSync(dataFile()).mtimeMs;
-  } catch {
-    mtime = 0;
+  const cms = cmsRecruitmentFeed();
+  let key: string;
+  if (cms) {
+    key = `cms:${cms.version}`;
+  } else {
+    let mtime = 0;
+    try {
+      mtime = fs.statSync(dataFile()).mtimeMs;
+    } catch {
+      mtime = 0;
+    }
+    key = `file:${mtime}`;
   }
-  if (cache && cache.mtime === mtime) return cache.list;
+  if (cache && cache.key === key) return cache.list;
   const byUrl = new Map<string, Exercise>();
   for (const seed of RECRUITMENT_SEED) byUrl.set(normUrl(seed.officialUrl), seed);
-  for (const feed of readFeed()) {
+  for (const feed of cms ? (cms.exercises as Exercise[]) : readFeed()) {
     const key = normUrl(feed.officialUrl);
     const seed = byUrl.get(key);
     if (seed) {
@@ -151,7 +160,7 @@ export function listExercises(): Exercise[] {
     }
   }
   const list = [...byUrl.values()];
-  cache = { mtime, list };
+  cache = { key, list };
   return list;
 }
 
@@ -275,5 +284,6 @@ export async function ingestRecruitmentNotices(source: string, notices: unknown[
   fs.writeFileSync(tmp, JSON.stringify({ updatedAt: new Date().toISOString(), exercises: [...byUrl.values()] }, null, 2));
   fs.renameSync(tmp, dataFile());
   cache = null;
+  await mirrorRecruitmentToCms([...byUrl.values()]);
   return { created, updated, ignored };
 }
