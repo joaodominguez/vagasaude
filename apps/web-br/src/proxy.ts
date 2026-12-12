@@ -58,8 +58,35 @@ ${GONE_LINKS.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).j
 </body>
 </html>`;
 
+// PerplexityBot (12/12): 16 170 pedidos em 50 min (~6/s) penduraram a app. Limite partilhado por todos os IPs do bot:
+// rajada de 20 e depois 1 pedido a cada 2 s (~43 mil/dia, muito acima do normal); o resto recebe 429 + Retry-After.
+const BOT_LIMITED = /PerplexityBot/i;
+const BOT_BURST = 20;
+const BOT_REFILL_PER_MS = 0.5 / 1000;
+let botTokens = BOT_BURST;
+let botLastRefill = Date.now();
+
+function botRateLimited(request: NextRequest) {
+  if (!BOT_LIMITED.test(request.headers.get("user-agent") ?? "")) return false;
+  const now = Date.now();
+  botTokens = Math.min(BOT_BURST, botTokens + (now - botLastRefill) * BOT_REFILL_PER_MS);
+  botLastRefill = now;
+  if (botTokens >= 1) {
+    botTokens -= 1;
+    return false;
+  }
+  return true;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (botRateLimited(request)) {
+    return new NextResponse("Too Many Requests", {
+      status: 429,
+      headers: { "Retry-After": "60", "Cache-Control": "no-store" },
+    });
+  }
 
   // URLs antigas do BEP partiam o slug com OE202607/0939.
   // Reescreve /vagas/...-OE202607/0939 → /vagas/...-oe202607-0939
