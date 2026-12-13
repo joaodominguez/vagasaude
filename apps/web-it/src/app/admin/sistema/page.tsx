@@ -14,7 +14,7 @@ export default async function AdminSystemPage() {
       "AdSense",
       process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "(non configurato)",
     ],
-    ["Resend", process.env.RESEND_API_KEY ? "Configurato" : "Da configurare"],
+    ["Emailit", process.env.EMAILIT_API_KEY ? "Configurato" : "Da configurare"],
     [
       "Ultima importazione",
       stats.updatedAt
