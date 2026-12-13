@@ -25,7 +25,7 @@ export default async function AdminAlertsPage() {
   const alerts = await listAlerts();
   const emailEvents = await readEmailEvents();
   const activity = lastByRecipient(emailEvents);
-  const resendConfigured = Boolean(process.env.RESEND_API_KEY);
+  const emailConfigured = Boolean(process.env.EMAILIT_API_KEY);
   const active = alerts.filter((alert) => alert.status === "active").length;
   const pending = alerts.filter(
     (alert) => alert.status === "pending_confirm",
@@ -47,14 +47,14 @@ export default async function AdminAlertsPage() {
 
         <div
           className={`mt-6 rounded-xl px-4 py-3 text-sm ${
-            resendConfigured
+            emailConfigured
               ? "bg-success-soft text-success"
               : "bg-primary-soft text-muted"
           }`}
         >
-          {resendConfigured
-            ? "Resend ativo — confirmações e digests de novas vagas podem ser enviados."
-            : "Resend ainda não está configurado. Os emails ficam só salvos."}
+          {emailConfigured
+            ? "Emailit ativo — confirmações e digests de novas vagas podem ser enviados."
+            : "Emailit ainda não está configurado. Os emails ficam só salvos."}
         </div>
 
         <CampaignPanel events={emailEvents} lang="pt-BR" />
