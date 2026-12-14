@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date, datetime, timezone
 from html import unescape
 
 from common.browser import BrowserSession
@@ -14,8 +15,18 @@ LIST_URL = f"{BASE}/nos-ipo/emprego-e-carreira/"
 
 # O anúncio completo está no PDF anexo (edital / aviso / anúncio); as atas,
 # listas de candidatos e formulários não servem como descrição.
-AD_PDF_RE = re.compile(r"edital|aviso|an(u|%c3%ba|ú)ncio|oferta|recrutamento", re.I)
+# «AUNCIO-PROC-0122026.pdf» (gralha do IPO) e «PROC-CI-013-2026-Call_….pdf» (concursos internacionais) também
+# são o anúncio (14/12/2026).
+AD_PDF_RE = re.compile(r"edital|aviso|a(n)?(u|%c3%ba|ú)ncio|oferta|recrutamento|(^|[-_/])call([-_.]|$)", re.I)
 SKIP_PDF_RE = re.compile(r"(^|[-_/])(ata|ld|lp|lista|formul|consent|homolog|minuta)", re.I)
+
+# Listas de candidatos (LPAC/LDAC admitidos, LPAE/LDAE excluídos, LPCF/LDCF classificação final): só se publicam
+# depois de fechar o prazo de candidatura, por isso a vaga já não aceita candidaturas (14/12/2026: 10 das 13
+# vagas retidas estavam assim, algumas desde 2025).
+CANDIDATE_LIST_PDF_RE = re.compile(r"(^|[-_/])(l[dp](a[ce]|cf)|homolog)[^/]*\.pdf$", re.I)
+# Anúncio digitalizado sem texto: os prazos do IPO são de 10 a 15 dias úteis; com mais de 30 dias já fechou.
+SCANNED_MAX_AGE_DAYS = 30
+PAGE_DATE_RE = re.compile(r"data (?:da )?publica[cç][aã]o:?(?:\s|<[^>]*>)*(\d{2})-(\d{2})-(\d{4})", re.I)
 
 CLOSED_RE = re.compile(
     r"homologa[cç][aã]o|lista (unit[aá]ria|de ordena)|"
@@ -66,6 +77,8 @@ class IpoPortoScraper(BaseScraper):
         body = _extract_body(html)
         if CLOSED_RE.search(body[:500]):
             return None
+        if _has_candidate_lists(html):
+            return None
         # A página só tem o título; o anúncio completo vem do PDF. Sem ele a
         # descrição fica vazia e o CMS guarda a vaga para revisão em vez de a
         # publicar só com o título.
@@ -75,6 +88,8 @@ class IpoPortoScraper(BaseScraper):
         # Motivo próprio (não o «Aguarda o anúncio completo» do Net-Empregos),
         # para que uma vaga já publicada também saia.
         hold = not description
+        if hold and _age_days(_page_date(html)) > SCANNED_MAX_AGE_DAYS:
+            return None
 
         source_id = item["url"].rstrip("/").rsplit("/", 1)[-1]
         published = _published_at(html)
@@ -98,6 +113,31 @@ class IpoPortoScraper(BaseScraper):
             status="pending_review" if hold else "published",
             review_reason="IPO Porto: anúncio só em PDF digitalizado, sem texto" if hold else None,
         )
+
+
+def _pdf_names(html: str) -> list[str]:
+    return [unescape(h).rsplit("/", 1)[-1] for h in re.findall(r'href="([^"]+\.pdf)"', html, re.I)]
+
+
+def _has_candidate_lists(html: str) -> bool:
+    return any(CANDIDATE_LIST_PDF_RE.search(name) for name in _pdf_names(html))
+
+
+def _page_date(html: str) -> date | None:
+    match = PAGE_DATE_RE.search(html)
+    if not match:
+        return None
+    try:
+        return date(int(match.group(3)), int(match.group(2)), int(match.group(1)))
+    except ValueError:
+        return None
+
+
+def _age_days(day: date | None, today: date | None = None) -> int:
+    """Dias desde a publicação; sem data, 0 (fica retida para revisão, como antes)."""
+    if not day:
+        return 0
+    return ((today or datetime.now(timezone.utc).date()) - day).days
 
 
 def _ad_pdf_links(html: str) -> list[str]:
