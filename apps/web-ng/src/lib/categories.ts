@@ -121,7 +121,8 @@ export function categoryPath(
   district: string | null | undefined,
 ) {
   const p = profession ? toCategorySlug(profession) : null;
-  const d = district ? toCategorySlug(district) : null;
+  // Only the 37 states have landings: "Nigeria" (nationwide/remote) would give /jobs/nigeria -> 404.
+  const d = district && isKnownDistrict(district) ? toCategorySlug(district) : null;
   if (p && d) return `/jobs/${p}/${d}`;
   if (p) return `/jobs/${p}`;
   if (d) return `/jobs/${d}`;
