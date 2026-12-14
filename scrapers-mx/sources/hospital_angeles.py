@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 
 from common.http import HttpClient
 from common.models import BaseScraper, JobPayload
-from common.normalize import guess_contract, guess_district, guess_profession, html_to_text, is_non_health_title, norm
+from common.normalize import guess_contract, guess_district, guess_profession, html_to_text, is_non_health_title, norm, normalize_title
 from common.robots import RobotsGuard, polite_get_text
 from common.sanitize import strip_contacts
 
@@ -119,7 +119,7 @@ def parse_job(html: str, url: str, now: datetime | None = None) -> JobPayload | 
     if profession == "Otros":
         return None
     return JobPayload(
-        title=title.title() if title.isupper() else title,
+        title=normalize_title(title),
         company=organization,
         location_district=state,
         location_concelho=city,

@@ -129,7 +129,6 @@ export async function Footer() {
               </a>
             ))}
           </p>
-          {/* «Otros proyectos: Empleo en educación» entra cuando empleoeducacion.com.mx esté publicado. */}
           <p className="flex basis-full flex-wrap justify-center gap-x-2 gap-y-1 sm:justify-start">
             <span>
               Un portal de{" "}
@@ -137,6 +136,13 @@ export async function Footer() {
                 Quase
               </a>
               .
+            </span>
+            <span>Otros proyectos:</span>
+            <span>
+              Empleo en educación:{" "}
+              <a className="hover:text-primary" href="https://empleoeducacion.com.mx/">
+                Empleo Educación
+              </a>
             </span>
           </p>
         </div>

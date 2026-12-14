@@ -419,10 +419,10 @@ function buildBackLink(job: Job, allJobs: Job[]): { href: string; label: string 
     };
   }
   if (isCategoryEligible(allJobs, job.profession, null)) {
-    return { href: categoryPath(job.profession, null), label: `Ofertas: ${job.profession}` };
+    return { href: categoryPath(job.profession, null), label: `Vacantes: ${job.profession}` };
   }
   if (job.district && isCategoryEligible(allJobs, null, job.district)) {
-    return { href: categoryPath(null, job.district), label: `Ofertas ${enLugar(job.district)}` };
+    return { href: categoryPath(null, job.district), label: `Vacantes ${enLugar(job.district)}` };
   }
   return { href: "/empleo", label: "Todas las vacantes" };
 }

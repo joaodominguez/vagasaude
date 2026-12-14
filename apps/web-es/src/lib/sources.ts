@@ -9,8 +9,9 @@ export type JobSourceMeta = {
 };
 
 /**
- * Fuentes activas (14/12/2026). Sin logotipo: no tenemos autorización de las entidades para usar sus marcas.
- * Las fuentes bloqueadas o sin lista de vacantes (IMSS, Farmacias de Similares, Médica Sur…) no figuran aquí.
+ * Fuentes activas (14/12/2026). Logotipos oficiales de las entidades (public/partners), como en los demás portales.
+ * Las fuentes bloqueadas o sin lista de vacantes (IMSS, Farmacias de Similares…) no figuran aquí.
+ * 14/12/2026: TecSalud (jobs.tec.mx) y las cuentas Pandapé de LM Polanco, AXA Keralty y Médica Sur.
  */
 export const JOB_SOURCES: JobSourceMeta[] = [
   {
@@ -19,6 +20,39 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Hospital Ángeles",
     url: "https://talento.hospitalangeles.com/vacantes/",
     sector: "Privado",
+    logo: "/partners/hospital-angeles.png",
+  },
+  {
+    id: "tecsalud",
+    name: "TecSalud — Empleo (jobs.tec.mx)",
+    shortName: "TecSalud",
+    url: "https://jobs.tec.mx/tec-salud/",
+    sector: "Privado",
+    logo: "/partners/tecsalud.svg",
+  },
+  {
+    id: "lm-polanco",
+    name: "Laboratorio Médico Polanco — Trabaja con nosotros",
+    shortName: "Laboratorio Médico Polanco",
+    url: "https://lmpolanco.pandape.computrabajo.com/Vacancies",
+    sector: "Privado",
+    logo: "/partners/lm-polanco.png",
+  },
+  {
+    id: "axa-keralty",
+    name: "AXA Keralty — Trabaja con nosotros",
+    shortName: "AXA Keralty",
+    url: "https://axa-keralty.pandape.computrabajo.com/Vacancies",
+    sector: "Privado",
+    logo: "/partners/axa-keralty.png",
+  },
+  {
+    id: "medica-sur",
+    name: "Médica Sur — Trabaja con nosotros",
+    shortName: "Médica Sur",
+    url: "https://medicasur.pandape.computrabajo.com/Vacancies",
+    sector: "Privado",
+    logo: "/partners/medica-sur.svg",
   },
   {
     id: "dof-vacantes",
@@ -26,6 +60,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "DOF",
     url: "https://dof.gob.mx/sumario_vacantes.xml",
     sector: "Público",
+    logo: "/partners/dof.png",
   },
 ];
 

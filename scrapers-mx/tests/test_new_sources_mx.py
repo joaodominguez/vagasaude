@@ -1,0 +1,110 @@
+from datetime import datetime, timezone
+from pathlib import Path
+
+from common.normalize import guess_profession, is_clinical_title, normalize_title
+from sources import SCRAPERS
+from sources.pandape_mx import dedupe_cards, format_salary, parse_detail, parse_listing_page
+from sources.tecsalud import dedupe, parse_job, sitemap_urls
+
+FIX = Path(__file__).parent / "fixtures"
+TEC_URL = "https://jobs.tec.mx/tec-salud/job/San-Pedro-Garza-Garc%C3%ADa-Licenciada-en-Enfermer%C3%ADa-UTIM/1455561900/"
+NOW = datetime(2026, 12, 14, tzinfo=timezone.utc)
+
+
+def test_registry_has_new_sources():
+    assert {"tecsalud", "lm-polanco", "axa-keralty", "medica-sur"} <= set(SCRAPERS)
+
+
+def test_tecsalud_job():
+    job = parse_job((FIX / "tecsalud_job.html").read_text(encoding="utf-8"), TEC_URL, NOW)
+    assert job and job.company == "TecSalud" and job.profession == "Enfermería"
+    assert job.location_district == "Nuevo León" and job.location_concelho == "San Pedro Garza García"
+    assert job.application_url == TEC_URL and "/talentcommunity/" not in job.application_url
+    assert job.source_id == "1455561900" and job.expires_at == "2027-02-07" and job.published_at == "2026-12-03"
+    assert len(job.description) >= 200 and "@" not in job.description
+
+
+def test_tecsalud_expired_is_dropped():
+    html = (FIX / "tecsalud_job.html").read_text(encoding="utf-8")
+    assert parse_job(html, TEC_URL, datetime(2027, 3, 1, tzinfo=timezone.utc)) is None
+
+
+def test_tecsalud_sitemap_only_tecsalud_brand():
+    xml = (
+        "<loc>https://jobs.tec.mx/tec-salud/job/A/1/</loc><loc>https://jobs.tec.mx/tecnologico-de-monterrey/job/B/2/</loc>"
+        "<loc>https://jobs.tec.mx/universidad-tecmilenio/job/C/3/</loc>"
+    )
+    assert sitemap_urls(xml) == ["https://jobs.tec.mx/tec-salud/job/A/1/"]
+
+
+def test_tecsalud_dedupe_title_city():
+    job = parse_job((FIX / "tecsalud_job.html").read_text(encoding="utf-8"), TEC_URL, NOW)
+    assert len(dedupe([job, job])) == 1
+
+
+def test_pandape_listing():
+    items, meta = parse_listing_page((FIX / "pandape_listing.html").read_text(encoding="utf-8"))
+    assert len(items) == 20 and meta["is_last"] is False and meta["total"] and items[0]["id"] == "14399395"
+    assert items[0]["title"] == "Medico colposcopista" and items[0]["location"] == "Benito Juárez"
+
+
+def test_pandape_detail():
+    items, _ = parse_listing_page((FIX / "pandape_listing.html").read_text(encoding="utf-8"))
+    url = "https://lmpolanco.pandape.computrabajo.com/Detail/14399395"
+    job = parse_detail((FIX / "pandape_detail.html").read_text(encoding="utf-8"), url, "14399395", "lm-polanco", "LM", items[0])
+    assert job and job.title == "Médico colposcopista" and job.profession == "Medicina"
+    assert job.company == "Laboratorio Médico Polanco" and job.location_district == "Ciudad de México"
+    assert job.application_url == url and "/Apply/" not in job.application_url
+    assert job.salary == "$18,000 – $20,000 MXN al mes" and job.contract_type == "Indefinido"
+    assert job.published_at == "2026-12-09" and len(job.description) >= 200 and "\xa0" not in job.description
+
+
+def test_pandape_short_description_dropped():
+    html = '<script type="application/ld+json">{"@type":"JobPosting","title":"Enfermera general","description":"Corta"}</script>'
+    assert parse_detail(html, "u", "1", "lm-polanco", "LM") is None
+
+
+def test_pandape_dedupe_cards():
+    cards = [{"id": "1", "title": "Enfermera", "location": "Tlalpan"}, {"id": "2", "title": "Enfermera", "location": "Tlalpan"},
+             {"id": "3", "title": "Enfermera", "location": "Coyoacán"}]
+    assert [c["id"] for c in dedupe_cards(cards, "X")] == ["1", "3"]
+
+
+def test_salary_format():
+    assert format_salary({"value": {"minValue": 10829.0, "unitText": "MONTH"}}) == "$10,829 MXN al mes"
+    assert format_salary(None) is None
+
+
+def test_anesthesia_assistant_is_not_medicina():
+    assert guess_profession("Profesional Asistente De Anestesia Cdmx") == "Técnico sanitario"
+    assert guess_profession("Médico anestesiólogo") == "Medicina"
+    assert guess_profession("Médico Radiólogo con alta especialidad en Resonancia magnética") == "Medicina"
+    assert guess_profession("Técnico Radiólogo") == "Técnico sanitario"
+
+
+def test_clinical_filter():
+    for ok in ("Enfermera general", "Químico analista Inmunología", "Camillero/a", "Odontopediatra", "Técnico Laboratorista Clínico"):
+        assert is_clinical_title(ok), ok
+    for bad in ("Recepcionista Clinica", "Ejecutivo comercial", "Auxiliar de limpieza", "Gerente de Sucursal CDMX",
+                "Promotor de salud dental", "Analista Administrativo CDMX", "Auxiliar de Almacén Hospitalario"):
+        assert not is_clinical_title(bad), bad
+
+
+def test_normalize_title():
+    assert normalize_title("Auxiliar De Admision Y Cajas") == "Auxiliar de admisión y cajas"
+    assert normalize_title("ENFERMERA GENERAL EN QUIROFANO") == "Enfermera general en quirófano"
+    assert normalize_title("Medico Especialista Urgencias Cdmx") == "Médico especialista urgencias CDMX"
+    assert normalize_title("Auxiliar De Admisión Y Cajaauxiliar De Admisión Y Caja Cdmx") == "Auxiliar de admisión y caja CDMX"
+    assert normalize_title("Enfermera especialista en UTIA") == "Enfermera especialista en UTIA"  # ya normal: no se toca
+
+
+def test_disambiguate_titles_same_state_different_city():
+    from common.models import JobPayload
+    from common.normalize import disambiguate_titles
+
+    def mk(i, city):
+        return JobPayload(title="Flebotomista", company="X", location_district="Ciudad de México", location_concelho=city,
+                          profession="Técnico sanitario", specialty=None, sector="privado", contract_type=None, description="d" * 250,
+                          requirements=None, salary=None, application_url="u", source="s", source_id=str(i), published_at=None)
+    jobs = disambiguate_titles([mk(1, "Coyoacán"), mk(2, "Tlalpan"), mk(3, "Tlalpan")])
+    assert [j.title for j in jobs] == ["Flebotomista – Coyoacán", "Flebotomista – Tlalpan", "Flebotomista – Tlalpan"]

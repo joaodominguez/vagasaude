@@ -24,6 +24,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from common.api_client import ingest_jobs, ingest_notices
+from common.models import JobPayload
 from common.scraper_runs import report_scraper_run
 from sources import DISABLED_SCRAPERS, SCRAPERS
 
@@ -43,16 +44,16 @@ def item_to_dict(item) -> dict:
     return item if isinstance(item, dict) else item.to_dict()
 
 
-def dump_items(dump_dir: Path, slug: str, kind: str, items: list) -> Path:
+def dump_items(dump_dir: Path, slug: str, kind: str, items: list, complete: bool = True) -> Path:
     dump_dir.mkdir(parents=True, exist_ok=True)
     path = dump_dir / f"{slug}.json"
     key = "notices" if kind == "notices" else "jobs"
-    body = {"source": slug, "kind": kind, key: [item_to_dict(i) for i in items]}
+    body = {"source": slug, "kind": kind, "complete": complete, key: [item_to_dict(i) for i in items]}
     path.write_text(json.dumps(body, ensure_ascii=False, indent=2), encoding="utf-8")
     return path
 
 
-def run_source(slug: str, dry_run: bool = False, dump_dir: Path | None = None) -> dict:
+def run_source(slug: str, dry_run: bool = False, dump_dir: Path | None = None, from_dump: Path | None = None) -> dict:
     scraper_cls = SCRAPERS.get(slug) or DISABLED_SCRAPERS[slug]
     scraper = scraper_cls()
     kind = source_kind(scraper)
@@ -61,12 +62,18 @@ def run_source(slug: str, dry_run: bool = False, dump_dir: Path | None = None) -
     started_at = datetime.now(timezone.utc).isoformat()
     local_only = dry_run or dump_dir is not None
     try:
-        items = fetch_items(scraper)
+        if from_dump is not None:
+            # Carga de un volcado ya recogido (una sola visita por URL: no se vuelve a recoger).
+            body = json.loads((from_dump / f"{slug}.json").read_text(encoding="utf-8"))
+            items = [JobPayload(**j) for j in body.get("jobs", [])]
+            scraper.last_listings_complete = bool(body.get("complete", True))
+        else:
+            items = fetch_items(scraper)
         elapsed = round(time.time() - started, 2)
         print(f"[{slug}] {len(items)} {noun} in {elapsed}s")
 
         if dump_dir is not None:
-            path = dump_items(dump_dir, slug, kind, items)
+            path = dump_items(dump_dir, slug, kind, items, bool(getattr(scraper, "last_listings_complete", True)))
             print(f"[{slug}] payload written to {path}")
 
         if local_only:
@@ -151,6 +158,11 @@ def main() -> int:
         help="Write each source's payload to DIR/<slug>.json (for local ingest); nothing is sent to the API",
     )
     parser.add_argument(
+        "--from-dump",
+        metavar="DIR",
+        help="Ingest DIR/<slug>.json (written by --dump) instead of scraping again",
+    )
+    parser.add_argument(
         "--once",
         action="store_true",
         help="Run once (default behaviour)",
@@ -162,7 +174,7 @@ def main() -> int:
         return 0
     sources = sorted(SCRAPERS.keys()) if args.source == "all" else [args.source]
     dump_dir = Path(args.dump) if args.dump else None
-    summaries = [run_source(slug, dry_run=args.dry_run, dump_dir=dump_dir) for slug in sources]
+    summaries = [run_source(slug, dry_run=args.dry_run, dump_dir=dump_dir, from_dump=Path(args.from_dump) if args.from_dump else None) for slug in sources]
 
     print(json.dumps({"ok": True, "results": summaries}, ensure_ascii=False, indent=2))
     return 0 if all(item.get("status") != "error" and "error" not in item for item in summaries) else 1
