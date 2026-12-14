@@ -53,6 +53,10 @@ for attempt in 1 2 3; do
     rc=0
     run_sources || rc=1
     ssh -S "$SOCK" -O exit "$VPS" >/dev/null 2>&1 || true
+    # Limpa a cache Cloudflare da zona MX (regra de cache de 2 h desde 14/12), mesmo que uma fonte tenha falhado.
+    ssh -o BatchMode=yes -o ConnectTimeout=20 "$VPS" \
+      'nohup /var/www/vagasaude/cf_purge_later.sh b9b2cd136c514125070d5c2a2938cfc5 >> /var/www/vagasaude/logs/cf-purge.log 2>&1 </dev/null &' \
+      && echo "[$(date '+%F %T')] purge Cloudflare MX agendado" || echo "[$(date '+%F %T')] AVISO: purge Cloudflare falhou"
     if [[ "$rc" -eq 0 ]]; then
       echo "[$(date '+%F %T')] MX saúde: concluído"
       exit 0
