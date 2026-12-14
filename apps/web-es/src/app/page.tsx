@@ -138,7 +138,7 @@ export default async function Home() {
                   <span className="min-w-0">
                     <strong>{area.label}</strong>
                     <span className="area-count">
-                      {nf.format(area.count)} {area.count === 1 ? "oferta" : "ofertas"}
+                      {nf.format(area.count)} {area.count === 1 ? "vacante" : "vacantes"}
                     </span>
                     <span className="area-desc">{area.description}</span>
                   </span>

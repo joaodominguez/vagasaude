@@ -191,7 +191,7 @@ export function CategoryPageView({
               <p className="mt-1.5 text-sm leading-6 text-muted">
                 Recibe nuevas{" "}
                 {category.profession
-                  ? `ofertas de ${category.profession.toLowerCase()}`
+                  ? `vacantes de ${category.profession.toLowerCase()}`
                   : "vacantes sanitarias"}
                 {category.province
                   ? ` ${enLugar(category.province)}`
