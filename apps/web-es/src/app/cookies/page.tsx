@@ -94,7 +94,7 @@ export default async function CookiesPage() {
                   <td>13 meses (395 días)</td>
                 </tr>
                 <tr>
-                  <td>vacantessalud-theme</td>
+                  <td>empleosalud-theme</td>
                   <td>localStorage propio</td>
                   <td>Recuerda el tema claro/oscuro elegido.</td>
                   <td>Hasta que lo borres</td>
@@ -103,7 +103,7 @@ export default async function CookiesPage() {
                   <td>Favoritos</td>
                   <td>localStorage propio</td>
                   <td>
-                    Guarda en tu navegador las ofertas que marcas como favoritas.
+                    Guarda en tu navegador las vacantes que marcas como favoritas.
                     No se envían a nuestros servidores.
                   </td>
                   <td>Hasta que lo borres</td>

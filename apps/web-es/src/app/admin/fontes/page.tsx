@@ -38,7 +38,7 @@ export default async function AdminSourcesPage() {
                     <h2 className="font-extrabold">{meta.name}</h2>
                     <p className="mt-1 text-xs text-muted">{source}</p>
                   </div>
-                  <span className="tag tag-primary">{count} ofertas</span>
+                  <span className="tag tag-primary">{count} vacantes</span>
                 </div>
                 <dl className="mt-5 space-y-2 text-sm">
                   <div className="flex justify-between gap-3">

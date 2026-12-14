@@ -18,7 +18,7 @@ import {
   type RecentSet,
 } from "@/lib/recent-jobs";
 
-/** /empleo/hoy: ofertas de las últimas 48 h, 50 por página, con HTML ligero (solo tarjetas y enlaces). */
+/** /empleo/hoy: vacantes de las últimas 48 h, 50 por página, con HTML ligero (solo tarjetas y enlaces). */
 export function RecentJobsView({
   set,
   page = 1,
@@ -45,7 +45,7 @@ export function RecentJobsView({
               items={[
                 { label: "Inicio", href: "/" },
                 { label: "Empleo", href: "/empleo" },
-                { label: "Ofertas de hoy", href: RECENT_PATH },
+                { label: "Vacantes de hoy", href: RECENT_PATH },
                 ...(page > 1 ? [{ label: `Página ${page}` }] : []),
               ]}
             />
@@ -74,10 +74,10 @@ export function RecentJobsView({
           <aside className="space-y-4">
             <div className="alert-card">
               <h2 className="flex items-center gap-2 font-extrabold">
-                <Bell size={18} /> Alerta de ofertas nuevas
+                <Bell size={18} /> Alerta de vacantes nuevas
               </h2>
               <p className="mt-1.5 text-sm leading-6 text-muted">
-                Recibe por email las ofertas nuevas de tu profesión y comunidad.
+                Recibe por email las vacantes nuevas de tu profesión y estado.
               </p>
               <div className="mt-4">
                 <AlertForm compact defaultDistrict="" defaultProfession="" />
@@ -97,7 +97,7 @@ export function RecentJobsView({
               </ul>
               {regions.length > 0 && (
                 <>
-                  <h2 className="mt-5 font-extrabold">Por comunidad</h2>
+                  <h2 className="mt-5 font-extrabold">Por estado</h2>
                   <ul className="mt-3 space-y-2 text-sm">
                     {regions.map((item) => (
                       <li key={item.path}>
@@ -114,7 +114,7 @@ export function RecentJobsView({
                 prefetch={false}
                 className="mt-5 block text-sm font-bold text-primary hover:underline"
               >
-                Ver todas las ofertas →
+                Ver todas las vacantes →
               </Link>
             </div>
           </aside>

@@ -10,7 +10,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 const NAV_ITEMS = [
   { href: "/empleo", label: "Buscar empleo" },
-  { href: "/empleo/hoy", label: "Ofertas de hoy" },
+  { href: "/empleo/hoy", label: "Vacantes de hoy" },
   { href: "/oposiciones", label: "Oposiciones" },
   { href: "/noticias", label: "Noticias" },
   { href: "/favoritos", label: "Favoritos" },

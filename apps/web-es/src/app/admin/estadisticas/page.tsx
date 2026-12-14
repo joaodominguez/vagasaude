@@ -2,7 +2,7 @@ import { getRecentDays, type DayStats } from "@/lib/site-stats";
 
 export const dynamic = "force-dynamic";
 
-const LOCALE = "es-ES";
+const LOCALE = "es-MX";
 const L = {
   kicker: "Uso",
   title: "Estadísticas",
@@ -17,7 +17,7 @@ const L = {
   referrers: "Orígenes de tráfico",
   countries: "Países",
   devices: "Dispositivos",
-  topJobs: "Ofertas con más clics en inscripción",
+  topJobs: "Vacantes con más clics en inscripción",
   campaigns: "Campañas UTM",
   sourceMedium: "Origen / medio",
   empty: "Aún sin datos.",

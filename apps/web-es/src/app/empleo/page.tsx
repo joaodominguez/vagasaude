@@ -29,28 +29,28 @@ export const dynamic = "force-dynamic";
 const PAGE_SIZE = 20;
 
 const LISTING_METADATA: Metadata = {
-  title: "Ofertas de empleo sanitario en España: búsqueda y filtros",
+  title: "Empleo sanitario en México: búsqueda y filtros",
   description:
-    "Busca ofertas de enfermería, medicina, TCAE, fisioterapia y otras profesiones sanitarias en España. Filtra por comunidad autónoma, sector y contrato.",
+    "Busca vacantes de enfermería, medicina, TCAE, fisioterapia y otras profesiones sanitarias en México. Filtra por estado, sector y contrato.",
   alternates: { canonical: "/empleo" },
   openGraph: {
-    title: "Ofertas de empleo sanitario en España: búsqueda y filtros",
+    title: "Empleo sanitario en México: búsqueda y filtros",
     description:
-      "Busca ofertas de enfermería, medicina, TCAE, fisioterapia y otras profesiones sanitarias en España. Filtra por comunidad autónoma, sector y contrato.",
+      "Busca vacantes de enfermería, medicina, TCAE, fisioterapia y otras profesiones sanitarias en México. Filtra por estado, sector y contrato.",
     url: "/empleo",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ofertas de empleo sanitario en España: búsqueda y filtros",
+    title: "Empleo sanitario en México: búsqueda y filtros",
     description:
-      "Busca ofertas de enfermería, medicina, TCAE, fisioterapia y otras profesiones sanitarias en España. Filtra por comunidad autónoma, sector y contrato.",
+      "Busca vacantes de enfermería, medicina, TCAE, fisioterapia y otras profesiones sanitarias en México. Filtra por estado, sector y contrato.",
   },
 };
 
 type SearchParams = Promise<{
   q?: string;
-  comunidad?: string;
+  estado?: string;
   profesion?: string;
   sector?: string;
   contrato?: string;
@@ -61,7 +61,7 @@ type SearchParams = Promise<{
 
 const FILTER_KEYS = [
   "q",
-  "comunidad",
+  "estado",
   "profesion",
   "sector",
   "contrato",
@@ -79,7 +79,7 @@ export async function generateMetadata({
   const page = Number.parseInt(params.page || "1", 10) || 1;
   if (!filtered && page <= 1) return LISTING_METADATA;
   // Búsqueda, filtros y páginas siguientes: navegables pero fuera del índice:
-  // las landings de categoría paginadas cubren las mismas ofertas.
+  // las landings de categoría paginadas cubren las mismas vacantes.
   return {
     ...LISTING_METADATA,
     alternates: { canonical: null },
@@ -114,7 +114,7 @@ export default async function JobsPage({
   const params = await searchParams;
   const queryRaw = params.q?.trim() ?? "";
   const query = parseQuery(queryRaw, "es");
-  const district = params.comunidad ?? "";
+  const district = params.estado ?? "";
   const profession = params.profesion ?? "";
   const sector = params.sector ?? "";
   const contract = params.contrato ?? "";
@@ -160,7 +160,7 @@ export default async function JobsPage({
   );
   const filterParams = {
     q: params.q,
-    comunidad: district || undefined,
+    estado: district || undefined,
     profesion: profession || undefined,
     sector: sector || undefined,
     contrato: contract || undefined,
@@ -183,9 +183,9 @@ export default async function JobsPage({
       <main className="min-h-[70vh]">
         <section className="border-b border-border bg-surface py-8">
           <div className="page-container">
-            <p className="section-kicker">Oportunidades en España</p>
+            <p className="section-kicker">Oportunidades en México</p>
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">
-              Encuentra la oferta adecuada para ti
+              Encuentra la vacante adecuada para ti
             </h1>
             <div className="mt-6">
               <SearchForm
@@ -202,7 +202,7 @@ export default async function JobsPage({
                     href={category.path}
                     className="filter-chip"
                   >
-                    {category.title.replace(/^Ofertas (de )?/i, "")}
+                    {category.title.replace(/^Vacantes (de )?/i, "")}
                   </Link>
                 ))}
               </div>
@@ -257,8 +257,8 @@ export default async function JobsPage({
                 <h2 className="text-xl font-extrabold tracking-[-0.03em]">
                   {filteredJobs.length}{" "}
                   {filteredJobs.length === 1
-                    ? "oferta encontrada"
-                    : "ofertas encontradas"}
+                    ? "vacante encontrada"
+                    : "vacantes encontradas"}
                 </h2>
                 <p className="mt-1 text-sm text-muted">
                   {sort === "relevancia"
@@ -311,7 +311,7 @@ export default async function JobsPage({
                 </p>
                 <p className="mt-1 text-sm text-muted">
                   Crea una alerta con estos filtros y recibe un email cuando aparezca
-                  una oferta nueva.
+                  una vacante nueva.
                 </p>
                 <div className="mt-4">
                   <AlertForm
@@ -370,7 +370,7 @@ export default async function JobsPage({
             ) : (
               <div className="content-card px-6 py-14 text-center">
                 <h2 className="text-xl font-extrabold">
-                  Todavía no hemos encontrado esa oferta
+                  Todavía no hemos encontrado esa vacante
                 </h2>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
                   Prueba a quitar algún filtro o crea una alerta para
@@ -463,13 +463,13 @@ function SidebarFilters({
           ))}
       </FilterGroup>
 
-      <FilterGroup title="Comunidad autónoma">
+      <FilterGroup title="Estado">
         <CollapsibleList limit={6}>
           {districtItems.map(({ item, count }) => (
             <FilterLink
               key={item}
               label={item}
-              name="comunidad"
+              name="estado"
               value={item}
               active={district === item}
               params={filterParams}

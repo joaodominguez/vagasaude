@@ -16,7 +16,7 @@ export const LEGAL_OWNER = {
   /** Domicilio postal completo. */
   address: "Rua São Romão, n.º 43, 2790-436 Queijas, Portugal",
   /** Email de contacto general y para ejercer derechos de protección de datos. */
-  email: "hola@vacantessalud.es",
+  email: "hola@empleosalud.com.mx",
   /** Datos registrales (solo si es sociedad inscrita en el Registro Mercantil); dejar "" si no aplica. */
   registry: "",
   /** Teléfono (opcional). */
@@ -60,6 +60,6 @@ export const QUASE_PORTALS = [
   { vertical: "educacao", market: "pt", name: "VagaEducação", url: "https://vagaeducacao.pt" },
   { vertical: "saude", market: "br", name: "VagaSaúde", url: "https://vagasaude.com.br" },
   { vertical: "educacao", market: "br", name: "VagaEducação", url: "https://vagaeducacao.com.br" },
-  { vertical: "saude", market: "es", name: "VacantesSalud", url: "https://vacantessalud.es" },
-  { vertical: "educacao", market: "es", name: "VacantesEducación", url: "https://vacanteseducacion.es" },
+  { vertical: "saude", market: "es", name: "Empleo Salud", url: "https://empleosalud.com.mx" },
+  { vertical: "educacao", market: "es", name: "Empleo Educación", url: "https://empleoeducacion.com.mx" },
 ] as const;

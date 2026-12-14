@@ -18,12 +18,12 @@ export const NEWS_CATEGORIES = {
   "mercado-laboral": {
     label: "Mercado laboral",
     description:
-      "Informes mensuales y análisis del mercado de empleo sanitario en España, con datos de las ofertas de VacantesSalud.",
+      "Informes mensuales y análisis del mercado de empleo sanitario en México, con datos de las vacantes de Empleo Salud.",
   },
   oposiciones: {
     label: "Oposiciones",
     description:
-      "Resumen de oposiciones, bolsas de empleo y procesos selectivos para profesionales sanitarios en España.",
+      "Resumen de oposiciones, bolsas de empleo y procesos selectivos para profesionales sanitarios en México.",
   },
   "salarios-y-carreras": {
     label: "Salarios y carreras",
@@ -33,7 +33,7 @@ export const NEWS_CATEGORIES = {
   guias: {
     label: "Guías",
     description:
-      "Guías prácticas para profesionales sanitarios: currículum, candidaturas, convocatorias y empleo en España.",
+      "Guías prácticas para profesionales sanitarios: currículum, candidaturas, convocatorias y empleo en México.",
   },
 } as const;
 
@@ -151,7 +151,7 @@ function parseArticle(filename: string, raw: string): NewsArticle {
   const professions = strList(filename, "professions", data.professions);
   for (const p of professions) if (!isKnownProfession(p)) fail(filename, `profesión desconocida: ${p}`);
   const districts = strList(filename, "districts", data.districts);
-  for (const d of districts) if (!isKnownDistrict(d)) fail(filename, `comunidad autónoma desconocida: ${d}`);
+  for (const d of districts) if (!isKnownDistrict(d)) fail(filename, `estado desconocida: ${d}`);
 
   const sources: NewsSource[] = [];
   if (data.sources != null) {
@@ -178,7 +178,7 @@ function parseArticle(filename: string, raw: string): NewsArticle {
     slug,
     date: isoDate(filename, "date", data.date),
     updated: data.updated ? isoDate(filename, "updated", data.updated) : undefined,
-    author: str(data.author) || "Redacción VacantesSalud",
+    author: str(data.author) || "Redacción Empleo Salud",
     category,
     summary,
     description,
@@ -241,7 +241,7 @@ export function relatedArticles(article: NewsArticle, limit = 3) {
     .slice(0, limit);
 }
 
-/** Artículos ligados a una profesión y/o comunidad autónoma (landings de ofertas). `districts` guarda comunidades autónomas. */
+/** Artículos ligados a una profesión y/o estado (landings de vacantes). `districts` guarda estados. */
 export function articlesForCategory(
   profession: string | null,
   district: string | null,
@@ -261,7 +261,7 @@ export function newsTotalPages(count: number) {
 }
 
 export function formatNewsDate(date: string) {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString("es-ES", {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("es-MX", {
     day: "numeric",
     month: "long",
     year: "numeric",

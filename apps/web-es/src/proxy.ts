@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { goneResponse, isInternalGoneRender, isRscRequest } from "@/lib/gone-page";
 import { isStaleExpiredSlug } from "@/lib/stale-expired";
 
-// C5 (04/12): las ofertas cerradas hace > 7 días responden 410 con la página normal de la oferta cerrada (layout del
-// sitio, ofertas parecidas; lib/gone-page.ts). Esta página ligera (sin JS) solo se usa si esa falla.
+// C5 (04/12): las vacantes cerradas hace > 7 días responden 410 con la página normal de la vacante cerrada (layout del
+// sitio, vacantes parecidas; lib/gone-page.ts). Esta página ligera (sin JS) solo se usa si esa falla.
 const GONE_LINKS: Array<[string, string]> = [
   ["/empleo/enfermeria", "Enfermería"],
   ["/empleo/medicina", "Medicina"],
@@ -13,12 +13,12 @@ const GONE_LINKS: Array<[string, string]> = [
 ];
 
 const GONE_FALLBACK_HTML = `<!doctype html>
-<html lang="es-ES">
+<html lang="es-MX">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Oferta cerrada | VacantesSalud</title>
+<title>Vacante cerrada | Empleo Salud</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f8fafc;color:#0f172a}
@@ -38,18 +38,18 @@ button,.btn{padding:.75rem 1.1rem;border:0;border-radius:12px;background:#0f766e
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="/">VacantesSalud</a></div></header>
+<header><div class="wrap"><a class="brand" href="/">Empleo Salud</a></div></header>
 <main class="wrap">
-<h1>Esta oferta ya ha cerrado</h1>
-<p>La oferta que buscas ya no está disponible. Busca otras ofertas de empleo en sanidad:</p>
+<h1>Esta vacante ya ha cerrado</h1>
+<p>La vacante que buscas ya no está disponible. Busca otras vacantes en salud:</p>
 <form action="/empleo" method="get" role="search">
-<input type="search" name="q" placeholder="Puesto, especialidad o ciudad" aria-label="Buscar ofertas">
+<input type="search" name="q" placeholder="Puesto, especialidad o ciudad" aria-label="Buscar vacantes">
 <button type="submit">Buscar</button>
 </form>
 <ul class="chips">
 ${GONE_LINKS.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("")}
 </ul>
-<a class="btn" href="/empleo">Ver todas las ofertas</a> <a class="btn sec" href="/alertas">Crear alerta de empleo</a>
+<a class="btn" href="/empleo">Ver todas las vacantes</a> <a class="btn sec" href="/alertas">Crear alerta de empleo</a>
 </main>
 </body>
 </html>`;
@@ -58,7 +58,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith("/empleo/")) {
-    // Solo /empleo/<slug> (una parte): las categorías profesión/provincia tienen más partes o no son ofertas.
+    // Solo /empleo/<slug> (una parte): las categorías profesión/provincia tienen más partes o no son vacantes.
     const slug = pathname.slice("/empleo/".length).replace(/\/$/, "");
     if (
       slug &&
@@ -111,7 +111,7 @@ export async function proxy(request: NextRequest) {
   return new NextResponse("Autenticación necesaria.", {
     status: 401,
     headers: {
-      "WWW-Authenticate": 'Basic realm="VacantesSalud Backoffice", charset="UTF-8"',
+      "WWW-Authenticate": 'Basic realm="Empleo Salud Backoffice", charset="UTF-8"',
       "Cache-Control": "no-store",
     },
   });

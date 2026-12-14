@@ -107,8 +107,8 @@ export function buildSuggestions(
         label: district,
         value: district,
         kind: "district",
-        hint: "Comunidad",
-        href: `/empleo?comunidad=${encodeURIComponent(district)}`,
+        hint: "Estado",
+        href: `/empleo?estado=${encodeURIComponent(district)}`,
       },
       8,
     );

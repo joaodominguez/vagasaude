@@ -252,5 +252,5 @@ export function describeAlertFilters(alert: StoredAlert) {
     alert.filters.district,
     alert.filters.sector,
   ].filter(Boolean);
-  return parts.length > 0 ? parts.join(" · ") : "Todas las ofertas de empleo sanitario";
+  return parts.length > 0 ? parts.join(" · ") : "Todas las vacantes sanitarias";
 }

@@ -16,7 +16,7 @@ import type { Metadata } from "next";
 export const CATEGORY_MIN_JOBS = 3;
 
 /**
- * Indexación (plan N2, 01/12/2026): las landings con 3–4 ofertas siguen accesibles (200, enlaces internos)
+ * Indexación (plan N2, 01/12/2026): las landings con 3–4 vacantes siguen accesibles (200, enlaces internos)
  * pero pasan a noindex,follow y salen del sitemap. Por debajo de CATEGORY_MIN_JOBS sigue el comportamiento de siempre.
  */
 export const CATEGORY_INDEX_MIN_JOBS = 5;
@@ -27,7 +27,7 @@ export function isCategoryIndexable(count: number) {
 
 const PROFESSION_LABELS = [...taxonomyProfessions, "Otros"] as const;
 
-/** Comunidades autónomas válidas para landings (incluye Ceuta y Melilla). */
+/** Estados válidas para landings (incluye Ceuta y Melilla). */
 export const CATEGORY_DISTRICTS = categoryDistricts;
 
 function normalizeKey(text: string) {
@@ -77,13 +77,13 @@ export type CategoryRef = {
   kind: CategoryKind;
   profession: string | null;
   district: string | null;
-  /** Solo en landings de provincia (/empleo/<comunidad>/<provincia>). */
+  /** Solo en landings de provincia (/empleo/<estado>/<provincia>). */
   province?: string | null;
   path: string;
   title: string;
 };
 
-/** Ofertas por página en las landings (el HTML con miles de cards superaba los 15 MB de Googlebot). */
+/** Vacantes por página en las landings (el HTML con miles de cards superaba los 15 MB de Googlebot). */
 export const CATEGORY_PAGE_SIZE = 50;
 
 export function categoryTotalPages(count: number) {
@@ -113,7 +113,7 @@ export function sliceCategoryPage<T>(jobs: T[], page: number) {
   return jobs.slice(start, start + CATEGORY_PAGE_SIZE);
 }
 
-/** /empleo/<comunidad>/<provincia> */
+/** /empleo/<estado>/<provincia> */
 export function provincePath(district: string, province: string) {
   return `/empleo/${toCategorySlug(district)}/${provinceSlug(province)}`;
 }
@@ -130,7 +130,7 @@ export function categoryPath(
   return "/empleo";
 }
 
-/** Título H1 / SEO da landing (profissão, comunidad ou combo). */
+/** Título H1 / SEO da landing (profissão, estado ou combo). */
 export function categoryHeading(
   kind: CategoryKind,
   profession: string | null,
@@ -141,7 +141,7 @@ export function categoryHeading(
     return `Ofertas de ${profession} ${enLugar(district)}`;
   }
   if (kind === "profession" && profession) {
-    return `Ofertas de ${profession} en España`;
+    return `Ofertas de ${profession} en México`;
   }
   if (kind === "province" && province) {
     return `Empleo sanitario ${enLugar(province)}`;
@@ -149,7 +149,7 @@ export function categoryHeading(
   if (district) {
     return `Empleo sanitario ${enLugar(district)}`;
   }
-  return "Ofertas de empleo sanitario";
+  return "Empleo sanitario";
 }
 
 export function resolveCategoryFromSegments(
@@ -323,7 +323,7 @@ export function listEligibleCategories(jobs: Job[]): CategoryRef[] {
     }
   }
 
-  // Segundo nivel: provincias de las comunidades grandes.
+  // Segundo nivel: provincias de las estados grandes.
   for (const [district, provinces] of Object.entries(PROVINCES_BY_REGION)) {
     const inRegion = jobs.filter((job) => job.district === district);
     if (inRegion.length < CATEGORY_MIN_JOBS) continue;
@@ -383,10 +383,10 @@ export function buildCategoryIntro(
   profession: string | null,
   district: string | null,
 ) {
-  const where = district ? enLugar(district) : "en España";
+  const where = district ? enLugar(district) : "en México";
   const what = profession
     ? `ofertas de ${profession.toLowerCase()}`
-    : "ofertas de empleo sanitario";
+    : "vacantes sanitarias";
   const companies = stats.topCompanies
     .slice(0, 3)
     .map((item) => item.name)
@@ -403,16 +403,16 @@ export function buildCategoryIntro(
     profession && district
       ? `Esta página reúne oportunidades de ${profession.toLowerCase()} ${where}, actualizadas a partir de fuentes públicas y privadas.`
       : profession
-        ? `Aquí encuentras ${what} en varias comunidades autónomas, con filtros por ubicación y sector.`
+        ? `Aquí encuentras ${what} en varias estados, con filtros por ubicación y sector.`
         : `Aquí encuentras ${what} ${where}, agregadas de hospitales, laboratorios y otras entidades.`;
 
   const employerLine = companies
     ? `Entre las entidades que están contratando ahora destacan ${companies}.`
-    : `Las ofertas proceden de entidades sanitarias de todo el país.`;
+    : `Las vacantes proceden de entidades sanitarias de todo el país.`;
 
   const mixLine = sectors
-    ? `Ahora mismo hay ${stats.count} ${stats.count === 1 ? "oferta activa" : "ofertas activas"}: ${sectors}.`
-    : `Ahora mismo hay ${stats.count} ${stats.count === 1 ? "oferta activa" : "ofertas activas"}.`;
+    ? `Ahora mismo hay ${stats.count} ${stats.count === 1 ? "vacante activa" : "vacantes activas"}: ${sectors}.`
+    : `Ahora mismo hay ${stats.count} ${stats.count === 1 ? "vacante activa" : "vacantes activas"}.`;
 
   const contractLine = contracts
     ? `Los tipos de contrato más habituales son ${contracts}.`
@@ -448,7 +448,7 @@ const PROFESSION_SEARCH_PHRASE: Record<string, string> = {
   Formación: "Empleo de Formación sanitaria",
   "Comercial / Farma": "Empleo Comercial / Farma",
   "Gestión y apoyo": "Empleo de Gestión sanitaria",
-  Administrativo: "Empleo Administrativo en sanidad",
+  Administrativo: "Empleo Administrativo en salud",
   Otros: "Empleo sanitario",
 };
 
@@ -473,15 +473,15 @@ export function buildCategoryMetadata(
   jobs?: Job[],
   page = 1,
 ): Metadata {
-  const ofertas = count === 1 ? "1 oferta" : `${count} ofertas`;
+  const vacantes = count === 1 ? "1 vacante" : `${count} vacantes`;
   const baseTitle =
     ref.kind === "province" && ref.province
-      ? `Empleo sanitario ${enLugar(ref.province)}: ${ofertas}`
+      ? `Empleo sanitario ${enLugar(ref.province)}: ${vacantes}`
       : ref.kind === "combo" && ref.profession && ref.district
-      ? `${professionSearchPhrase(ref.profession)} ${enLugar(ref.district)}: ${ofertas}`
+      ? `${professionSearchPhrase(ref.profession)} ${enLugar(ref.district)}: ${vacantes}`
       : ref.kind === "profession" && ref.profession
-        ? `${professionSearchPhrase(ref.profession)}: ${ofertas} en España`
-        : `Empleo sanitario ${enLugar(ref.district ?? "España")}: ${ofertas}`;
+        ? `${professionSearchPhrase(ref.profession)}: ${vacantes} en México`
+        : `Empleo sanitario ${enLugar(ref.district ?? "México")}: ${vacantes}`;
   const title = page > 1 ? `${baseTitle} — página ${page}` : baseTitle;
   const baseDescription = professionDistrictDescription(
     ref,
@@ -505,7 +505,7 @@ export function buildCategoryMetadata(
       url,
       type: "website",
       siteName: SITE_NAME,
-      locale: "es_ES",
+      locale: "es_MX",
     },
     twitter: {
       card: "summary_large_image",
@@ -520,7 +520,7 @@ function professionDistrictDescription(
   count: number,
   recent: number,
 ) {
-  const n = count === 1 ? "1 oferta" : `${count} ofertas`;
+  const n = count === 1 ? "1 vacante" : `${count} vacantes`;
   const fresh =
     recent > 0
       ? ` ${recent} ${recent === 1 ? "nueva" : "nuevas"} en los últimos 7 días.`
@@ -532,12 +532,12 @@ function professionDistrictDescription(
     return `${n} de ${ref.profession} ${enLugar(ref.district)}, actualizadas hoy.${fresh} Hospitales, clínicas y centros concertados: inscríbete en la web de la entidad.`;
   }
   if (ref.kind === "profession") {
-    return `${n} de ${ref.profession} en España, actualizadas hoy.${fresh} Público, privado y concertado en un solo sitio: filtra por comunidad.`;
+    return `${n} de ${ref.profession} en México, actualizadas hoy.${fresh} Público, privado y concertado en un solo sitio: filtra por estado.`;
   }
-  return `${n} de empleo sanitario ${enLugar(ref.district ?? "España")}, actualizadas hoy.${fresh} Enfermería, medicina, TCAE, técnicos y más: crea alertas gratis.`;
+  return `${n} de empleo sanitario ${enLugar(ref.district ?? "México")}, actualizadas hoy.${fresh} Enfermería, medicina, TCAE, técnicos y más: crea alertas gratis.`;
 }
 
-/** `jobs` = ofertas de la página actual. */
+/** `jobs` = vacantes de la página actual. */
 export function buildItemListJsonLd(ref: CategoryRef, jobs: Job[], page = 1) {
   const offset = (page - 1) * CATEGORY_PAGE_SIZE;
   return {
@@ -604,7 +604,7 @@ export function siblingDistrictLinks(
     .slice(0, limit);
 }
 
-/** "Por provincia": provincias de la comunidad (landing de comunidad) o hermanas (landing de provincia). */
+/** "Por provincia": provincias de la estado (landing de estado) o hermanas (landing de provincia). */
 export function provinceLinks(
   all: CategoryRef[],
   current: CategoryRef,

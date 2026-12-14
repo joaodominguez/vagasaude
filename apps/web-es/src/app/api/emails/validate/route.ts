@@ -5,7 +5,7 @@ import { validateEmailTemplate } from "@/lib/cms-emails-validate";
 /**
  * Llamado por el CMS antes de guardar una plantilla de email: POST http://127.0.0.1:<puerto>/api/emails/validate
  * con Authorization: Bearer <CMS_INGEST_TOKEN> y cuerpo { key, subject, html, text }.
- * Hace el render real de esa plantilla con datos de ejemplo (1 y 3 ofertas, filtros, caracteres especiales). NO envía nada.
+ * Hace el render real de esa plantilla con datos de ejemplo (1 y 3 vacantes, filtros, caracteres especiales). NO envía nada.
  * 200 { ok: true }; 422 { ok: false, error } con un mensaje legible; 401 sin clave válida; 404 sin CMS_INGEST_TOKEN (ruta apagada).
  */
 export const dynamic = "force-dynamic";

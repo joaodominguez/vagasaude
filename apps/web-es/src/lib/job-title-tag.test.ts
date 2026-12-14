@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { jobTitleTag, shortCompany } from "./job-title-tag";
 
-const BRAND = " | VacantesSalud";
+const BRAND = " | Empleo Salud";
 const full = (t: { title: string; absolute: boolean }) => (t.absolute ? t.title : t.title + BRAND);
 
 test("MAYÚSCULAS y paréntesis con la empresa: «Gerocultor/a en Oleiros — Ballesol», ≤ 60", () => {
@@ -18,17 +18,17 @@ test("MAYÚSCULAS y paréntesis con la empresa: «Gerocultor/a en Oleiros — Ba
   assert.match(t.title, /Oleiros/);
 });
 
-test("intermediario no es empresa: «Oferta vía …» y «Empresa anunciante» fuera", () => {
-  assert.equal(shortCompany("Oferta vía Consejo General de Colegios Farmacéuticos"), "");
+test("intermediario no es empresa: «Vacante vía …» y «Empresa anunciante» fuera", () => {
+  assert.equal(shortCompany("Vacante vía Consejo General de Colegios Farmacéuticos"), "");
   assert.equal(shortCompany("Empresa anunciante (vía Sistema Nacional de Empleo)"), "");
-  const t = jobTitleTag({ title: "Farmacéutico/a - Madrid", company: "Oferta vía Consejo General de Colegios Farmacéuticos", city: "Madrid", district: "Comunidad de Madrid" });
-  assert.equal(full(t), "Farmacéutico/a en Madrid | VacantesSalud");
+  const t = jobTitleTag({ title: "Farmacéutico/a - Madrid", company: "Vacante vía Consejo General de Colegios Farmacéuticos", city: "Madrid", district: "Comunidad de Madrid" });
+  assert.equal(full(t), "Farmacéutico/a en Madrid | Empleo Salud");
 });
 
 test("sigla de la empresa y marca solo si cabe", () => {
   assert.equal(shortCompany("Servicio Gallego de Salud (Sergas)"), "Sergas");
   const t = jobTitleTag({ title: "Trabajador/a Social", company: "Amavir", city: "Madrid", district: "Comunidad de Madrid" });
-  assert.equal(full(t), "Trabajador/a Social en Madrid — Amavir | VacantesSalud");
+  assert.equal(full(t), "Trabajador/a Social en Madrid — Amavir | Empleo Salud");
 });
 
 test("referencias internas y SNE", () => {
@@ -55,15 +55,15 @@ test("muy largo → corte limpio, sin conector ni guion al final", () => {
 });
 
 test("catalán en MAYÚSCULAS: «amb», «per» en minúscula", () => {
-  const t = jobTitleTag({ title: "FACULTATIU/IVA ESPECIALISTA EN NEUROLOGIA AMB PERFIL ORIENTAT", company: "Oferta vía Col·legi de Metges de Barcelona", city: "Barcelona", district: "Cataluña" });
+  const t = jobTitleTag({ title: "FACULTATIU/IVA ESPECIALISTA EN NEUROLOGIA AMB PERFIL ORIENTAT", company: "Vacante vía Col·legi de Metges de Barcelona", city: "Barcelona", district: "Cataluña" });
   assert.ok(!/\bAMB\b|\bIVA\b/.test(t.title), t.title);
   assert.ok(full(t).length <= 60, t.title);
 });
 
-test("sin ciudad repetida: nombre en inglés y comunidad con lugar en el puesto", () => {
+test("sin ciudad repetida: nombre en inglés y estado con lugar en el puesto", () => {
   const a = jobTitleTag({ title: "Óptico en Sevilla", company: "Multiópticas", city: "Seville", district: "Andalucía" });
   assert.ok(!/Seville/.test(a.title), a.title);
-  const b = jobTitleTag({ title: "Farmacéutico/a adjunto/a - A Coruña (La Coruña)", company: "Oferta vía Consejo General de Colegios Farmacéuticos", city: "Galicia", district: "Galicia" });
+  const b = jobTitleTag({ title: "Farmacéutico/a adjunto/a - A Coruña (La Coruña)", company: "Vacante vía Consejo General de Colegios Farmacéuticos", city: "Galicia", district: "Galicia" });
   assert.ok(!/en Galicia/.test(b.title), b.title);
   const c = jobTitleTag({ title: "Enfermero/a", company: "Sergas", city: "Galicia", district: "Galicia" });
   assert.match(c.title, /en Galicia/);

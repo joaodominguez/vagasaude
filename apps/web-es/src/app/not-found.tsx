@@ -12,10 +12,10 @@ export default function NotFound() {
           Esta página ya no está disponible.
         </h1>
         <p className="mt-3 max-w-md text-muted">
-          La oferta puede haber caducado o la dirección puede ser incorrecta.
+          La vacante puede haber caducado o la dirección puede ser incorrecta.
         </p>
         <Link href="/empleo" className="button button-primary mt-7">
-          Ver ofertas activas
+          Ver vacantes activas
         </Link>
       </main>
       <Footer />

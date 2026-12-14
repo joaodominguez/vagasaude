@@ -53,7 +53,7 @@ export default async function AdminAlertsPage() {
           }`}
         >
           {emailConfigured
-            ? "Emailit activo: se pueden enviar confirmaciones y resúmenes de ofertas nuevas."
+            ? "Emailit activo: se pueden enviar confirmaciones y resúmenes de vacantes nuevas."
             : "Emailit aún no está configurado. Los emails solo quedan guardados."}
         </div>
 
@@ -94,11 +94,11 @@ export default async function AdminAlertsPage() {
                   {alert.emailIssue && (
                     <p className="mt-1 font-semibold text-red-600 dark:text-red-400" title={alert.emailIssue.detail ?? undefined}>
                       ⚠ {ISSUE_LABEL[alert.emailIssue.type] || alert.emailIssue.type} ·{" "}
-                      {new Date(alert.emailIssue.at).toLocaleDateString("es-ES")}
+                      {new Date(alert.emailIssue.at).toLocaleDateString("es-MX")}
                     </p>
                   )}
                   <p className="mt-1">
-                    {new Date(alert.createdAt).toLocaleString("es-ES")}
+                    {new Date(alert.createdAt).toLocaleString("es-MX")}
                   </p>
                 </div>
               </article>

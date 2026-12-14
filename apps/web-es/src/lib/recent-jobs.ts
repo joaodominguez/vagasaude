@@ -6,14 +6,14 @@ import { absoluteUrl, SITE_NAME, truncateMeta } from "@/lib/seo";
 import { isSitemapJob } from "@/lib/sitemap-jobs";
 
 /**
- * «Ofertas de hoy» (/empleo/hoy): ofertas que entraron en el sitio en las últimas 48 h, paginadas, con enlace directo a
- * cada una. Es el camino de descubrimiento por rastreo natural de las ofertas nuevas (Googlebot llega por
- * aquí sin depender de los 200 envíos/día de la Indexing API). Solo entran ofertas indexables (las mismas
+ * «Vacantes de hoy» (/empleo/hoy): vacantes que entraron en el sitio en las últimas 48 h, paginadas, con enlace directo a
+ * cada una. Es el camino de descubrimiento por rastreo natural de las vacantes nuevas (Googlebot llega por
+ * aquí sin depender de los 200 envíos/día de la Indexing API). Solo entran vacantes indexables (las mismas
  * del jobs.xml): ningún enlace a páginas noindex.
  */
 export const RECENT_PATH = "/empleo/hoy";
 export const RECENT_HOURS = 48;
-/** Si hay pocas ofertas en las últimas 48 h (fin de semana, scrapers parados), se amplía la ventana. */
+/** Si hay pocas vacantes en las últimas 48 h (fin de semana, scrapers parados), se amplía la ventana. */
 const MIN_RECENT = 30;
 const FALLBACK_HOURS = 7 * 24;
 export const RECENT_PAGE_SIZE = 50;
@@ -50,7 +50,7 @@ export function listRecentJobs(jobs: Job[], now: number = Date.now()): RecentSet
   return { jobs: recent, hours };
 }
 
-const nf = new Intl.NumberFormat("es-ES");
+const nf = new Intl.NumberFormat("es-MX");
 
 function windowLabel(hours: number) {
   return hours <= 48 ? "en las últimas 48 horas" : "en los últimos 7 días";
@@ -68,8 +68,8 @@ export function sliceRecentPage<T>(items: T[], page: number) {
 export function recentHeading(set: RecentSet) {
   const n = nf.format(set.jobs.length);
   return set.hours <= 48
-    ? `Ofertas de hoy: ${n} ofertas sanitarias nuevas`
-    : `Ofertas más recientes: ${n} ofertas de los últimos 7 días`;
+    ? `Ofertas de hoy: ${n} vacantes sanitarias nuevas`
+    : `Ofertas más recientes: ${n} vacantes de los últimos 7 días`;
 }
 
 function countTop(values: string[], limit: number): Array<[string, number]> {
@@ -100,16 +100,16 @@ export function buildRecentIntro(set: RecentSet) {
     3,
   );
   const parts = [
-    `${n === 1 ? "Se ha publicado 1 oferta sanitaria" : `Se han publicado ${nf.format(n)} ofertas sanitarias`} ${windowLabel(hours)} en España, ordenadas de la más reciente a la más antigua.`,
+    `${n === 1 ? "Se ha publicado 1 vacante sanitaria" : `Se han publicado ${nf.format(n)} vacantes sanitarias`} ${windowLabel(hours)} en México, ordenadas de la más reciente a la más antigua.`,
   ];
   if (professions.length > 0) {
     parts.push(
-      `Las áreas con más ofertas son ${joinList(professions.map(([name, c]) => `${name.toLowerCase()} (${c})`))}.`,
+      `Las áreas con más vacantes son ${joinList(professions.map(([name, c]) => `${name.toLowerCase()} (${c})`))}.`,
     );
   }
   if (regions.length > 0) {
     parts.push(
-      `Por comunidad destacan ${joinList(regions.map(([name, c]) => `${name} (${c})`))}.`,
+      `Por estado destacan ${joinList(regions.map(([name, c]) => `${name} (${c})`))}.`,
     );
   }
   if (employers.length > 0) {
@@ -125,11 +125,11 @@ export function buildRecentMetadata(set: RecentSet, page = 1): Metadata {
   const n = nf.format(set.jobs.length);
   const baseTitle =
     set.hours <= 48
-      ? `Ofertas de empleo sanitario de hoy: ${n} nuevas (últimas 48 h)`
-      : `Ofertas de empleo sanitario más recientes: ${n} (últimos 7 días)`;
+      ? `Vacantes sanitarias de hoy: ${n} nuevas (últimas 48 h)`
+      : `Vacantes sanitarias más recientes: ${n} (últimos 7 días)`;
   const title = page > 1 ? `${baseTitle} — página ${page}` : baseTitle;
   const description = truncateMeta(
-    `${n} ofertas publicadas ${windowLabel(set.hours)}: enfermería, medicina, TCAE, fisioterapia, farmacia y más, de hospitales, residencias y clínicas de toda España. Inscríbete en la web de la entidad.`,
+    `${n} vacantes publicadas ${windowLabel(set.hours)}: enfermería, medicina, TCAE, fisioterapia, farmacia y más, de hospitales, residencias y clínicas de toda México. Inscríbete en la web de la entidad.`,
     160,
   );
   const url = categoryPagePath(RECENT_PATH, page);
@@ -137,7 +137,7 @@ export function buildRecentMetadata(set: RecentSet, page = 1): Metadata {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website", siteName: SITE_NAME, locale: "es_ES" },
+    openGraph: { title, description, url, type: "website", siteName: SITE_NAME, locale: "es_MX" },
     twitter: { card: "summary_large_image", title, description },
   };
 }
@@ -147,7 +147,7 @@ export function buildRecentItemListJsonLd(pageJobs: Job[], page: number) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: page > 1 ? `Ofertas de hoy — página ${page}` : "Ofertas de hoy",
+    name: page > 1 ? `Ofertas de hoy — página ${page}` : "Vacantes de hoy",
     url: absoluteUrl(categoryPagePath(RECENT_PATH, page)),
     numberOfItems: pageJobs.length,
     itemListElement: pageJobs.map((job, index) => ({

@@ -27,9 +27,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const employer = findEmployer(await getJobs(), slug);
   if (!employer) return { title: "Empresa no encontrada", robots: { index: false } };
   const count = employer.jobs.length;
-  const title = `${employer.name}: ${count} ofertas de empleo y trabaja con nosotros`;
+  const title = `${employer.name}: ${count} vacantes y trabaja con nosotros`;
   const description = truncateMeta(
-    `${count} ofertas de empleo en ${employer.name}: áreas, comunidades, salarios publicados y cómo inscribirte. Actualizado cada día en ${SITE_NAME}.`,
+    `${count} vacantes en ${employer.name}: áreas, estados, salarios publicados y cómo inscribirte. Actualizado cada día en ${SITE_NAME}.`,
     160,
   );
   return {
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description,
     alternates: { canonical: employer.path },
     robots: { index: true, follow: true },
-    openGraph: { title, description, url: employer.path, type: "website", siteName: SITE_NAME, locale: "es_ES" },
+    openGraph: { title, description, url: employer.path, type: "website", siteName: SITE_NAME, locale: "es_MX" },
   };
 }
 
@@ -67,15 +67,15 @@ export default async function EmployerPage({ params }: { params: Params }) {
               ]}
             />
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">
-              {employer.name}: ofertas de empleo
+              {employer.name}: vacantes de empleo
             </h1>
             <p className="mt-2 text-sm font-semibold text-primary">
-              {stats.count} {stats.count === 1 ? "oferta activa" : "ofertas activas"}
+              {stats.count} {stats.count === 1 ? "vacante activa" : "vacantes activas"}
             </p>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
               {employerIntro(employer, stats)}
             </p>
-            <nav className="mt-5 flex flex-wrap gap-2 text-sm" aria-label="Áreas con ofertas">
+            <nav className="mt-5 flex flex-wrap gap-2 text-sm" aria-label="Áreas con vacantes">
               {stats.professions.map((item) =>
                 item.href ? (
                   <Link prefetch={false} key={item.label} href={item.href} className="filter-chip">
@@ -93,13 +93,13 @@ export default async function EmployerPage({ params }: { params: Params }) {
 
         <div className="page-container grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <section className="min-w-0 space-y-3">
-            <h2 className="section-title">Ofertas más recientes</h2>
+            <h2 className="section-title">Vacantes más recientes</h2>
             {shown.map((job) => (
               <JobCard key={job.slug} job={job} />
             ))}
             {stats.count > shown.length && (
               <p className="pt-2 text-sm text-muted">
-                Mostramos las {shown.length} ofertas más recientes de {stats.count}. Ver más por área:{" "}
+                Mostramos las {shown.length} vacantes más recientes de {stats.count}. Ver más por área:{" "}
                 {stats.professions
                   .filter((item) => item.href)
                   .map((item, index, list) => (
@@ -149,19 +149,19 @@ export default async function EmployerPage({ params }: { params: Params }) {
             {stats.salaries.length > 0 && (
               <div className="rounded-2xl border border-border bg-surface p-5">
                 <h2 className="font-extrabold">Salarios publicados</h2>
-                <p className="mt-1 text-xs text-muted">Mediana mensual en las ofertas que publican salario.</p>
+                <p className="mt-1 text-xs text-muted">Mediana mensual en las vacantes que publican salario.</p>
                 <ul className="mt-3 space-y-2 text-sm">
                   {stats.salaries.map((row) => (
                     <li key={row.profession}>
                       <span className="font-semibold">{row.profession}</span>: {formatMoney(row.median)}
                       <span className="block text-xs text-muted">
-                        {formatMoney(row.min)} – {formatMoney(row.max)} · {row.samples} ofertas
+                        {formatMoney(row.min)} – {formatMoney(row.max)} · {row.samples} vacantes
                       </span>
                     </li>
                   ))}
                 </ul>
                 <Link href="/salarios" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">
-                  Ver salarios en sanidad
+                  Ver salarios en salud
                 </Link>
               </div>
             )}

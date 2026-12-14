@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { LOGO_ASPECT, logoSvg } from "@/components/brand";
 
 export const runtime = "nodejs";
-export const alt = "VacantesSalud — Empleo sanitario en España";
+export const alt = "Empleo Salud — Empleo sanitario en México";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -44,14 +44,14 @@ export default function OpenGraphImage() {
               maxWidth: 980,
             }}
           >
-            Empleo sanitario en España
+            Empleo sanitario en México
           </div>
           <div style={{ fontSize: 28, color: "#99f6e4", maxWidth: 820 }}>
-            Todas las ofertas en un solo sitio: público, privado y concertado.
+            Todas las vacantes en un solo sitio: público, privado y concertado.
           </div>
         </div>
 
-        <div style={{ fontSize: 24, color: "#cbd5e1" }}>vacantessalud.es</div>
+        <div style={{ fontSize: 24, color: "#cbd5e1" }}>empleosalud.com.mx</div>
       </div>
     ),
     { ...size },

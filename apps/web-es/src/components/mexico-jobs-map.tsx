@@ -2,13 +2,12 @@ import Link from "@/components/site-link";
 import { ArrowUpRight, MapPinned } from "lucide-react";
 import { categoryPath } from "@/lib/categories";
 import {
-  CANARIAS_INSET,
-  SPAIN_MAP_VIEWBOX,
-  SPAIN_REGION_PATHS,
-  SPAIN_REGIONS,
-} from "@/lib/spain-map";
+  MEXICO_MAP_VIEWBOX,
+  MEXICO_STATE_PATHS,
+  MEXICO_STATES_MAP,
+} from "@/lib/mexico-map";
 
-type SpainJobsMapProps = {
+type MexicoJobsMapProps = {
   counts: Record<string, number>;
   total: number;
 };
@@ -23,11 +22,11 @@ function intensityClass(count: number, max: number) {
 
 function regionHref(name: string, count: number) {
   if (count >= 3) return categoryPath(null, name);
-  return `/empleo?comunidad=${encodeURIComponent(name)}`;
+  return `/empleo?estado=${encodeURIComponent(name)}`;
 }
 
-export function SpainJobsMap({ counts, total }: SpainJobsMapProps) {
-  const ranked = SPAIN_REGIONS.map((region) => ({
+export function MexicoJobsMap({ counts, total }: MexicoJobsMapProps) {
+  const ranked = MEXICO_STATES_MAP.map((region) => ({
     ...region,
     count: counts[region.name] || 0,
   })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "es"));
@@ -39,20 +38,12 @@ export function SpainJobsMap({ counts, total }: SpainJobsMapProps) {
     <div className="spain-map-panel">
       <div className="spain-map-visual">
         <svg
-          viewBox={SPAIN_MAP_VIEWBOX}
+          viewBox={MEXICO_MAP_VIEWBOX}
           className="spain-map-svg"
           role="img"
-          aria-label="Mapa de España con ofertas por comunidad autónoma"
+          aria-label="Mapa de México con vacantes por estado"
         >
-          <rect
-            x={CANARIAS_INSET.x}
-            y={CANARIAS_INSET.y}
-            width={CANARIAS_INSET.width}
-            height={CANARIAS_INSET.height}
-            rx={4}
-            className="spain-inset-frame"
-          />
-          {Object.entries(SPAIN_REGION_PATHS).map(([name, d]) => (
+          {Object.entries(MEXICO_STATE_PATHS).map(([name, d]) => (
             <path key={name} d={d} className="spain-land" />
           ))}
 
@@ -95,7 +86,7 @@ export function SpainJobsMap({ counts, total }: SpainJobsMapProps) {
               <a
                 key={region.name}
                 href={regionHref(region.name, region.count)}
-                aria-label={`${region.count} ofertas en ${region.name}`}
+                aria-label={`${region.count} vacantes en ${region.name}`}
                 className="map-marker-group"
               >
                 {marker}
@@ -112,10 +103,10 @@ export function SpainJobsMap({ counts, total }: SpainJobsMapProps) {
           </span>
           <div>
             <h3 className="text-lg font-extrabold tracking-[-0.03em]">
-              {total} ofertas en España
+              {total} vacantes en México
             </h3>
             <p className="mt-1 text-sm leading-6 text-muted">
-              Pulsa en una comunidad para ver las oportunidades de esa zona.
+              Pulsa en un estado para ver las vacantes de esa zona.
             </p>
           </div>
         </div>
@@ -142,7 +133,7 @@ export function SpainJobsMap({ counts, total }: SpainJobsMapProps) {
             href="/empleo"
             className="mt-5 inline-flex text-sm font-bold text-primary hover:underline"
           >
-            Ver todas las comunidades
+            Ver todos los estados
           </Link>
         )}
       </div>

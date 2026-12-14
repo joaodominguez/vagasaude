@@ -12,7 +12,7 @@ export function FavoritesBadge() {
     <Link
       href="/favoritos"
       className="favorites-badge"
-      aria-label={`${count} oferta${count === 1 ? "" : "s"} guardada${count === 1 ? "" : "s"}`}
+      aria-label={`${count} vacante${count === 1 ? "" : "s"} guardada${count === 1 ? "" : "s"}`}
     >
       <Heart size={16} strokeWidth={1.8} />
       <span className="favorites-badge-count">{count > 99 ? "99+" : count}</span>

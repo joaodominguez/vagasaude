@@ -4,8 +4,8 @@ import { Header } from "@/components/header";
 import { FavoritesClient } from "./favorites-client";
 
 export const metadata: Metadata = {
-  title: "Ofertas guardadas",
-  description: "Las ofertas de empleo sanitario que has guardado para consultar más tarde.",
+  title: "Vacantes guardadas",
+  description: "Las vacantes sanitarias que has guardado para consultar más tarde.",
   robots: { index: false, follow: false },
 };
 
@@ -18,10 +18,10 @@ export default function FavoritosPage() {
           <div className="page-container">
             <p className="section-kicker">Tus favoritos</p>
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em]">
-              Ofertas guardadas
+              Vacantes guardadas
             </h1>
             <p className="mt-2 text-sm text-muted">
-              Las ofertas que guardes aparecerán aquí. Los datos se guardan solo en
+              Las vacantes que guardes aparecerán aquí. Los datos se guardan solo en
               tu navegador.
             </p>
           </div>

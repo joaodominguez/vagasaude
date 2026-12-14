@@ -7,7 +7,7 @@ import { AlertForm } from "@/components/alert-form";
 import { SocialAlertLinks } from "@/components/social-alert-links";
 import { JobIcon } from "@/components/profession-icon";
 import { JobCard } from "@/components/job-card";
-import { SpainJobsMap } from "@/components/spain-jobs-map";
+import { MexicoJobsMap } from "@/components/mexico-jobs-map";
 import { SearchForm } from "@/components/search-form";
 import {
   categoryPath,
@@ -39,7 +39,7 @@ export async function generateMetadata() {
 
 export default async function Home() {
   const jobs = await getJobs();
-  // Solo ofertas indexables (las del jobs.xml), más recientes primero: enlaces directos para Googlebot.
+  // Solo vacantes indexables (las del jobs.xml), más recientes primero: enlaces directos para Googlebot.
   const recentJobs = [...jobs]
     .filter((job) => isSitemapJob(job))
     .sort((a, b) => {
@@ -50,11 +50,11 @@ export default async function Home() {
     .slice(0, 12);
   const todaySet = listRecentJobs(jobs);
   const districtCounts = jobs.reduce<Record<string, number>>((acc, job) => {
-    const key = job.district || "España";
+    const key = job.district || "México";
     acc[key] = (acc[key] || 0) + 1;
     return acc;
   }, {});
-  // Todas las landings de profesión y de comunidad (enlaces internos para Google).
+  // Todas las landings de profesión y de estado (enlaces internos para Google).
   const categoryChips = listCategoryChips(jobs, Number.POSITIVE_INFINITY);
   const latestNews = listArticles().slice(0, 3);
   const oposiciones = listOposiciones(jobs);
@@ -67,7 +67,7 @@ export default async function Home() {
   const { publicPath, privatePath } = homePaths(jobs);
   const sourceCount = new Set(jobs.map((job) => job.source).filter(Boolean)).size;
   const freshness = freshnessLabel(jobs);
-  const nf = new Intl.NumberFormat("es-ES");
+  const nf = new Intl.NumberFormat("es-MX");
 
   return (
     <>
@@ -82,10 +82,10 @@ export default async function Home() {
               </span>
               <h1 className="hero-title">
                 Tu próxima oportunidad
-                <br className="hidden sm:block" /> en <b>sanidad</b> empieza aquí.
+                <br className="hidden sm:block" /> en <b>salud</b> empieza aquí.
               </h1>
               <p className="hero-copy">
-                Todas las ofertas de empleo sanitario de España en un solo sitio.
+                Todas las vacantes sanitarias de México en un solo sitio.
               </p>
             </div>
 
@@ -94,7 +94,7 @@ export default async function Home() {
               {jobs.length > 0 && (
                 <p className="trust-line" aria-label="El sitio en cifras">
                   <span>
-                    <b>{nf.format(jobs.length)}</b> ofertas activas
+                    <b>{nf.format(jobs.length)}</b> vacantes activas
                   </span>
                   {sourceCount > 1 && (
                     <span>
@@ -152,12 +152,12 @@ export default async function Home() {
           <div className="home-head">
             <div>
               <span className="section-kicker">Actualizado a diario</span>
-              <h2 className="section-title">Ofertas más recientes</h2>
+              <h2 className="section-title">Vacantes más recientes</h2>
             </div>
             <Link href={RECENT_PATH} className="home-more">
               {todaySet.hours <= 48
-                ? `Ver las ${nf.format(todaySet.jobs.length)} ofertas de hoy`
-                : `Ver las ${nf.format(todaySet.jobs.length)} ofertas más recientes`}{" "}
+                ? `Ver las ${nf.format(todaySet.jobs.length)} vacantes de hoy`
+                : `Ver las ${nf.format(todaySet.jobs.length)} vacantes más recientes`}{" "}
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
@@ -171,10 +171,10 @@ export default async function Home() {
           ) : (
             <div className="content-card px-6 py-12 text-center">
               <h3 className="text-lg font-extrabold">
-                Estamos reuniendo las primeras ofertas
+                Estamos reuniendo las primeras vacantes
               </h3>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
-                Ahora mismo no hay ofertas publicadas. Crea una alerta y te
+                Ahora mismo no hay vacantes publicadas. Crea una alerta y te
                 escribimos en cuanto lleguen las primeras.
               </p>
               <Link className="button button-primary mt-6 inline-flex" href="/alertas">
@@ -185,7 +185,7 @@ export default async function Home() {
           {recentJobs.length > 0 && (
             <p className="mt-5 text-sm">
               <Link href="/empleo" className="home-more">
-                Ver las {nf.format(jobs.length)} ofertas <ArrowRight size={16} aria-hidden="true" />
+                Ver las {nf.format(jobs.length)} vacantes <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </p>
           )}
@@ -195,9 +195,9 @@ export default async function Home() {
           <div className="alert-band">
             <div>
               <span className="alert-band-kicker">Alertas gratuitas</span>
-              <h2>Recibe las ofertas nuevas antes que nadie</h2>
+              <h2>Recibe las vacantes nuevas antes que nadie</h2>
               <p>
-                Elige profesión y comunidad. Te escribimos como máximo 2 veces al día y puedes
+                Elige profesión y estado. Te escribimos como máximo 2 veces al día y puedes
                 darte de baja con un clic.
               </p>
               <SocialAlertLinks onDark className="mt-3" />
@@ -210,14 +210,14 @@ export default async function Home() {
           <section className="page-container pb-14 sm:pb-16">
             <div className="home-head">
               <div>
-                <span className="section-kicker">Por comunidad</span>
-                <h2 className="section-title">Ofertas en España</h2>
+                <span className="section-kicker">Por estado</span>
+                <h2 className="section-title">Vacantes en México</h2>
               </div>
               <Link href="/empleo" className="home-more">
-                Todas las comunidades <ArrowRight size={16} aria-hidden="true" />
+                Todas las estados <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
-            <SpainJobsMap counts={districtCounts} total={jobs.length} />
+            <MexicoJobsMap counts={districtCounts} total={jobs.length} />
           </section>
         )}
 
@@ -226,13 +226,13 @@ export default async function Home() {
             <div className="home-head">
               <div>
                 <span className="section-kicker">Público o privado</span>
-                <h2 className="section-title">Dos caminos en la sanidad</h2>
+                <h2 className="section-title">Dos caminos en la salud</h2>
               </div>
             </div>
             <div className="paths-grid">
               <div className="path-card">
                 <h3>
-                  SNS y sector público <span>{nf.format(publicPath.count)} ofertas</span>
+                  SNS y sector público <span>{nf.format(publicPath.count)} vacantes</span>
                 </h3>
                 <p>Oposiciones, bolsas de empleo y traslados de los servicios de salud y hospitales públicos.</p>
                 {publicPath.employers.length > 0 && (
@@ -250,7 +250,7 @@ export default async function Home() {
               </div>
               <div className="path-card">
                 <h3>
-                  Privado y concertado <span>{nf.format(privatePath.count)} ofertas</span>
+                  Privado y concertado <span>{nf.format(privatePath.count)} vacantes</span>
                 </h3>
                 <p>Hospitales y clínicas privadas, residencias, laboratorios, clínicas veterinarias y centros concertados.</p>
                 {privatePath.employers.length > 0 && (
@@ -341,7 +341,7 @@ export default async function Home() {
         {categoryChips.length > 0 && (
           <section id="sobre" className="page-container pb-14 sm:pb-16">
             <span className="section-kicker">Categorías</span>
-            <h2 className="section-title">Explorar por profesión y comunidad</h2>
+            <h2 className="section-title">Explorar por profesión y estado</h2>
             {professionCategoríass.length > 0 && (
               <>
                 <h3 className="mt-6 text-sm font-extrabold uppercase tracking-wider text-muted">
@@ -359,7 +359,7 @@ export default async function Home() {
             {districtCategoríass.length > 0 && (
               <>
                 <h3 className="mt-6 text-sm font-extrabold uppercase tracking-wider text-muted">
-                  Por comunidad
+                  Por estado
                 </h3>
                 <div className="explore-links">
                   {districtCategoríass.map((category) => (

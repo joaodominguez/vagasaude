@@ -87,7 +87,7 @@ export async function generateMetadata({
   }
 
   const found = await getJob(slug);
-  if (!found) return { title: "Oferta no encontrada", robots: { index: false } };
+  if (!found) return { title: "Vacante no encontrada", robots: { index: false } };
   return buildJobMetadata(found.job, {
     expired: found.expired,
     canonicalSlug: found.canonicalSlug,
@@ -148,7 +148,7 @@ function ActiveJobView({
 }) {
   const related = relatedJobs(job, allJobs);
 
-  // Republicación de otra oferta: sin JobPosting (solo la oferta principal).
+  // Republicación de otra oferta: sin JobPosting (solo la vacante principal).
   const jsonLd = canonicalSlug ? null : buildJobPostingJsonLd(job);
   const shareUrl = jobUrl(job.slug);
   const categoryLinks = buildJobCategoryLinks(job, allJobs);
@@ -219,7 +219,7 @@ function ActiveJobView({
                     </p>
                   </div>
                 </div>
-                <ul className="mt-5 flex flex-wrap items-center gap-2" aria-label="Datos de la oferta">
+                <ul className="mt-5 flex flex-wrap items-center gap-2" aria-label="Datos de la vacante">
                   {specialty && <li className="fact-chip fact-chip-primary">{specialty}</li>}
                   {job.city && (
                     <li className="fact-chip">
@@ -242,7 +242,7 @@ function ActiveJobView({
               <div className="job-content">
                 <JobSummary job={job} />
                 <section>
-                  <h2>Sobre la oferta</h2>
+                  <h2>Sobre la vacante</h2>
                   <JobDescription blocks={blocks} />
                   {excerpt.truncated && (
                     <p className="job-excerpt-note">
@@ -275,7 +275,7 @@ function ActiveJobView({
               {(categoryLinks.length > 0 || employer) && (
                 <section className="mt-9 border-t border-border pt-7" aria-labelledby="otras-similares">
                   <h2 id="otras-similares" className="text-xl font-extrabold tracking-[-0.03em]">
-                    Otras ofertas parecidas
+                    Otras vacantes parecidas
                   </h2>
                   <div className="explore-links">
                     {categoryLinks.map((link) => (
@@ -285,7 +285,7 @@ function ActiveJobView({
                     ))}
                     {employer && (
                       <Link prefetch={false} href={employer.path}>
-                        Más ofertas de {employer.name} ({employer.jobs.length})
+                        Más vacantes de {employer.name} ({employer.jobs.length})
                       </Link>
                     )}
                   </div>
@@ -323,7 +323,7 @@ function ActiveJobView({
               <SalaryInsight job={job} showReference={!isBando || isHealthBody(job.company)} />
 
               <div className="alert-card">
-                <h2 className="font-extrabold">Recibe ofertas como esta</h2>
+                <h2 className="font-extrabold">Recibe vacantes como esta</h2>
                 <p className="mt-1.5 text-sm leading-6 text-muted">
                   {alertScope ? `${alertScope}. ` : ""}Como máximo 2 emails al día.
                 </p>
@@ -346,7 +346,7 @@ function ActiveJobView({
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <span className="section-kicker">En la misma área</span>
-                  <h2 className="section-title">Ofertas relacionadas</h2>
+                  <h2 className="section-title">Vacantes relacionadas</h2>
                 </div>
                 <Link
                   href={relatedJobsHref(job, allJobs)}
@@ -389,7 +389,7 @@ function ActiveJobView({
   );
 }
 
-/** Pasos genéricos (sin datos inventados): dependen solo del tipo de oferta. */
+/** Pasos genéricos (sin datos inventados): dependen solo del tipo de vacante. */
 function buildApplySteps(isPublic: boolean, isBando: boolean): string[] {
   if (isBando) {
     return [
@@ -405,7 +405,7 @@ function buildApplySteps(isPublic: boolean, isBando: boolean): string[] {
   ];
 }
 
-/** Enlace breve de vuelta: «Oposiciones: <profesión>» / «<Profesión> en <comunidad>» (landing existente). */
+/** Enlace breve de vuelta: «Oposiciones: <profesión>» / «<Profesión> en <estado>» (landing existente). */
 function buildBackLink(job: Job, allJobs: Job[]): { href: string; label: string } {
   if (
     classifyJob(job) !== "oferta" &&
@@ -425,7 +425,7 @@ function buildBackLink(job: Job, allJobs: Job[]): { href: string; label: string 
   if (job.district && isCategoryEligible(allJobs, null, job.district)) {
     return { href: categoryPath(null, job.district), label: `Ofertas ${enLugar(job.district)}` };
   }
-  return { href: "/empleo", label: "Todas las ofertas" };
+  return { href: "/empleo", label: "Todas las vacantes" };
 }
 
 function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
@@ -441,7 +441,7 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
 
           <div className="content-card border-amber-500/30 bg-amber-500/5 p-5 sm:p-6">
             <p className="text-sm font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-200">
-              Oferta cerrada
+              Vacante cerrada
             </p>
             <h1 className="mt-2 text-2xl font-extrabold tracking-[-0.04em] sm:text-3xl">
               {isOposicionJob(job) ? job.title.trim().replace(/(?:…|\.{2,})+\s*$/, "…") : (sneDisplayTitle(job) ?? displayTitle(job.title, job))}
@@ -450,7 +450,7 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
               {companyDisplay(job.company).label} · {job.city}
             </p>
             <p className="mt-4 text-sm leading-6 text-muted">
-              Esta oferta ya no está activa. Puedes explorar oportunidades
+              Esta vacante ya no está activa. Puedes explorar oportunidades
               parecidas más abajo o crear una alerta para {job.profession}
               {job.district ? ` ${enLugar(job.district)}` : ""}.
             </p>
@@ -467,7 +467,7 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <section>
-              <h2 className="section-title">Ofertas parecidas</h2>
+              <h2 className="section-title">Vacantes parecidas</h2>
               {similar.length > 0 ? (
                 <div className="mt-5 space-y-3">
                   {similar.map((item) => (
@@ -476,7 +476,7 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
                 </div>
               ) : (
                 <p className="mt-4 text-sm text-muted">
-                  Ahora mismo no hay ofertas parecidas activas.{" "}
+                  Ahora mismo no hay vacantes parecidas activas.{" "}
                   <Link href="/empleo" className="font-bold text-primary">
                     Ver todas
                   </Link>
@@ -546,9 +546,9 @@ function buildJobCategoryLinks(job: Job, allJobs: Job[]) {
   return links;
 }
 
-/** Inicio › Empleo › profesión › profesión × comunidad › oferta (solo landings que existen). */
+/** Inicio › Empleo › profesión › profesión × estado › vacante (solo landings que existen). */
 function buildJobBreadcrumbs(job: Job, allJobs: Job[]): BreadcrumbItem[] {
-  // Oposiciones/bolsas/traslados públicos: Inicio › Oposiciones › Profesión › oferta.
+  // Oposiciones/bolsas/traslados públicos: Inicio › Oposiciones › Profesión › vacante.
   if (isOposicionJob(job)) {
     if (!hasOposicionLanding(listOposiciones(allJobs), job.profession)) {
       return [
@@ -608,6 +608,6 @@ function relatedJobsHref(job: Job, allJobs: Job[]) {
     return categoryPath(job.profession, null);
   }
   const qs = new URLSearchParams({ profesion: job.profession });
-  if (job.district) qs.set("comunidad", job.district);
+  if (job.district) qs.set("estado", job.district);
   return `/empleo?${qs.toString()}`;
 }

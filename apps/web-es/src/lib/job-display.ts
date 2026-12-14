@@ -1,5 +1,5 @@
 /**
- * Utilidades de presentación de la oferta (página y tarjeta). Funciones puras:
+ * Utilidades de presentación de la vacante (página y tarjeta). Funciones puras:
  * nunca devuelven «A convenir» ni valores vacíos.
  */
 import type { Job } from "@/lib/jobs";
@@ -59,7 +59,7 @@ export function relativePublished(publishedAt: string, now = Date.now()): string
   if (days < 30) return `hace ${days} días`;
   const months = Math.floor(days / 30);
   if (months < 12) return months === 1 ? "hace 1 mes" : `hace ${months} meses`;
-  return `el ${date.toLocaleDateString("es-ES")}`;
+  return `el ${date.toLocaleDateString("es-MX")}`;
 }
 
 /** «Publicada hoy» / «Publicada hace 3 días» (o null si la fecha no es válida). */
@@ -74,7 +74,7 @@ export function shortDate(value: string | null | undefined): string | null {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   return date
-    .toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })
+    .toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })
     .replace(/\./g, "")
     .replace(/ de /g, " ");
 }
@@ -82,7 +82,7 @@ export function shortDate(value: string | null | undefined): string | null {
 /** «19 nov» (sin año, para plazos cortos). */
 function dayMonth(date: Date): string {
   return date
-    .toLocaleDateString("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" })
+    .toLocaleDateString("es-MX", { day: "numeric", month: "short", timeZone: "America/Mexico_City" })
     .replace(/\./g, "")
     .replace(/ de /g, " ");
 }
@@ -109,13 +109,13 @@ const UNIT_LABEL = { MONTH: "/mes", HOUR: "/hora", DAY: "/día", YEAR: "/año" }
 export const SCHEDULE_AS_CONTRACT = /^(turnos?|turno (?:de )?(?:manana|tarde|noche)|full[- ]?time|part[- ]?time|jornada completa|jornada parcial|tiempo completo|tiempo parcial|media jornada|jornada reducida)$/;
 
 function formatAmount(value: number) {
-  // Punto como separador de miles (es-ES): «1.499».
+  // Punto como separador de miles (es-MX): «1.499».
   return Math.round(value)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
-/** Retribución real indicada, formateada («1.499 €/mes»); null si la oferta no la tiene. */
+/** Retribución real indicada, formateada («1.499 €/mes»); null si la vacante no la tiene. */
 export function announcedSalaryLabel(salary: string | null | undefined): string | null {
   const parsed = parseAnnouncedSalary(salary);
   if (!parsed) return null;
@@ -169,7 +169,7 @@ export function trimTruncatedExcerpt(text: string): { text: string; truncated: b
 }
 
 /** Empresas «genéricas» de agregadores (SNE, colegios profesionales): no son el empleador real. */
-export const GENERIC_COMPANY_RE = /^(?:empresa anunciante|oferta v[ií]a|ofertas? de empleo v[ií]a|anunciante)/i;
+export const GENERIC_COMPANY_RE = /^(?:empresa anunciante|vacante v[ií]a|vacantes? de empleo v[ií]a|anunciante)/i;
 
 /**
  * Nombre de empresa para mostrar. Si viene del SNE o de una bolsa de un colegio profesional,
@@ -182,12 +182,12 @@ export function companyDisplay(company: string | null | undefined): { label: str
   if (/sistema nacional de empleo|\bsne\b/i.test(text)) {
     return { label: "Empresa no indicada · vía SNE", generic: true };
   }
-  const via = text.replace(/^oferta\s+/i, "").replace(/^v[ií]a/i, "vía");
+  const via = text.replace(/^vacante\s+/i, "").replace(/^v[ií]a/i, "vía");
   return { label: `Oferta ${via}`, generic: true };
 }
 
 /**
- * C11 b) (03/12): Oferta todavía activa publicada hace más de 180 días (anuncios «siempre abiertos» de HLA, cooperativas…).
+ * C11 b) (03/12): Vacante todavía activa publicada hace más de 180 días (anuncios «siempre abiertos» de HLA, cooperativas…).
  * Mostrar «pubblicata/publicada» con la data della fonte la fa sembrare vecchia; la pagina e il JSON-LD la trattano come
  * annuncio sempre aperto (datePosted = prima volta vista sul sito).
  */

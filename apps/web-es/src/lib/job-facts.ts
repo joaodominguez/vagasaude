@@ -1,5 +1,5 @@
 /**
- * Datos del resumen de la oferta (sanidad, ES). Funciones puras y prudentes:
+ * Datos del resumen de la vacante (salud, ES). Funciones puras y prudentes:
  * devuelven un valor solo cuando el texto lo dice de forma explícita.
  */
 import { foldText } from "./display-title";
@@ -191,7 +191,7 @@ export function specialtyFromTitle(title: string): string | null {
     const value = m[1].replace(/\s+/g, " ").replace(/[\s.,;:-]+$/, "").trim();
     if (value.length < 4 || value.length > 42) continue;
     if (/\d/.test(value) || /\b(?:en|de|y|para|del|la)$/i.test(value)) continue;
-    return value.charAt(0).toLocaleUpperCase("es-ES") + value.slice(1);
+    return value.charAt(0).toLocaleUpperCase("es-MX") + value.slice(1);
   }
   return null;
 }
@@ -199,7 +199,7 @@ export function specialtyFromTitle(title: string): string | null {
 // ---------- Sector ----------
 
 const SNS_RE =
-  /servicio\s+(?:andaluz|madrileno|gallego|canario|murciano|extremeno|aragones|navarro|vasco|catalan|cantabro|riojano|balear|de\s+salud)|\bsas\b|sescam|sacyl|sergas|osakidetza|ib-?salut|\bics\b|\bsespa\b|\bscs\b|ingesa|\bsns\b|consejeria\s+de\s+sanidad|gerencia\s+(?:regional|de\s+atencion)|hospital\s+universitario|salud\b/;
+  /servicio\s+(?:andaluz|madrileno|gallego|canario|murciano|extremeno|aragones|navarro|vasco|catalan|cantabro|riojano|balear|de\s+salud)|\bsas\b|sescam|sacyl|sergas|osakidetza|ib-?salut|\bics\b|\bsespa\b|\bscs\b|ingesa|\bsns\b|consejeria\s+de\s+salud|gerencia\s+(?:regional|de\s+atencion)|hospital\s+universitario|salud\b/;
 
 /** «Público (SNS)», «Público», «Privado», «Concertado»… */
 export function sectorLabel(job: { sector: string; company: string }): string {
@@ -216,7 +216,7 @@ function usefulValue(value: string | null | undefined): string | null {
   return !text || ["a convenir", "no indicado", "n/d", "-"].includes(foldText(text)) ? null : text;
 }
 
-/** «Madrid», «Getafe, Comunidad de Madrid» (ciudad + comunidad cuando difiere). */
+/** «Madrid», «Getafe, Comunidad de Madrid» (ciudad + estado cuando difiere). */
 export function locationLabel(job: { city?: string | null; district?: string | null }): string | null {
   const city = usefulValue(job.city);
   const district = usefulValue(job.district);
@@ -225,7 +225,7 @@ export function locationLabel(job: { city?: string | null; district?: string | n
 }
 
 const HEALTH_BODY_RE =
-  /servicio\s+(?:andaluz|madrileno|gallego|canario|murciano|extremeno|aragones|navarro|vasco|catalan|cantabro|riojano|balear|de\s+salud|asturiano)|\b(?:sas|sermas|scs|ics|sms|sescam|sacyl|sergas|sespa|salud|osakidetza|ingesa|ib-?salut|aragonsalud)\b|osakidetza|ib-?salut|gestion\s+sanitaria|hospital\w*|consorci\w*\s+sanitari\w*|consorcio\s+sanitari\w*|instituto\s+catalan\s+de\s+la\s+salud|institut\s+catala\s+de\s+la\s+salut|area\s+(?:de\s+)?salud|gerencia\s+(?:regional|de\s+atencion)|consejeria\s+de\s+(?:sanidad|salud)/;
+  /servicio\s+(?:andaluz|madrileno|gallego|canario|murciano|extremeno|aragones|navarro|vasco|catalan|cantabro|riojano|balear|de\s+salud|asturiano)|\b(?:sas|sermas|scs|ics|sms|sescam|sacyl|sergas|sespa|salud|osakidetza|ingesa|ib-?salut|aragonsalud)\b|osakidetza|ib-?salut|gestion\s+sanitaria|hospital\w*|consorci\w*\s+sanitari\w*|consorcio\s+sanitari\w*|instituto\s+catalan\s+de\s+la\s+salud|institut\s+catala\s+de\s+la\s+salut|area\s+(?:de\s+)?salud|gerencia\s+(?:regional|de\s+atencion)|consejeria\s+de\s+(?:salud|salud)/;
 
 /** ¿El organismo es un servicio de salud / hospital / consorcio sanitario? (para la referencia salarial en convocatorias) */
 export function isHealthBody(company: string | null | undefined): boolean {

@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * C5 (04/12): las ofertas cerradas hace > 7 días responden 410, pero con la MISMA página que ya ve quien llega a una
- * oferta cerrada (cabecera, pie, «oferta cerrada», ofertas parecidas, alertas), no con una página suelta.
+ * C5 (04/12): las vacantes cerradas hace > 7 días responden 410, pero con la MISMA página que ya ve quien llega a una
+ * vacante cerrada (cabecera, pie, «vacante cerrada», vacantes parecidas, alertas), no con una página suelta.
  *
  * Next.js ignora el status de un rewrite del proxy, así que el proxy pide la página a la propia app
  * (127.0.0.1:PORT, con la cabecera GONE_RENDER_HEADER para no volver a entrar aquí) y la devuelve con 410.

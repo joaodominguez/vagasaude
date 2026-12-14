@@ -42,7 +42,7 @@ export default async function NewsPagedPage({ params }: { params: Params }) {
   return (
     <NewsListView
       title="Noticias de empleo y carreras sanitarias"
-      intro="Mercado laboral, oposiciones, salarios y guías para profesionales sanitarios en España."
+      intro="Mercado laboral, oposiciones, salarios y guías para profesionales sanitarios en México."
       articles={all.slice((page - 1) * NEWS_PAGE_SIZE, page * NEWS_PAGE_SIZE)}
       activeCategory={null}
       breadcrumbs={[

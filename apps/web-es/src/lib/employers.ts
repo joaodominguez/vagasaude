@@ -176,7 +176,7 @@ function salaryStats(jobs: Job[]): SalaryRow[] {
 }
 
 export function formatMoney(value: number) {
-  return value.toLocaleString("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  return value.toLocaleString("es-MX", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 }
 
 function listLabels(items: { label: string }[], max = 3) {
@@ -186,32 +186,32 @@ function listLabels(items: { label: string }[], max = 3) {
 }
 
 export function employerIntro(employer: Employer, stats: ReturnType<typeof employerStats>) {
-  const plural = stats.count === 1 ? "oferta activa" : "ofertas activas";
+  const plural = stats.count === 1 ? "vacante activa" : "vacantes activas";
   return (
-    `${employer.name} tiene ${stats.count} ${plural} en VacantesSalud, sobre todo en ` +
+    `${employer.name} tiene ${stats.count} ${plural} en Empleo Salud, sobre todo en ` +
     `${listLabels(stats.professions)}` +
     (stats.districts.length ? `, sobre todo en ${listLabels(stats.districts)}` : "") +
-    ". Las ofertas se actualizan cada día a partir de fuentes oficiales y de las webs de empleo " +
-    "de los empleadores; la inscripción se hace siempre en el canal oficial indicado en cada oferta."
+    ". Las vacantes se actualizan cada día a partir de fuentes oficiales y de las webs de empleo " +
+    "de los empleadores; la inscripción se hace siempre en el canal oficial indicado en cada vacante."
   );
 }
 
 export function employerFaq(employer: Employer, stats: ReturnType<typeof employerStats>) {
   const faq: Array<{ q: string; a: string }> = [
     {
-      q: `¿Cuántas ofertas de empleo tiene ${employer.name}?`,
-      a: `Ahora mismo hay ${stats.count} ${stats.count === 1 ? "oferta activa" : "ofertas activas"} de ${employer.name} en VacantesSalud. La cifra cambia cada día, a medida que se publican nuevas ofertas y otras se cierran.`,
+      q: `¿Cuántas vacantes tiene ${employer.name}?`,
+      a: `Ahora mismo hay ${stats.count} ${stats.count === 1 ? "vacante activa" : "vacantes activas"} de ${employer.name} en Empleo Salud. La cifra cambia cada día, a medida que se publican nuevas vacantes y otras se cierran.`,
     },
     {
       q: `¿Qué profesionales busca ${employer.name}?`,
-      a: `Las áreas con más ofertas son ${stats.professions.map((p) => `${p.label} (${p.count})`).slice(0, 5).join(", ")}.`,
+      a: `Las áreas con más vacantes son ${stats.professions.map((p) => `${p.label} (${p.count})`).slice(0, 5).join(", ")}.`,
     },
   ];
   if (stats.districts.length) {
     faq.push({
-      q: `¿En qué comunidades tiene ofertas ${employer.name}?`,
-      a: `Hay ofertas sobre todo en ${stats.districts.map((d) => `${d.label} (${d.count})`).slice(0, 6).join(", ")}${
-        stats.cities.length ? `; las localidades con más ofertas son ${listLabels(stats.cities, 4)}` : ""
+      q: `¿En qué estados tiene vacantes ${employer.name}?`,
+      a: `Hay vacantes sobre todo en ${stats.districts.map((d) => `${d.label} (${d.count})`).slice(0, 6).join(", ")}${
+        stats.cities.length ? `; las localidades con más vacantes son ${listLabels(stats.cities, 4)}` : ""
       }.`,
     });
   }
@@ -219,12 +219,12 @@ export function employerFaq(employer: Employer, stats: ReturnType<typeof employe
     const top = stats.salaries[0];
     faq.push({
       q: `¿Cuánto paga ${employer.name}?`,
-      a: `Entre las ofertas que publican salario, la retribución mensual mediana en ${top.profession} es de ${formatMoney(top.median)} (de ${formatMoney(top.min)} a ${formatMoney(top.max)}, en ${top.samples} ofertas). Muchas ofertas no publican el salario; compruébalo siempre en el anuncio.`,
+      a: `Entre las vacantes que publican salario, la retribución mensual mediana en ${top.profession} es de ${formatMoney(top.median)} (de ${formatMoney(top.min)} a ${formatMoney(top.max)}, en ${top.samples} vacantes). Muchas vacantes no publican el salario; compruébalo siempre en el anuncio.`,
     });
   }
   faq.push({
-    q: `¿Cómo me inscribo en una oferta de ${employer.name}?`,
-    a: `Abre la oferta que te interese y usa el botón de inscripción: te lleva al canal oficial (web de empleo de la empresa o plataforma de selección). VacantesSalud no cobra nada ni intermedia en las candidaturas.`,
+    q: `¿Cómo me inscribo en una vacante de ${employer.name}?`,
+    a: `Abre la vacante que te interese y usa el botón de inscripción: te lleva al canal oficial (web de empleo de la empresa o plataforma de selección). Empleo Salud no cobra nada ni intermedia en las candidaturas.`,
   });
   return faq;
 }

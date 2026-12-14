@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Recibe por email las nuevas oportunidades de empleo sanitario que encajan con tus intereses.",
   alternates: { canonical: "/alertas" },
   openGraph: {
-    title: "Crear alerta de empleo | VacantesSalud",
+    title: "Crear alerta de empleo | Empleo Salud",
     description:
       "Recibe por email las nuevas oportunidades de empleo sanitario que encajan con tus intereses.",
     url: "/alertas",
@@ -32,14 +32,14 @@ export default function AlertsPage() {
             No dejes pasar la próxima oportunidad.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg">
-            Dinos dónde podemos contactarte y recibe las nuevas ofertas sanitarias
+            Dinos dónde podemos contactarte y recibe las nuevas vacantes sanitarias
             en cuanto se publiquen.
           </p>
 
           <div className="mt-9 grid gap-4 sm:grid-cols-3">
             {[
               [MailCheck, "Directo al email", "Sin tener que visitar varias webs."],
-              [CheckCircle2, "Ofertas relevantes", "Solo oportunidades del ámbito sanitario."],
+              [CheckCircle2, "Vacantes relevantes", "Solo oportunidades del ámbito sanitario."],
               [ShieldCheck, "Control total", "Cancela cuando quieras."],
             ].map(([Icon, title, copy]) => {
               const ItemIcon = Icon as typeof MailCheck;
@@ -64,7 +64,7 @@ export default function AlertsPage() {
             Crear mi alerta
           </h2>
           <p className="mt-2 mb-6 text-sm leading-6 text-muted">
-            Elige comunidad, profesión o sector (opcional) y confirma el email
+            Elige estado, profesión o sector (opcional) y confirma el email
             para activarla. Puedes cambiarla o cancelarla en cualquier momento.
           </p>
           <AlertForm />

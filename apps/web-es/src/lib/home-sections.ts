@@ -1,7 +1,7 @@
 /**
- * Datos de las secciones de la home de VacantesSalud: entrada por área profesional
+ * Datos de las secciones de la home de Empleo Salud: entrada por área profesional
  * («¿Qué área buscas?») y «dos caminos» público / privado. Todo calculado a partir de las
- * ofertas activas (solo las etiquetas son fijas).
+ * vacantes activas (solo las etiquetas son fijas).
  */
 import type { Job } from "@/lib/jobs";
 import { categoryPath, isCategoryEligible } from "@/lib/categories";
@@ -23,7 +23,7 @@ const AREAS: Array<Omit<HomeArea, "count" | "href">> = [
   {
     key: "medicina",
     label: "Medicina y odontología",
-    description: "Médicos, especialistas y odontólogos: del SNS a la sanidad privada.",
+    description: "Médicos, especialistas y odontólogos: del SNS a la salud privada.",
     iconProfession: "Medicina",
     professions: ["Medicina", "Odontología"],
   },
@@ -82,7 +82,7 @@ export function listHomeAreas(jobs: Job[]): HomeArea[] {
 
 export type HomePath = { count: number; employers: Employer[] };
 
-/** «Dos caminos»: ofertas públicas (SNS) y privadas/concertadas, con las primeras entidades de cada una. */
+/** «Dos caminos»: vacantes públicas (SNS) y privadas/concertadas, con las primeras entidades de cada una. */
 export function homePaths(jobs: Job[]): { publicPath: HomePath; privatePath: HomePath } {
   const employers = listEmployers(jobs);
   const isPublicEmployer = (employer: Employer) => employer.jobs.some((job) => isPublicJob(job));

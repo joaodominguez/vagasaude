@@ -52,10 +52,10 @@ export function FavoritesClient() {
         <Heart size={36} className="mx-auto text-muted" strokeWidth={1.4} />
         <h2 className="mt-4 text-xl font-extrabold">Todavía sin favoritos</h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
-          Pulsa el corazón en cualquier oferta para guardarla aquí.
+          Pulsa el corazón en cualquier vacante para guardarla aquí.
         </p>
         <Link className="button button-primary mt-6 inline-flex" href="/empleo">
-          Ver ofertas
+          Ver vacantes
         </Link>
       </div>
     );
@@ -65,7 +65,7 @@ export function FavoritesClient() {
     <>
       <div className="mb-5 flex items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          {jobs.length} oferta{jobs.length !== 1 ? "s" : ""} guardada
+          {jobs.length} vacante{jobs.length !== 1 ? "s" : ""} guardada
           {jobs.length !== 1 ? "s" : ""}
         </p>
         <button
@@ -87,8 +87,8 @@ export function FavoritesClient() {
         {slugs.length > jobs.length && (
           <p className="mt-4 text-sm text-muted">
             {slugs.length - jobs.length === 1
-              ? "1 oferta guardada ya no está disponible."
-              : `${slugs.length - jobs.length} ofertas guardadas ya no están disponibles.`}
+              ? "1 vacante guardada ya no está disponible."
+              : `${slugs.length - jobs.length} vacantes guardadas ya no están disponibles.`}
           </p>
         )}
       </div>

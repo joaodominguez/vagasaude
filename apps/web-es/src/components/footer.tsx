@@ -12,7 +12,7 @@ export async function Footer() {
         <div className="flex flex-col items-center text-center sm:items-start sm:text-left">
           <Logo />
           <p className="mt-3 max-w-md text-sm leading-6 text-muted">
-            Todas las ofertas de empleo sanitario de España en un solo sitio.
+            Todas las vacantes sanitarias de México en un solo sitio.
             Sencillo, actualizado y fácil de usar.
           </p>
           <div className="mt-5 flex justify-center sm:justify-start">
@@ -53,7 +53,7 @@ export async function Footer() {
             </ul>
           </div>
           <div>
-            <p className="text-[0.7rem] font-extrabold uppercase tracking-wider text-muted">Sobre VacantesSalud</p>
+            <p className="text-[0.7rem] font-extrabold uppercase tracking-wider text-muted">Sobre Empleo Salud</p>
             <ul className="mt-3 space-y-0.5">
               <li>
                 <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/quienes-somos">
@@ -62,7 +62,7 @@ export async function Footer() {
               </li>
               <li>
                 <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/como-recopilamos-las-ofertas">
-                  Cómo recopilamos las ofertas
+                  Cómo recopilamos las vacantes
                 </Link>
               </li>
             </ul>
@@ -127,7 +127,7 @@ export async function Footer() {
           </details>
           <details className="group border-b border-border">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 py-2 text-sm font-extrabold [&::-webkit-details-marker]:hidden">
-              <span>Sobre VacantesSalud</span>
+              <span>Sobre Empleo Salud</span>
               <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </summary>
             <ul className="space-y-0.5 pb-3 text-center">
@@ -138,7 +138,7 @@ export async function Footer() {
                 </li>
                 <li>
                   <Link className="inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary" href="/como-recopilamos-las-ofertas">
-                    Cómo recopilamos las ofertas
+                    Cómo recopilamos las vacantes
                   </Link>
                 </li>
             </ul>
@@ -174,7 +174,7 @@ export async function Footer() {
       <div className="border-t border-border">
         <div className="page-container flex flex-col items-center gap-2 py-4 text-center text-xs text-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:text-left">
           <p>
-            © {new Date().getFullYear()} VacantesSalud. Las solicitudes se hacen
+            © {new Date().getFullYear()} Empleo Salud. Las solicitudes se hacen
             en las webs de las entidades.
           </p>
           <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 sm:justify-start">
@@ -203,8 +203,8 @@ export async function Footer() {
             <span>Otros proyectos:</span>
             <span>
               Empleo en educación:{" "}
-              <a className="hover:text-primary" href="https://vacanteseducacion.es/">
-                VacantesEducación
+              <a className="hover:text-primary" href="https://empleoeducacion.com.mx/">
+                Empleo Educación
               </a>
             </span>
           </p>

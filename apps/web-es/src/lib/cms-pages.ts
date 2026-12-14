@@ -91,7 +91,7 @@ export function parsePageMd(file: string, raw: string): { fm: PageFrontmatter; b
 export type Portal = { area: string; country: string; name: string; url: string; vertical?: string; market?: string };
 
 const AREA: Record<string, string> = { saude: "Salud", educacao: "Educación" };
-const COUNTRY: Record<string, string> = { it: "Italia", pt: "Portugal", br: "Brasil", es: "España" };
+const COUNTRY: Record<string, string> = { it: "Italia", pt: "Portugal", br: "Brasil", es: "México" };
 
 function parsePortals(body: unknown): Portal[] {
   const list = (body as { portals?: unknown } | null)?.portals;

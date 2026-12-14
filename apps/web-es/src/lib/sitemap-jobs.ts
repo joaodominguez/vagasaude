@@ -5,17 +5,17 @@ import { MAX_JOB_AGE_DAYS, MAX_UNSEEN_DAYS } from "@/lib/job-store";
 import { isEvergreen } from "@/lib/job-display";
 
 /**
- * Margen de seguridad del sitemap de ofertas (2026-11-20; antes solo el prazo, commit d999e1a): el
- * Google lee el jobs.xml hasta 1 día después de generado (y la caché aguanta hasta 6 h) y la oferta
+ * Margen de seguridad del sitemap de vacantes (2026-11-20; antes solo el prazo, commit d999e1a): el
+ * Google lee el jobs.xml hasta 1 día después de generado (y la caché aguanta hasta 6 h) y la vacante
  * puede estar ya cerrada (noindex) → el GSC avisa «noindex en un mapa del sitio» y la Indexing API
- * gasta cuota. Fuera del sitemap (y de la Indexing API/IndexNow) quedan las ofertas cuyo plazo cae en
+ * gasta cuota. Fuera del sitemap (y de la Indexing API/IndexNow) quedan las vacantes cuyo plazo cae en
  * las próximas 72 h (incluidos plazos ya pasados) y las que dentro de esas 72 h dejarán de estar
  * activas (sin verlas el scraper > 7 días, o publicadas hace > 1 año sin plazo futuro).
  */
 export const SITEMAP_MARGIN_MS = 72 * 3_600_000;
 const DAY_MS = 86_400_000;
 
-/** Oferta que seguirá indexable (activa, sin noindex) dentro de 72 h. En ES solo caduca por fechas. */
+/** Vacante que seguirá indexable (activa, sin noindex) dentro de 72 h. En ES solo caduca por fechas. */
 export function isSitemapJob(
   job: Pick<Job, "publishedAt" | "expiresAt" | "lastSeenAt">,
   now: number = Date.now(),
@@ -51,12 +51,12 @@ export function isClinicalJob(job: Pick<Job, "profession">): boolean {
 }
 
 /**
- * Fuentes de bajo valor: ofertas sindicadas que ya están en muchos portales y sin nombre de empresa
+ * Fuentes de bajo valor: vacantes sindicadas que ya están en muchos portales y sin nombre de empresa
  * (SNE = «Empresa anunciante (vía Sistema Nacional de Empleo)», ~24 % de las publicadas).
  */
 const SYNDICATED_SOURCES = new Set(["sne"]);
 
-/** Ofertas del jobs.xml (y, por arrastre, de la Indexing API e IndexNow, que leen este sitemap). */
+/** Vacantes del jobs.xml (y, por arrastre, de la Indexing API e IndexNow, que leen este sitemap). */
 export async function listSitemapJobs(now: number = Date.now()): Promise<Job[]> {
   // Una entrada por slug (A3): se deduplica sobre el conjunto completo (es la ficha que muestra la página) y luego se filtra.
   return dedupeBySlug(await getJobs()).filter((job) => isSitemapJob(job, now));
@@ -79,8 +79,8 @@ const normalizeKey = (value: string) =>
 
 /**
  * Metadatos para la cola de la Indexing API/IndexNow (tools/indexing_notify.py): solo datos que ya
- * son públicos en la página. siblings = nº de ofertas del sitemap con la misma empresa+título+ciudad
- * (1 = única); sourceCount = ofertas del sitemap de la misma fuente (pequeña = fuente rara);
+ * son públicos en la página. siblings = nº de vacantes del sitemap con la misma empresa+título+ciudad
+ * (1 = única); sourceCount = vacantes del sitemap de la misma fuente (pequeña = fuente rara);
  * syndicated = fuente de bajo valor (ver SYNDICATED_SOURCES).
  */
 export function buildJobsMeta(jobs: Job[], siteUrl: string, now: number = Date.now()) {

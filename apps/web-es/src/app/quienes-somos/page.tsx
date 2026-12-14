@@ -9,10 +9,10 @@ import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/seo";
 import { getSocialLinks } from "@/lib/site-social";
 
 /**
- * Quiénes somos (plan L1, 03/12/2026): quién está detrás del sitio. VacantesSalud es un portal de Quase (quase.pt),
+ * Quiénes somos (plan L1, 03/12/2026): quién está detrás del sitio. Empleo Salud es un portal de Quase (quase.pt),
  * marca de Truecode, Lda. Cifras calculadas con los datos del día. Con CMS_PAGES=1 el texto viene del CMS (quienes-somos.md).
  */
-const DESCRIPTION = `${SITE_NAME} es uno de los ocho portales de Quase: ofertas de empleo y oposiciones sanitarias en España, recogidas cada día de las fuentes oficiales. Quiénes somos, cómo trabajamos y cómo contactarnos.`;
+const DESCRIPTION = `${SITE_NAME} es uno de los ocho portales de Quase: vacantes y oposiciones sanitarias en México, recogidas cada día de las fuentes oficiales. Quiénes somos, cómo trabajamos y cómo contactarnos.`;
 
 const FALLBACK_METADATA: Metadata = {
   title: "Quiénes somos",
@@ -25,7 +25,7 @@ const FALLBACK_METADATA: Metadata = {
     url: "/quienes-somos",
     type: "website",
     siteName: SITE_NAME,
-    locale: "es_ES",
+    locale: "es_MX",
   },
 };
 
@@ -49,7 +49,7 @@ export default async function AboutPage() {
     "@type": "AboutPage",
     name: `Quiénes somos | ${SITE_NAME}`,
     url: `${SITE_URL}/quienes-somos`,
-    inLanguage: "es-ES",
+    inLanguage: "es-MX",
     about: {
       "@type": "Organization",
       name: SITE_NAME,
@@ -57,7 +57,7 @@ export default async function AboutPage() {
       logo: absoluteUrl("/icon.svg"),
       email: owner.email,
       sameAs: social.map((s) => s.url),
-      contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: owner.email, availableLanguage: "es-ES" },
+      contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: owner.email, availableLanguage: "es-MX" },
       parentOrganization: {
         "@type": "Organization",
         name: parent.name,
@@ -88,15 +88,15 @@ export default async function AboutPage() {
           <p className="section-kicker">Quiénes somos</p>
           <h1>Un portal de Quase</h1>
           <p>
-            {SITE_NAME} reúne cada día las ofertas de empleo y las oposiciones sanitarias de España: hospitales, grupos
+            {SITE_NAME} reúne cada día las vacantes y las oposiciones sanitarias de México: hospitales, grupos
             privados, entidades concertadas y administraciones públicas. Forma parte de <a href={parent.url}>Quase</a>,
-            un proyecto que reúne ocho portales de empleo sanitario y educativo en España, Portugal, Brasil e Italia.
+            un proyecto que reúne ocho portales de empleo sanitario y educativo en México, Portugal, Brasil e Italia.
           </p>
 
           <h2>Nuestra misión</h2>
           <p>
-            Ahorrar tiempo a quien busca empleo en el sector sanitario: reunir en un solo sitio las ofertas que andan
-            dispersas por muchas webs, con filtros que tienen sentido para el área (profesión, comunidad, sector) y
+            Ahorrar tiempo a quien busca empleo en el sector sanitario: reunir en un solo sitio las vacantes que andan
+            dispersas por muchas webs, con filtros que tienen sentido para el área (profesión, estado, sector) y
             siempre con el enlace a la fuente original.
           </p>
 
@@ -104,7 +104,7 @@ export default async function AboutPage() {
           <ul>
             <li>
               <strong>{counts.jobs}</strong>
-              {" ofertas y oposiciones activas"}
+              {" vacantes y oposiciones activas"}
             </li>
             <li>
               <strong>{counts.sources}</strong>
@@ -112,17 +112,17 @@ export default async function AboutPage() {
             </li>
             <li>
               <strong>{counts.regions}</strong>
-              {" comunidades autónomas con al menos una oferta"}
+              {" estados con al menos una vacante"}
             </li>
           </ul>
 
           <h2>Qué hacemos y qué no hacemos</h2>
           <p>
-            Buscamos los anuncios en las fuentes oficiales, los hacemos fáciles de comparar (profesión, comunidad,
+            Buscamos los anuncios en las fuentes oficiales, los hacemos fáciles de comparar (profesión, estado,
             sector) y retiramos los que ya han caducado. No escribimos los anuncios, no seleccionamos candidatos ni
             recibimos currículums: la solicitud se hace siempre en la web de la entidad, que es la referencia para
             requisitos y plazos. Más detalles en <Link href="/como-funciona">Cómo funciona</Link> y en{" "}
-            <Link href="/como-recopilamos-las-ofertas">Cómo recopilamos las ofertas</Link>.
+            <Link href="/como-recopilamos-las-ofertas">Cómo recopilamos las vacantes</Link>.
           </p>
 
           <h2>Los ocho portales de Quase</h2>
@@ -142,7 +142,7 @@ export default async function AboutPage() {
 
           <h2>Contacto</h2>
           <p>
-            Para corregir una oferta o cualquier consulta: <a href={`mailto:${owner.email}`}>{owner.email}</a>. La
+            Para corregir una vacante o cualquier consulta: <a href={`mailto:${owner.email}`}>{owner.email}</a>. La
             información legal está en <Link href="/aviso-legal">Aviso legal</Link> y{" "}
             <Link href="/privacidad">Privacidad</Link>.
           </p>

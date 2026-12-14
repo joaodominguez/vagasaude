@@ -85,7 +85,7 @@ function jobKey(job: JobCardData) {
  * para o seu alerta — portanto no máximo 2 emails por dia.
  */
 function digestClock(now: Date) {
-  const timeZone = process.env.DIGEST_TIMEZONE?.trim() || "Europe/Madrid";
+  const timeZone = process.env.DIGEST_TIMEZONE?.trim() || "America/Mexico_City";
   const startHour = Number(process.env.DIGEST_START_HOUR ?? 6);
   const endHour = Number(process.env.DIGEST_END_HOUR ?? 14);
   const eveningStartHour = Number(process.env.DIGEST_EVENING_START_HOUR ?? 17);

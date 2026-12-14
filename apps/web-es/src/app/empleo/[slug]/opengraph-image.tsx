@@ -4,7 +4,7 @@ import { SITE_NAME } from "@/lib/seo";
 import { LOGO_ASPECT, logoSvg } from "@/components/brand";
 
 export const runtime = "nodejs";
-export const alt = "Oferta de empleo sanitario en VacantesSalud";
+export const alt = "Empleo sanitario en Empleo Salud";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -22,10 +22,10 @@ export default async function JobOpenGraphImage({
   const found = await getJob(slug);
   const job = found?.job;
 
-  const title = job?.title ?? "Oferta de empleo sanitario";
+  const title = job?.title ?? "Empleo sanitario";
   const company = job?.company ?? SITE_NAME;
-  const location = job ? `${job.city} · ${job.profession}` : "España";
-  const badge = found?.expired ? "Oferta cerrada" : "Oferta disponible";
+  const location = job ? `${job.city} · ${job.profession}` : "México";
+  const badge = found?.expired ? "Vacante cerrada" : "Vacante disponible";
   const shortTitle =
     title.length > 90 ? `${title.slice(0, 87).trimEnd()}…` : title;
 
@@ -100,7 +100,7 @@ export default async function JobOpenGraphImage({
           }}
         >
           <span>Inscripción en la web de la entidad</span>
-          <span>vacantessalud.es</span>
+          <span>empleosalud.com.mx</span>
         </div>
       </div>
     ),

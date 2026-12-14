@@ -10,19 +10,19 @@ import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import { JOB_SOURCES } from "@/lib/sources";
 
 /**
- * L2 (04/12, OK do utilizador «avança com o L2»): «Cómo recopilamos las ofertas» — metodologia (fontes reais de hoje, frequência, o que
+ * L2 (04/12, OK do utilizador «avança com o L2»): «Cómo recopilamos las vacantes» — metodologia (fontes reais de hoje, frequência, o que
  * fazemos, correções). Sinal de confiança para o Google depois do core update de novembro. Texto do CMS (com
  * {{sources_list}} fornecido aqui); sem a página no CMS vale o JSX abaixo, com o mesmo conteúdo.
  */
 const PATH = "/como-recopilamos-las-ofertas";
 const UPDATED = "2026-12-04";
-const DESCRIPTION = `De dónde vienen las ofertas de ${SITE_NAME}: los boletines oficiales, servicios de salud, colegios y empresas que consultamos cada día, cada cuánto actualizamos y cómo retiramos las ofertas cerradas o repetidas.`;
+const DESCRIPTION = `De dónde vienen las vacantes de ${SITE_NAME}: los boletines oficiales, servicios de salud, colegios y empresas que consultamos cada día, cada cuánto actualizamos y cómo retiramos las vacantes cerradas o repetidas.`;
 
 const FALLBACK_METADATA: Metadata = {
-  title: "Cómo recopilamos las ofertas",
+  title: "Cómo recopilamos las vacantes",
   description: DESCRIPTION,
   alternates: { canonical: PATH },
-  openGraph: { title: `Cómo recopilamos las ofertas | ${SITE_NAME}`, description: DESCRIPTION, url: PATH, type: "website" },
+  openGraph: { title: `Cómo recopilamos las vacantes | ${SITE_NAME}`, description: DESCRIPTION, url: PATH, type: "website" },
 };
 
 export function generateMetadata(): Metadata {
@@ -32,7 +32,7 @@ export function generateMetadata(): Metadata {
 // Números do dia: regenera de hora a hora.
 export const revalidate = 3600;
 
-const nf = new Intl.NumberFormat("es-ES");
+const nf = new Intl.NumberFormat("es-MX");
 
 function SourcesList({ groups }: { groups: SourceGroup[] }) {
   return (
@@ -68,9 +68,9 @@ export default async function MethodologyPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: `Cómo recopilamos las ofertas | ${SITE_NAME}`,
+    name: `Cómo recopilamos las vacantes | ${SITE_NAME}`,
     url: `${SITE_URL}${PATH}`,
-    inLanguage: "es-ES",
+    inLanguage: "es-MX",
     description: DESCRIPTION,
     dateModified: UPDATED,
     about: { "@id": `${SITE_URL}/#organization` },
@@ -93,21 +93,21 @@ export default async function MethodologyPage() {
         <article className="prose-page mx-auto max-w-3xl">
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
           <p className="section-kicker">Metodología</p>
-          <h1>Cómo recopilamos las ofertas</h1>
+          <h1>Cómo recopilamos las vacantes</h1>
           <p>
-            {SITE_NAME} no publica anuncios propios: reúne las ofertas de empleo sanitario que publican hospitales,
+            {SITE_NAME} no publica anuncios propios: reúne las vacantes sanitarias que publican hospitales,
             clínicas, residencias, colegios profesionales y boletines oficiales, y las junta en un solo sitio, con
-            filtros por profesión y provincia. Hoy hay <strong>{nf.format(jobs.length)}</strong> ofertas activas de{" "}
+            filtros por profesión y provincia. Hoy hay <strong>{nf.format(jobs.length)}</strong> vacantes activas de{" "}
             <strong>{nf.format(activeSources)}</strong> fuentes.
           </p>
 
-          <h2>De dónde vienen las ofertas</h2>
-          <p>Las fuentes con al menos una oferta activa hoy, con el número de ofertas de cada una:</p>
+          <h2>De dónde vienen las vacantes</h2>
+          <p>Las fuentes con al menos una vacante activa hoy, con el número de vacantes de cada una:</p>
           {list}
 
           <h2>Cada cuánto actualizamos</h2>
           <p>
-            Consultamos todas las fuentes cuatro veces al día, cada seis horas. Las ofertas nuevas entran enseguida en
+            Consultamos todas las fuentes cuatro veces al día, cada seis horas. Las vacantes nuevas entran enseguida en
             los listados y en las alertas por email; las que la fuente retira o cuyo plazo termina salen de los
             listados.
           </p>
@@ -115,20 +115,20 @@ export default async function MethodologyPage() {
           <h2>Qué hacemos con los anuncios</h2>
           <ul>
             <li>
-              <strong>Un anuncio, una página:</strong> cuando la misma oferta aparece en más de una fuente, mostramos
+              <strong>Un anuncio, una página:</strong> cuando la misma vacante aparece en más de una fuente, mostramos
               una sola página.
             </li>
             <li>
-              <strong>Plazos:</strong> cuando el plazo termina o la fuente retira el anuncio, la oferta sale de los
-              listados. Siete días después, la página de la oferta cerrada responde «410» para que Google la retire de
-              los resultados (sigue mostrando ofertas parecidas a quien llegue por un enlace antiguo).
+              <strong>Plazos:</strong> cuando el plazo termina o la fuente retira el anuncio, la vacante sale de los
+              listados. Siete días después, la página de la vacante cerrada responde «410» para que Google la retire de
+              los resultados (sigue mostrando vacantes parecidas a quien llegue por un enlace antiguo).
             </li>
             <li>
-              <strong>Sueldo solo si el anuncio lo indica:</strong> en las ofertas no estimamos ni inventamos sueldos;
+              <strong>Sueldo solo si el anuncio lo indica:</strong> en las vacantes no estimamos ni inventamos sueldos;
               las tablas de <Link href="/salarios">salarios</Link> salen de las fuentes oficiales que citamos.
             </li>
             <li>
-              <strong>Solo lo útil:</strong> no proponemos a los buscadores las páginas con muy pocas ofertas, para no
+              <strong>Solo lo útil:</strong> no proponemos a los buscadores las páginas con muy pocas vacantes, para no
               repetir contenido que ya existe en otros sitios.
             </li>
           </ul>
@@ -142,9 +142,9 @@ export default async function MethodologyPage() {
 
           <h2>Correcciones y retiradas</h2>
           <p>
-            ¿Has encontrado un error en una oferta, o eres la entidad que la publicó y quieres que la retiremos?
+            ¿Has encontrado un error en una vacante, o eres la entidad que la publicó y quieres que la retiremos?
             Escribe a <a href={`mailto:${legal.owner.email}`}>{legal.owner.email}</a> con el enlace de la página de la
-            oferta.
+            vacante.
           </p>
           <p className="text-sm text-muted">Última actualización: 4 de diciembre de 2026.</p>
         </article>

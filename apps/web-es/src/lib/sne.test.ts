@@ -26,9 +26,9 @@ test("C3: títulos que ya son un puesto no cambian (solo se quita la ciudad)", (
 });
 
 test("C3: <title> y employmentType desde la frase de condiciones", () => {
-  assert.equal(sneMetaTitle({ title: "Fisioterapeutas, en general — El Ejido", city: "El Ejido" }), "Fisioterapeuta en El Ejido (oferta vía SNE)");
+  assert.equal(sneMetaTitle({ title: "Fisioterapeutas, en general — El Ejido", city: "El Ejido" }), "Fisioterapeuta en El Ejido (vacante vía SNE)");
   const d =
-    "Ocupación: X\n\nSe oferta puesto. Se ofrece contrato laboral indefinido, a jornada parcial tarde (jornada diaria de 4 horas), horario 17:00 - 21:00 y salario de 1.829 euros/mes.\n\nRequisitos:";
+    "Ocupación: X\n\nSe vacante puesto. Se ofrece contrato laboral indefinido, a jornada parcial tarde (jornada diaria de 4 horas), horario 17:00 - 21:00 y salario de 1.829 euros/mes.\n\nRequisitos:";
   const offer = sneOfferSentence(d);
   assert.ok(offer?.endsWith("euros/mes."));
   assert.equal(mapEmploymentType({ contract: offer }), "PART_TIME");

@@ -30,7 +30,7 @@ export function buildJobFacts(job: Job): Fact[] {
     ["Sector", sectorLabel(job)],
     ["Tipo", type !== "oferta" ? JOB_TYPE_LABEL[type] : null],
     ["Plazo", deadline ? deadline.replace(/^Hasta el /, "") : null],
-    ["Publicada", isEvergreen(job) ? "Oferta siempre abierta" : shortDate(job.publishedAt)],
+    ["Publicada", isEvergreen(job) ? "Vacante siempre abierta" : shortDate(job.publishedAt)],
   ];
   const facts = rows.flatMap(([label, value]) => (value ? [{ label, value }] : []));
   return facts.length >= 2 ? facts : [];

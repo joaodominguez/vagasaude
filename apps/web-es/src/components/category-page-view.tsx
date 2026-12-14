@@ -24,7 +24,7 @@ import {
 } from "@/lib/categories";
 import { enLugar } from "@/lib/es-locative";
 
-/** `jobs` = todas las ofertas de la categoría; solo se renderiza la `page` actual. */
+/** `jobs` = todas las vacantes de la categoría; solo se renderiza la `page` actual. */
 export function CategoryPageView({
   category,
   jobs,
@@ -50,7 +50,7 @@ export function CategoryPageView({
   const jsonLd = buildItemListJsonLd(category, pageJobs, page);
 
   const parentLinks: Array<{ href: string; label: string }> = [
-    { href: "/empleo", label: "Todas las ofertas" },
+    { href: "/empleo", label: "Todas las vacantes" },
   ];
   if (category.kind === "combo" && category.profession) {
     parentLinks.push({
@@ -103,7 +103,7 @@ export function CategoryPageView({
             </h1>
             <p className="mt-2 text-sm font-semibold text-primary">
               {stats.count}{" "}
-              {stats.count === 1 ? "oferta activa" : "ofertas activas"}
+              {stats.count === 1 ? "vacante activa" : "vacantes activas"}
               {totalPages > 1 && (
                 <span className="text-muted">
                   {" "}
@@ -192,7 +192,7 @@ export function CategoryPageView({
                 Recibe nuevas{" "}
                 {category.profession
                   ? `ofertas de ${category.profession.toLowerCase()}`
-                  : "ofertas de empleo sanitario"}
+                  : "vacantes sanitarias"}
                 {category.province
                   ? ` ${enLugar(category.province)}`
                   : category.district

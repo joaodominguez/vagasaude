@@ -10,13 +10,13 @@ export type Job = {
   publishedLabel: string;
   publishedAt: string;
   expiresAt?: string | null;
-  /** Cuándo entró la oferta en el sitio (createdAt). */
+  /** Cuándo entró la vacante en el sitio (createdAt). */
   firstSeenAt?: string;
-  /** Última vez que el scraper devolvió la oferta (base del validThrough). */
+  /** Última vez que el scraper devolvió la vacante (base del validThrough). */
   lastSeenAt?: string | null;
   /** Fuente de origen. */
   source?: string;
-  /** ID de la oferta en la fuente (identifier del JobPosting). */
+  /** ID de la vacante en la fuente (identifier del JobPosting). */
   sourceId?: string;
   description: string;
   requirements: string[];
@@ -27,7 +27,7 @@ export type Job = {
   featured?: boolean;
 };
 
-/** Ofertas de demostración (solo desarrollo; en producción nunca se muestran). */
+/** Vacantes de demostración (solo desarrollo; en producción nunca se muestran). */
 export const jobs: Job[] = [
   {
     slug: "enfermero-urgencias-hospital-ejemplo-madrid",

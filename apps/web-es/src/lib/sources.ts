@@ -107,7 +107,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
   },
   {
     id: "sne",
-    name: "Sistema Nacional de Empleo — Ofertas en difusión",
+    name: "Sistema Nacional de Empleo — Vacantes en difusión",
     shortName: "SNE",
     url: "https://www.sistemanacionalempleo.es/OfertaDifusionWEB/",
     sector: "Público",
@@ -186,7 +186,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
   },
   {
     id: "affidea",
-    name: "Affidea España — Empleo",
+    name: "Affidea México — Empleo",
     shortName: "Affidea",
     url: "https://affideaspain.recruitee.com/",
     sector: "Privado",
@@ -202,7 +202,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
   },
   {
     id: "csi",
-    name: "Consorci Sanitari Integral — Ofertas de empleo",
+    name: "Consorci Sanitari Integral — Vacantes de empleo",
     shortName: "CSI",
     url: "https://www.csi.cat/treballa-amb-nosaltres/ofertes-de-feina/",
     sector: "Público",
@@ -218,7 +218,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
   },
   {
     id: "hospital_del_mar",
-    name: "Hospital del Mar — Oferta pública de empleo",
+    name: "Hospital del Mar — Vacante pública de empleo",
     shortName: "Hospital del Mar",
     url: "https://www.hospitaldelmar.cat/ca/professionals/oferta-publica/",
     sector: "Público",
@@ -226,7 +226,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
   },
   {
     id: "salut_emporda",
-    name: "Fundació Salut Empordà — Ofertas de empleo",
+    name: "Fundació Salut Empordà — Vacantes de empleo",
     shortName: "Salut Empordà",
     url: "https://www.salutemporda.cat/ca/professionals-100/treballa-amb-nosaltres-100/ofertes-de-feina.html",
     sector: "Público",
@@ -234,7 +234,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
   },
   {
     id: "csdm",
-    name: "Consorci Sanitari del Maresme — Ofertas de empleo",
+    name: "Consorci Sanitari del Maresme — Vacantes de empleo",
     shortName: "CSdM",
     url: "https://www.csdm.cat/ca/el-consorci/ofertes-feina/",
     sector: "Público",
@@ -242,7 +242,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
   },
   {
     id: "clinic_barcelona",
-    name: "Hospital Clínic de Barcelona — Ofertas de empleo",
+    name: "Hospital Clínic de Barcelona — Vacantes de empleo",
     shortName: "Hospital Clínic",
     url: "https://jobs.clinicbarcelona.org/jobs",
     sector: "Público",
@@ -250,7 +250,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
   },
   {
     id: "althaia",
-    name: "Fundació Althaia — Ofertas de empleo",
+    name: "Fundació Althaia — Vacantes de empleo",
     shortName: "Althaia",
     url: "https://ext.althaia.cat/jobs",
     sector: "Concertado",
@@ -258,7 +258,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
   },
   {
     id: "csa",
-    name: "Consorci Sanitari de l'Anoia — Ofertas de empleo",
+    name: "Consorci Sanitari de l'Anoia — Vacantes de empleo",
     shortName: "CSA",
     url: "https://www.csa.cat/ca/professionals/treballa-amb-nosaltres/ofertes-de-treball/",
     sector: "Público",
@@ -283,7 +283,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     id: "cigna",
     name: "Cigna Healthcare — Empleo clínico",
     shortName: "Cigna",
-    url: "https://cigna.wd5.myworkdayjobs.com/es-ES/cignacareers",
+    url: "https://cigna.wd5.myworkdayjobs.com/es-MX/cignacareers",
     sector: "Privado",
   },
   {
@@ -303,14 +303,14 @@ export const JOB_SOURCES: JobSourceMeta[] = [
   },
   {
     id: "colisee",
-    name: "Colisée — Ofertas de empleo",
+    name: "Colisée — Vacantes de empleo",
     shortName: "Colisée",
     url: "https://colisee.es/talento/ofertas/",
     sector: "Privado",
   },
   {
     id: "efisioterapia",
-    name: "eFisioterapia — Ofertas de empleo",
+    name: "eFisioterapia — Vacantes de empleo",
     shortName: "eFisioterapia",
     url: "https://www.efisioterapia.net/empleo",
     sector: "Privado",
@@ -355,7 +355,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
   },
   {
     id: "vetpartners",
-    name: "VetPartners España",
+    name: "VetPartners México",
     shortName: "VetPartners",
     url: "https://equipo.talentovetpartners.com/",
     sector: "Privado",
@@ -376,9 +376,9 @@ export const SOURCE_META = Object.fromEntries(
   ]),
 ) as Record<string, { name: string; url: string; sector: string }>;
 
-/** Fuentes que publican ofertas de muchos empleadores (boletines oficiales, bolsas, agregadores): nunca logotipo. */
+/** Fuentes que publican vacantes de muchos empleadores (boletines oficiales, bolsas, agregadores): nunca logotipo. */
 const MULTI_EMPLOYER_SOURCES = new Set(["sne", "cgcof", "comb", "codem", "efisioterapia", "boe", "boja", "bocm", "dog", "borm", "boib", "doe", "boc-canarias", "bocyl", "docm", "sespa", "talentsalud", "winid", "endivo"]);
-const ANONYMOUS_COMPANY_RE = /anunciante|confidencial|bolsa de empleo|oferta v[ií]a/i;
+const ANONYMOUS_COMPANY_RE = /anunciante|confidencial|bolsa de empleo|vacante v[ií]a/i;
 
 function compactName(value: string) {
   return value
@@ -390,8 +390,8 @@ function compactName(value: string) {
 
 /**
  * Logotipo del empleador para el JobPosting (hiringOrganization.logo, sameAs): solo cuando la fuente ES
- * el empleador de la oferta (fuente «DomusVi» y empresa «DomusVi»). Las fuentes que son boletines,
- * bolsas o agregadores publican ofertas de muchas empresas: ahí no hay logotipo.
+ * el empleador de la vacante (fuente «DomusVi» y empresa «DomusVi»). Las fuentes que son boletines,
+ * bolsas o agregadores publican vacantes de muchas empresas: ahí no hay logotipo.
  */
 export function employerLogo(job: { source?: string | null; company?: string | null }) {
   if (!job.source || !job.company) return null;

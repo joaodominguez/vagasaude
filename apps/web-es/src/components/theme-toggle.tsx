@@ -8,7 +8,7 @@ export function ThemeToggle() {
       ? "light"
       : "dark";
     document.documentElement.classList.toggle("dark", next === "dark");
-    localStorage.setItem("vacantessalud-theme", next);
+    localStorage.setItem("empleosalud-theme", next);
   }
 
   return (

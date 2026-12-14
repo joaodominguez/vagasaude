@@ -29,7 +29,7 @@ export default async function AdminScrapersPage() {
           <p className="mt-1 text-sm text-muted">
             Última actualización de los datos:{" "}
             {stats.updatedAt
-              ? new Date(stats.updatedAt).toLocaleString("es-ES")
+              ? new Date(stats.updatedAt).toLocaleString("es-MX")
               : "—"}
           </p>
         </header>
@@ -38,8 +38,8 @@ export default async function AdminScrapersPage() {
           <div className="divide-y divide-border">
             {SCRAPERS.length === 0 ? (
               <p className="px-5 py-6 text-sm text-muted">
-                Todavía no hay scrapers para España (ver
-                docs/es/fuentes-empleo-sanidad-es.md).
+                Todavía no hay scrapers para México (ver
+                docs/es/fuentes-empleo-salud-es.md).
               </p>
             ) : null}
             {SCRAPERS.map((scraper) => {
@@ -56,7 +56,7 @@ export default async function AdminScrapersPage() {
                       Cron: {scraper.schedule} · Publicadas:{" "}
                       {stats.bySource[scraper.slug] || 0}
                       {last
-                        ? ` · Última: ${new Date(last.finishedAt).toLocaleString("es-ES")} (${last.found} encontradas)`
+                        ? ` · Última: ${new Date(last.finishedAt).toLocaleString("es-MX")} (${last.found} encontradas)`
                         : ""}
                     </p>
                     {failed && last?.error ? (
@@ -113,7 +113,7 @@ export default async function AdminScrapersPage() {
                         {run.status === "ok" ? "OK" : "Error"}
                       </p>
                       <p className="mt-1">
-                        {new Date(run.finishedAt).toLocaleString("es-ES")}
+                        {new Date(run.finishedAt).toLocaleString("es-MX")}
                       </p>
                     </div>
                   </article>

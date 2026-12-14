@@ -33,7 +33,7 @@ export default async function AdminPage() {
               Visión general
             </h1>
             <p className="mt-1 text-sm text-muted">
-              Estado actual de la plataforma VacantesSalud.
+              Estado actual de la plataforma Empleo Salud.
             </p>
           </div>
           <a href="/" target="_blank" className="button button-secondary">
@@ -44,7 +44,7 @@ export default async function AdminPage() {
         <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <MetricCard
             icon={BriefcaseBusiness}
-            label="Ofertas publicadas"
+            label="Vacantes publicadas"
             value={stats.published || jobs.length}
             detail={
               Object.entries(stats.bySource)
@@ -70,7 +70,7 @@ export default async function AdminPage() {
             value="Online"
             detail={
               stats.updatedAt && stats.updatedAt !== new Date(0).toISOString()
-                ? `Dados: ${new Date(stats.updatedAt).toLocaleString("es-ES")}`
+                ? `Dados: ${new Date(stats.updatedAt).toLocaleString("es-MX")}`
                 : "Todos los sistemas"
             }
             healthy
@@ -81,7 +81,7 @@ export default async function AdminPage() {
           <section className="content-card overflow-hidden">
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <div>
-                <h2 className="font-extrabold">Ofertas recientes</h2>
+                <h2 className="font-extrabold">Vacantes recientes</h2>
                 <p className="mt-0.5 text-xs text-muted">
                   Últimas oportunidades publicadas
                 </p>
@@ -137,7 +137,7 @@ export default async function AdminPage() {
               />
             </div>
             <p className="mt-6 rounded-xl bg-primary-soft p-3 text-xs leading-5 text-muted">
-              Fuentes activas: ninguna todavía (ver docs/es/fuentes-empleo-sanidad-es.md).
+              Fuentes activas: ninguna todavía (ver docs/es/fuentes-empleo-salud-es.md).
               Historial en /admin/scrapers.
             </p>
           </section>

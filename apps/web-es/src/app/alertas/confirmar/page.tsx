@@ -137,7 +137,7 @@ async function ConfirmBody({ token }: { token?: string }) {
       <h1 className="text-2xl font-extrabold tracking-[-0.04em]">Alerta confirmada</h1>
       <p className="mt-3 text-sm leading-6 text-muted">
         La suscripción de <strong>{alert.email}</strong> está activa. Te enviaremos
-        las ofertas nuevas que coincidan con tus preferencias.
+        las vacantes nuevas que coincidan con tus preferencias.
       </p>
       <p className="mt-6 flex flex-wrap gap-4 text-sm">
         <Link
@@ -147,7 +147,7 @@ async function ConfirmBody({ token }: { token?: string }) {
           Gestionar preferencias
         </Link>
         <Link className="font-bold text-primary" href="/empleo">
-          Ver ofertas
+          Ver vacantes
         </Link>
       </p>
     </>

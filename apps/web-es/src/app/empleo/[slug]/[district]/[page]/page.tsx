@@ -17,7 +17,7 @@ import { getJobs } from "@/lib/jobs-data";
 export const dynamic = "force-static";
 export const revalidate = 600;
 
-/** /empleo/[profesion]/[comunidad]/pagina-N */
+/** /empleo/[profesion]/[estado]/pagina-N */
 type Params = Promise<{ slug: string; district: string; page: string }>;
 
 function resolveSegments(slug: string, district: string, pageSegment: string) {

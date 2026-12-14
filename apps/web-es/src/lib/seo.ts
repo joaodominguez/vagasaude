@@ -10,17 +10,17 @@ import { jobTitleTag } from "@/lib/job-title-tag";
 import { isEvergreen } from "@/lib/job-display";
 
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://vacantessalud.es";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://empleosalud.com.mx";
 
 /** Nombre propuesto (pendiente de confirmar por el propietario). */
-export const SITE_NAME = "VacantesSalud";
+export const SITE_NAME = "Empleo Salud";
 
 /** Grafia alternativa da marca (como as pessoas a pesquisam), para o nome do site no Google. */
-export const SITE_ALTERNATE_NAME = "Vacantes Salud";
+export const SITE_ALTERNATE_NAME = "Empleo Salud";
 export const DEFAULT_DESCRIPTION =
-  "Ofertas de empleo sanitario en España: enfermería, medicina, TCAE, fisioterapia y más. Público, privado y concertado en un solo sitio: busca e inscríbete.";
+  "Empleo sanitario en México: enfermería, medicina, TCAE, fisioterapia y más. Público, privado y concertado en un solo sitio: busca e inscríbete.";
 
-export const HOME_TITLE = `${SITE_NAME} — Empleo sanitario en España`;
+export const HOME_TITLE = `${SITE_NAME} — Empleo sanitario en México`;
 
 export const HOME_DESCRIPTION = DEFAULT_DESCRIPTION;
 
@@ -31,14 +31,14 @@ export const HOME_DESCRIPTION = DEFAULT_DESCRIPTION;
 export const HOME_HREFLANG = {
   "pt-PT": "https://vagasaude.pt/",
   "pt-BR": "https://vagasaude.com.br/",
-  "es-ES": "https://vacantessalud.es/",
+  "es-MX": "https://empleosalud.com.mx/",
   "it-IT": "https://offertesanita.it/",
 } as const;
 
 export function buildHomeMetadata(jobCount?: number): Metadata {
   const countLine =
     typeof jobCount === "number" && jobCount > 0
-      ? ` Más de ${jobCount} ofertas activas.`
+      ? ` Más de ${jobCount} vacantes activas.`
       : "";
   const description = truncateMeta(`${HOME_DESCRIPTION}${countLine}`, 160);
   const title = HOME_TITLE;
@@ -53,7 +53,7 @@ export function buildHomeMetadata(jobCount?: number): Metadata {
       url: "/",
       type: "website",
       siteName: SITE_NAME,
-      locale: "es_ES",
+      locale: "es_MX",
     },
     twitter: {
       card: "summary_large_image",
@@ -91,12 +91,12 @@ export function jobMetaDescription(job: Job) {
   );
 }
 
-/** Días de validez desde la última vez que la fuente devolvió la oferta. */
+/** Días de validez desde la última vez que la fuente devolvió la vacante. */
 const VALID_THROUGH_DAYS_AFTER_SEEN = 30;
 
 /**
  * validThrough: fecha de fin de la fuente si es futura; si no, última vez vista
- * por el scraper + 30 días. Una oferta que deja de aparecer en la fuente caduca
+ * por el scraper + 30 días. Una vacante que deja de aparecer en la fuente caduca
  * y sale del JobPosting, así que nunca queda con fechas pasadas.
  */
 export function jobValidThrough(job: Job) {
@@ -134,16 +134,16 @@ export function buildJobMetadata(
   // D20 (08/12): título limpio «Puesto en Ciudad — Empresa», ≤ 60 caracteres (lib/job-title-tag.ts). Las del SNE
   // usan el puesto del SNE y no llevan «Empresa anunciante».
   const tag = jobTitleTag(job);
-  const title = expired ? `${tag.title} (oferta cerrada)` : tag.title;
+  const title = expired ? `${tag.title} (vacante cerrada)` : tag.title;
   const titleMeta: Metadata["title"] = !expired && tag.absolute ? { absolute: title } : title;
   const description = expired
     ? truncateMeta(
-        `Esta oferta de ${job.profession} ${enLugar(job.city)} ya no está activa. Explora ofertas sanitarias parecidas en ${SITE_NAME}.`,
+        `Esta vacante de ${job.profession} ${enLugar(job.city)} ya no está activa. Explora vacantes sanitarias parecidas en ${SITE_NAME}.`,
         160,
       )
     : jobMetaDescription(job);
   const url = jobPath(job.slug);
-  // Republicación: canonical hacia la oferta principal (la copia sale del índice).
+  // Republicación: canonical hacia la vacante principal (la copia sale del índice).
   const canonical = jobPath(options?.canonicalSlug || job.slug);
 
   return {
@@ -159,7 +159,7 @@ export function buildJobMetadata(
       url,
       type: "article",
       siteName: SITE_NAME,
-      locale: "es_ES",
+      locale: "es_MX",
     },
     twitter: {
       card: "summary_large_image",
@@ -169,7 +169,7 @@ export function buildJobMetadata(
   };
 }
 
-/** "1.499,15" / "1499.15" / "25.000" → número (formato es-ES). */
+/** "1.499,15" / "1499.15" / "25.000" → número (formato es-MX). */
 function parseEuroAmount(raw: string) {
   let value = raw.trim();
   if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(value)) {
@@ -253,7 +253,7 @@ export function buildJobPostingJsonLd(job: Job) {
   return {
     "@context": "https://schema.org",
     "@type": "JobPosting",
-    // C3: las ofertas del SNE llevan el puesto («Fisioterapeuta»), no la ocupación CNO con la ciudad.
+    // C3: las vacantes del SNE llevan el puesto («Fisioterapeuta»), no la ocupación CNO con la ciudad.
     title: isSneJob(job) ? sneRoleTitle(job.title) : job.title,
     description,
     ...(datePosted ? { datePosted } : {}),
@@ -278,7 +278,7 @@ export function buildJobPostingJsonLd(job: Job) {
         "@type": "PostalAddress",
         addressLocality: job.city || job.district,
         addressRegion: job.district,
-        addressCountry: "ES",
+        addressCountry: "MX",
       },
     },
     ...(baseSalary ? { baseSalary } : {}),
@@ -300,7 +300,7 @@ export function buildWebsiteJsonLd() {
     alternateName: SITE_ALTERNATE_NAME,
     url: SITE_URL,
     description: DEFAULT_DESCRIPTION,
-    inLanguage: "es-ES",
+    inLanguage: "es-MX",
   };
 }
 

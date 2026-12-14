@@ -7,15 +7,15 @@ const GUIDES = {
     label: "Cómo leer una convocatoria de oposición",
   },
   curriculum: {
-    slug: "curriculum-sanidad",
+    slug: "curriculum-salud",
     label: "Currículum para enfermería y profesiones sanitarias",
   },
   carta: {
-    slug: "carta-presentacion-sanidad",
+    slug: "carta-presentacion-salud",
     label: "Carta de presentación para hospitales y clínicas",
   },
   alertas: {
-    slug: "alertas-empleo-sanidad",
+    slug: "alertas-empleo-salud",
     label: "Cómo usar las alertas de empleo",
   },
 } as const;
@@ -83,7 +83,7 @@ export function GuiasCta({
       <h2 className="font-extrabold">Antes de inscribirte</h2>
       <p className="mt-1.5 text-sm leading-6 text-muted">
         Currículum, carta de presentación, convocatorias y alertas: guías cortas
-        para buscar empleo sanitario en España.
+        para buscar empleo sanitario en México.
       </p>
       <ul className="mt-3 space-y-2 text-sm">
         <li>

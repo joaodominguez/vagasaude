@@ -1,5 +1,5 @@
 /**
- * L2 (04/12): dados da página «Cómo recopilamos las ofertas». Funções puras: as fontes ativas hoje, com o número de vagas publicadas,
+ * L2 (04/12): dados da página «Cómo recopilamos las vacantes». Funções puras: as fontes ativas hoje, com o número de vagas publicadas,
  * agrupadas por tipo. Nada inventado: nome e setor vêm de lib/sources.ts (e de EXTRA_SOURCES, as fontes que já
  * recolhemos mas que ainda não estão no cartão de parceiros), os números do catálogo.
  */
@@ -15,7 +15,7 @@ export type SourceGroup = {
   total: number;
 };
 
-/** Colegios profesionales, portales y agencias que publican ofertas de muchos empleadores (no son el empleador). */
+/** Colegios profesionales, portales y agencias que publican vacantes de muchos empleadores (no son el empleador). */
 const JOB_BOARDS = new Set<string>(["cgcof", "comb", "codem", "efisioterapia", "talentsalud", "winid", "endivo"]);
 
 const LABELS: Record<SourceGroupKind, string> = {

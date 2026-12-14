@@ -95,13 +95,13 @@ export function ManageAlertClient({ token, email, status, filters }: Props) {
       </p>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-semibold">Comunidad autónoma</span>
+        <span className="mb-2 block text-sm font-semibold">Estado</span>
         <select
           value={district}
           onChange={(event) => setDistrict(event.target.value)}
           className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm"
         >
-          <option value="">Toda España</option>
+          <option value="">Toda México</option>
           {districts.map((item) => (
             <option key={item} value={item}>
               {item}

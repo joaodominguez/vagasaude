@@ -29,7 +29,7 @@ type Props = {
 
 const KIND_LABEL: Record<SearchSuggestion["kind"], string> = {
   profession: "Profesión",
-  district: "Comunidad",
+  district: "Estado",
   role: "Puesto",
   company: "Entidad",
 };
@@ -141,7 +141,7 @@ export function SearchForm({
       const term = safeSearchTerm(trimmed);
       trackEvent("search", term ? { search_term: term } : {});
     }
-    if (nextDistrict) params.set("comunidad", nextDistrict);
+    if (nextDistrict) params.set("estado", nextDistrict);
     const qs = params.toString();
     router.push(qs ? `/empleo?${qs}` : "/empleo");
   }
@@ -152,7 +152,7 @@ export function SearchForm({
     if (item.kind === "district") {
       setDistrict(item.value);
       setQuery("");
-      router.push(item.href ?? `/empleo?comunidad=${encodeURIComponent(item.value)}`);
+      router.push(item.href ?? `/empleo?estado=${encodeURIComponent(item.value)}`);
       return;
     }
     if (item.kind === "profession") {
@@ -312,13 +312,13 @@ export function SearchForm({
 
       <label className="search-field md:max-w-58">
         <MapPin aria-hidden="true" size={19} />
-        <span className="sr-only">Comunidad autónoma</span>
+        <span className="sr-only">Estado</span>
         <select
-          name="comunidad"
+          name="estado"
           value={district}
           onChange={(event) => setDistrict(event.target.value)}
         >
-          <option value="">Toda España</option>
+          <option value="">Toda México</option>
           {districts.map((d) => (
             <option key={d} value={d}>
               {d}

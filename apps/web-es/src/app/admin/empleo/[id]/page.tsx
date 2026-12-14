@@ -5,9 +5,9 @@ import { getJobCard, getStoredJobById, type StoredJob } from "@/lib/job-store";
 
 export const dynamic = "force-dynamic";
 
-// Solo lectura: muestra el registro completo de una oferta tal como está guardado.
-const LOCALE = "es-ES";
-const TIME_ZONE = "Europe/Madrid";
+// Solo lectura: muestra el registro completo de una vacante tal como está guardado.
+const LOCALE = "es-MX";
+const TIME_ZONE = "America/Mexico_City";
 const JOB_PATH = "/empleo/";
 const LIST_PATH = "/admin/empleo";
 
@@ -60,7 +60,7 @@ export default async function AdminJobDetailPage({
   if (!onSite) {
     siteState = "No aparece en el sitio (la URL da 404).";
   } else if (onSite.expired) {
-    siteState = "Página visible como oferta caducada (fuera de los listados y del sitemap).";
+    siteState = "Página visible como vacante caducada (fuera de los listados y del sitemap).";
   } else if (onSite.canonicalSlug) {
     siteState = `Activa, pero es una republicación: el canonical apunta a ${JOB_PATH}${onSite.canonicalSlug}.`;
   } else {
@@ -78,7 +78,7 @@ export default async function AdminJobDetailPage({
         </Link>
 
         <header className="mt-4">
-          <p className="section-kicker">Oferta</p>
+          <p className="section-kicker">Vacante</p>
           <h1 className="mt-2 text-2xl font-extrabold tracking-[-0.03em]">{job.title}</h1>
           <p className="mt-1 text-sm text-muted">
             {job.company} · {job.locationConcelho ? `${job.locationConcelho}, ` : ""}
@@ -168,7 +168,7 @@ export default async function AdminJobDetailPage({
         {sameHash.length > 0 && (
           <section className="content-card mt-4 overflow-hidden">
             <h2 className="px-5 pt-5 text-sm font-extrabold">
-              Misma oferta en otros registros ({sameHash.length})
+              Misma vacante en otros registros ({sameHash.length})
             </h2>
             <div className="mt-3 divide-y divide-border">
               {sameHash.map((other) => (

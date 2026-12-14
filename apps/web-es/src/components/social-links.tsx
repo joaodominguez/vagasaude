@@ -1,9 +1,9 @@
-// Redes sociales de VacantesSalud (docs/REDES-SOCIAIS.md en wt-br). Solo aparecen las redes con enlace:
+// Redes sociales de Empleo Salud (docs/REDES-SOCIAIS.md en wt-br). Solo aparecen las redes con enlace:
 // cuando haya una cuenta nueva, basta con poner aquí la URL.
 export const SOCIAL = [
-  { name: "Telegram", url: "https://t.me/vacantessalud" },
+  { name: "Telegram", url: "https://t.me/empleosalud" },
   { name: "WhatsApp", url: "https://whatsapp.com/channel/0029VbE2wId4SpkNer4zlP3s" },
-  { name: "Instagram", url: "https://www.instagram.com/vacantessalud/" },
+  { name: "Instagram", url: "https://www.instagram.com/empleosalud/" },
   { name: "Facebook", url: "https://www.facebook.com/vacantesalud" },
 ] as const;
 
@@ -51,7 +51,7 @@ export function SocialLinks({
               href={s.url}
               target="_blank"
               rel="noopener"
-              aria-label={`VacantesSalud en ${s.name}`}
+              aria-label={`Empleo Salud en ${s.name}`}
               title={s.name}
               className="flex h-7 w-7 items-center justify-center rounded-full border border-border text-muted transition-colors hover:border-primary hover:text-primary"
             >

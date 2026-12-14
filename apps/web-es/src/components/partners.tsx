@@ -70,7 +70,7 @@ export function Partners() {
         <div className="max-w-2xl">
           <span className="section-kicker">Colaboradores</span>
           <h2 id="partners-title" className="section-title">
-            De dónde vienen las ofertas
+            De dónde vienen las vacantes
           </h2>
           <p className="mt-3 text-sm leading-6 text-muted sm:text-base">
             Agregamos los anuncios oficiales de {JOB_SOURCES.length} entidades. La

@@ -42,7 +42,7 @@ export function isEmailConfigured() {
 
 export function getEmailFrom() {
   return (
-    process.env.EMAIL_FROM?.trim() || "VacantesSalud <alertas@vacantessalud.es>"
+    process.env.EMAIL_FROM?.trim() || "Empleo Salud <alertas@empleosalud.com.mx>"
   );
 }
 
@@ -99,7 +99,7 @@ type Campaign = "alerta_confirmacao" | "alerta_ativo" | "alerta_diario" | "artic
 /** URL absoluta con UTM (para medir en GA4 el tráfico que llega de las alertas). */
 function trackedUrl(pathOrUrl: string, campaign: Campaign) {
   const url = new URL(pathOrUrl, SITE_URL);
-  url.searchParams.set("utm_source", "vacantessalud");
+  url.searchParams.set("utm_source", "empleosalud");
   url.searchParams.set("utm_medium", "email");
   url.searchParams.set("utm_campaign", campaign);
   return url.toString();
@@ -126,8 +126,8 @@ function unsubscribeHeaders(token: string): Record<string, string> {
 }
 
 /**
- * Página con las ofertas de la alerta: la landing de categoría cuando existe
- * (profesión / comunidad / combo), si no el listado filtrado.
+ * Página con las vacantes de la alerta: la landing de categoría cuando existe
+ * (profesión / estado / combo), si no el listado filtrado.
  */
 export function alertJobsPath(alert: StoredAlert, jobs: JobCardData[]) {
   const { profession, district, sector } = alert.filters;
@@ -137,7 +137,7 @@ export function alertJobsPath(alert: StoredAlert, jobs: JobCardData[]) {
     return categoryPath(p, d);
   }
   const params = new URLSearchParams();
-  if (district) params.set("comunidad", district);
+  if (district) params.set("estado", district);
   if (profession) params.set("profesion", profession);
   if (sector) params.set("sector", sector);
   const query = params.toString();
@@ -147,13 +147,13 @@ export function alertJobsPath(alert: StoredAlert, jobs: JobCardData[]) {
 // ---------------------------------------------------------------------------
 // Texto
 
-/** "ofertas de enfermería en Madrid", "ofertas de empleo sanitario en España (sector público)". */
+/** "vacantes de enfermería en Madrid", "vacantes sanitarias en México (sector público)". */
 export function alertSummary(alert: StoredAlert) {
   const { profession, district, sector } = alert.filters;
   const what = profession
     ? `ofertas de ${profession.toLowerCase()}`
-    : "ofertas de empleo sanitario";
-  const where = district ? enLugar(district) : "en España";
+    : "vacantes sanitarias";
+  const where = district ? enLugar(district) : "en México";
   const which = sector ? ` (sector ${sector.toLowerCase()})` : "";
   return `${what} ${where}${which}`;
 }
@@ -172,7 +172,7 @@ function escapeHtml(value: string) {
 }
 
 function countLabel(count: number, singular: string, plural: string) {
-  return `${count.toLocaleString("es-ES")} ${count === 1 ? singular : plural}`;
+  return `${count.toLocaleString("es-MX")} ${count === 1 ? singular : plural}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -191,12 +191,12 @@ const C = {
 // Redes sociais do mercado (rodapé dos emails e atalho no topo). Ícones PNG em public/email/social-*.png
 // (o Gmail e o Outlook não mostram SVG). Acrescentar aqui quando uma conta nova existir.
 const SOCIAL = [
-  { name: "Telegram", icon: "telegram", url: "https://t.me/vacantessalud" },
+  { name: "Telegram", icon: "telegram", url: "https://t.me/empleosalud" },
   { name: "WhatsApp", icon: "whatsapp", url: "https://whatsapp.com/channel/0029VbE2wId4SpkNer4zlP3s" },
-  { name: "Instagram", icon: "instagram", url: "https://www.instagram.com/vacantessalud/" },
+  { name: "Instagram", icon: "instagram", url: "https://www.instagram.com/empleosalud/" },
   { name: "Facebook", icon: "facebook", url: "https://www.facebook.com/vacantesalud" },
 ];
-const SOCIAL_LABEL = "Síguenos y recibe ofertas cada día";
+const SOCIAL_LABEL = "Síguenos y recibe vacantes cada día";
 
 function socialIcons(size: number, gap: number) {
   return SOCIAL.map(
@@ -271,24 +271,24 @@ function layout(input: {
 }
 
 function alertFooter(alert: StoredAlert) {
-  return `Recibes este email porque creaste una alerta de ${escapeHtml(alertSummary(alert))} en VacantesSalud.<br>
+  return `Recibes este email porque creaste una alerta de ${escapeHtml(alertSummary(alert))} en Empleo Salud.<br>
 <a href="${manageUrl(alert.token)}" style="color:${C.muted};text-decoration:underline;">Gestionar o cancelar la alerta</a>
 &nbsp;·&nbsp;
-<a href="${SITE_URL}" style="color:${C.muted};text-decoration:underline;">vacantessalud.es</a>`;
+<a href="${SITE_URL}" style="color:${C.muted};text-decoration:underline;">empleosalud.com.mx</a>`;
 }
 
 function textFooter(alert: StoredAlert) {
   return [
     "—",
-    `Recibes este email porque creaste una alerta de ${alertSummary(alert)} en VacantesSalud.`,
+    `Recibes este email porque creaste una alerta de ${alertSummary(alert)} en Empleo Salud.`,
     `Gestionar o cancelar: ${manageUrl(alert.token)}`,
   ].join("\n");
 }
 
 // ---------------------------------------------------------------------------
-// Tarjeta de oferta
+// Tarjeta de vacante
 
-/** "Getafe, Madrid"; sin repetir la comunidad ni el país ("Madrid, España"). */
+/** "Getafe, Madrid"; sin repetir la estado ni el país ("Madrid, México"). */
 function jobPlace(job: JobCardData) {
   const city = (job.city || "").replace(/,\s*Espa[nñ]a$/i, "").trim();
   if (!city || city === job.district) return job.district || city;
@@ -347,7 +347,7 @@ function jobCard(job: JobCardData, campaign: Campaign) {
       <div style="margin:4px 0 10px;font-size:14px;line-height:1.5;color:${C.muted};">${escapeHtml(view.meta.join(" · "))}</div>
       ${chips ? `<div style="margin:0 0 6px;">${chips}</div>` : ""}
       <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:6px 0 0;"><tr><td bgcolor="${C.primary}" style="border-radius:8px;">
-        <a href="${href}" style="display:inline-block;padding:9px 18px;font-family:${FONT};font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:8px;">Ver oferta</a>
+        <a href="${href}" style="display:inline-block;padding:9px 18px;font-family:${FONT};font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:8px;">Ver vacante</a>
       </td></tr></table>
     </td></tr>
   </table>
@@ -375,7 +375,7 @@ function detailRow([label, value]: [string, string]) {
   <tr><td style="padding:2px 16px 12px;font-family:${FONT};font-size:15px;line-height:1.5;color:${C.text};">${escapeHtml(value)}</td></tr>`;
 }
 
-/** Petición de confirmación (double opt-in). `matchingCount` = ofertas activas hoy para el filtro. */
+/** Petición de confirmación (double opt-in). `matchingCount` = vacantes activas hoy para el filtro. */
 export function alertConfirmEmail(
   alert: StoredAlert,
   matchingCount: number,
@@ -383,12 +383,12 @@ export function alertConfirmEmail(
   const summary = alertSummary(alert);
   const rows: Array<[string, string]> = [
     ["Tu alerta", capitalize(summary)],
-    ["Frecuencia", "Como máximo 2 emails al día (mañana y tarde) — solo cuando hay ofertas nuevas"],
+    ["Frecuencia", "Como máximo 2 emails al día (mañana y tarde) — solo cuando hay vacantes nuevas"],
   ];
   if (matchingCount > 0) {
     rows.push([
       "Ahora mismo",
-      `${countLabel(matchingCount, "oferta activa", "ofertas activas")} para esta alerta`,
+      `${countLabel(matchingCount, "vacante activa", "vacantes activas")} para esta alerta`,
     ]);
   }
   const details = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:6px 0 0;background:${C.primarySoft};border-radius:12px;">
@@ -403,16 +403,16 @@ ${rows
     html: layout({
       campaign: "alerta_confirmacao",
       preheader:
-        "Un clic para empezar a recibir las ofertas nuevas por email.",
+        "Un clic para empezar a recibir las vacantes nuevas por email.",
       title: "Solo falta confirmar",
       body: `${paragraph("Confirma tu email para activar la alerta. Sin confirmación no enviamos nada.")}
 ${details}
 ${button(confirmUrl(alert.token), "Confirmar alerta")}
 ${paragraph("Si no has sido tú quien ha pedido esta alerta, ignora este email.", "margin:20px 0 0;font-size:13px;")}`,
-      footer: `Has recibido este email porque alguien pidió una alerta de ofertas con esta dirección en <a href="${SITE_URL}" style="color:${C.muted};">vacantessalud.es</a>.`,
+      footer: `Has recibido este email porque alguien pidió una alerta de vacantes con esta dirección en <a href="${SITE_URL}" style="color:${C.muted};">empleosalud.com.mx</a>.`,
     }),
     text: [
-      "Solo falta confirmar tu alerta de VacantesSalud",
+      "Solo falta confirmar tu alerta de Empleo Salud",
       "",
       ...rows.map(([label, value]) => `${label}: ${value}`),
       "",
@@ -434,7 +434,7 @@ ${paragraph("Si no has sido tú quien ha pedido esta alerta, ignora este email."
   return cms ? { ...base, ...cms } : base;
 }
 
-/** Alerta confirmada: ya lleva las ofertas más recientes del filtro (valor inmediato). */
+/** Alerta confirmada: ya lleva las vacantes más recientes del filtro (valor inmediato). */
 export function alertConfirmedEmail(
   alert: StoredAlert,
   matching: JobCardData[],
@@ -445,15 +445,15 @@ export function alertConfirmedEmail(
   const listHref = trackedUrl(alertJobsPath(alert, allJobs), "alerta_ativo");
   const intro =
     latest.length > 0
-      ? `Recibirás las nuevas ${summary} por email, por la mañana y al final del día — solo cuando haya ofertas nuevas. Para empezar ya, estas son las más recientes:`
-      : `Recibirás las nuevas ${summary} por email, por la mañana y al final del día, cada vez que haya ofertas nuevas.`;
+      ? `Recibirás las nuevas ${summary} por email, por la mañana y al final del día — solo cuando haya vacantes nuevas. Para empezar ya, estas son las más recientes:`
+      : `Recibirás las nuevas ${summary} por email, por la mañana y al final del día, cada vez que haya vacantes nuevas.`;
 
   const confirmedPreheader =
     matching.length > 0
       ? `Ya hay ${countLabel(matching.length, "oferta", "ofertas")} para ti: mira las más recientes.`
-      : "Te avisaremos cuando aparezcan ofertas nuevas.";
+      : "Te avisaremos cuando aparezcan vacantes nuevas.";
   const ctaLabel =
-    matching.length > 0 ? `Ver ${countLabel(matching.length, "oferta", "ofertas")}` : "Ver ofertas de empleo sanitario";
+    matching.length > 0 ? `Ver ${countLabel(matching.length, "oferta", "ofertas")}` : "Ver vacantes sanitarias";
 
   const base: EmailContent = {
     campaign: "alerta_ativo",
@@ -468,7 +468,7 @@ ${button(listHref, ctaLabel)}`,
       footer: alertFooter(alert),
     }),
     text: [
-      "Tu alerta de VacantesSalud está activa",
+      "Tu alerta de Empleo Salud está activa",
       "",
       intro,
       ...(latest.length > 0
@@ -494,7 +494,7 @@ ${button(listHref, ctaLabel)}`,
   return cms ? { ...base, ...cms } : base;
 }
 
-/** Resumen diario. `jobs` = ofertas a mostrar; `totalNew` = todas las nuevas (puede ser mayor). */
+/** Resumen diario. `jobs` = vacantes a mostrar; `totalNew` = todas las nuevas (puede ser mayor). */
 /** Artigo da semana no resumo do fim do dia de terça (08/12): só o publicado nessa semana (ver alert-digest.ts). */
 export type DigestArticle = { title: string; description: string; path: string };
 
@@ -534,9 +534,9 @@ export function newJobsDigestEmail(
       ? `Nueva oferta: ${jobs[0].title} — ${jobs[0].company}`
       : `${totalNew} nuevas ${summary}`;
   const more = totalNew - jobs.length;
-  const moreLabel = countLabel(more, "oferta nueva", "ofertas nuevas");
+  const moreLabel = countLabel(more, "vacante nueva", "vacantes nuevas");
 
-  const headline = totalNew === 1 ? "1 oferta nueva para ti" : `${totalNew} ofertas nuevas para ti`;
+  const headline = totalNew === 1 ? "1 vacante nueva para ti" : `${totalNew} vacantes nuevas para ti`;
   const moreHtml =
     more > 0
       ? paragraph(`<a href="${listHref}" style="color:${C.primary};font-weight:700;text-decoration:none;">+ ${moreLabel} más →</a>`, "margin:4px 0 0;")
@@ -555,11 +555,11 @@ export function newJobsDigestEmail(
       body: `${paragraph(`${escapeHtml(capitalize(summary))}, publicadas desde el último email.`)}
 ${jobsHtml}
 ${moreHtml}
-${button(listHref, "Ver todas las ofertas de esta alerta")}`,
+${button(listHref, "Ver todas las vacantes de esta alerta")}`,
       footer: alertFooter(alert),
     }),
     text: [
-      `${totalNew === 1 ? "1 oferta nueva" : `${totalNew} ofertas nuevas`} — ${summary}`,
+      `${totalNew === 1 ? "1 vacante nueva" : `${totalNew} vacantes nuevas`} — ${summary}`,
       "",
       jobsText,
       ...(more > 0 ? ["", `+ ${moreLabel} más`] : []),
@@ -574,7 +574,7 @@ ${button(listHref, "Ver todas las ofertas de esta alerta")}`,
     subject_line: subject,
     preheader,
     headline,
-    count_headline: totalNew === 1 ? "1 oferta nueva" : `${totalNew} ofertas nuevas`,
+    count_headline: totalNew === 1 ? "1 vacante nueva" : `${totalNew} vacantes nuevas`,
     alert_summary: summary,
     alert_summary_capitalized: capitalize(summary),
     jobs_html: jobsHtml,

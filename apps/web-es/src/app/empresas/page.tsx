@@ -12,14 +12,14 @@ export const revalidate = 600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const employers = listEmployers(await getJobs());
-  const title = "Empresas sanitarias que contratan: ofertas por empleador";
-  const description = `Hospitales, clínicas, residencias y grupos sanitarios con ofertas de empleo: ${employers.length} empleadores con ofertas actualizadas cada día en ${SITE_NAME}.`;
+  const title = "Empresas sanitarias que contratan: vacantes por empleador";
+  const description = `Hospitales, clínicas, residencias y grupos sanitarios con vacantes de empleo: ${employers.length} empleadores con vacantes actualizadas cada día en ${SITE_NAME}.`;
   return {
     title,
     description,
     alternates: { canonical: "/empresas" },
     robots: { index: true, follow: true },
-    openGraph: { title, description, url: "/empresas", type: "website", siteName: SITE_NAME, locale: "es_ES" },
+    openGraph: { title, description, url: "/empresas", type: "website", siteName: SITE_NAME, locale: "es_MX" },
   };
 }
 
@@ -36,8 +36,8 @@ export default async function EmployersIndexPage() {
               Empresas sanitarias que contratan
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
-              {employers.length} hospitales, clínicas, residencias, ópticas y grupos sanitarios con ofertas
-              activas. En cada empresa encontrarás sus ofertas actuales, las áreas y comunidades donde
+              {employers.length} hospitales, clínicas, residencias, ópticas y grupos sanitarios con vacantes
+              activas. En cada empresa encontrarás sus vacantes actuales, las áreas y estados donde
               contrata y los salarios publicados.
             </p>
           </div>
@@ -52,7 +52,7 @@ export default async function EmployersIndexPage() {
                   className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 hover:border-primary"
                 >
                   <span className="font-semibold">{employer.name}</span>
-                  <span className="shrink-0 text-sm text-muted">{employer.jobs.length} ofertas</span>
+                  <span className="shrink-0 text-sm text-muted">{employer.jobs.length} vacantes</span>
                 </Link>
               </li>
             ))}

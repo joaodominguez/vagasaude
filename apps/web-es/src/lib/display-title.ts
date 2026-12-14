@@ -25,14 +25,14 @@ export function fromAllCaps(text: string): string {
     const isFirst = first;
     first = false;
     const word = apostrophe ? token.slice(1) : token;
-    const lower = word.toLocaleLowerCase("es-ES");
+    const lower = word.toLocaleLowerCase("es-MX");
     if (/^\d/.test(word)) return token;
     if (apostrophe) return apostrophe + lower;
     // Siglas cortas (TCAE, SAS, UCI) siguen en mayúsculas, salvo los conectores.
     if (word.length <= 3 && word.length > 1 && !SMALL_WORDS.has(lower)) return word;
-    if (word.length <= 1) return isFirst ? lower.toLocaleUpperCase("es-ES") : lower;
+    if (word.length <= 1) return isFirst ? lower.toLocaleUpperCase("es-MX") : lower;
     if (!isFirst && SMALL_WORDS.has(lower)) return lower;
-    return lower.charAt(0).toLocaleUpperCase("es-ES") + lower.slice(1);
+    return lower.charAt(0).toLocaleUpperCase("es-MX") + lower.slice(1);
   });
 }
 
@@ -41,8 +41,8 @@ function isAllCaps(text: string): boolean {
   const letters = text.replace(/[^\p{L}]/gu, "");
   return (
     letters.length >= 4 &&
-    letters === letters.toLocaleUpperCase("es-ES") &&
-    letters !== letters.toLocaleLowerCase("es-ES")
+    letters === letters.toLocaleUpperCase("es-MX") &&
+    letters !== letters.toLocaleLowerCase("es-MX")
   );
 }
 
@@ -68,7 +68,7 @@ function tokens(text: string): string[] {
 /**
  * Títulos de convocatorias: «Concurso Jefe/a de Bloque — SAS (Hospital X)». El sufijo
  * « — <ente>» repite la entidad ya mostrada bajo el título: solo se quita si comparte
- * al menos una palabra con la empresa (o la ciudad) de la oferta.
+ * al menos una palabra con la empresa (o la ciudad) de la vacante.
  */
 function stripEntitySuffix(
   title: string,
@@ -87,7 +87,7 @@ function stripEntitySuffix(
 /**
  * Título a mostrar:
  *  1. quita el sufijo « — <ente>» de las convocatorias cuando la entidad ya se muestra;
- *  2. quita « - <ciudad>» final cuando es la ciudad (o la comunidad) de la oferta;
+ *  2. quita « - <ciudad>» final cuando es la ciudad (o la estado) de la vacante;
  *  3. convierte los TÍTULOS EN MAYÚSCULAS a formato normal;
  *  4. quita espacios y guiones sueltos.
  * Si la limpieza vaciara el título, devuelve el original limpio.
@@ -115,7 +115,7 @@ export function displayTitle(
   out = trimEdges(out);
   if (isAllCaps(out)) out = fromAllCaps(out);
   if (!out) return original;
-  return out.charAt(0).toLocaleUpperCase("es-ES") + out.slice(1);
+  return out.charAt(0).toLocaleUpperCase("es-MX") + out.slice(1);
 }
 
 /**
@@ -123,7 +123,7 @@ export function displayTitle(
  * «Concurso de traslados…», «OPE 2026 …»: prefijo del tipo de convocatoria.
  */
 const BANDO_PREFIX_RE =
-  /^(?:oposici[oó]n(?:es)?|concurso[- ]oposici[oó]n|concurso(?: de (?:traslados?|m[eé]ritos|movilidad))?|bolsa(?: de (?:empleo|trabajo|contrataci[oó]n)(?: temporal)?)?|ope(?: \d{4})?|convocatoria|proceso selectivo|contrataci[oó]n temporal|oferta de empleo p[uú]blico)\s*(?:[:\-–—]\s*|(?:de|para)\s+)?(?:(?:(\d+)\s+plazas?)\s+(?:de|para)\s+)?/i;
+  /^(?:oposici[oó]n(?:es)?|concurso[- ]oposici[oó]n|concurso(?: de (?:traslados?|m[eé]ritos|movilidad))?|bolsa(?: de (?:empleo|trabajo|contrataci[oó]n)(?: temporal)?)?|ope(?: \d{4})?|convocatoria|proceso selectivo|contrataci[oó]n temporal|vacante p[uú]blico)\s*(?:[:\-–—]\s*|(?:de|para)\s+)?(?:(?:(\d+)\s+plazas?)\s+(?:de|para)\s+)?/i;
 
 /**
  * Para las tarjetas: quita el prefijo del tipo de convocatoria (ya está en la etiqueta
@@ -137,7 +137,7 @@ export function compactBandoTitle(title: string): { title: string; posts: number
   const rest = title.slice(match[0].length).trim();
   if (rest.length < 4) return { title, posts: null };
   return {
-    title: rest.charAt(0).toLocaleUpperCase("es-ES") + rest.slice(1),
+    title: rest.charAt(0).toLocaleUpperCase("es-MX") + rest.slice(1),
     posts: match[1] ? Number(match[1]) : null,
   };
 }

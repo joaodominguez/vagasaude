@@ -82,7 +82,7 @@ export default async function PrivacyPage() {
                 <tr>
                   <td>
                     Alertas de empleo por correo: confirmar la suscripción y
-                    enviarte ofertas que coincidan con tus filtros.
+                    enviarte vacantes que coincidan con tus filtros.
                   </td>
                   <td>
                     Correo electrónico, filtros elegidos (provincia, profesión,
@@ -152,7 +152,7 @@ export default async function PrivacyPage() {
           </p>
           <p>
             No tomamos decisiones automatizadas con efectos jurídicos sobre ti
-            ni elaboramos perfiles distintos del filtrado de ofertas que tú
+            ni elaboramos perfiles distintos del filtrado de vacantes que tú
             configuras. No tratamos categorías especiales de datos. El servicio
             no está dirigido a menores de 14 años.
           </p>
@@ -257,7 +257,7 @@ export default async function PrivacyPage() {
           <p>
             Si consideras que tus datos no se tratan correctamente, puedes
             presentar una reclamación ante la Agencia Española de Protección de
-            Datos (AEPD), autoridad de control en España:{" "}
+            Datos (AEPD), autoridad de control en México:{" "}
             <a
               href="https://www.aepd.es"
               target="_blank"

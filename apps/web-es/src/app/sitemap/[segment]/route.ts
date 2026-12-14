@@ -52,7 +52,7 @@ function urlEntry(
 /** Fecha de reserva de las páginas fijas (cambio real de contenido: 2026-11-04). */
 const STATIC_PAGES_UPDATED = new Date("2026-11-04T00:00:00Z");
 
-/** Publicación más reciente (no futura) de las ofertas; sin ninguna, la fecha de reserva. */
+/** Publicación más reciente (no futura) de las vacantes; sin ninguna, la fecha de reserva. */
 function newestPublished(jobs: Job[], fallback: Date): Date {
   const now = Date.now();
   let best = 0;
@@ -86,7 +86,7 @@ async function buildPagesSitemap() {
     urlEntry(`${SITE_URL}/como-funciona`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/como-recopilamos-las-ofertas`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/datos`, latest, "daily", "0.7"),
-    // C8 (04/12): directorio de bolsas (enlaces oficiales + ofertas abiertas por comunidad, cambia con el catálogo).
+    // C8 (04/12): directorio de bolsas (enlaces oficiales + vacantes abiertas por estado, cambia con el catálogo).
     urlEntry(`${SITE_URL}/bolsas-de-empleo`, latest, "weekly", "0.7"),
     urlEntry(`${SITE_URL}/privacidad`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
     urlEntry(`${SITE_URL}/aviso-legal`, STATIC_PAGES_UPDATED, "monthly", "0.3"),
@@ -102,7 +102,7 @@ ${entries.join("\n")}
 
 async function buildJobsSitemap() {
   const now = new Date();
-  // Solo ofertas activas, con plazo a más de 72 h y que seguirán activas dentro de 72 h
+  // Solo vacantes activas, con plazo a más de 72 h y que seguirán activas dentro de 72 h
   // (lib/sitemap-jobs.ts): fuera del sitemap = fuera de la Indexing API y de IndexNow (que lo leen).
   const jobs = await listSitemapJobs();
   const entries = jobs.map((job) =>
@@ -156,7 +156,7 @@ ${entries.join("\n")}
 async function buildOposicionesSitemap() {
   const now = new Date();
   const items = listOposiciones(await getJobs());
-  // Hub solo con convocatorias; sub-landings solo con ≥1 (profesión) / ≥3 (comunidad).
+  // Hub solo con convocatorias; sub-landings solo con ≥1 (profesión) / ≥3 (estado).
   const paths = items.length
     ? ["/oposiciones", ...listEligibleOposiciones(items).map((ref) => ref.path)]
     : [];
@@ -250,7 +250,7 @@ export async function GET(
     return xmlResponse(await buildJobsSitemap());
   }
   if (segment === "jobs-meta.json") {
-    // Cola de la Indexing API/IndexNow (tools/indexing_notify.py): las mismas ofertas del jobs.xml + metadatos.
+    // Cola de la Indexing API/IndexNow (tools/indexing_notify.py): las mismas vacantes del jobs.xml + metadatos.
     const jobs = await listSitemapJobs();
     return new Response(
       JSON.stringify({ generatedAt: new Date().toISOString(), jobs: buildJobsMeta(jobs, SITE_URL) }),

@@ -2,15 +2,15 @@ import { displayTitle, fromAllCaps } from "./display-title";
 import { isSneJob, sneRoleTitle } from "./sne";
 
 /**
- * <title> de las páginas de oferta (D20, 08/12; igual que el BR del 04/12). Antes: título de la fuente + « — empresa»
- * (+ « | VacantesSalud»): mediana 84 caracteres, 37 de 40 por encima de 60, títulos EN MAYÚSCULAS («GEROCULTOR/A -
- * AUXILIAR … (BALLESOL OLEIROS)») y «Oferta vía Col·legi de Metges…» como empresa. Ahora: «Puesto en Ciudad — Empresa»,
+ * <title> de las páginas de vacante (D20, 08/12; igual que el BR del 04/12). Antes: título de la fuente + « — empresa»
+ * (+ « | Empleo Salud»): mediana 84 caracteres, 37 de 40 por encima de 60, títulos EN MAYÚSCULAS («GEROCULTOR/A -
+ * AUXILIAR … (BALLESOL OLEIROS)») y «Vacante vía Col·legi de Metges…» como empresa. Ahora: «Puesto en Ciudad — Empresa»,
  * ≤ 60 caracteres. Preferencia: con empresa y marca → con empresa → sin empresa con marca → sin empresa → solo el primer
  * tramo del puesto («Gerocultor/a - Auxiliar …» → «Gerocultor/a») → corte limpio. No cambia slug, canonical, H1 ni
  * JSON-LD. Funciones puras.
  */
 
-const BRAND = " | VacantesSalud";
+const BRAND = " | Empleo Salud";
 const MAX = 60;
 
 /** Intermediarios, no empleadores: no aportan nada en el <title>. */
@@ -68,7 +68,7 @@ export function cleanRole(role: string, place: { company?: string; city?: string
         .map((segment) => (mostlyCaps(segment) ? fromAllCaps(segment).replace(CA_SMALL_RE, (word) => word.toLowerCase()) : segment))
         .join("");
   out = out.replace(/[\s,;:·\-–—/]+$/, "").trim();
-  return out.charAt(0).toLocaleUpperCase("es-ES") + out.slice(1);
+  return out.charAt(0).toLocaleUpperCase("es-MX") + out.slice(1);
 }
 
 /** Conectores (es/ca) que no pueden cerrar un título cortado. */
@@ -120,7 +120,7 @@ export function jobTitleTag(job: {
   let role = cleanRole(base, { company: job.company ?? undefined, city });
   // El H1 ya viene de MAYÚSCULAS convertidas por displayTitle: corregir las palabras catalanas cortas.
   if (mostlyCaps(job.title)) role = role.replace(CA_SMALL_RE, (word) => word.toLowerCase());
-  // La ciudad ya está en el puesto (también con su nombre en inglés: «Seville»), o solo tenemos la comunidad
+  // La ciudad ya está en el puesto (también con su nombre en inglés: «Seville»), o solo tenemos la estado
   // (city = district) y el puesto ya lleva un lugar («… - A Coruña (La Coruña)»): no repetir.
   const names = [fold(city), CITY_ALIASES[fold(city)] ?? ""].filter(Boolean);
   const regionOnly = Boolean(city) && fold(city) === fold(job.district || "");

@@ -30,7 +30,7 @@ const manrope = Manrope({
 const themeScript = `
   (() => {
     try {
-      const saved = localStorage.getItem("vacantessalud-theme");
+      const saved = localStorage.getItem("empleosalud-theme");
       const dark = saved === "dark" || (!saved && matchMedia("(prefers-color-scheme: dark)").matches);
       document.documentElement.classList.toggle("dark", dark);
     } catch {}
@@ -40,7 +40,7 @@ const themeScript = `
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Empleo sanitario en España`,
+    default: `${SITE_NAME} — Empleo sanitario en México`,
     template: `%s | ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
@@ -49,9 +49,9 @@ export const metadata: Metadata = {
     "empleo sanitario",
     "empleo enfermería",
     "empleo TCAE",
-    "ofertas hospital",
-    "bolsas de empleo sanidad",
-    "empleo España",
+    "vacantes hospital",
+    "bolsas de empleo salud",
+    "empleo México",
   ],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
@@ -62,16 +62,16 @@ export const metadata: Metadata = {
     telephone: false,
   },
   openGraph: {
-    title: `${SITE_NAME} — Empleo sanitario en España`,
+    title: `${SITE_NAME} — Empleo sanitario en México`,
     description: DEFAULT_DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
-    locale: "es_ES",
+    locale: "es_MX",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Empleo sanitario en España`,
+    title: `${SITE_NAME} — Empleo sanitario en México`,
     description: DEFAULT_DESCRIPTION,
   },
   robots: {
@@ -102,7 +102,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="es-ES" className={manrope.variable} suppressHydrationWarning>
+    <html lang="es-MX" className={manrope.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <ConsentModeDefaults />

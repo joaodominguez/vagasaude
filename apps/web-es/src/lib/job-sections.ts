@@ -7,7 +7,7 @@ import { formatJobDescriptionText, type JobTextBlock } from "@/lib/format-job-te
 import { foldText } from "@/lib/display-title";
 
 const OFFER_HEADING_RE =
-  /^(?:que\s+(?:te\s+)?ofrecemos|te\s+ofrecemos|ofrecemos|se\s+ofrece|condiciones(?:\s+ofrecidas)?|que\s+encontraras|por\s+que\s+(?:unirte|elegirnos|trabajar\s+con\s+nosotros)|ventajas(?:\s+de\s+trabajar\s+con\s+nosotros)?|beneficios|nuestra\s+oferta|oferta\s+de\s+trabajo\s+incluye)\b/;
+  /^(?:que\s+(?:te\s+)?ofrecemos|te\s+ofrecemos|ofrecemos|se\s+ofrece|condiciones(?:\s+ofrecidas)?|que\s+encontraras|por\s+que\s+(?:unirte|elegirnos|trabajar\s+con\s+nosotros)|ventajas(?:\s+de\s+trabajar\s+con\s+nosotros)?|beneficios|nuestra\s+vacante|vacante\s+de\s+trabajo\s+incluye)\b/;
 
 /** Encabezados «crudos» (no reconocidos por format-job-text) que abren la sección. */
 function isOfferHeading(text: string): boolean {

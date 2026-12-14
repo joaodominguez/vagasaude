@@ -26,7 +26,7 @@ import { enLugar } from "@/lib/es-locative";
 import { careerForProfession } from "@/lib/salary-tables";
 import { absoluteUrl, SITE_NAME, SITE_URL, truncateMeta } from "@/lib/seo";
 
-// Los artículos son archivos; el bloque de ofertas relacionadas necesita datos frescos.
+// Los artículos son archivos; el bloque de vacantes relacionadas necesita datos frescos.
 export const dynamic = "force-static";
 export const revalidate = 3600;
 
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       url,
       type: "article",
       siteName: SITE_NAME,
-      locale: "es_ES",
+      locale: "es_MX",
       publishedTime: article.date,
       modifiedTime: article.updated ?? article.date,
       authors: [article.author],
@@ -75,7 +75,7 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
 
   const [html, allJobs] = await Promise.all([renderArticleHtml(article.body), getJobs()]);
 
-  // Ofertas relacionadas: profesión y comunidad (si hay ambas, prefiere las dos; si no, relaja).
+  // Vacantes relacionadas: profesión y estado (si hay ambas, prefiere las dos; si no, relaja).
   const byPublished = [...allJobs].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   const inProf = (job: (typeof allJobs)[number]) =>
     article.professions.length === 0 || article.professions.includes(job.profession);
@@ -85,7 +85,7 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
   const relaxed = byPublished.filter(inProf);
   const relatedJobs = (strict.length > 0 ? strict : relaxed.length > 0 ? relaxed : byPublished).slice(0, 6);
 
-  // Solo enlaces a landings elegibles (>= mínimo de ofertas).
+  // Solo enlaces a landings elegibles (>= mínimo de vacantes).
   const eligible = new Set(listEligibleCategories(allJobs).map((ref) => ref.path));
   const profession = article.professions[0] ?? null;
   const district = article.districts[0] ?? null;
@@ -104,7 +104,7 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
   ];
   const related = relatedArticles(article);
   const url = absoluteUrl(newsPath(article.slug));
-  const authorIsOrg = /^redacci[oó]n|^vacantessalud/i.test(article.author);
+  const authorIsOrg = /^redacci[oó]n|^empleosalud/i.test(article.author);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -114,7 +114,7 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
     description: article.description,
     datePublished: article.date,
     dateModified: article.updated ?? article.date,
-    inLanguage: "es-ES",
+    inLanguage: "es-MX",
     articleSection: newsCategoryLabel(article.category),
     author: { "@type": authorIsOrg ? "Organization" : "Person", name: article.author, url: SITE_URL },
     publisher: {
@@ -232,7 +232,7 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
           <h2 id="ofertas-relacionadas" className="section-title">
             {article.professions.length > 0 && article.professions.length <= 2
               ? `Ofertas de ${what.toLowerCase()} abiertas`
-              : "Ofertas relacionadas abiertas"}
+              : "Vacantes relacionadas abiertas"}
           </h2>
           {relatedJobs.length > 0 && (
             <div className="mt-6 grid min-w-0 gap-3 sm:grid-cols-2">
@@ -243,7 +243,7 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
           )}
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold">
             <Link href={jobsHref} className="text-primary hover:underline">
-              {jobsHref === "/empleo" ? "Ver todas las ofertas" : "Ver todas las ofertas de esta área"} →
+              {jobsHref === "/empleo" ? "Ver todas las vacantes" : "Ver todas las vacantes de esta área"} →
             </Link>
             {careers.map((career) => (
               <Link key={career.slug} href={`/salarios/${career.slug}`} className="text-primary hover:underline">
@@ -255,10 +255,10 @@ export default async function NewsArticlePage({ params }: { params: Params }) {
 
         <section className="alert-card mt-10 max-w-xl">
           <h2 className="flex items-center gap-2 font-extrabold">
-            <Bell size={18} /> Recibe ofertas por email
+            <Bell size={18} /> Recibe vacantes por email
           </h2>
           <p className="mt-1.5 text-sm leading-6 text-muted">
-            Crea una alerta gratuita y recibe las nuevas ofertas {profession ? `de ${profession.toLowerCase()}` : "sanitarias"}
+            Crea una alerta gratuita y recibe las nuevas vacantes {profession ? `de ${profession.toLowerCase()}` : "sanitarias"}
             {district ? ` ${enLugar(district)}` : ""} en cuanto se publiquen.
           </p>
           <div className="mt-4">

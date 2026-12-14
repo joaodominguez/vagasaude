@@ -35,11 +35,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     alternates: { canonical: newsCategoryPath(category) },
     robots: { index: true, follow: true },
     openGraph: {
-      title: `${label} | Noticias VacantesSalud`,
+      title: `${label} | Noticias Empleo Salud`,
       description,
       url: newsCategoryPath(category),
       type: "website",
-      locale: "es_ES",
+      locale: "es_MX",
     },
   };
 }

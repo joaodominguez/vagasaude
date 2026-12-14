@@ -38,7 +38,7 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 /**
- * Icono de la profesión (el mismo en la tarjeta y en la cabecera de la oferta).
+ * Icono de la profesión (el mismo en la tarjeta y en la cabecera de la vacante).
  * `concorso` usa el icono institucional, como en las maquetas, para las convocatorias públicas.
  */
 export function JobIcon({

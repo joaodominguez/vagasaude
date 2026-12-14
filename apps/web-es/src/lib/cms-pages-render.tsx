@@ -203,7 +203,7 @@ function toReact(node: HastNode, ctx: Ctx, parent?: HastNode): ReactNode {
 // ---------------------------------------------------------------------------
 // API
 
-const nf = new Intl.NumberFormat("es-ES");
+const nf = new Intl.NumberFormat("es-MX");
 const NO_COUNTS: Counts = { jobs: "0", sources: "0", regions: "0" };
 
 /** Contagens do dia para {{jobs_count}}, {{sources_count}} e {{regions_count}} (as mesmas contas que a página do código). */
@@ -312,7 +312,7 @@ export function cmsPageMetadata(slug: string, fallback: Metadata): Metadata {
     title: fm.metaTitle, // o layout acrescenta ` | ${SITE_NAME}`
     description: fm.metaDescription,
     alternates: { canonical: fm.canonical },
-    openGraph: { title: fm.ogTitle || `${fm.metaTitle} | ${SITE_NAME}`, description: fm.metaDescription, url: fm.route, type: "website", ...(layout?.ogSite ? { siteName: SITE_NAME, locale: "es_ES" } : {}) },
+    openGraph: { title: fm.ogTitle || `${fm.metaTitle} | ${SITE_NAME}`, description: fm.metaDescription, url: fm.route, type: "website", ...(layout?.ogSite ? { siteName: SITE_NAME, locale: "es_MX" } : {}) },
     ...robotsFor(fm, layout),
   };
 }

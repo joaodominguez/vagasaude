@@ -83,7 +83,7 @@ export default async function AdminJobsPage({
         <header>
           <p className="section-kicker">Contenido</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em]">
-            Ofertas
+            Vacantes
           </h1>
           <p className="mt-1 text-sm text-muted">
             {filtered.length} de {jobs.length} registos
@@ -128,7 +128,7 @@ export default async function AdminJobsPage({
           <div className="divide-y divide-border">
             {filtered.length === 0 && (
               <p className="px-5 py-8 text-sm text-muted">
-                Sin ofertas en este estado.
+                Sin vacantes en este estado.
               </p>
             )}
             {filtered.slice(0, 100).map((job) => (

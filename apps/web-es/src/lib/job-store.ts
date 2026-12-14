@@ -53,7 +53,7 @@ export type JobCardData = {
   publishedAt: string;
   expiresAt?: string | null;
   lastSeenAt?: string | null;
-  /** Cuándo entró la oferta en el sitio (createdAt). Base de las alertas: muchas fuentes solo dan el día. */
+  /** Cuándo entró la vacante en el sitio (createdAt). Base de las alertas: muchas fuentes solo dan el día. */
   firstSeenAt?: string;
   source?: string;
   sourceId?: string;
@@ -425,7 +425,7 @@ function publishedLabel(value: string | null) {
   if (diffDays <= 0) return "Hoy";
   if (diffDays === 1) return "Ayer";
   if (diffDays < 7) return `Hace ${diffDays} días`;
-  return date.toLocaleDateString("es-ES");
+  return date.toLocaleDateString("es-MX");
 }
 
 function isListItem(line: string) {
@@ -535,9 +535,9 @@ function ingestPublishedAt(
   return a != null && b != null && b < a ? kept : next;
 }
 
-const MADRID_TZ = "Europe/Madrid";
+const MADRID_TZ = "America/Mexico_City";
 
-/** Desfase (ms) de Europe/Madrid respecto a UTC en un instante dado (3 600 000 en invierno, 7 200 000 en verano). */
+/** Desfase (ms) de America/Mexico_City respecto a UTC en un instante dado (3 600 000 en invierno, 7 200 000 en verano). */
 function madridOffsetMs(utcMs: number): number {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: MADRID_TZ,
@@ -568,7 +568,7 @@ export function madridEndOfDay(year: number, month: number, day: number): number
 const MIDNIGHT_UTC_RE = /^(\d{4})-(\d{2})-(\d{2})T00:00(?::00(?:\.0+)?)?(?:Z|[+-]00:?00)$/;
 
 /**
- * Plazo (expiresAt) coherente (2026-11-20, igual que el BR). Diagnóstico ES: el SNE (918 ofertas) y el
+ * Plazo (expiresAt) coherente (2026-11-20, igual que el BR). Diagnóstico ES: el SNE (918 vacantes) y el
  * CGCOF (806) solo dan la fecha, guardada como 00:00 UTC (= 01:00 en Madrid): el último día de
  * inscripción contaba como terminado al empezar ese día. Otros plazos eran inválidos o anteriores a la
  * publicación.
@@ -602,7 +602,7 @@ export function normalizeExpiresAt(
   return new Date(ms).toISOString();
 }
 
-/** Plazo normalizado de una oferta guardada (ver normalizeExpiresAt). */
+/** Plazo normalizado de una vacante guardada (ver normalizeExpiresAt). */
 function storedExpiresAt(job: StoredJob): string | null {
   return normalizeExpiresAt(job.expiresAt, normalizePublishedAt(job.publishedAt, job.createdAt));
 }
@@ -766,7 +766,7 @@ function withJobsFileLock<T>(operation: string, task: () => Promise<T>): Promise
 let knownJobsCount = 0;
 
 /**
- * Punto único de lectura de las ofertas (fase J4). Con CMS_JOBS=1 (+ CMS_URL, CMS_TENANT) llegan del CMS;
+ * Punto único de lectura de las vacantes (fase J4). Con CMS_JOBS=1 (+ CMS_URL, CMS_TENANT) llegan del CMS;
  * si el CMS no tiene datos (ni en memoria ni en disco) se cae a jobs.json/jobs.db. Sin el interruptor: archivo, como siempre.
  * La escritura (ingest y mantenimientos) usa readFileJobs(): sigue leyendo y escribiendo solo el archivo.
  * Con SITE_JOBS_READONLY=1 (J6) el archivo es el espejo escrito por el CMS: se lee tal cual, sin reparar ni reescribir.
@@ -989,7 +989,7 @@ async function writeJobsFile(file: JobsFile) {
   // (ex.: base lida como vazia): recusar em vez de apagar o histórico.
   if (knownJobsCount >= 100 && file.jobs.length < knownJobsCount / 2) {
     throw new Error(
-      `Escritura de jobs.json rechazada: pasaría de ${knownJobsCount} a ${file.jobs.length} ofertas.`,
+      `Escritura de jobs.json rechazada: pasaría de ${knownJobsCount} a ${file.jobs.length} vacantes.`,
     );
   }
   // Cópia diária + escrita atómica (ver job-repository.ts).
@@ -1146,7 +1146,7 @@ function keepFullerDescription(existing: StoredJob | undefined, incoming: string
 /** Agregadores: perdem para a mesma vaga publicada pelo próprio empregador. */
 const AGGREGATOR_SOURCES = new Set<string>([
   // Portales generalistas / agregadores (ids de fuente): si el empleador publica la misma
-  // oferta directamente, la suya pasa a principal y la copia queda como duplicado.
+  // vacante directamente, la suya pasa a principal y la copia queda como duplicado.
   "sne",
 ]);
 
@@ -1243,7 +1243,7 @@ async function ingestJobsUnlocked(
         existingHash.sourceId !== sourceId &&
         hashIsLive
       ) {
-        // Mesma fonte, mesmo título/empresa/comunidad, IDs de origem diferentes
+        // Mesma fonte, mesmo título/empresa/estado, IDs de origem diferentes
         // (ex.: CUF republica a mesma vaga com outro sourceId).
         status = "duplicate";
         reviewReason = `Duplicado interno de ${existingHash.source}:${existingHash.sourceId}`;
@@ -1257,7 +1257,7 @@ async function ingestJobsUnlocked(
     ) {
       // Cópia de agregador de uma vaga que o empregador publica diretamente.
       status = "duplicate";
-      reviewReason = "Duplicado de oferta publicada por el empleador";
+      reviewReason = "Duplicado de vacante publicada por el empleador";
     }
 
     if (status === "pending_review") review += 1;
@@ -1319,9 +1319,9 @@ async function ingestJobsUnlocked(
   }
 
   // Soft-expire jobs from this source that disappeared from the latest scrape.
-  // No con lotes parciales: el 2026-11-06 el SNE devolvió 5 ofertas (en vez de ~870)
+  // No con lotes parciales: el 2026-11-06 el SNE devolvió 5 vacantes (en vez de ~870)
   // y se expiraron todas las demás. Solo expira con un lote de al menos la mitad de lo
-  // publicado (o si el scraper declara la lista completa) y nunca con 0 ofertas.
+  // publicado (o si el scraper declara la lista completa) y nunca con 0 vacantes.
   const existingPublished = file.jobs.filter(
     (job) => job.source === source && job.status === "published",
   ).length;
@@ -1330,7 +1330,7 @@ async function ingestJobsUnlocked(
     incoming.length > 0 &&
     (options.authoritative === true ||
       incoming.length >= Math.floor(existingPublished * 0.5));
-  // Con lote parcial, una oferta que no aparece hace más de 3 días expira igualmente
+  // Con lote parcial, una vacante que no aparece hace más de 3 días expira igualmente
   // (si la fuente encoge de verdad, las antiguas no quedan publicadas para siempre).
   const staleBefore = Date.now() - 3 * 24 * 3600 * 1000;
   if (incoming.length > 0) {

@@ -1,5 +1,5 @@
 /**
- * Limpieza de títulos de oferta.
+ * Limpieza de títulos de vacante.
  *
  * TODO(ES): la versión portuguesa (apps/web/src/lib/shorten-job-title.ts)
  * recortaba títulos burocráticos de avisos públicos (DRE/BEP/ULS: "procedimento

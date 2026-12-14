@@ -1,5 +1,5 @@
 /**
- * C3 (03/12): ofertas del Sistema Nacional de Empleo (fuente «sne»). Llegan sin empresa (anonimizadas
+ * C3 (03/12): vacantes del Sistema Nacional de Empleo (fuente «sne»). Llegan sin empresa (anonimizadas
  * por el SNE) y con el título de la ocupación del catálogo CNO en plural («Enfermeros de cuidados
  * generales — Coín», «Fisioterapeutas, en general — El Ejido»). Funciones puras para presentarlas como
  * un puesto («Enfermero/a de cuidados generales», «Fisioterapeuta») en el H1, las tarjetas, el <title> y
@@ -69,7 +69,7 @@ export function sneRoleTitle(title: string): string {
     return singularWord(word);
   });
   const role = out.join(" ").trim();
-  return role.charAt(0).toLocaleUpperCase("es-ES") + role.slice(1);
+  return role.charAt(0).toLocaleUpperCase("es-MX") + role.slice(1);
 }
 
 /** Título a mostrar (H1, tarjetas): el puesto para el SNE; `null` para las demás fuentes. */
@@ -77,10 +77,10 @@ export function sneDisplayTitle(job: SneJobLike): string | null {
   return isSneJob(job) ? sneRoleTitle(job.title) : null;
 }
 
-/** «Fisioterapeuta en El Ejido (oferta vía SNE)» para el <title>. */
+/** «Fisioterapeuta en El Ejido (vacante vía SNE)» para el <title>. */
 export function sneMetaTitle(job: SneJobLike): string {
   const role = sneRoleTitle(job.title);
-  return job.city ? `${role} en ${job.city} (oferta vía SNE)` : `${role} (oferta vía SNE)`;
+  return job.city ? `${role} en ${job.city} (vacante vía SNE)` : `${role} (vacante vía SNE)`;
 }
 
 /**

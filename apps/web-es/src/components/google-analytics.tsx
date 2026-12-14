@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { CONSENT_VERSION, analyticsGranted, useConsent } from "@/lib/consent";
 
 /**
- * ID de medición GA4 de vacantessalud.es (propiedad propia, distinta de PT).
+ * ID de medición GA4 de empleosalud.com.mx (propiedad propia, distinta de PT).
  * Valor por defecto en código porque NEXT_PUBLIC_* se incrusta en el build; la
  * variable de entorno NEXT_PUBLIC_GA_MEASUREMENT_ID lo sobrescribe.
  */

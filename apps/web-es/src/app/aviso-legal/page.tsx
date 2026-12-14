@@ -68,15 +68,15 @@ export default async function LegalNoticePage() {
 
           <h2>2. Naturaleza del servicio</h2>
           <p>
-            {SITE_NAME} es un agregador de ofertas de empleo del sector
-            sanitario en España. Reunimos y organizamos anuncios publicados por
+            {SITE_NAME} es un agregador de vacantes del sector
+            sanitario en México. Reunimos y organizamos anuncios publicados por
             terceros (hospitales, servicios de salud, grupos privados,
             entidades concertadas y fuentes públicas) para facilitar su
             búsqueda.
           </p>
           <ul>
             <li>
-              Las ofertas pertenecen a sus respectivos publicadores, que son los
+              Las vacantes pertenecen a sus respectivos publicadores, que son los
               únicos responsables de su contenido, veracidad y vigencia.
             </li>
             <li>
@@ -89,7 +89,7 @@ export default async function LegalNoticePage() {
               empleadora. El Sitio no recibe, almacena ni tramita currículos.
             </li>
             <li>
-              Aunque actualizamos las fuentes con regularidad, una oferta puede
+              Aunque actualizamos las fuentes con regularidad, una vacante puede
               haber caducado o modificado sus condiciones: consulta siempre la
               fuente original.
             </li>
@@ -126,7 +126,7 @@ export default async function LegalNoticePage() {
             {SITE_NAME} son titularidad del titular del Sitio o se utilizan con
             licencia, y están protegidos por la normativa de propiedad
             intelectual e industrial. Las marcas, logotipos y contenidos de las
-            entidades empleadoras y de las fuentes de las ofertas pertenecen a
+            entidades empleadoras y de las fuentes de las vacantes pertenecen a
             sus respectivos titulares; se muestran con finalidad meramente
             informativa y de enlace hacia el original. Si eres titular de
             derechos y consideras que algún contenido los vulnera, escríbenos a{" "}
@@ -142,7 +142,7 @@ export default async function LegalNoticePage() {
             </li>
             <li>
               No respondemos de la exactitud, actualidad o licitud de las
-              ofertas de terceros ni de los daños derivados de su uso o de los
+              vacantes de terceros ni de los daños derivados de su uso o de los
               procesos de selección.
             </li>
             <li>

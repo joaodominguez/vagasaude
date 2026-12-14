@@ -44,7 +44,7 @@ export function ShareButtons({ url, title, summary }: ShareButtonsProps) {
 
   return (
     <div className="share-bar">
-      <p className="share-bar-label">Compartir oferta</p>
+      <p className="share-bar-label">Compartir vacante</p>
       <div className="share-bar-actions">
         <button type="button" className="share-chip" onClick={nativeShare}>
           <Share2 size={15} aria-hidden="true" />
@@ -157,7 +157,7 @@ export function SaveShareRow({ slug, url, title, summary }: SaveShareRowProps) {
         </button>
       </div>
       {open && (
-        <div id={panelId} className="share-panel" role="group" aria-label="Compartir oferta">
+        <div id={panelId} className="share-panel" role="group" aria-label="Compartir vacante">
           {canNativeShare && (
             <button type="button" className="share-chip" onClick={nativeShare}>
               <Share2 size={15} aria-hidden="true" />

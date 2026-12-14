@@ -48,7 +48,7 @@ const T = {
     in: "em",
   },
   es: {
-    locale: "es-ES",
+    locale: "es-MX",
     campaigns: "Emails por campaña",
     none: "Aún sin eventos de email (el webhook de Resend los rellena).",
     last7: "Últimos 7 días",

@@ -18,10 +18,10 @@ export default async function AdminSystemPage() {
     [
       "Última ingesta",
       stats.updatedAt
-        ? new Date(stats.updatedAt).toLocaleString("es-ES")
+        ? new Date(stats.updatedAt).toLocaleString("es-MX")
         : "—",
     ],
-    ["Total ofertas", String(stats.total)],
+    ["Total vacantes", String(stats.total)],
     ["Publicadas", String(stats.published)],
     ["En revisión", String(stats.pendingReview)],
     ["Caducadas", String(stats.expired)],

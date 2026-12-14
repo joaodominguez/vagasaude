@@ -22,8 +22,8 @@ export const revalidate = 600;
 type Params = Promise<{ slug: string; district: string }>;
 
 /**
- * /empleo/[profesion]/[comunidad] (combo, página 1) ou
- * /empleo/[profesion|comunidad]/pagina-N (paginação das landings simples).
+ * /empleo/[profesion]/[estado] (combo, página 1) ou
+ * /empleo/[profesion|estado]/pagina-N (paginação das landings simples).
  */
 function resolveSegments(slug: string, district: string) {
   const page = parseCategoryPageSegment(district);
@@ -31,7 +31,7 @@ function resolveSegments(slug: string, district: string) {
     const category = resolveCategoryFromSegments(slug);
     return category ? { category, page } : null;
   }
-  // Solo profesión/comunidad o comunidad/provincia: evita capturar basura bajo /empleo/job/foo.
+  // Solo profesión/estado o estado/provincia: evita capturar basura bajo /empleo/job/foo.
   if (!professionFromSlug(slug) && !districtFromSlug(slug)) return null;
   const category = resolveCategoryFromSegments(slug, district);
   return category ? { category, page: 1 } : null;

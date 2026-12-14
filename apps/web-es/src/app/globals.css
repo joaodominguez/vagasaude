@@ -677,7 +677,7 @@ select {
 
 .spain-land {
   fill: var(--map-land);
-  /* Fronteiras entre comunidades na cor do fundo da secção. */
+  /* Fronteiras entre estados na cor do fundo da secção. */
   stroke: var(--surface);
   stroke-width: 0.8;
   stroke-linejoin: round;

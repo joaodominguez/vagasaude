@@ -108,9 +108,9 @@ export function AlertForm({
             </select>
           </label>
           <label>
-            <span className="sr-only">Comunidad</span>
+            <span className="sr-only">Estado</span>
             <select name="district" defaultValue={defaultDistrict}>
-              <option value="">Toda España</option>
+              <option value="">Toda México</option>
               {districts.map((district) => (
                 <option key={district} value={district}>
                   {district}
@@ -140,7 +140,7 @@ export function AlertForm({
             No se ha podido crear la alerta. Inténtalo de nuevo.
           </p>
         )}
-        <small>Sin spam. Solo ofertas nuevas que encajen con tu elección. Los emails miden aperturas y clics para mejorar el servicio.</small>
+        <small>Sin spam. Solo vacantes nuevas que encajen con tu elección. Los emails miden aperturas y clics para mejorar el servicio.</small>
       </form>
     );
   }
@@ -164,13 +164,13 @@ export function AlertForm({
       {!compact ? (
         <>
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold">Comunidad autónoma</span>
+            <span className="mb-2 block text-sm font-semibold">Estado</span>
             <select
               name="district"
               defaultValue={defaultDistrict}
               className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm"
             >
-              <option value="">Toda España</option>
+              <option value="">Toda México</option>
               {districts.map((district) => (
                 <option key={district} value={district}>
                   {district}

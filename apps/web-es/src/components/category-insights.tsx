@@ -33,7 +33,7 @@ function countBy(values: string[], limit: number) {
     .slice(0, limit);
 }
 
-/** Ofertas publicadas en los últimos `days` días (página estática: calculado en build/ISR). */
+/** Vacantes publicadas en los últimos `days` días (página estática: calculado en build/ISR). */
 function countRecentJobs(jobs: Job[], days: number) {
   const since = Date.now() - days * DAY_MS;
   return jobs.filter((job) => {
@@ -43,8 +43,8 @@ function countRecentJobs(jobs: Job[], days: number) {
 }
 
 /**
- * Contenido propio de la landing (página 1): dónde están las ofertas (con enlaces a
- * las landings profesión × comunidad), quién contrata, sueldo de referencia y FAQ.
+ * Contenido propio de la landing (página 1): dónde están las vacantes (con enlaces a
+ * las landings profesión × estado), quién contrata, sueldo de referencia y FAQ.
  */
 export function CategoryInsights({
   category,
@@ -77,9 +77,9 @@ export function CategoryInsights({
     ? enLugar(category.province)
     : category.district
       ? enLugar(category.district)
-      : "en España";
+      : "en México";
 
-  // Dónde están: profesión → comunidades; comunidad → profesiones; combo → localidades.
+  // Dónde están: profesión → estados; estado → profesiones; combo → localidades.
   const places =
     category.kind === "profession"
       ? countBy(
@@ -111,12 +111,12 @@ export function CategoryInsights({
             }));
   const placesTitle =
     category.kind === "profession"
-      ? `Ofertas de ${what} por comunidad`
+      ? `Ofertas de ${what} por estado`
       : category.kind === "district"
-        ? `Profesiones con ofertas ${where}`
+        ? `Profesiones con vacantes ${where}`
         : category.kind === "province"
-        ? `Localidades con ofertas ${where}`
-        : `Localidades con ofertas de ${what} ${where}`;
+        ? `Localidades con vacantes ${where}`
+        : `Localidades con vacantes de ${what} ${where}`;
 
   const salary =
     category.profession && category.profession !== "Otros"
@@ -134,12 +134,12 @@ export function CategoryInsights({
 
   const faq = [
     {
-      q: `¿Cuántas ofertas de ${what} hay ${where}?`,
-      a: `Ahora mismo hay ${jobs.length.toLocaleString("es-ES")} ${jobs.length === 1 ? "oferta activa" : "ofertas activas"}${recent ? `, ${recent} ${recent === 1 ? "publicada" : "publicadas"} en los últimos 7 días` : ""}. La lista se actualiza varias veces al día a partir de las webs de las propias entidades.`,
+      q: `¿Cuántas vacantes de ${what} hay ${where}?`,
+      a: `Ahora mismo hay ${jobs.length.toLocaleString("es-MX")} ${jobs.length === 1 ? "vacante activa" : "vacantes activas"}${recent ? `, ${recent} ${recent === 1 ? "publicada" : "publicadas"} en los últimos 7 días` : ""}. La lista se actualiza varias veces al día a partir de las webs de las propias entidades.`,
     },
     topEmployers && {
-      q: `¿Quién está contratando ${category.profession ? `para ${what}` : "en sanidad"} ${where}?`,
-      a: `Las entidades con más ofertas abiertas son ${topEmployers}.`,
+      q: `¿Quién está contratando ${category.profession ? `para ${what}` : "en salud"} ${where}?`,
+      a: `Las entidades con más vacantes abiertas son ${topEmployers}.`,
     },
     salary && {
       q: `¿Cuál es el sueldo de referencia en ${what}?`,
@@ -147,11 +147,11 @@ export function CategoryInsights({
         salary.kind === "floor"
           ? `El sueldo base mínimo de convenio es de ${formatEuro(salary.average)} brutos al mes`
           : `El rango de referencia es ${formatEuroRange(salary.low, salary.high)} brutos al mes, con un punto medio de ${formatEuro(salary.average)}`
-      } (${salary.label}; importes en bruto, total anual entre 12 con las pagas extra prorrateadas, sin guardias ni antigüedad). Se basa en ${salary.kind === "floor" ? "tablas de convenio publicadas en el BOE" : "tablas retributivas oficiales de servicios de salud"} y no es el sueldo de cada oferta. ${withSalary ? `${withSalary} ${withSalary === 1 ? "oferta indica" : "ofertas indican"} la retribución en el anuncio.` : "La mayoría de los anuncios no indica la retribución."}`,
+      } (${salary.label}; importes en bruto, total anual entre 12 con las pagas extra prorrateadas, sin guardias ni antigüedad). Se basa en ${salary.kind === "floor" ? "tablas de convenio publicadas en el BOE" : "tablas retributivas oficiales de servicios de salud"} y no es el sueldo de cada vacante. ${withSalary ? `${withSalary} ${withSalary === 1 ? "vacante indica" : "vacantes indican"} la retribución en el anuncio.` : "La mayoría de los anuncios no indica la retribución."}`,
     },
     {
       q: "¿Cómo me inscribo?",
-      a: "Abre la oferta y pulsa «Inscribirme»: la solicitud se hace directamente en la web de la entidad, sin coste. También puedes crear una alerta para recibir nuevas ofertas por email.",
+      a: "Abre la vacante y pulsa «Inscribirme»: la solicitud se hace directamente en la web de la entidad, sin coste. También puedes crear una alerta para recibir nuevas vacantes por email.",
     },
   ].filter(Boolean) as Array<{ q: string; a: string }>;
 

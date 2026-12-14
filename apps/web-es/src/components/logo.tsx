@@ -14,7 +14,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
     <Link
       href="/"
       prefetch={false}
-      aria-label="VacantesSalud — página de inicio"
+      aria-label="Empleo Salud — página de inicio"
       className="inline-flex items-center"
     >
       <svg

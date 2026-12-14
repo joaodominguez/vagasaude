@@ -1,5 +1,5 @@
 /**
- * baseSalary do JobPosting: solo cuando la oferta indica un importe o intervalo en euros con el período
+ * baseSalary do JobPosting: solo cuando la vacante indica un importe o intervalo en euros con el período
  * dicho de forma explícita («€/mes», «brutos/año», «por hora»). Nunca adivina el período a partir del
  * importe y descarta valores fuera de intervalos plausibles. Función pura (probable con node:test);
  * no afecta al texto visible, que usa parseAnnouncedSalary.
@@ -24,7 +24,7 @@ function fold(text: string) {
   return text.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
-/** "1.499,15" / "1499.15" / "25.000" → número (formato es-ES). */
+/** "1.499,15" / "1499.15" / "25.000" → número (formato es-MX). */
 function parseAmount(raw: string) {
   let value = raw.trim().replace(/[.,]+$/, "");
   if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(value)) value = value.replace(/\./g, "").replace(",", ".");

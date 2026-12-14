@@ -3,12 +3,12 @@ import path from "node:path";
 
 /**
  * C5 (04/12, OK del usuario «sim, avança com o C5 no Saúde ES»; igual que Saúde BR desde 14/11 y Educação PT
- * desde 04/12): las ofertas cerradas hace más de 7 días responden 410 en vez de 200 + noindex. Google y Bing las
- * retiran antes y el rastreo va a las ofertas nuevas. Medido antes (GSC 06/11–03/12): esas páginas solo tuvieron
+ * desde 04/12): las vacantes cerradas hace más de 7 días responden 410 en vez de 200 + noindex. Google y Bing las
+ * retiran antes y el rastreo va a las vacantes nuevas. Medido antes (GSC 06/11–03/12): esas páginas solo tuvieron
  * 4 clics y 23 impresiones más de 7 días después de cerrar.
  *
  * Índice ligero para el proxy, desde DATA_DIR/jobs.json (espejo que el CMS escribe de forma atómica en cada lote,
- * J6): por slug, cuántas ofertas vivas, cuántas caducadas y el último lastSeenAt de las caducadas. Se recarga cuando
+ * J6): por slug, cuántas vacantes vivas, cuántas caducadas y el último lastSeenAt de las caducadas. Se recarga cuando
  * el fichero cambia (como mucho 1 vez por segundo); sin fichero o con error responde false (nunca 410 por error).
  */
 export const EXPIRED_GONE_DAYS = 7;
@@ -17,7 +17,7 @@ type SlugInfo = { live: number; expired: number; lastSeen: string | null };
 type State = { slugs: Map<string, SlugInfo> | null; sig: string; checkedAt: number };
 type Raw = { slug?: string; status?: string; lastSeenAt?: string | null };
 
-const KEY = Symbol.for("vacantessalud.staleExpiredIndex");
+const KEY = Symbol.for("empleosalud.staleExpiredIndex");
 
 function state(): State {
   const g = globalThis as unknown as Record<symbol, State | undefined>;
@@ -58,7 +58,7 @@ function index(): Map<string, SlugInfo> | null {
   return st.slugs;
 }
 
-/** Solo con oferta caducada, sin ninguna viva con el mismo slug y vista por última vez hace > 7 días. */
+/** Solo con vacante caducada, sin ninguna viva con el mismo slug y vista por última vez hace > 7 días. */
 export function isStaleExpired(info: SlugInfo | undefined, now: number = Date.now()): boolean {
   if (!info || !info.expired || info.live > 0 || !info.lastSeen) return false;
   const seen = Date.parse(info.lastSeen);

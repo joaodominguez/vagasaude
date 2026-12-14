@@ -107,7 +107,7 @@ export function NewsListView({
           <div className="content-card mt-8 p-6">
             <p className="text-sm leading-6 text-muted">{emptyText}</p>
             <Link href="/empleo" className="button button-primary mt-4">
-              Ver ofertas activas
+              Ver vacantes activas
             </Link>
           </div>
         ) : (
