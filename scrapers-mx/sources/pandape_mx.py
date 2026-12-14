@@ -114,6 +114,9 @@ def parse_detail(html: str, url: str, job_id: str, source: str, default_company:
     description = re.sub(r"\n\s*\n(?:\s*\n)+", "\n\n", description).strip()
     if len(description) < MIN_DESCRIPTION:
         return None
+    country = str(((ld.get("jobLocation") or {}).get("address") or {}).get("addressCountry") if isinstance(ld.get("jobLocation"), dict) and isinstance((ld.get("jobLocation") or {}).get("address"), dict) else "").strip().upper()
+    if country and country not in ("MX", "MEX", "MÉXICO", "MEXICO", "NONE"):
+        return None  # solo vacantes de México (p. ej. Bupa tiene operaciones fuera)
     org = ld.get("hiringOrganization") if isinstance(ld.get("hiringOrganization"), dict) else {}
     company = _clean(org.get("name")) or default_company
     place = ld.get("jobLocation") if isinstance(ld.get("jobLocation"), dict) else {}
@@ -168,6 +171,9 @@ class PandapeMxScraper(BaseScraper):
     tenant: str
     default_company: str
     last_listings_complete = True
+    extra_exclude: re.Pattern | None = None  # títulos que esta cuenta no publica (camilleros, coberturas temporales...)
+    use_default_company = False  # nombre de empresa fijo (el del ATS trae «SA de CV», mayúsculas o sin tildes)
+    min_interval = 3.0  # segundos entre páginas en Brave (las cuentas nuevas, 14/12: >= 5 s)
 
     def _fetcher(self, brave: BraveSession | None):
         base = f"https://{self.tenant}.pandape.computrabajo.com"
@@ -208,7 +214,7 @@ class PandapeMxScraper(BaseScraper):
         if not needs_brave:
             return self._run(None)
         print(f"[{self.slug}] petición normal 403 (awselb): Brave del Mac, ritmo lento")
-        with BraveSession(min_interval=3.0) as brave:
+        with BraveSession(min_interval=self.min_interval) as brave:
             return self._run(brave)
 
     def _run(self, brave: BraveSession | None) -> list[JobPayload]:
@@ -236,7 +242,7 @@ class PandapeMxScraper(BaseScraper):
             print(f"[{self.slug}] PARADO en la lista: {exc}")
             return []  # sin lista completa no se ingiere nada
         unique = {c["id"]: c for c in cards}
-        clinical = [c for c in unique.values() if is_clinical_title(c["title"])]
+        clinical = [c for c in unique.values() if is_clinical_title(c["title"]) and not (self.extra_exclude and self.extra_exclude.search(norm(c["title"])))]
         todo = dedupe_cards(clinical, self.default_company)
         print(f"[{self.slug}] lista: {len(unique)} (contador {total}), clínicas {len(clinical)}, tras dedupe {len(todo)}")
         jobs: list[JobPayload] = []
@@ -256,6 +262,8 @@ class PandapeMxScraper(BaseScraper):
                 continue
             job = parse_detail(html, base + path, card["id"], self.slug, self.default_company, card) if html else None
             if job:
+                if self.use_default_company:
+                    job.company = self.default_company
                 jobs.append(job)
         # Segunda pasada de dedupe con el título/ciudad ya normalizados de las fichas.
         seen: set[str] = set()
@@ -278,3 +286,37 @@ class AxaKeraltyScraper(PandapeMxScraper):
 
 class MedicaSurScraper(PandapeMxScraper):
     slug, name, tenant, default_company = "medica-sur", "Médica Sur (Pandapé)", "medicasur", "Médica Sur"
+
+
+class _NewAccount(PandapeMxScraper):
+    min_interval = 5.0
+    use_default_company = True
+    # Las cuentas nuevas (14/12): sin camilleros ni «coberturas» temporales (Consulmed: turnos sueltos en clientes).
+    extra_exclude = re.compile(r"camiller|cobertura")
+
+
+class HospitalesMacScraper(_NewAccount):
+    slug, name, tenant, default_company = "hospitales-mac", "Hospitales MAC (Pandapé)", "hospitalesmac", "Hospitales MAC"
+
+
+class ConsulmedScraper(_NewAccount):
+    slug, name, tenant, default_company = "grupo-consulmed", "Grupo Consulmed (Pandapé)", "grupo-consulmed", "Grupo Consulmed"
+
+
+class HospitalJoyaScraper(_NewAccount):
+    slug, name, tenant, default_company = "hospital-joya", "Hospital Joya (Pandapé)", "grupomedicojoya", "Hospital Joya"
+
+
+class LabsSantaMariaScraper(_NewAccount):
+    slug, name, tenant, default_company = "laboratorios-santa-maria", "Laboratorios Santa María (Pandapé)", "laboratorios-santa-maria", "Laboratorios Santa María"
+
+
+class BupaMxScraper(_NewAccount):
+    slug, name, tenant, default_company = "bupa-mx", "Bupa México (Pandapé)", "bupa", "Bupa México"
+
+
+class SantaCarmenScraper(_NewAccount):
+    slug, name, tenant, default_company = "santa-carmen", "Médica Santa Carmen (Pandapé)", "santacarmen", "Médica Santa Carmen"
+
+
+NEW_ACCOUNTS = (HospitalesMacScraper, ConsulmedScraper, HospitalJoyaScraper, LabsSantaMariaScraper, BupaMxScraper, SantaCarmenScraper)

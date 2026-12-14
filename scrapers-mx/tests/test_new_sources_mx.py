@@ -108,3 +108,50 @@ def test_disambiguate_titles_same_state_different_city():
                           requirements=None, salary=None, application_url="u", source="s", source_id=str(i), published_at=None)
     jobs = disambiguate_titles([mk(1, "Coyoacán"), mk(2, "Tlalpan"), mk(3, "Tlalpan")])
     assert [j.title for j in jobs] == ["Flebotomista – Coyoacán", "Flebotomista – Tlalpan", "Flebotomista – Tlalpan"]
+
+
+NEW = {
+    "pandape_new_mac_14138893.html": ("14138893", "hospitales-mac", "Hospitales MAC"),
+    "pandape_new_consulmed_14418634.html": ("14418634", "grupo-consulmed", "Grupo Consulmed"),
+    "pandape_new_joya_14391725.html": ("14391725", "hospital-joya", "Hospital Joya"),
+    "pandape_new_labsm_14411116.html": ("14411116", "laboratorios-santa-maria", "Laboratorios Santa María"),
+    "pandape_new_bupa_14310997.html": ("14310997", "bupa-mx", "Bupa México"),
+    "pandape_new_santacarmen_14388761.html": ("14388761", "santa-carmen", "Médica Santa Carmen"),
+}
+
+
+def test_new_pandape_accounts_registered_not_farmacias_similares():
+    for _f, (_id, slug, _c) in NEW.items():
+        assert slug in SCRAPERS
+    assert not any("similares" in s for s in SCRAPERS)
+    for _f, (_id, slug, _c) in NEW.items():
+        cls = SCRAPERS[slug]
+        assert cls.min_interval >= 5.0 and cls.use_default_company
+        assert cls.extra_exclude.search("camillero") and cls.extra_exclude.search("enfermero unicamente coberturas lslp")
+        assert not cls.extra_exclude.search("enfermero general")
+
+
+def test_new_pandape_details_are_real_clinical_jobs():
+    for fname, (job_id, slug, company) in NEW.items():
+        html = (FIX / fname).read_text(encoding="utf-8")
+        tenant = SCRAPERS[slug].tenant
+        url = f"https://{tenant}.pandape.computrabajo.com/Detail/{job_id}"
+        job = parse_detail(html, url, job_id, slug, company)
+        assert job, fname
+        assert len(job.description) >= 200 and "@" not in job.description, fname
+        assert job.application_url == url and "/Apply/" not in url
+        assert job.source == slug and job.source_id == job_id and is_clinical_title(job.title)
+
+
+def test_non_mexican_posting_is_dropped():
+    html = (FIX / "pandape_new_bupa_14310997.html").read_text(encoding="utf-8")
+    url = "https://bupa.pandape.computrabajo.com/Detail/14310997"
+    assert parse_detail(html, url, "14310997", "bupa-mx", "Bupa México")
+    foreign = html.replace('"addressCountry"', '"addressCountryX"')
+    # sin país: se acepta; con otro país: se descarta
+    assert parse_detail(foreign, url, "14310997", "bupa-mx", "Bupa México")
+    import re as _re
+    m = _re.search(r'"addressCountry"\s*:\s*"[^"]*"', html)
+    if m:
+        other = html.replace(m.group(0), '"addressCountry":"CO"')
+        assert parse_detail(other, url, "14310997", "bupa-mx", "Bupa México") is None

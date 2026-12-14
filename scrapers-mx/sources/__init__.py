@@ -7,10 +7,10 @@ DISABLED_SCRAPERS: implementadas pero que hoy no pueden correr (ver docstring de
 """
 from .dof_vacantes import DofVacantesScraper
 from .hospital_angeles import HospitalAngelesScraper
-from .pandape_mx import AxaKeraltyScraper, LmPolancoScraper, MedicaSurScraper
+from .pandape_mx import NEW_ACCOUNTS, AxaKeraltyScraper, LmPolancoScraper, MedicaSurScraper
 from .tecsalud import TecSaludScraper
 
 SCRAPERS: dict = {scraper.slug: scraper for scraper in (
-    HospitalAngelesScraper, DofVacantesScraper, TecSaludScraper, LmPolancoScraper, AxaKeraltyScraper, MedicaSurScraper,
+    HospitalAngelesScraper, DofVacantesScraper, TecSaludScraper, LmPolancoScraper, AxaKeraltyScraper, MedicaSurScraper, *NEW_ACCOUNTS,
 )}
 DISABLED_SCRAPERS: dict = {}
