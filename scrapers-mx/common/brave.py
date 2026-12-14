@@ -11,7 +11,8 @@ import os
 import time
 
 BRAVE = "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
-PROFILE = os.path.expanduser("~/.cache/vagasaude/brave-testes")
+# A recolha automática (run-mx-mac.sh) usa um perfil próprio via BRAVE_PROFILE, para não chocar com testes manuais.
+PROFILE = os.path.expanduser(os.environ.get("BRAVE_PROFILE") or "~/.cache/vagasaude/brave-testes")
 CHALLENGE_MARKERS = ("just a moment", "un momento", "attention required", "captcha", "access denied", "verify you are human", "iniciar sesión", "sign in")
 
 
