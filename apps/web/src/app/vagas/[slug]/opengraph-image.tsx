@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getJob } from "@/lib/jobs-data";
 import { SITE_NAME } from "@/lib/seo";
+import { publicCompanyName } from "@/lib/anonymous-company";
 import { LOGO_ASPECT, logoSvg } from "@/components/brand";
 
 export const runtime = "nodejs";
@@ -23,7 +24,7 @@ export default async function JobOpenGraphImage({
   const job = found?.job;
 
   const title = job?.title ?? "Vaga de saúde";
-  const company = job?.company ?? SITE_NAME;
+  const company = job?.company ? publicCompanyName(job.company) : SITE_NAME;
   const location = job ? `${job.city} · ${job.profession}` : "Portugal";
   const badge = found?.expired ? "Vaga encerrada" : "Vaga disponível";
   const shortTitle =

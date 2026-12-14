@@ -1,5 +1,6 @@
 import type { Job } from "@/lib/jobs";
 import { districts, professions } from "@/lib/taxonomies";
+import { isAnonymousCompany } from "@/lib/anonymous-company";
 
 export type SuggestItem = {
   label: string;
@@ -126,7 +127,7 @@ export function buildSuggestions(
   const titleCounts = new Map<string, number>();
   const companies = new Map<string, number>();
   for (const job of jobs) {
-    companies.set(job.company, (companies.get(job.company) || 0) + 1);
+    if (!isAnonymousCompany(job.company)) companies.set(job.company, (companies.get(job.company) || 0) + 1);
     // primeiras 6 palavras do título como “role”
     const short = job.title
       .replace(/[\u200b\u200c\u200d\ufeff]/g, "")

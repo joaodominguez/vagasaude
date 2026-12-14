@@ -6,6 +6,7 @@ import type { Job } from "@/lib/jobs";
 import { foldText } from "@/lib/display-title";
 import { classifyJob, JOB_TYPE_LABEL } from "@/lib/job-type";
 import { parseAnnouncedSalary } from "@/lib/seo";
+import { ANONYMOUS_COMPANY_LABEL, isAnonymousCompany } from "@/lib/anonymous-company";
 
 const EMPTY_VALUES = new Set([
   "",
@@ -190,6 +191,7 @@ const GENERIC_COMPANY_RE = /^(?:entidade anunciante|empresa anunciante|oferta (?
 export function companyDisplay(company: string | null | undefined): { label: string; generic: boolean } {
   const text = (company ?? "").trim();
   if (!text) return { label: "Entidade não indicada", generic: true };
+  if (isAnonymousCompany(text)) return { label: ANONYMOUS_COMPANY_LABEL, generic: true };
   if (!GENERIC_COMPANY_RE.test(text)) return { label: text, generic: false };
   if (/\biefp\b|\bsne\b|servico nacional de emprego|emprego e formacao/i.test(foldText(text))) {
     return { label: "Entidade não indicada · via IEFP", generic: true };

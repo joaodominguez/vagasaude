@@ -47,6 +47,7 @@ import {
   publishedSentence,
   trimTruncatedExcerpt,
 } from "@/lib/job-display";
+import { publicCompanyName } from "@/lib/anonymous-company";
 import { extractSchedule, isHealthBody, jobFullText, specialtyFromTitle } from "@/lib/job-facts";
 import { splitOffering } from "@/lib/job-sections";
 import { findEmployer } from "@/lib/employers";
@@ -308,7 +309,7 @@ function ActiveJobView({
                   slug={job.slug}
                   url={shareUrl}
                   title={title}
-                  summary={`${job.company} · ${job.city}`}
+                  summary={`${publicCompanyName(job.company)} · ${job.city}`}
                 />
                 <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted">
                   <ShieldCheck size={14} className="shrink-0 text-success" aria-hidden="true" />
@@ -457,7 +458,7 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
               {job.title}
             </h1>
             <p className="mt-2 text-muted">
-              {job.company} · {job.city}
+              {publicCompanyName(job.company)} · {job.city}
             </p>
             <p className="mt-4 text-sm leading-6 text-muted">
               Esta vaga já não está ativa. Podes explorar oportunidades

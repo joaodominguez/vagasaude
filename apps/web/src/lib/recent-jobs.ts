@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { Job } from "@/lib/jobs";
 import { absoluteUrl, SITE_NAME, truncateMeta } from "@/lib/seo";
 import { categoryPagePath } from "@/lib/categories";
+import { isAnonymousCompany } from "@/lib/anonymous-company";
 
 /**
  * «Vagas de hoje» (/vagas/hoje): vagas que entraram no site nas últimas 48 h, paginadas, com ligação direta
@@ -99,7 +100,7 @@ export function buildRecentIntro(set: RecentSet) {
     3,
   );
   const districts = countTop(jobs.map((job) => job.district), 3);
-  const employers = countTop(jobs.map((job) => job.company), 3);
+  const employers = countTop(jobs.map((job) => job.company).filter((c) => !isAnonymousCompany(c)), 3);
   const parts = [
     `${plural(n, "vaga de saúde foi publicada", "vagas de saúde foram publicadas")} ${windowLabel(hours)} em Portugal, ordenadas da mais recente para a mais antiga.`,
   ];

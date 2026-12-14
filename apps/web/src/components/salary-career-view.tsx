@@ -22,6 +22,7 @@ import {
   type SalarySource,
 } from "@/lib/salary-tables";
 import { SITE_NAME, SITE_URL, truncateMeta } from "@/lib/seo";
+import { publicCompanyName } from "@/lib/anonymous-company";
 
 type PrivateData = Awaited<ReturnType<typeof getPrivateSalaryData>>;
 
@@ -252,7 +253,7 @@ export function SalaryCareerView({
                         {ad.title}
                       </Link>
                       <span className="block text-sm text-muted">
-                        {ad.company} · {ad.district}
+                        {publicCompanyName(ad.company)} · {ad.district}
                       </span>
                     </span>
                     <span className="text-sm font-bold text-primary">{ad.salaryText}</span>

@@ -10,6 +10,7 @@ import type { Job } from "@/lib/jobs";
 import { categoryPath, isCategoryEligible, toCategorySlug } from "@/lib/categories";
 import { parseAnnouncedSalary } from "@/lib/seo";
 import { validLastmodMs } from "@/lib/lastmod";
+import { isAnonymousCompany } from "@/lib/anonymous-company";
 
 export const EMPLOYER_MIN_JOBS = 5;
 export const EMPLOYER_JOBS_SHOWN = 30;
@@ -67,7 +68,7 @@ export function countEmployerHistory(stored: HistoryJob[], now = Date.now()) {
       continue;
     }
     const name = (job.company || "").trim();
-    if (!name || ANONYMOUS_RE.test(name)) continue;
+    if (!name || ANONYMOUS_RE.test(name) || isAnonymousCompany(name)) continue;
     const slug = toCategorySlug(name);
     if (!slug) continue;
     counts.set(slug, (counts.get(slug) ?? 0) + 1);
@@ -83,7 +84,7 @@ export function listEmployers(jobs: Job[]): Employer[] {
   const groups = new Map<string, { names: Map<string, number>; jobs: Job[] }>();
   for (const job of jobs) {
     const name = (job.company || "").trim();
-    if (!name || ANONYMOUS_RE.test(name)) continue;
+    if (!name || ANONYMOUS_RE.test(name) || isAnonymousCompany(name)) continue;
     const slug = toCategorySlug(name);
     if (!slug) continue;
     const group: { names: Map<string, number>; jobs: Job[] } = groups.get(slug) ?? { names: new Map(), jobs: [] };

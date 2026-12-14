@@ -14,6 +14,7 @@ import { announcedSalaryLabel, companyDisplay, contractBesideType, deadlineLabel
 import { extractSchedule, specialtyFromTitle } from "@/lib/job-facts";
 import { classifyJob, isPublicJob, JOB_TYPE_LABEL } from "@/lib/job-type";
 import { emLocal } from "@/lib/pt-locative";
+import { publicCompanyName } from "@/lib/anonymous-company";
 
 export type SendEmailInput = {
   to: string | string[];
@@ -522,14 +523,14 @@ export function newJobsDigestEmail(
 ): EmailContent {
   const summary = alertSummary(alert);
   const listHref = trackedUrl(alertJobsPath(alert, allJobs), "alerta_diario");
-  const companies = [...new Set(jobs.map((job) => job.company))];
+  const companies = [...new Set(jobs.map((job) => publicCompanyName(job.company)))];
   const preheader =
     companies.length > 2
       ? `${companies.slice(0, 2).join(", ")} e outras entidades estão a recrutar.`
       : `${companies.join(" e ")} ${companies.length === 1 ? "está" : "estão"} a recrutar.`;
   const subject =
     totalNew === 1
-      ? `Nova vaga: ${jobs[0].title} — ${jobs[0].company}`
+      ? `Nova vaga: ${jobs[0].title} — ${publicCompanyName(jobs[0].company)}`
       : `${totalNew} novas ${summary}`;
   const more = totalNew - jobs.length;
   const moreLabel = countLabel(more, "vaga nova", "vagas novas");

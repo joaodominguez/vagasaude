@@ -5,6 +5,7 @@ import { mapEmploymentType } from "@/lib/employment-type";
 import { jsonLdSalary } from "@/lib/jsonld-salary";
 import { emLocal } from "@/lib/pt-locative";
 import { PARENT_BRAND } from "@/lib/legal-owner";
+import { publicCompanyName } from "@/lib/anonymous-company";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://vagasaude.pt";
@@ -80,7 +81,7 @@ export function jobUrl(slug: string) {
 export function jobMetaDescription(job: Job) {
   const snippet = truncateMeta(job.description, 110);
   return truncateMeta(
-    `${job.title} ${emLocal(job.city)} · ${job.company}. ${snippet}`,
+    `${job.title} ${emLocal(job.city)} · ${publicCompanyName(job.company)}. ${snippet}`,
     160,
   );
 }
@@ -126,8 +127,8 @@ export function buildJobMetadata(
 ): Metadata {
   const expired = Boolean(options?.expired);
   const title = expired
-    ? `${job.title} (vaga encerrada) — ${job.company}`
-    : `${job.title} — ${job.company}`;
+    ? `${job.title} (vaga encerrada) — ${publicCompanyName(job.company)}`
+    : `${job.title} — ${publicCompanyName(job.company)}`;
   const description = expired
     ? truncateMeta(
         `Esta vaga de ${job.profession} ${emLocal(job.city)} já não está ativa. Explora ofertas semelhantes de saúde no VagaSaúde.`,
@@ -242,7 +243,7 @@ export function buildJobPostingJsonLd(job: Job) {
     industry: "Healthcare",
     hiringOrganization: {
       "@type": "Organization",
-      name: job.company,
+      name: publicCompanyName(job.company),
       // Logótipo só quando a fonte é o próprio empregador (o Google for Jobs mostra-o na lista).
       ...(employer ? { logo: absoluteUrl(employer.logo), sameAs: employer.url } : {}),
     },
@@ -258,7 +259,7 @@ export function buildJobPostingJsonLd(job: Job) {
     ...(baseSalary ? { baseSalary } : {}),
     identifier: {
       "@type": "PropertyValue",
-      name: job.company,
+      name: publicCompanyName(job.company),
       value: job.sourceId || job.slug,
     },
     url: jobUrl(job.slug),
