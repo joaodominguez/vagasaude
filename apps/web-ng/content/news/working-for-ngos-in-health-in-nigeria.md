@@ -5,6 +5,10 @@ date: 2026-12-08
 category: guides
 draft: false
 description: "NGO health jobs in Nigeria: where IRC, FHI 360, Jhpiego, MSF and IHVN advertise, where they work, contract types, and how to spot recruitment scams."
+image: /news/working-for-ngos-in-health-in-nigeria.webp
+imageAlt: "Health volunteers repackage medicines at a community medical outreach in Nigeria"
+imageCredit: "TyokosuJerry / Wikimedia Commons (CC BY-SA 4.0)"
+imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Repackaging_medicines_at_a_community_medical_outreach.jpg"
 summary:
   - "International and Nigerian NGOs mostly advertise on their own applicant tracking systems and on ReliefWeb, not through hospital notice boards."
   - "Much NGO health work is concentrated in the north-east, in Borno, Yobe and Adamawa, with project roles on fixed-term contracts."

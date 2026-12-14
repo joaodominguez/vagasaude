@@ -5,6 +5,10 @@ date: 2026-12-08
 category: salaries-and-careers
 draft: false
 description: "CONMESS and CONHESS salary structures explained: official NSIWC circulars of 2024, base annual figures, how to read an advert, and the state of pay disputes."
+image: /news/doctor-and-nurse-salaries-in-nigeria-conmess-conhess.webp
+imageAlt: "A nurse in white uniform checks a patient's blood pressure on a hospital bed in Nigeria"
+imageCredit: "Countvictor / Wikimedia Commons (CC BY-SA 4.0)"
+imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Nurse.jpg"
 summary:
   - "CONMESS is the federal salary structure for medical and dental doctors and CONHESS covers other federal health workers; the NSIWC revised both with effect from 29 July 2024."
   - "The base annual figures below were transcribed from scanned NSIWC circulars, so check them against the circular before relying on them."

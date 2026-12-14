@@ -5,6 +5,10 @@ date: 2026-12-08
 category: guides
 draft: false
 description: "Housemanship and NYSC for Nigerian health graduates: how the MDCN housemanship portal works, what employers ask for, and the scams to avoid."
+image: /news/housemanship-and-nysc-for-health-graduates.webp
+imageAlt: "A doctor in a white coat at work in a hospital laboratory in Nigeria"
+imageCredit: "Hope2018 / Wikimedia Commons (CC BY-SA 4.0)"
+imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Weekend_Essential_Lab_work.jpg"
 summary:
   - "Housemanship is the internship stage for medical and dental graduates, and the MDCN runs a central portal for federal placements."
   - "The MDCN has warned that there are no social media groups for housemanship, so anyone selling a place through one is not acting for the council."

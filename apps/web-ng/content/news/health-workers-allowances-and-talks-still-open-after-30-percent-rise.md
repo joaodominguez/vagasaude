@@ -5,6 +5,10 @@ date: 2026-12-14
 category: salaries-and-careers
 draft: false
 description: "Payment of the N70,000 monthly transport allowance to federal workers was due to start on 11 December, days after the 30% pay deal. What it covers, what NMA, NARD and NANNM leaders say is still missing, and where the open federal health jobs are."
+image: /news/health-workers-allowances-and-talks-still-open-after-30-percent-rise.webp
+imageAlt: "An oncology nurse asks a question with a microphone during a health workers' forum in Abuja"
+imageCredit: "Project Pink Blue / Wikimedia Commons (CC BY-SA 4.0)"
+imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Oncology_Nurse_asking_a_question_during_the_Sensitization_Forum_on_Breast_Cancer_Navigation_and_Palliative_Programme_(BCNPP).jpg"
 summary:
   - "The Accountant-General's office said alerts for the N70,000 monthly transport allowance would start on 11 December 2026, in batches. It covers federal workers, including federal health workers, for six months from November 2026 to April 2027."
   - "It is a temporary allowance, not a pay rise, and it does not cover state or local government staff."

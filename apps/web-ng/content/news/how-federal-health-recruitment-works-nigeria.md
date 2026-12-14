@@ -5,6 +5,10 @@ date: 2026-12-08
 category: recruitment
 draft: false
 description: "How federal health recruitment works in Nigeria: FCSC, the Federal Character Commission, hospital adverts, documents to prepare and scam warning signs."
+image: /news/how-federal-health-recruitment-works-nigeria.webp
+imageAlt: "A Nigerian nurse fills in patient records at a desk in a hospital office"
+imageCredit: "Jamie Tubers / Wikimedia Commons (CC BY-SA 4.0)"
+imageCreditUrl: "https://commons.wikimedia.org/wiki/File:A_Nigerian_Nurse1.jpg"
 summary:
   - "Federal health jobs are filled through the Federal Civil Service Commission for ministry posts, and by federal hospitals that advertise their own vacancies."
   - "Federal Character Commission lists many hospital and university adverts, and many adverts give deadlines such as six weeks from the advert date."

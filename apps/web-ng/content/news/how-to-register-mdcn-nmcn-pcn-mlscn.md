@@ -5,6 +5,10 @@ date: 2026-12-08
 category: guides
 draft: false
 description: "Licensing basics for Nigerian health professionals: what MDCN, NMCN, PCN and MLSCN regulate, what employers ask for, and where to check current rules."
+image: /news/how-to-register-mdcn-nmcn-pcn-mlscn.webp
+imageAlt: "Signboard of the Pharmacists Council of Nigeria state office in Gombe"
+imageCredit: "Yahuzaishat / Wikimedia Commons (CC BY-SA 4.0)"
+imageCreditUrl: "https://commons.wikimedia.org/wiki/File:PHARMACISTS_COUNCIL_GOMBE.jpg"
 summary:
   - "Doctors and dentists register with the MDCN, nurses and midwives with the NMCN, pharmacists with the PCN and medical laboratory scientists with the MLSCN; other professions have their own councils."
   - "Nigerian job adverts routinely ask for council registration and a current annual licence, so a lapsed licence can cost you an application."

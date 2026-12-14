@@ -5,6 +5,10 @@ date: 2026-12-11
 category: salaries-and-careers
 draft: false
 description: "The federal government and the NMA, JOHESU and NANNM agreed a 30% rise in CONMESS and CONHESS basic salaries from 1 January 2027. What is covered, what is still pending, and what it means if you apply for a federal health job."
+image: /news/health-workers-30-percent-pay-rise-january-2027.webp
+imageAlt: "Nurses and retired midwives stand for the national anthem at a forum in National Hospital Abuja"
+imageCredit: "Project Pink Blue / Wikimedia Commons (CC BY-SA 4.0)"
+imageCreditUrl: "https://commons.wikimedia.org/wiki/File:National_Anthem_recitation_by_nurses_and_retired_midwives_during_the_Sensitization_Forum_on_Breast_Cancer_Navigation_and_Palliative_Programme_at_the_Trauma_Centre,_National_Hospital_Abuja_organized_by_Project_PINK_BLUE.jpg"
 summary:
   - "On 8 December 2026 the federal government and the health unions agreed a 30% increase in basic salaries, and in the allowances calculated from basic salary, under CONMESS and CONHESS."
   - "It takes effect on 1 January 2027 and is an interim measure, pending the NSIWC job evaluation and the wider collective bargaining talks."
