@@ -44,7 +44,7 @@ if [[ "$scrape_rc" -ne 0 ]]; then
 fi
 
 # Fontes avariadas (últimas 4 execuções com 0 vagas ou erro): log + email se ALERTS_TO.
-HEALTH_IGNORE="${HEALTH_IGNORE:-$SKIP_SOURCES}" HEALTH_ALLOW_EMPTY="${HEALTH_ALLOW_EMPTY:-uls_sao_joao}" python3 "/var/www/vagasaude/scrapers/tools/scraper_health.py" /var/www/vagasaude/data/scraper-runs.json || true
+HEALTH_IGNORE="${HEALTH_IGNORE:-$SKIP_SOURCES}" HEALTH_ALLOW_EMPTY="${HEALTH_ALLOW_EMPTY:-uls_sao_joao,uls_povoa_varzim,uls_aveiro,uls_viseu,uls_entre_douro_vouga,uls_tamega_sousa,uls_matosinhos,uls_alto_minho}" python3 "/var/www/vagasaude/scrapers/tools/scraper_health.py" /var/www/vagasaude/data/scraper-runs.json || true
 
 # Integridade do jobs.json (incidente BR 2026-10-27): slugs desaparecidos, quedas, 404.
 python3 "/var/www/vagasaude/scrapers/tools/jobs_integrity.py" /var/www/vagasaude/data http://127.0.0.1:3010 /vagas/ || true
@@ -74,7 +74,7 @@ python3 "/var/www/vagasaude/scrapers/tools/indexnow_notify.py" \
   --extra-sitemap http://127.0.0.1:3010/sitemap/empresas.xml || true
 
 # Envia digest de novas vagas aos subscritores (se Resend estiver configurado).
-if [[ -n "${RESEND_API_KEY:-}" && -n "${SCRAPER_API_TOKEN:-}" ]]; then
+if [[ -n "${EMAILIT_API_KEY:-}" && -n "${SCRAPER_API_TOKEN:-}" ]]; then
   curl -sS -X POST "http://127.0.0.1:3010/api/alerts/digest" \
     -H "Authorization: Bearer ${SCRAPER_API_TOKEN}" \
     -H "Content-Type: application/json" \

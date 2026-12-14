@@ -40,7 +40,17 @@ from sources.scml import ScmlScraper
 from sources.scmp import ScmpScraper
 from sources.trofa import TrofaSaudeScraper
 from sources.uls_sao_joao import UlsSaoJoaoScraper
-from sources.uls_sns import UlsCoimbraScraper, UlsSaoJoseScraper
+from sources.uls_sns import (
+    UlsAltoMinhoScraper,
+    UlsAveiroScraper,
+    UlsCoimbraScraper,
+    UlsEntreDouroVougaScraper,
+    UlsMatosinhosScraper,
+    UlsPovoaVarzimScraper,
+    UlsSaoJoseScraper,
+    UlsTamegaSousaScraper,
+    UlsViseuScraper,
+)
 
 SCRAPERS = {
     BepScraper.slug: BepScraper,
@@ -68,6 +78,13 @@ SCRAPERS = {
     InemScraper.slug: InemScraper,
     UlsSaoJoseScraper.slug: UlsSaoJoseScraper,
     UlsCoimbraScraper.slug: UlsCoimbraScraper,
+    UlsAltoMinhoScraper.slug: UlsAltoMinhoScraper,
+    UlsAveiroScraper.slug: UlsAveiroScraper,
+    UlsEntreDouroVougaScraper.slug: UlsEntreDouroVougaScraper,
+    UlsMatosinhosScraper.slug: UlsMatosinhosScraper,
+    UlsPovoaVarzimScraper.slug: UlsPovoaVarzimScraper,
+    UlsTamegaSousaScraper.slug: UlsTamegaSousaScraper,
+    UlsViseuScraper.slug: UlsViseuScraper,
     UlsSaoJoaoScraper.slug: UlsSaoJoaoScraper,
     # Fontes adicionadas em 2026-10 (empregadores, ordens e escolas).
     IvcEvidensiaScraper.slug: IvcEvidensiaScraper,
