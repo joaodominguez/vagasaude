@@ -14,8 +14,14 @@ const CHANGE_EVENT = "vs-consent-change";
 export const OPEN_EVENT = "vs-consent-open";
 
 /** Hay algo que consentir solo si se configuró alguna herramienta analítica. */
+// ID público de GA4 de empleosalud.com.mx (propiedad 569640823; etiqueta Google GTM-MGZP5M4N) como respaldo:
+// el build se hace en el Mac y NEXT_PUBLIC_* se incrusta al compilar (lección 07/12: ID solo en el .env del
+// servidor = sin banner y sin GA).
+export const GA_MEASUREMENT_ID =
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-J7F5WSCZED";
+
 export const ANALYTICS_CONFIGURED = Boolean(
-  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
+  GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
 );
 
 declare global {

@@ -3,15 +3,10 @@
 import { Suspense, useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
-import { CONSENT_VERSION, analyticsGranted, useConsent } from "@/lib/consent";
+import { CONSENT_VERSION, GA_MEASUREMENT_ID, analyticsGranted, useConsent } from "@/lib/consent";
 
-/**
- * ID de medición GA4 de empleosalud.com.mx (propiedad propia, distinta de PT).
- * SIN valor por defecto: la propiedad la crea el titular y se pasa en el build con
- * NEXT_PUBLIC_GA_MEASUREMENT_ID (NEXT_PUBLIC_* se incrusta al compilar). Sin ID no carga nada.
- */
-export const GA_MEASUREMENT_ID =
-  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
+// ID de medición GA4 de empleosalud.com.mx: definido en lib/consent (con respaldo público).
+export { GA_MEASUREMENT_ID };
 
 declare global {
   interface Window {
