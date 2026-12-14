@@ -422,7 +422,10 @@ def _to_job(item: dict, rss: dict | None) -> JobPayload | None:
     if profession not in ALLOWED_PROFESSIONS:
         return None
 
-    anonymous = bool(ANON_RE.match(company))
+    # Vagas anónimas (14/12/2026, decisão do utilizador «sim, publica as anónimas na Saúde PT», depois de 7 dias de
+    # teste na Educação PT): publicam-se como as outras; o site mostra «Entidade não divulgada»
+    # (apps/web/src/lib/anonymous-company.ts), sem logótipo nem página de empresa. As que só têm o excerto do RSS
+    # continuam em espera (_hold_excerpt_only).
     return JobPayload(
         title=title,
         company=company,
@@ -440,8 +443,8 @@ def _to_job(item: dict, rss: dict | None) -> JobPayload | None:
         source_id=item["source_id"],
         published_at=item.get("published_at")
         or _parse_date((rss or {}).get("date_raw") or ""),
-        status="pending_review" if anonymous else "published",
-        review_reason="Empresa anónima no Net-Empregos" if anonymous else None,
+        status="published",
+        review_reason=None,
     )
 
 
