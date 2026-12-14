@@ -41,19 +41,23 @@ DOMAIN = "vagasaude.com.br"
 # Mercados: o motor é o mesmo; mudam o site, as contas e alguns textos.
 MARKETS = {
     "br": dict(root="/var/www/vagasaudebr", site="https://vagasaude.com.br", config="social-br.json",
+               facebook="facebook.com/vagasaudebr", instagram="instagram.com/vagasaudebr",
                telegram="https://t.me/vagasaudebr", whatsapp="https://whatsapp.com/channel/0029Vb9QPDsLY6dDeq2VVQ2i",
                label="VagaSaúde BR", tz="Brasília", swipe="Arraste para ver →", everywhere="todo o Brasil",
                tags="#vagasdeemprego #vagassaude #empregosaude"),
     "pt": dict(root="/var/www/vagasaude", site="https://vagasaude.pt", config="social-pt.json",
+               facebook="facebook.com/vagasaudept", instagram="instagram.com/vagasaudept",
                telegram="https://t.me/vagasaudept", whatsapp="https://whatsapp.com/channel/0029VbDxb8A5PO0v9AeTbE32",
                label="VagaSaúde PT", tz="Lisboa", swipe="Deslize para ver →", everywhere="todo o país",
                tags="#emprego #empregosaude #saude #portugal"),
     "es": dict(root="/var/www/vacantessalud", site="https://vacantessalud.es", config="social-es.json",
+               facebook="facebook.com/vacantesalud", instagram="instagram.com/vacantessalud",
                telegram="https://t.me/vacantessalud", whatsapp="https://whatsapp.com/channel/0029VbE2wId4SpkNer4zlP3s",
                label="VacantesSalud ES", tz="Madrid", swipe="Desliza para ver →", everywhere="toda España",
                tags="#empleo #empleosanitario #ofertasdeempleo #sanidad #españa",
                lang="es", job_prefix="/empleo/", alerts="/alertas", brand="VacantesSalud", logo="es"),
     "it": dict(root="/var/www/offertesanita", site="https://offertesanita.it", config="social-it.json",
+               facebook="facebook.com/offertesanita", instagram="instagram.com/offertesanita",
                telegram="https://t.me/offertesanita", whatsapp="https://whatsapp.com/channel/0029VbDuqMp9xVJnr0RzZG04",
                label="OfferteSanità IT", tz="Roma", swipe="Scorri per vedere →", everywhere="tutta Italia",
                tags="#lavoro #lavorosanita #offertedilavoro #sanita #italia",
@@ -643,7 +647,9 @@ def build_package(root: Path, day: date, dry_run: bool) -> Path | None:
         "whatsapp.txt": f"*{head}* 👇\n\n"
                         + "".join(f"*{j['title']}*\n{j['company']} · {j['place']}\n" + (" · ".join(j["chips_text"]) + "\n" if j["chips_text"] else "") + f"{job_link(j['slug'], 'whatsapp', campaign)}\n\n" for j in jobs)
                         + L["wa_alert"].format(url=DOMAIN + alerts_path) + "\n"
-                        + L["wa_telegram"].format(url=TELEGRAM_CHANNEL),
+                        + L["wa_telegram"].format(url=TELEGRAM_CHANNEL)
+                        # 14/12 (utilizador): «nas mensagens do whatsapp mencionar também os respetivos facebook e instagram»
+                        + (f"\n👍 {M['facebook']} · 📸 {M['instagram']}" if M.get("facebook") and M.get("instagram") else ""),
     }
     for name, body in texts.items():
         (out / name).write_text(body, "utf-8")
