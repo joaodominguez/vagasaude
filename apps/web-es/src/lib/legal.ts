@@ -16,7 +16,7 @@ export const LEGAL_OWNER = {
   /** Domicilio postal completo. */
   address: "Rua São Romão, n.º 43, 2790-436 Queijas, Portugal",
   /** Email de contacto general y para ejercer derechos de protección de datos. */
-  email: "hola@empleosalud.com.mx",
+  email: "contacto@empleosalud.com.mx",
   /** Datos registrales; dejar "" si no aplica. */
   registry: "",
   /** Teléfono (opcional). */
