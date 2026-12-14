@@ -129,7 +129,7 @@ export function buildRecentMetadata(set: RecentSet, page = 1): Metadata {
       : `Vacantes sanitarias más recientes: ${n} (últimos 7 días)`;
   const title = page > 1 ? `${baseTitle} — página ${page}` : baseTitle;
   const description = truncateMeta(
-    `${n} vacantes publicadas ${windowLabel(set.hours)}: enfermería, medicina, TCAE, fisioterapia, farmacia y más, de hospitales, residencias y clínicas de toda México. Inscríbete en la web de la entidad.`,
+    `${n} vacantes publicadas ${windowLabel(set.hours)}: enfermería, medicina, fisioterapia, farmacia y más, de hospitales, clínicas e instituciones de salud de todo México. Inscríbete en la web de la entidad.`,
     160,
   );
   const url = categoryPagePath(RECENT_PATH, page);

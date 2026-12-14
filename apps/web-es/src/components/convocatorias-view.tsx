@@ -5,77 +5,77 @@ import { Breadcrumbs, type BreadcrumbItem } from "@/components/breadcrumbs";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { JobCard } from "@/components/job-card";
-import { OposicionesList } from "@/components/oposiciones-list";
+import { ConvocatoriasList } from "@/components/convocatorias-list";
 import { JOB_TYPE_LABEL } from "@/lib/job-type";
 import type { Job } from "@/lib/jobs";
 import {
-  OPOSICIONES_LIST_CAP,
-  buildOposicionesFaq,
-  buildOposicionesHeading,
-  buildOposicionesItemListJsonLd,
+  CONVOCATORIAS_LIST_CAP,
+  buildConvocatoriasFaq,
+  buildConvocatoriasHeading,
+  buildConvocatoriasItemListJsonLd,
   currentYear,
-  filterOposiciones,
-  listEligibleOposiciones,
-  oposicionesDistricts,
-  oposicionesPath,
-  oposicionesProfessions,
+  filterConvocatorias,
+  listEligibleConvocatorias,
+  convocatoriasDistricts,
+  convocatoriasPath,
+  convocatoriasProfessions,
   professionLower,
-  type OposicionItem,
-} from "@/lib/oposiciones";
+  type ConvocatoriaItem,
+} from "@/lib/convocatorias";
 import { enLugar } from "@/lib/es-locative";
 
 /**
- * Hub /oposiciones y sub-landings /oposiciones/<profesión>[/<comunidad>].
- * `all` = todas las convocatorias abiertas; se filtra aquí por profesión/comunidad.
+ * Hub /convocatorias y sub-landings /convocatorias/<profesión>[/<estado>].
+ * `all` = todas las convocatorias abiertas; se filtra aquí por profesión/estado.
  */
-export function OposicionesView({
+export function ConvocatoriasView({
   all,
   profession,
   district,
 }: {
-  all: OposicionItem[];
+  all: ConvocatoriaItem[];
   profession: string | null;
   district: string | null;
 }) {
-  const items = filterOposiciones(all, profession, district);
-  const shown = items.slice(0, OPOSICIONES_LIST_CAP);
-  const heading = buildOposicionesHeading(profession, district);
-  const path = oposicionesPath(profession, district);
-  const faq = buildOposicionesFaq(items, profession, district);
-  const eligible = new Set(listEligibleOposiciones(all).map((ref) => ref.path));
+  const items = filterConvocatorias(all, profession, district);
+  const shown = items.slice(0, CONVOCATORIAS_LIST_CAP);
+  const heading = buildConvocatoriasHeading(profession, district);
+  const path = convocatoriasPath(profession, district);
+  const faq = buildConvocatoriasFaq(items, profession, district);
+  const eligible = new Set(listEligibleConvocatorias(all).map((ref) => ref.path));
   const year = currentYear();
 
   const crumbs: BreadcrumbItem[] = [{ label: "Inicio", href: "/" }];
   if (profession) {
-    crumbs.push({ label: "Oposiciones", href: "/oposiciones" });
+    crumbs.push({ label: "Convocatorias", href: "/convocatorias" });
     if (district) {
-      crumbs.push({ label: profession, href: oposicionesPath(profession) });
+      crumbs.push({ label: profession, href: convocatoriasPath(profession) });
       crumbs.push({ label: district });
     } else {
       crumbs.push({ label: profession });
     }
   } else {
-    crumbs.push({ label: "Oposiciones" });
+    crumbs.push({ label: "Convocatorias" });
   }
 
   const typeCounts = new Map<string, number>();
   for (const { type } of items) typeCounts.set(type, (typeCounts.get(type) ?? 0) + 1);
 
-  // Enlaces internos: profesiones (hub) o comunidades con landing propia (sub-landing de profesión).
+  // Enlaces internos: profesiones (hub) o estados con landing propia (sub-landing de profesión).
   const professionLinks = !profession
-    ? oposicionesProfessions(all)
-        .filter(([name]) => eligible.has(oposicionesPath(name)))
-        .map(([name, count]) => ({ label: name, count, href: oposicionesPath(name) }))
+    ? convocatoriasProfessions(all)
+        .filter(([name]) => eligible.has(convocatoriasPath(name)))
+        .map(([name, count]) => ({ label: name, count, href: convocatoriasPath(name) }))
     : [];
   const districtLinks = profession && !district
-    ? oposicionesDistricts(items)
-        .filter(([name]) => eligible.has(oposicionesPath(profession, name)))
-        .map(([name, count]) => ({ label: name, count, href: oposicionesPath(profession, name) }))
+    ? convocatoriasDistricts(items)
+        .filter(([name]) => eligible.has(convocatoriasPath(profession, name)))
+        .map(([name, count]) => ({ label: name, count, href: convocatoriasPath(profession, name) }))
     : [];
   const siblingProfessions = profession
-    ? oposicionesProfessions(all)
-        .filter(([name]) => name !== profession && eligible.has(oposicionesPath(name)))
-        .map(([name, count]) => ({ label: name, count, href: oposicionesPath(name) }))
+    ? convocatoriasProfessions(all)
+        .filter(([name]) => name !== profession && eligible.has(convocatoriasPath(name)))
+        .map(([name, count]) => ({ label: name, count, href: convocatoriasPath(name) }))
     : [];
 
   const listItems = shown.map(({ job, type }: { job: Job; type: string }) => ({
@@ -87,13 +87,13 @@ export function OposicionesView({
     node: <JobCard job={job} />,
   }));
 
-  const what = profession ? `de ${professionLower(profession)}` : "del sector sanitario";
-  const where = district ? ` ${enLugar(district)}` : " en España";
+  const what = profession ? `de ${professionLower(profession)}` : "del sector salud";
+  const where = district ? ` ${enLugar(district)}` : " en México";
   const typeSummary = [...typeCounts.entries()]
     .map(([type, n]) => `${n} ${JOB_TYPE_LABEL[type as keyof typeof JOB_TYPE_LABEL].toLowerCase()}`)
     .join(", ");
 
-  const jsonLd = buildOposicionesItemListJsonLd(`${heading} ${year}`, path, items);
+  const jsonLd = buildConvocatoriasItemListJsonLd(`${heading} ${year}`, path, items);
 
   return (
     <>
@@ -110,20 +110,15 @@ export function OposicionesView({
               {typeSummary && <span className="text-muted"> · {typeSummary}</span>}
             </p>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
-              Convocatorias de oposiciones, OPE y bolsas de empleo {what}
-              {where}, recogidas del BOE y de los boletines oficiales de las comunidades
-              autónomas. Cada ficha enlaza a la fuente oficial, donde están las bases, los
-              requisitos y el plazo de solicitud.
-            </p>
-            <p className="mt-2 text-sm">
-              <Link href="/bolsas-de-empleo" className="font-semibold text-primary hover:underline">
-                Bolsas de empleo temporal de cada servicio de salud →
-              </Link>
+              Convocatorias y bolsas de trabajo {what}
+              {where}, publicadas por las instituciones de salud y por el Diario Oficial de la
+              Federación. Cada ficha enlaza a la fuente oficial, donde están las bases, los
+              requisitos y las fechas de registro.
             </p>
 
             {[
               { title: "Por profesión", links: professionLinks },
-              { title: `Oposiciones ${what} por comunidad`, links: districtLinks },
+              { title: `Convocatorias ${what} por estado`, links: districtLinks },
               { title: "Otras profesiones", links: siblingProfessions },
             ].map(
               (group) =>
@@ -149,14 +144,14 @@ export function OposicionesView({
           <section className="min-w-0">
             {listItems.length > 0 ? (
               <>
-                <OposicionesList
+                <ConvocatoriasList
                   items={listItems}
                   showProfessionFilter={!profession}
                 />
                 {items.length > shown.length && (
                   <p className="mt-4 text-sm text-muted">
                     Mostramos las {shown.length} convocatorias más recientes de{" "}
-                    {items.length}. Usa los enlaces por profesión y comunidad para ver el resto.
+                    {items.length}. Usa los enlaces por profesión y estado para ver el resto.
                   </p>
                 )}
               </>
@@ -167,15 +162,15 @@ export function OposicionesView({
                   {district ? where : ""}
                 </h2>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
-                  Crea una alerta y te avisamos cuando se publique una oposición o bolsa.
+                  Crea una alerta y te avisamos cuando se publique una convocatoria o bolsa.
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <Link className="button button-primary inline-flex" href="/alertas">
                     Crear alerta
                   </Link>
                   {profession && (
-                    <Link className="button inline-flex" href="/oposiciones">
-                      Ver todas las oposiciones
+                    <Link className="button inline-flex" href="/convocatorias">
+                      Ver todas las convocatorias
                     </Link>
                   )}
                 </div>
@@ -186,7 +181,7 @@ export function OposicionesView({
           <aside className="space-y-4">
             <div className="alert-card">
               <h2 className="flex items-center gap-2 font-extrabold">
-                <Bell size={18} /> Avisos de oposiciones
+                <Bell size={18} /> Avisos de convocatorias
               </h2>
               <p className="mt-1.5 text-sm leading-6 text-muted">
                 Recibe nuevas convocatorias {what}
@@ -204,8 +199,9 @@ export function OposicionesView({
             <div className="content-card p-5 text-sm leading-6 text-muted">
               <h2 className="font-extrabold text-foreground">Antes de presentarte</h2>
               <p className="mt-2">
-                Comprueba siempre las bases oficiales: allí figuran los requisitos, las tasas y el
-                plazo de solicitud, que fija cada convocatoria.
+                Comprueba siempre la convocatoria oficial: allí figuran los requisitos, los
+                documentos y las fechas de registro, que fija cada institución. Desconfía de
+                convocatorias que pidan pagos.
               </p>
             </div>
           </aside>

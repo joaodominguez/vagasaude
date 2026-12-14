@@ -109,22 +109,22 @@ const UNIT_LABEL = { MONTH: "/mes", HOUR: "/hora", DAY: "/día", YEAR: "/año" }
 export const SCHEDULE_AS_CONTRACT = /^(turnos?|turno (?:de )?(?:manana|tarde|noche)|full[- ]?time|part[- ]?time|jornada completa|jornada parcial|tiempo completo|tiempo parcial|media jornada|jornada reducida)$/;
 
 function formatAmount(value: number) {
-  // Punto como separador de miles (es-MX): «1.499».
+  // Coma como separador de miles (es-MX): «12,500».
   return Math.round(value)
     .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
-/** Retribución real indicada, formateada («1.499 €/mes»); null si la vacante no la tiene. */
+/** Retribución real indicada, formateada («$12,500 MXN/mes»); null si la vacante no la tiene. */
 export function announcedSalaryLabel(salary: string | null | undefined): string | null {
   const parsed = parseAnnouncedSalary(salary);
   if (!parsed) return null;
   const gross = /brut[oa]s?/i.test(salary ?? "");
   const unit = (gross ? " brutos" : "") + UNIT_LABEL[parsed.unitText];
   if (parsed.minValue != null && parsed.maxValue != null) {
-    return `${formatAmount(parsed.minValue)}–${formatAmount(parsed.maxValue)} €${unit}`;
+    return `${formatAmount(parsed.minValue)}–${formatAmount(parsed.maxValue)} MXN${unit}`;
   }
-  if (parsed.value != null) return `${formatAmount(parsed.value)} €${unit}`;
+  if (parsed.value != null) return `${formatAmount(parsed.value)} MXN${unit}`;
   return null;
 }
 
@@ -168,22 +168,19 @@ export function trimTruncatedExcerpt(text: string): { text: string; truncated: b
   return { text: `${cut}.`, truncated: true };
 }
 
-/** Empresas «genéricas» de agregadores (SNE, colegios profesionales): no son el empleador real. */
+/** Empresas «genéricas» de agregadores (agregadores, colegios profesionales): no son el empleador real. */
 export const GENERIC_COMPANY_RE = /^(?:empresa anunciante|vacante v[ií]a|vacantes? de empleo v[ií]a|anunciante)/i;
 
 /**
- * Nombre de empresa para mostrar. Si viene del SNE o de una bolsa de un colegio profesional,
- * no se presenta como empleador: «Empresa no indicada · vía SNE» / «Vía Colegio de Médicos…».
+ * Nombre de empresa para mostrar. Si viene de un agregador o de una bolsa de un colegio profesional,
+ * no se presenta como empleador: «Empresa no indicada» / «Vía Colegio de Médicos…».
  */
 export function companyDisplay(company: string | null | undefined): { label: string; generic: boolean } {
   const text = (company ?? "").trim();
   if (!text) return { label: "Empresa no indicada", generic: true };
   if (!GENERIC_COMPANY_RE.test(text)) return { label: text, generic: false };
-  if (/sistema nacional de empleo|\bsne\b/i.test(text)) {
-    return { label: "Empresa no indicada · vía SNE", generic: true };
-  }
   const via = text.replace(/^vacante\s+/i, "").replace(/^v[ií]a/i, "vía");
-  return { label: `Oferta ${via}`, generic: true };
+  return { label: `Vacante ${via}`, generic: true };
 }
 
 /**

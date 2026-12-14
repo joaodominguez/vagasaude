@@ -126,7 +126,7 @@ export function AlertForm({
             required
             type="email"
             name="email"
-            placeholder="nombre@ejemplo.es"
+            placeholder="nombre@ejemplo.com"
             autoComplete="email"
             inputMode="email"
           />
@@ -155,7 +155,7 @@ export function AlertForm({
             required
             type="email"
             name="email"
-            placeholder="nombre@ejemplo.es"
+            placeholder="nombre@ejemplo.com"
             autoComplete="email"
           />
         </span>
@@ -236,7 +236,8 @@ export function AlertForm({
       )}
       <p className="text-xs leading-5 text-muted">
         {!compact && "Sin spam. Confirmas por email y puedes cancelar en cualquier momento. "}
-        Los emails miden aperturas y clics para mejorar el servicio.
+        Los emails miden aperturas y clics para mejorar el servicio. Consulta el{" "}
+        <a href="/privacidad" className="underline">aviso de privacidad</a>.
       </p>
     </form>
   );

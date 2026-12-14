@@ -1,5 +1,5 @@
 import { getJobs } from "@/lib/jobs-data";
-import { listOposiciones } from "@/lib/oposiciones";
+import { listConvocatorias } from "@/lib/convocatorias";
 import { employerLastmod, listEmployers } from "@/lib/employers";
 import { listArticles } from "@/lib/news";
 import { SITE_URL } from "@/lib/seo";
@@ -10,7 +10,7 @@ const CHILD_SITEMAPS = [
   "pages",
   "jobs",
   "categories",
-  "oposiciones",
+  "convocatorias",
   "salarios",
   "noticias",
   "empresas",
@@ -44,8 +44,8 @@ export async function GET() {
     pages: jobsLastmod,
     jobs: jobsLastmod,
     categories: jobsLastmod,
-    oposiciones: newest(
-      listOposiciones(jobs).map((item) => item.job.publishedAt),
+    convocatorias: newest(
+      listConvocatorias(jobs).map((item) => item.job.publishedAt),
       STATIC_PAGES_UPDATED,
     ),
     salarios: SALARY_TABLES_UPDATED,

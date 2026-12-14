@@ -3,8 +3,8 @@
  *
  * TODO(ES): la versión portuguesa (apps/web/src/lib/shorten-job-title.ts)
  * recortaba títulos burocráticos de avisos públicos (DRE/BEP/ULS: "procedimento
- * concursal … categoria de …"). El equivalente español (BOE / boletines
- * autonómicos / OPE: "Resolución … por la que se convoca proceso selectivo …
+ * concursal … categoria de …"). El equivalente mexicano (DOF / convocatorias
+ * de IMSS, ISSSTE y servicios estatales: "Resolución … por la que se convoca proceso selectivo …
  * categoría de Enfermero/a … turno libre") necesita su propio conjunto de
  * patrones y tests, y solo tiene sentido cuando existan scrapers de boletines.
  * Mientras tanto solo se normaliza espacios, elipsis y finales colgantes.

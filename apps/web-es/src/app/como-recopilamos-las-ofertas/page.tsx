@@ -15,8 +15,8 @@ import { JOB_SOURCES } from "@/lib/sources";
  * {{sources_list}} fornecido aqui); sem a página no CMS vale o JSX abaixo, com o mesmo conteúdo.
  */
 const PATH = "/como-recopilamos-las-ofertas";
-const UPDATED = "2026-12-04";
-const DESCRIPTION = `De dónde vienen las vacantes de ${SITE_NAME}: los boletines oficiales, servicios de salud, colegios y empresas que consultamos cada día, cada cuánto actualizamos y cómo retiramos las vacantes cerradas o repetidas.`;
+const UPDATED = "2026-12-14";
+const DESCRIPTION = `De dónde vienen las vacantes de ${SITE_NAME}: las fuentes con acceso permitido que consultamos, las que no usamos y por qué, cada cuánto actualizamos y cómo retiramos las vacantes cerradas o repetidas.`;
 
 const FALLBACK_METADATA: Metadata = {
   title: "Cómo recopilamos las vacantes",
@@ -40,7 +40,7 @@ function SourcesList({ groups }: { groups: SourceGroup[] }) {
       {groups.map((group) => (
         <section key={group.kind}>
           <h3>
-            {group.label} ({nf.format(group.total)} {group.total === 1 ? "oferta" : "ofertas"})
+            {group.label} ({nf.format(group.total)} {group.total === 1 ? "vacante" : "vacantes"})
           </h3>
           <ul className="list-disc space-y-1 pl-5">
             {group.items.map((item) => (
@@ -95,9 +95,9 @@ export default async function MethodologyPage() {
           <p className="section-kicker">Metodología</p>
           <h1>Cómo recopilamos las vacantes</h1>
           <p>
-            {SITE_NAME} no publica anuncios propios: reúne las vacantes sanitarias que publican hospitales,
-            clínicas, residencias, colegios profesionales y boletines oficiales, y las junta en un solo sitio, con
-            filtros por profesión y provincia. Hoy hay <strong>{nf.format(jobs.length)}</strong> vacantes activas de{" "}
+            {SITE_NAME} no publica anuncios propios: reúne las vacantes del sector salud que publican hospitales
+            y organismos públicos en sus propias páginas, y las junta en un solo sitio, con filtros por profesión y
+            estado. Hoy hay <strong>{nf.format(jobs.length)}</strong> vacantes activas de{" "}
             <strong>{nf.format(activeSources)}</strong> fuentes.
           </p>
 
@@ -107,9 +107,18 @@ export default async function MethodologyPage() {
 
           <h2>Cada cuánto actualizamos</h2>
           <p>
-            Consultamos todas las fuentes cuatro veces al día, cada seis horas. Las vacantes nuevas entran enseguida en
-            los listados y en las alertas por email; las que la fuente retira o cuyo plazo termina salen de los
-            listados.
+            Consultamos las fuentes de forma periódica y con pausas entre peticiones, identificándonos con un User-Agent
+            propio y respetando el robots.txt de cada sitio. Las vacantes nuevas entran en los listados; las que la fuente
+            retira o cuyo plazo termina salen de ellos.
+          </p>
+
+          <h2>Fuentes que no usamos</h2>
+          <p>
+            Si una web bloquea a los programas automáticos (error 403, robots.txt que lo prohíbe, verificación anti-bot o
+            registro obligatorio) no la consultamos ni intentamos saltarnos el bloqueo. Hoy es el caso del portal del
+            IMSS, de Farmacias de Similares y de Médica Sur; otras páginas de empleo de hospitales y universidades no
+            publican una lista de vacantes que podamos leer. Tampoco copiamos a OCC, Computrabajo, Indeed ni otros
+            agregadores. Para el IMSS enlazamos a su portal oficial de registro en lugar de copiar sus convocatorias.
           </p>
 
           <h2>Qué hacemos con los anuncios</h2>
@@ -125,7 +134,7 @@ export default async function MethodologyPage() {
             </li>
             <li>
               <strong>Sueldo solo si el anuncio lo indica:</strong> en las vacantes no estimamos ni inventamos sueldos;
-              las tablas de <Link href="/salarios">salarios</Link> salen de las fuentes oficiales que citamos.
+              las tablas de <Link href="/salarios">salarios</Link> salen de las fuentes que citamos y marcan lo que es estimación.
             </li>
             <li>
               <strong>Solo lo útil:</strong> no proponemos a los buscadores las páginas con muy pocas vacantes, para no
@@ -146,7 +155,7 @@ export default async function MethodologyPage() {
             Escribe a <a href={`mailto:${legal.owner.email}`}>{legal.owner.email}</a> con el enlace de la página de la
             vacante.
           </p>
-          <p className="text-sm text-muted">Última actualización: 4 de diciembre de 2026.</p>
+          <p className="text-sm text-muted">Última actualización: 14 de diciembre de 2026.</p>
         </article>
       </main>
       <Footer />

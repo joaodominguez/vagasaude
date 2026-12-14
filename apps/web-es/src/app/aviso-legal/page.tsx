@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/site-link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { LegalOwnerList } from "@/components/legal-owner";
+import { LegalOwnerList, LegalReviewNotice } from "@/components/legal-owner";
 import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
 import { getLegal } from "@/lib/legal-data";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -46,14 +46,13 @@ export default async function LegalNoticePage() {
       <main className="page-container py-14">
         <article className="prose-page">
           <p className="section-kicker">Información legal</p>
-          <h1>Aviso legal</h1>
+          <h1>Aviso legal y términos de uso</h1>
+          <LegalReviewNotice />
           <p>Última actualización: {LEGAL_LAST_UPDATED}.</p>
 
           <h2>1. Información del titular</h2>
           <p>
-            En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de
-            la sociedad de la información y de comercio electrónico (LSSI-CE),
-            se informa de que el sitio web {SITE_URL.replace("https://", "")}{" "}
+            Se informa de que el sitio web {SITE_URL.replace("https://", "")}{" "}
             (en adelante, «el Sitio») es titularidad de:
           </p>
           <LegalOwnerList />
@@ -69,9 +68,9 @@ export default async function LegalNoticePage() {
           <h2>2. Naturaleza del servicio</h2>
           <p>
             {SITE_NAME} es un agregador de vacantes del sector
-            sanitario en México. Reunimos y organizamos anuncios publicados por
-            terceros (hospitales, servicios de salud, grupos privados,
-            entidades concertadas y fuentes públicas) para facilitar su
+            salud en México. Reunimos y organizamos anuncios publicados por
+            terceros (hospitales, institutos y servicios de salud, grupos privados,
+            asociaciones civiles y fuentes públicas (como el Diario Oficial de la Federación)) para facilitar su
             búsqueda.
           </p>
           <ul>
@@ -154,17 +153,17 @@ export default async function LegalNoticePage() {
           <h2>6. Protección de datos y cookies</h2>
           <p>
             El tratamiento de datos personales se describe en la{" "}
-            <Link href="/privacidad">política de privacidad</Link> y el uso de
+            <Link href="/privacidad">aviso de privacidad</Link> y el uso de
             cookies en la <Link href="/cookies">política de cookies</Link>.
           </p>
 
           <h2>7. Legislación aplicable y jurisdicción</h2>
           <p>
-            Este aviso legal se rige por la legislación española. Para
-            cualquier controversia, las partes se someten a los juzgados y
-            tribunales que correspondan conforme a la normativa aplicable; si
-            el usuario tiene la condición de consumidor, serán competentes los
-            de su domicilio. Para consultas o reclamaciones puedes contactar con
+            Este aviso legal se rige por las leyes aplicables en los Estados
+            Unidos Mexicanos. Para cualquier controversia, las partes se someten
+            a los tribunales competentes conforme a la normativa aplicable; si
+            el usuario es consumidor, conserva los derechos que le otorga la
+            Ley Federal de Protección al Consumidor. Para consultas o reclamaciones puedes contactar con
             nosotros en el correo indicado en el apartado 1.
           </p>
 

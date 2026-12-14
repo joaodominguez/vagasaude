@@ -20,15 +20,15 @@ export const NEWS_CATEGORIES = {
     description:
       "Informes mensuales y análisis del mercado de empleo sanitario en México, con datos de las vacantes de Empleo Salud.",
   },
-  oposiciones: {
-    label: "Oposiciones",
+  convocatorias: {
+    label: "Convocatorias",
     description:
-      "Resumen de oposiciones, bolsas de empleo y procesos selectivos para profesionales sanitarios en México.",
+      "Convocatorias, bolsas de trabajo y procesos de ingreso para profesionales de la salud en México.",
   },
   "salarios-y-carreras": {
     label: "Salarios y carreras",
     description:
-      "Noticias sobre salarios, tablas retributivas, carrera profesional y condiciones de los profesionales sanitarios.",
+      "Noticias sobre salarios, tabuladores, carrera profesional y condiciones de los profesionales de la salud.",
   },
   guias: {
     label: "Guías",
@@ -151,7 +151,7 @@ function parseArticle(filename: string, raw: string): NewsArticle {
   const professions = strList(filename, "professions", data.professions);
   for (const p of professions) if (!isKnownProfession(p)) fail(filename, `profesión desconocida: ${p}`);
   const districts = strList(filename, "districts", data.districts);
-  for (const d of districts) if (!isKnownDistrict(d)) fail(filename, `estado desconocida: ${d}`);
+  for (const d of districts) if (!isKnownDistrict(d)) fail(filename, `estado desconocido: ${d}`);
 
   const sources: NewsSource[] = [];
   if (data.sources != null) {

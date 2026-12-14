@@ -27,7 +27,7 @@ export function isCategoryIndexable(count: number) {
 
 const PROFESSION_LABELS = [...taxonomyProfessions, "Otros"] as const;
 
-/** Estados válidas para landings (incluye Ceuta y Melilla). */
+/** Estados válidos para landings (32 entidades federativas). */
 export const CATEGORY_DISTRICTS = categoryDistricts;
 
 function normalizeKey(text: string) {
@@ -77,7 +77,7 @@ export type CategoryRef = {
   kind: CategoryKind;
   profession: string | null;
   district: string | null;
-  /** Solo en landings de provincia (/empleo/<estado>/<provincia>). */
+  /** Solo en landings de municipio (/empleo/<estado>/<municipio>). */
   province?: string | null;
   path: string;
   title: string;
@@ -113,7 +113,7 @@ export function sliceCategoryPage<T>(jobs: T[], page: number) {
   return jobs.slice(start, start + CATEGORY_PAGE_SIZE);
 }
 
-/** /empleo/<estado>/<provincia> */
+/** /empleo/<estado>/<municipio> */
 export function provincePath(district: string, province: string) {
   return `/empleo/${toCategorySlug(district)}/${provinceSlug(province)}`;
 }
@@ -138,10 +138,10 @@ export function categoryHeading(
   province: string | null = null,
 ) {
   if (kind === "combo" && profession && district) {
-    return `Ofertas de ${profession} ${enLugar(district)}`;
+    return `Vacantes de ${profession} ${enLugar(district)}`;
   }
   if (kind === "profession" && profession) {
-    return `Ofertas de ${profession} en México`;
+    return `Vacantes de ${profession} en México`;
   }
   if (kind === "province" && province) {
     return `Empleo sanitario ${enLugar(province)}`;
@@ -323,7 +323,7 @@ export function listEligibleCategories(jobs: Job[]): CategoryRef[] {
     }
   }
 
-  // Segundo nivel: provincias de las estados grandes.
+  // Segundo nivel: municipios (no usado en MX).
   for (const [district, provinces] of Object.entries(PROVINCES_BY_REGION)) {
     const inRegion = jobs.filter((job) => job.district === district);
     if (inRegion.length < CATEGORY_MIN_JOBS) continue;
@@ -385,7 +385,7 @@ export function buildCategoryIntro(
 ) {
   const where = district ? enLugar(district) : "en México";
   const what = profession
-    ? `ofertas de ${profession.toLowerCase()}`
+    ? `vacantes de ${profession.toLowerCase()}`
     : "vacantes sanitarias";
   const companies = stats.topCompanies
     .slice(0, 3)
@@ -403,7 +403,7 @@ export function buildCategoryIntro(
     profession && district
       ? `Esta página reúne oportunidades de ${profession.toLowerCase()} ${where}, actualizadas a partir de fuentes públicas y privadas.`
       : profession
-        ? `Aquí encuentras ${what} en varias estados, con filtros por ubicación y sector.`
+        ? `Aquí encuentras ${what} en varios estados, con filtros por ubicación y sector.`
         : `Aquí encuentras ${what} ${where}, agregadas de hospitales, laboratorios y otras entidades.`;
 
   const employerLine = companies
@@ -433,20 +433,14 @@ export function buildCategoryIntro(
 const PROFESSION_SEARCH_PHRASE: Record<string, string> = {
   Enfermería: "Empleo de Enfermería",
   Medicina: "Empleo de Medicina",
-  TCAE: "Empleo de TCAE",
   Fisioterapia: "Empleo de Fisioterapia",
   "Técnico sanitario": "Empleo de Técnico sanitario",
   Farmacia: "Empleo de Farmacia",
-  "Técnico de farmacia": "Empleo de Técnico de farmacia",
-  Celador: "Empleo de Celador",
   Psicología: "Empleo de Psicología",
   Nutrición: "Empleo de Nutricionista",
   Odontología: "Empleo de Odontología",
-  "Óptica y audiología": "Empleo de Óptica y audiología",
-  Veterinaria: "Empleo de Veterinaria",
   "Trabajo social": "Empleo de Trabajo social",
   Formación: "Empleo de Formación sanitaria",
-  "Comercial / Farma": "Empleo Comercial / Farma",
   "Gestión y apoyo": "Empleo de Gestión sanitaria",
   Administrativo: "Empleo Administrativo en salud",
   Otros: "Empleo sanitario",
@@ -529,12 +523,12 @@ function professionDistrictDescription(
     return `${n} de empleo sanitario ${enLugar(ref.province)} (${ref.district}), actualizadas hoy.${fresh} Hospitales, centros de salud y clínicas: crea alertas gratis.`;
   }
   if (ref.kind === "combo" && ref.district) {
-    return `${n} de ${ref.profession} ${enLugar(ref.district)}, actualizadas hoy.${fresh} Hospitales, clínicas y centros concertados: inscríbete en la web de la entidad.`;
+    return `${n} de ${ref.profession} ${enLugar(ref.district)}, actualizadas hoy.${fresh} Hospitales, clínicas e instituciones de salud: inscríbete en la web de la entidad.`;
   }
   if (ref.kind === "profession") {
-    return `${n} de ${ref.profession} en México, actualizadas hoy.${fresh} Público, privado y concertado en un solo sitio: filtra por estado.`;
+    return `${n} de ${ref.profession} en México, actualizadas hoy.${fresh} Sector público y privado en un solo sitio: filtra por estado.`;
   }
-  return `${n} de empleo sanitario ${enLugar(ref.district ?? "México")}, actualizadas hoy.${fresh} Enfermería, medicina, TCAE, técnicos y más: crea alertas gratis.`;
+  return `${n} de empleo sanitario ${enLugar(ref.district ?? "México")}, actualizadas hoy.${fresh} Enfermería, medicina, técnicos y más: crea alertas gratis.`;
 }
 
 /** `jobs` = vacantes de la página actual. */
@@ -604,7 +598,7 @@ export function siblingDistrictLinks(
     .slice(0, limit);
 }
 
-/** "Por provincia": provincias de la estado (landing de estado) o hermanas (landing de provincia). */
+/** Landings de segundo nivel (no se usan en México). */
 export function provinceLinks(
   all: CategoryRef[],
   current: CategoryRef,

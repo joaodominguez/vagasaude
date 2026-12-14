@@ -38,7 +38,7 @@ export function GET() {
   <channel>
     <title>${esc(`Noticias ${SITE_NAME}`)}</title>
     <link>${esc(absoluteUrl("/noticias"))}</link>
-    <description>Noticias de empleo, oposiciones, salarios y carreras para profesionales sanitarios en México.</description>
+    <description>Noticias de empleo, convocatorias, salarios y carreras para profesionales sanitarios en México.</description>
     <language>es-MX</language>
     <lastBuildDate>${lastBuild}</lastBuildDate>
     <atom:link href="${esc(feedUrl)}" rel="self" type="application/rss+xml" />

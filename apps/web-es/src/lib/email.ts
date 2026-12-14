@@ -147,11 +147,11 @@ export function alertJobsPath(alert: StoredAlert, jobs: JobCardData[]) {
 // ---------------------------------------------------------------------------
 // Texto
 
-/** "vacantes de enfermería en Madrid", "vacantes sanitarias en México (sector público)". */
+/** "vacantes de enfermería en Jalisco", "vacantes sanitarias en México (sector público)". */
 export function alertSummary(alert: StoredAlert) {
   const { profession, district, sector } = alert.filters;
   const what = profession
-    ? `ofertas de ${profession.toLowerCase()}`
+    ? `vacantes de ${profession.toLowerCase()}`
     : "vacantes sanitarias";
   const where = district ? enLugar(district) : "en México";
   const which = sector ? ` (sector ${sector.toLowerCase()})` : "";
@@ -274,6 +274,8 @@ function alertFooter(alert: StoredAlert) {
   return `Recibes este email porque creaste una alerta de ${escapeHtml(alertSummary(alert))} en Empleo Salud.<br>
 <a href="${manageUrl(alert.token)}" style="color:${C.muted};text-decoration:underline;">Gestionar o cancelar la alerta</a>
 &nbsp;·&nbsp;
+<a href="${SITE_URL}/privacidad" style="color:${C.muted};text-decoration:underline;">Aviso de privacidad</a>
+&nbsp;·&nbsp;
 <a href="${SITE_URL}" style="color:${C.muted};text-decoration:underline;">empleosalud.com.mx</a>`;
 }
 
@@ -282,13 +284,14 @@ function textFooter(alert: StoredAlert) {
     "—",
     `Recibes este email porque creaste una alerta de ${alertSummary(alert)} en Empleo Salud.`,
     `Gestionar o cancelar: ${manageUrl(alert.token)}`,
+    `Aviso de privacidad: ${SITE_URL}/privacidad`,
   ].join("\n");
 }
 
 // ---------------------------------------------------------------------------
 // Tarjeta de vacante
 
-/** "Getafe, Madrid"; sin repetir la estado ni el país ("Madrid, México"). */
+/** "Zapopan, Jalisco"; sin repetir el estado ni el país. */
 function jobPlace(job: JobCardData) {
   const city = (job.city || "").replace(/,\s*Espa[nñ]a$/i, "").trim();
   if (!city || city === job.district) return job.district || city;
@@ -409,7 +412,7 @@ ${rows
 ${details}
 ${button(confirmUrl(alert.token), "Confirmar alerta")}
 ${paragraph("Si no has sido tú quien ha pedido esta alerta, ignora este email.", "margin:20px 0 0;font-size:13px;")}`,
-      footer: `Has recibido este email porque alguien pidió una alerta de vacantes con esta dirección en <a href="${SITE_URL}" style="color:${C.muted};">empleosalud.com.mx</a>.`,
+      footer: `Has recibido este email porque alguien pidió una alerta de vacantes con esta dirección en <a href="${SITE_URL}" style="color:${C.muted};">empleosalud.com.mx</a>. <a href="${SITE_URL}/privacidad" style="color:${C.muted};">Aviso de privacidad</a>.`,
     }),
     text: [
       "Solo falta confirmar tu alerta de Empleo Salud",
@@ -450,10 +453,10 @@ export function alertConfirmedEmail(
 
   const confirmedPreheader =
     matching.length > 0
-      ? `Ya hay ${countLabel(matching.length, "oferta", "ofertas")} para ti: mira las más recientes.`
+      ? `Ya hay ${countLabel(matching.length, "vacante", "vacantes")} para ti: mira las más recientes.`
       : "Te avisaremos cuando aparezcan vacantes nuevas.";
   const ctaLabel =
-    matching.length > 0 ? `Ver ${countLabel(matching.length, "oferta", "ofertas")}` : "Ver vacantes sanitarias";
+    matching.length > 0 ? `Ver ${countLabel(matching.length, "vacante", "vacantes")}` : "Ver vacantes sanitarias";
 
   const base: EmailContent = {
     campaign: "alerta_ativo",
@@ -531,7 +534,7 @@ export function newJobsDigestEmail(
       : `${companies.join(" y ")} ${companies.length === 1 ? "está contratando" : "están contratando"}.`;
   const subject =
     totalNew === 1
-      ? `Nueva oferta: ${jobs[0].title} — ${jobs[0].company}`
+      ? `Nueva vacante: ${jobs[0].title} — ${jobs[0].company}`
       : `${totalNew} nuevas ${summary}`;
   const more = totalNew - jobs.length;
   const moreLabel = countLabel(more, "vacante nueva", "vacantes nuevas");

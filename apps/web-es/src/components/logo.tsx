@@ -1,8 +1,8 @@
 import Link from "next/link";
 import {
   ICON_CROSS,
+  ICON_RING,
   ICON_SCALE,
-  ICON_V,
   ICON_VIEWBOX,
   LOGO_VIEWBOX,
   WORD_NAVY,
@@ -23,17 +23,17 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         className="h-8 w-auto shrink-0 sm:h-9"
       >
         <g transform={`scale(${ICON_SCALE})`}>
-          <polyline
-            points={ICON_V}
+          <circle
+            cx={ICON_RING.cx}
+            cy={ICON_RING.cy}
+            r={ICON_RING.r}
             fill="none"
-            strokeWidth={15}
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            strokeWidth={ICON_RING.strokeWidth}
             className="stroke-[#072f5f] dark:stroke-[#ffffff]"
           />
           <path
             d={ICON_CROSS}
-            strokeWidth={3}
+            strokeWidth={2}
             strokeLinejoin="round"
             className="fill-[#16a6aa] stroke-[#16a6aa] dark:fill-[#3fc9c9] dark:stroke-[#3fc9c9]"
           />

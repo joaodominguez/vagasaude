@@ -7,11 +7,11 @@ import { CONSENT_VERSION, analyticsGranted, useConsent } from "@/lib/consent";
 
 /**
  * ID de medición GA4 de empleosalud.com.mx (propiedad propia, distinta de PT).
- * Valor por defecto en código porque NEXT_PUBLIC_* se incrusta en el build; la
- * variable de entorno NEXT_PUBLIC_GA_MEASUREMENT_ID lo sobrescribe.
+ * SIN valor por defecto: la propiedad la crea el titular y se pasa en el build con
+ * NEXT_PUBLIC_GA_MEASUREMENT_ID (NEXT_PUBLIC_* se incrusta al compilar). Sin ID no carga nada.
  */
 export const GA_MEASUREMENT_ID =
-  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-FDWQFVL4J1";
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
 
 declare global {
   interface Window {
@@ -75,7 +75,7 @@ function GoogleAnalyticsTracker() {
 }
 
 /**
- * Google Consent Mode v2 (modo "básico", opt-in RGPD; la etiqueta solo se carga tras aceptar): TODO denegado por
+ * Google Consent Mode v2 (modo "básico", opt-in; la etiqueta solo se carga tras aceptar): TODO denegado por
  * defecto (analytics_storage, ad_storage, ad_user_data, ad_personalization)
  * ANTES de cargar gtag. Solo si ya hay un consentimiento vigente (cookie
  * vs_consent v2 con analytics=true) se hace el "update" a granted. La

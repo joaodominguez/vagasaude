@@ -4,21 +4,21 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { getPrivateSalaryData, SALARY_MIN_SAMPLE } from "@/lib/salary-observatory";
-import { CAREERS, careerEntry, careerRange, formatEurRound, SALARY_YEAR } from "@/lib/salary-tables";
+import { CAREERS, careerEntry, careerRange, formatMxnRound, SALARY_YEAR } from "@/lib/salary-tables";
 import { SITE_NAME } from "@/lib/seo";
 
 export const dynamic = "force-static";
 export const revalidate = 3600;
 
-const title = `Salarios en sanidad en ${SALARY_YEAR}: tablas oficiales y sector privado`;
+const title = `Salarios en salud en México en ${SALARY_YEAR}: tabulador del IMSS`;
 const description =
-  "Cuánto cobran enfermeros, médicos, TCAE, técnicos sanitarios, fisioterapeutas, celadores y farmacéuticos en España: tablas retributivas de los servicios de salud, sueldos en ofertas privadas y simulador de sueldo neto.";
+  "Cuánto ganan enfermeras y médicos en el IMSS: sueldos tabulares en MXN, sin prestaciones, con la actualización del 2,9 % de octubre de 2026, fuentes y fechas.";
 
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/salarios" },
-  openGraph: { title, description, url: "/salarios", type: "website", siteName: SITE_NAME, locale: "es_ES" },
+  openGraph: { title, description, url: "/salarios", type: "website", siteName: SITE_NAME, locale: "es_MX" },
 };
 
 export default async function SalariesIndexPage() {
@@ -39,13 +39,11 @@ export default async function SalariesIndexPage() {
           <div className="page-container">
             <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Salarios" }]} />
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">
-              Salarios en sanidad en {SALARY_YEAR}
+              Salarios en salud en México en {SALARY_YEAR}
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
-              Cuánto se cobra de verdad en sanidad en España: las tablas retributivas oficiales de los
-              servicios de salud, con el neto estimado, y los sueldos anunciados en las ofertas
-              privadas que agregamos cada día. Los importes son brutos al mes con el total anual
-              dividido entre 12.
+              Tabulador del IMSS en pesos mexicanos (MXN) y los sueldos anunciados en las vacantes que agregamos. Son
+              sueldos tabulares mensuales, sin prestaciones: la compensación total es mayor.
             </p>
           </div>
         </section>
@@ -57,9 +55,9 @@ export default async function SalariesIndexPage() {
               <thead className="text-xs uppercase tracking-wider text-muted">
                 <tr>
                   <th className="pb-2 font-extrabold">Profesión</th>
-                  <th className="pb-2 pl-3 text-right font-extrabold">Mínimo verificado</th>
-                  <th className="whitespace-nowrap pb-2 pl-3 text-right font-extrabold">Tablas públicas</th>
-                  <th className="pb-2 pl-3 text-right font-extrabold">Privado (mediana)</th>
+                  <th className="pb-2 pl-3 text-right font-extrabold">Desde (tabular)</th>
+                  <th className="whitespace-nowrap pb-2 pl-3 text-right font-extrabold">Tabulador IMSS</th>
+                  <th className="pb-2 pl-3 text-right font-extrabold">Vacantes (mediana)</th>
                 </tr>
               </thead>
               <tbody>
@@ -70,12 +68,12 @@ export default async function SalariesIndexPage() {
                         {career.label.charAt(0).toUpperCase() + career.label.slice(1)}
                       </Link>
                     </td>
-                    <td className="py-2.5 pl-3 text-right font-semibold">{formatEurRound(entry.monthlyEquivalent)}</td>
+                    <td className="py-2.5 pl-3 text-right font-semibold">{formatMxnRound(entry.monthlyEquivalent)}</td>
                     <td className="whitespace-nowrap py-2.5 pl-3 text-right text-muted">
-                      {formatEurRound(range.min)} – {formatEurRound(range.max)}
+                      {formatMxnRound(range.min)} – {formatMxnRound(range.max)}
                     </td>
                     <td className="py-2.5 pl-3 text-right text-muted">
-                      {privateData ? `${formatEurRound(privateData.median)} (${privateData.count})` : "—"}
+                      {privateData ? `${formatMxnRound(privateData.median)} (${privateData.count})` : "—"}
                     </td>
                   </tr>
                 ))}
@@ -83,24 +81,13 @@ export default async function SalariesIndexPage() {
             </table>
           </section>
 
-          <section className="content-card p-5">
-            <h2 className="text-lg font-extrabold">Herramientas</h2>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Link prefetch={false} href="/salarios/simulador-sueldo-neto" className="filter-chip">
-                Simulador de sueldo neto {SALARY_YEAR}
-              </Link>
-            </div>
-          </section>
-
           <p className="text-sm leading-6 text-muted">
-            Metodología: en España no hay una tabla única, cada servicio de salud fija su complemento
-            específico, así que mostramos solo las tablas oficiales que hemos podido verificar en la
-            fuente primaria (INGESA, IB-Salut, informe del Ministerio de Sanidad sobre TCAE y los
-            convenios publicados en el BOE) con su año y enlace, y omitimos las comunidades sin tabla
-            verificada. Los sueldos privados son importes mensuales brutos anunciados en los últimos 6
-            meses (los anuales se dividen entre 12), con al menos {SALARY_MIN_SAMPLE} ofertas por
-            profesión; no incluimos importes por hora, bandas vagas, prácticas ni valores por debajo
-            de 1.000 €/mes.
+            Metodología: solo publicamos cifras con fuente (N+ 13/10/2026 y Expansión 14/10/2026) y marcamos como
+            estimación lo que calculamos nosotros (tabulador anterior × 1,029). No incluimos prestaciones, ISR ni cuotas
+            obreras porque no tenemos una tabla verificada. Los sueldos de las vacantes son importes mensuales anunciados
+            en los últimos 6 meses, con al menos {SALARY_MIN_SAMPLE} vacantes por profesión; no incluimos importes por
+            hora, rangos muy amplios ni prácticas. Pendiente: tabuladores de IMSS-Bienestar, ISSSTE y la SSA (sin fuente
+            oficial localizada).
           </p>
         </div>
       </main>

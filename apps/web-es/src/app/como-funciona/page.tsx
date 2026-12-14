@@ -24,7 +24,7 @@ export function generateMetadata(): Metadata {
 const FAQ = [
   {
     q: `¿${SITE_NAME} es una web de selección de personal?`,
-    a: "No. Somos un agregador: reunimos vacantes del sector sanitario publicadas por hospitales, grupos privados, entidades concertadas y fuentes públicas. La solicitud se hace siempre en la web oficial de la entidad.",
+    a: "No. Somos un agregador: reunimos vacantes del sector sanitario publicadas por hospitales, grupos privados, asociaciones civiles y fuentes públicas (como el Diario Oficial de la Federación). La solicitud se hace siempre en la web oficial de la entidad.",
   },
   {
     q: "¿Cómo me inscribo en una vacante?",
@@ -32,7 +32,7 @@ const FAQ = [
   },
   {
     q: "¿De dónde vienen las vacantes?",
-    a: "De fuentes públicas (boletines oficiales, bolsas de empleo de los servicios de salud) y de las webs de empleo de entidades sanitarias (hospitales, clínicas, residencias y grupos privados). Actualizamos las fuentes con regularidad y retiramos los anuncios caducados.",
+    a: "De fuentes públicas (Diario Oficial de la Federación y convocatorias oficiales de instituciones como IMSS-Bienestar) y de las webs de empleo de entidades de salud (hospitales, clínicas y grupos privados) que permiten su lectura. Cuando una fuente no lo permite, no la usamos. Actualizamos las fuentes con regularidad y retiramos los anuncios caducados.",
   },
   {
     q: "¿Cómo funcionan las alertas?",
@@ -40,7 +40,7 @@ const FAQ = [
   },
   {
     q: "¿Por qué solo veo vacantes del sector sanitario?",
-    a: "Es la especialización del producto: enfermería, medicina, TCAE, técnicos y funciones del ecosistema sanitario (formación, farma, gestión hospitalaria). Así la búsqueda es más rápida y con menos ruido.",
+    a: "Es la especialización del producto: enfermería, medicina, técnicos y funciones del ecosistema de salud (formación, gestión hospitalaria). Así la búsqueda es más rápida y con menos ruido.",
   },
   {
     q: "¿Los datos son correctos?",

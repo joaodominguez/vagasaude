@@ -28,7 +28,7 @@ export function fromAllCaps(text: string): string {
     const lower = word.toLocaleLowerCase("es-MX");
     if (/^\d/.test(word)) return token;
     if (apostrophe) return apostrophe + lower;
-    // Siglas cortas (TCAE, SAS, UCI) siguen en mayúsculas, salvo los conectores.
+    // Siglas cortas (IMSS, UCI, TUM) siguen en mayúsculas, salvo los conectores.
     if (word.length <= 3 && word.length > 1 && !SMALL_WORDS.has(lower)) return word;
     if (word.length <= 1) return isFirst ? lower.toLocaleUpperCase("es-MX") : lower;
     if (!isFirst && SMALL_WORDS.has(lower)) return lower;
@@ -66,7 +66,7 @@ function tokens(text: string): string[] {
 }
 
 /**
- * Títulos de convocatorias: «Concurso Jefe/a de Bloque — SAS (Hospital X)». El sufijo
+ * Títulos de convocatorias: «Convocatoria Enfermería — IMSS (Hospital X)». El sufijo
  * « — <ente>» repite la entidad ya mostrada bajo el título: solo se quita si comparte
  * al menos una palabra con la empresa (o la ciudad) de la vacante.
  */
@@ -119,15 +119,15 @@ export function displayTitle(
 }
 
 /**
- * «Oposición Personal Técnico…», «Concurso Jefe/a de Bloque…», «Bolsa de empleo Enfermería…»,
- * «Concurso de traslados…», «OPE 2026 …»: prefijo del tipo de convocatoria.
+ * «Convocatoria Personal Técnico…», «Concurso Jefe/a de Bloque…», «Bolsa de empleo Enfermería…»,
+ * «Cambio de adscripción…»: prefijo del tipo de convocatoria.
  */
 const BANDO_PREFIX_RE =
-  /^(?:oposici[oó]n(?:es)?|concurso[- ]oposici[oó]n|concurso(?: de (?:traslados?|m[eé]ritos|movilidad))?|bolsa(?: de (?:empleo|trabajo|contrataci[oó]n)(?: temporal)?)?|ope(?: \d{4})?|convocatoria|proceso selectivo|contrataci[oó]n temporal|vacante p[uú]blico)\s*(?:[:\-–—]\s*|(?:de|para)\s+)?(?:(?:(\d+)\s+plazas?)\s+(?:de|para)\s+)?/i;
+  /^(?:convocatoria(?: abierta)?|concurso(?: de (?:ingreso|selecci[oó]n|m[eé]ritos))?|cambio de adscripci[oó]n|bolsa(?: de (?:empleo|trabajo|contrataci[oó]n)(?: temporal)?)?|proceso selectivo|contrataci[oó]n temporal|vacante p[uú]blico)\s*(?:[:\-–—]\s*|(?:de|para)\s+)?(?:(?:(\d+)\s+plazas?)\s+(?:de|para)\s+)?/i;
 
 /**
  * Para las tarjetas: quita el prefijo del tipo de convocatoria (ya está en la etiqueta
- * «Oposición») y devuelve el número de plazas si se indica. El título completo queda en el H1.
+ * «Convocatoria») y devuelve el número de plazas si se indica. El título completo queda en el H1.
  */
 export function compactBandoTitle(title: string): { title: string; posts: number | null } {
   const match = title.match(BANDO_PREFIX_RE);

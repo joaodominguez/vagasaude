@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 
-export type OposicionesListItem = {
+export type ConvocatoriasListItem = {
   key: string;
   profession: string;
   district: string;
@@ -15,18 +15,18 @@ export type OposicionesListItem = {
  * Filtros en cliente sobre tarjetas ya renderizadas en el servidor: el HTML
  * inicial contiene todas las convocatorias (indexable) y el filtrado es instantáneo.
  */
-export function OposicionesList({
+export function ConvocatoriasList({
   items,
   showProfessionFilter = true,
 }: {
-  items: OposicionesListItem[];
+  items: ConvocatoriasListItem[];
   showProfessionFilter?: boolean;
 }) {
   const [profession, setProfession] = useState("");
   const [district, setDistrict] = useState("");
   const [type, setType] = useState("");
 
-  const options = (pick: (item: OposicionesListItem) => [string, string]) => {
+  const options = (pick: (item: ConvocatoriasListItem) => [string, string]) => {
     const map = new Map<string, string>();
     for (const item of items) {
       const [value, label] = pick(item);
@@ -69,12 +69,12 @@ export function OposicionesList({
         )}
         {districts.length > 1 && (
           <select
-            aria-label="Comunidad autónoma"
+            aria-label="Estado"
             className={selectClass}
             value={district}
             onChange={(event) => setDistrict(event.target.value)}
           >
-            <option value="">Todas las comunidades</option>
+            <option value="">Todas las estados</option>
             {districts.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}

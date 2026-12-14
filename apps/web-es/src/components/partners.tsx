@@ -73,8 +73,8 @@ export function Partners() {
             De dónde vienen las vacantes
           </h2>
           <p className="mt-3 text-sm leading-6 text-muted sm:text-base">
-            Agregamos los anuncios oficiales de {JOB_SOURCES.length} entidades. La
-            inscripción se hace siempre en la web de origen.
+            Agregamos vacantes de {JOB_SOURCES.length} {JOB_SOURCES.length === 1 ? "fuente" : "fuentes"} con acceso
+            permitido. La inscripción se hace siempre en la web de origen.
           </p>
         </div>
 

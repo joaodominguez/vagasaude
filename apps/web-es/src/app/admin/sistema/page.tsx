@@ -9,7 +9,7 @@ export default async function AdminSystemPage() {
     ["Site", SITE_URL],
     ["Entorno", process.env.NODE_ENV || "production"],
     ["DATA_DIR", process.env.DATA_DIR || "(default)"],
-    ["GA4", process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-FDWQFVL4J1"],
+    ["GA4", process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "(sin configurar)"],
     [
       "AdSense",
       process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "(sin configurar)",

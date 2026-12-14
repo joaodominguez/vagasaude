@@ -3,33 +3,20 @@ import { listAllStoredJobs, type StoredJob } from "@/lib/job-store";
 import type { Career } from "@/lib/salary-tables";
 
 /**
- * Retribuciones anunciadas en ofertas agregadas (en la práctica, sector privado
- * y concertado: las convocatorias del BOE no indican sueldo). Complementan las
- * tablas oficiales. Solo se muestran con muestra mínima.
- *
- * Criterios: importes en euros; "€/mes" se toma tal como se anuncia; importes
- * anuales ("€ brutos/año") se dividen entre 12 (mismo criterio que las
- * referencias del sitio: anual ÷ 12, pagas extra prorrateadas). Se excluyen
- * importes por hora/día, bandas vagas (máximo > 1,5 × mínimo), prácticas y
- * valores por debajo de 1.000 €/mes (jornada parcial).
+ * Sueldos anunciados en vacantes agregadas (en la práctica, sector privado). Complementan el tabulador del
+ * IMSS. Solo se muestran con muestra mínima. Importes en MXN; los anuales se dividen entre 12. Se excluyen
+ * importes por hora/día, rangos amplios (máximo > 1,5 × mínimo), prácticas y valores fuera de 4.000-100.000 MXN/mes.
  */
 
 export const SALARY_MIN_SAMPLE = 5;
 const LOOKBACK_DAYS = 180;
-const MIN_MONTHLY = 1000;
-const MAX_MONTHLY = 15000;
-const EXCLUDED_SOURCES = new Set<string>(["boe"]);
+const MIN_MONTHLY = 4000;
+const MAX_MONTHLY = 100000;
+const EXCLUDED_SOURCES = new Set<string>(["dof-vacantes"]);
 
 const CAREER_PATTERNS: Record<string, RegExp> = {
-  enfermero: /\benfermer|\bdue\b/,
-  // Médico: sin muestra fiable ("médico" recoge guardias por hora y puestos
-  // de consulta); la página muestra solo las tablas oficiales.
-  tcae: /\btcae\b|auxiliar de enfermeria|cuidados auxiliares|gerocultor/,
-  "tecnico-superior-sanitario":
-    /tecnic[oa] superior|imagen para el diagnostico|laboratorio|anatomia patologica|radioterapia|higienista|radiodiagnostico/,
-  fisioterapeuta: /fisioterap/,
-  celador: /\bcelador/,
-  farmaceutico: /\bfarmaceutic/,
+  enfermera: /\benfermer/,
+  medico: /\bmedic[oa]\b|\bmedicina\b/,
 };
 
 function normalize(text: string) {
@@ -39,28 +26,29 @@ function normalize(text: string) {
     .toLowerCase();
 }
 
+/** Formato mexicano: coma de miles y punto decimal ("12,500.00", "$12 500"). */
 function toNumber(token: string) {
-  const t = token.replace(/\s/g, "");
-  if (t.includes(",")) return Number(t.replace(/\./g, "").replace(",", "."));
-  if (/^\d{1,3}(\.\d{3})+$/.test(t)) return Number(t.replace(/\./g, ""));
-  return Number(t);
+  const t = token.replace(/[\s$]/g, "");
+  if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(t)) return Number(t.replace(/,/g, ""));
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)) return Number(t.replace(/\./g, "").replace(",", "."));
+  return Number(t.replace(",", "."));
 }
 
-/** "1.230 €/mes", "25.000 € brutos/año", "De 24.000€ a 27.000€" → mensual (anual ÷ 12). */
+/** "$12,500 al mes", "$180,000 anuales", "De $10,000 a $13,500" → mensual (los anuales se dividen entre 12). */
 export function parseMonthlySalaryEur(raw: string | null | undefined) {
   if (!raw) return null;
   const text = normalize(raw);
-  if (/\bhora\b|\/\s*h\b|por hora|\bdia\b|\/\s*dia|diari|segun convenio|a convenir/.test(text)) {
+  if (/\bhora\b|\/\s*h\b|por hora|\bdia\b|\/\s*dia|diari|\bturno\b|a convenir|a tratar|sueldo competitivo/.test(text)) {
     return null;
   }
-  const values = [...raw.matchAll(/\d{1,3}(?:[ .]\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?/g)]
+  const values = [...raw.matchAll(/\d{1,3}(?:[ ,.]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?/g)]
     .map((m) => toNumber(m[0]))
-    .filter((v) => Number.isFinite(v) && v >= 300);
+    .filter((v) => Number.isFinite(v) && v >= 1000);
   if (values.length === 0) return null;
   const pair = values.slice(0, 2);
   if (pair.length === 2 && Math.max(...pair) > 1.5 * Math.min(...pair)) return null;
   let value = pair.reduce((sum, v) => sum + v, 0) / pair.length;
-  if (/anual|\/\s*a(n|ñ)o|\bano\b|al ano/.test(text) || value >= 9000) value /= 12;
+  if (/anual|\/\s*a(n|ñ)o|\bano\b|al ano/.test(text)) value /= 12;
   return value >= MIN_MONTHLY && value <= MAX_MONTHLY ? value : null;
 }
 
@@ -77,7 +65,7 @@ export type PrivateSalaryAd = {
 
 function isExcluded(job: StoredJob) {
   if (EXCLUDED_SOURCES.has(job.source)) return true;
-  return /practicas|becario|beca\b|\bmir\b|residente/.test(
+  return /practicas|becario|beca\b|residente|pasante|servicio social|internado/.test(
     normalize(`${job.title} ${job.contractType ?? ""}`),
   );
 }

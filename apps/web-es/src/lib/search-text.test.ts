@@ -16,14 +16,14 @@ function hit(text: string, query: string) {
 test("encontra", () => {
   assert.ok(hit("Fisioterapeuta", "fisioterapeutas"), "fisioterapeutas em Fisioterapeuta");
   assert.ok(hit("Fisioterapeutas", "fisioterapeuta"), "fisioterapeuta em Fisioterapeutas");
-  assert.ok(hit("Médico de Familia", "medico de familia"), "medico de familia em Médico de Familia");
+  assert.ok(hit("Médico General", "medico general"), "medico general em Médico General");
   assert.ok(hit("Médicos", "MÉDICA"), "MÉDICA em Médicos");
   assert.ok(hit("Enfermero/a", "enfermeras"), "enfermeras em Enfermero/a");
   assert.ok(hit("Enfermeras", "enfermero"), "enfermero em Enfermeras");
-  assert.ok(hit("Técnico en Cuidados Auxiliares", "tecnicos auxiliar cuidados"), "tecnicos auxiliar cuidados em Técnico en Cuidados Auxiliares");
+  assert.ok(hit("Técnico en Urgencias Médicas", "tecnicos urgencias medicas"), "tecnicos urgencias medicas");
   assert.ok(hit("Auxiliares de enfermería", "auxiliar enfermeria"), "auxiliar enfermeria em Auxiliares de enfermería");
-  assert.ok(hit("Celador", "celadores"), "celadores em Celador");
-  assert.ok(hit("Celadora", "celadores"), "celadores em Celadora");
+  assert.ok(hit("Camillero", "camilleros"), "camilleros em Camillero");
+  assert.ok(hit("Paramédico (TUM)", "paramedicos"), "paramedicos em Paramédico (TUM)");
   assert.ok(hit("Técnico de Laboratorio", "laboratorio tecnico"), "laboratorio tecnico em Técnico de Laboratorio");
 });
 

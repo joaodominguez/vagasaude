@@ -19,9 +19,9 @@ test("ambiguo: sin señal", () => {
 test("título y descripción cuando el contrato no dice", () => {
   assert.equal(mapEmploymentType({ contract: "Turnos", description: "Contrato indefinido, jornada completa" }), "FULL_TIME");
 });
-test("baseSalary: solo con período explícito", () => {
-  assert.deepEqual(jsonLdSalary("Desde 1221 € brutos/mes"), { currency: "EUR", unitText: "MONTH", minValue: 1221 });
-  assert.deepEqual(jsonLdSalary("De 25.000€ a 35.000€ brutos/año"), { currency: "EUR", unitText: "YEAR", minValue: 25000, maxValue: 35000 });
-  assert.equal(jsonLdSalary("1.500 €"), null);
-  assert.equal(jsonLdSalary("Desde 100 € brutos/mes"), null);
+test("baseSalary: solo con período explícito, en MXN", () => {
+  assert.deepEqual(jsonLdSalary("Desde $12,500 MXN mensuales"), { currency: "MXN", unitText: "MONTH", minValue: 12500 });
+  assert.deepEqual(jsonLdSalary("De $250,000 a $350,000 anuales"), { currency: "MXN", unitText: "YEAR", minValue: 250000, maxValue: 350000 });
+  assert.equal(jsonLdSalary("$12,500"), null);
+  assert.equal(jsonLdSalary("Desde $100 mensuales"), null);
 });

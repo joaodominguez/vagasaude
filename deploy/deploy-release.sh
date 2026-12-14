@@ -10,7 +10,10 @@
 # binários linux da release atual (build feito em macOS), arranca a release numa porta
 # de teste e pede os URLs; só se todos derem 200 e o log não tiver erros é que troca o
 # symlink current e reinicia a sessão tmux (que corre como root).
-# Portas de teste: 39020 (PT) e 39021 (BR) — a 3020 é de outro site do servidor.
+# Portas de teste: 39020 (PT) e 39021 (BR); México: empleosalud 3021 / empleoeducacion 3022 (produção), teste 39031/39032.
+# A 3020 é de outro site do servidor; NUNCA usar a 39023.
+# empleosalud: a zona Cloudflare vem de CF_ZONE_EMPLEOSALUD (por preencher; o token de purge tem de cobrir a zona).
+# ATENÇÃO: a 1.ª release de um site novo NÃO se faz com este script (precisa de um «current» existente): ver MX-PREPARACAO-20261214.md.
 # Rollback: apontar current para a release anterior (impressa como prev=) e reiniciar.
 set -euo pipefail
 site=$1; rel=$2; tgz=$3; sess=$4; port=$5; shift 5
@@ -39,7 +42,7 @@ ssh "$ROOT_H" "tmux kill-session -t $sess 2>/dev/null || true"
 ssh "$H" "tmux kill-session -t $sess 2>/dev/null || true; tmux new-session -d -s $sess -c /var/www/$site /var/www/$site/start.sh; sleep 4; tmux ls | grep $sess"
 # Limpar a cache do Cloudflare (regra de cache das páginas de vagas/categorias, 2026-11-09):
 # sem isto o edge podia servir HTML do build anterior a apontar para ficheiros JS que já não existem.
-case "$site" in vagasaude) zone=767eabea9b74de2fe7073bc0bdd1af83 ;; vagasaudebr) zone=d7a19a81de0b4dade9438b4a503fddd3 ;; vacantessalud) zone=7012aefe54fe06725b78c758410f165f ;; *) zone= ;; esac
+case "$site" in vagasaude) zone=767eabea9b74de2fe7073bc0bdd1af83 ;; vagasaudebr) zone=d7a19a81de0b4dade9438b4a503fddd3 ;; vacantessalud) zone=7012aefe54fe06725b78c758410f165f ;; empleosalud) zone="${CF_ZONE_EMPLEOSALUD:-}" ;; *) zone= ;; esac
 cf_token_file="${CF_PURGE_TOKEN_FILE:-$HOME/.config/vagasaude/cloudflare-purge-token}"
 if [ -n "$zone" ] && [ -f "$cf_token_file" ]; then
   if curl -s -X POST -H "Authorization: Bearer $(cat "$cf_token_file")" -H "Content-Type: application/json" \
@@ -52,7 +55,7 @@ else
   echo "AVISO: sem token Cloudflare ($cf_token_file) — cache do edge não foi limpa"
 fi
 # Aquecer a cache das páginas mais visitadas (não bloqueia o deploy se falhar).
-case "$site" in vagasaude) prod=3010 ;; vagasaudebr) prod=3011 ;; vacantessalud) prod=3012 ;; *) prod= ;; esac
+case "$site" in vagasaude) prod=3010 ;; vagasaudebr) prod=3011 ;; vacantessalud) prod=3012 ;; empleosalud) prod=3021 ;; *) prod= ;; esac
 [ -z "$prod" ] || ssh "$ROOT_H" "bash -s -- $prod" < "$(dirname "$0")/warm-cache.sh" || echo "AVISO: aquecimento falhou (deploy concluído)"
 # Limpeza (como root, DEPOIS do reinício, nunca bloqueia o deploy): cada release acumula a
 # cache ISR do Next, escrita pelo app que corre como root (BR ~2,5 GB/release) — o portal

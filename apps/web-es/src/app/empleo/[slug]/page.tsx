@@ -39,7 +39,7 @@ import { relatedJobs } from "@/lib/related-jobs";
 import { getJob, getJobs } from "@/lib/jobs-data";
 import { buildJobMetadata, buildJobPostingJsonLd, jobUrl } from "@/lib/seo";
 import { enLugar } from "@/lib/es-locative";
-import { classifyJob, isOposicionJob, isPublicJob, JOB_TYPE_LABEL } from "@/lib/job-type";
+import { classifyJob, isConvocatoriaJob, isPublicJob, JOB_TYPE_LABEL } from "@/lib/job-type";
 import { displayTitle } from "@/lib/display-title";
 import {
   announcedSalaryLabel,
@@ -56,8 +56,7 @@ import { splitOffering } from "@/lib/job-sections";
 import { findEmployer } from "@/lib/employers";
 import { SOURCE_META } from "@/lib/sources";
 import { jobProvince } from "@/lib/provinces";
-import { hasOposicionLanding, listOposiciones, oposicionesPath } from "@/lib/oposiciones";
-import { sneDisplayTitle } from "@/lib/sne";
+import { hasConvocatoriaLanding, listConvocatorias, convocatoriasPath } from "@/lib/convocatorias";
 
 // force-static + revalidate: HTML ISR on-demand (revalidate sozinho não
 // chega se a árvore for tratada como dinâmica por I/O).
@@ -158,10 +157,10 @@ function ActiveJobView({
   const type = classifyJob(job);
   const isBando = type !== "oferta";
   const isPublic = isPublicJob(job);
-  // Oposiciones/convocatorias: H1 con el título completo; ofertas: título limpio.
+  // Convocatorias/convocatorias: H1 con el título completo; ofertas: título limpio.
   const title = isBando
     ? job.title.trim().replace(/(?:…|\.{2,})+\s*$/, "…")
-    : (sneDisplayTitle(job) ?? displayTitle(job.title, job));
+    : displayTitle(job.title, job);
   const company = companyDisplay(job.company);
   const contract = contractBesideType(job);
   const salary = announcedSalaryLabel(job.salary);
@@ -405,13 +404,13 @@ function buildApplySteps(isPublic: boolean, isBando: boolean): string[] {
   ];
 }
 
-/** Enlace breve de vuelta: «Oposiciones: <profesión>» / «<Profesión> en <estado>» (landing existente). */
+/** Enlace breve de vuelta: «Convocatorias: <profesión>» / «<Profesión> en <estado>» (landing existente). */
 function buildBackLink(job: Job, allJobs: Job[]): { href: string; label: string } {
   if (
     classifyJob(job) !== "oferta" &&
-    hasOposicionLanding(listOposiciones(allJobs), job.profession)
+    hasConvocatoriaLanding(listConvocatorias(allJobs), job.profession)
   ) {
-    return { href: oposicionesPath(job.profession), label: `Oposiciones: ${job.profession}` };
+    return { href: convocatoriasPath(job.profession), label: `Convocatorias: ${job.profession}` };
   }
   if (job.district && isCategoryEligible(allJobs, job.profession, job.district)) {
     return {
@@ -444,7 +443,7 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
               Vacante cerrada
             </p>
             <h1 className="mt-2 text-2xl font-extrabold tracking-[-0.04em] sm:text-3xl">
-              {isOposicionJob(job) ? job.title.trim().replace(/(?:…|\.{2,})+\s*$/, "…") : (sneDisplayTitle(job) ?? displayTitle(job.title, job))}
+              {isConvocatoriaJob(job) ? job.title.trim().replace(/(?:…|\.{2,})+\s*$/, "…") : displayTitle(job.title, job)}
             </h1>
             <p className="mt-2 text-muted">
               {companyDisplay(job.company).label} · {job.city}
@@ -536,11 +535,11 @@ function buildJobCategoryLinks(job: Job, allJobs: Job[]) {
   const type = classifyJob(job);
   if (
     type !== "oferta" &&
-    hasOposicionLanding(listOposiciones(allJobs), job.profession)
+    hasConvocatoriaLanding(listConvocatorias(allJobs), job.profession)
   ) {
     links.push({
-      href: oposicionesPath(job.profession),
-      label: `Oposiciones de ${job.profession === "TCAE" ? "TCAE" : job.profession.toLowerCase()}`,
+      href: convocatoriasPath(job.profession),
+      label: `Convocatorias de ${job.profession.toLowerCase()}`,
     });
   }
   return links;
@@ -548,19 +547,19 @@ function buildJobCategoryLinks(job: Job, allJobs: Job[]) {
 
 /** Inicio › Empleo › profesión › profesión × estado › vacante (solo landings que existen). */
 function buildJobBreadcrumbs(job: Job, allJobs: Job[]): BreadcrumbItem[] {
-  // Oposiciones/bolsas/traslados públicos: Inicio › Oposiciones › Profesión › vacante.
-  if (isOposicionJob(job)) {
-    if (!hasOposicionLanding(listOposiciones(allJobs), job.profession)) {
+  // Convocatorias/bolsas/traslados públicos: Inicio › Convocatorias › Profesión › vacante.
+  if (isConvocatoriaJob(job)) {
+    if (!hasConvocatoriaLanding(listConvocatorias(allJobs), job.profession)) {
       return [
         { label: "Inicio", href: "/" },
-        { label: "Oposiciones", href: "/oposiciones" },
+        { label: "Convocatorias", href: "/convocatorias" },
         { label: job.title },
       ];
     }
     return [
       { label: "Inicio", href: "/" },
-      { label: "Oposiciones", href: "/oposiciones" },
-      { label: job.profession, href: oposicionesPath(job.profession) },
+      { label: "Convocatorias", href: "/convocatorias" },
+      { label: job.profession, href: convocatoriasPath(job.profession) },
       { label: job.title },
     ];
   }

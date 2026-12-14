@@ -16,6 +16,7 @@ test("L2: grupos por tipo com contagens reais, sem fontes vazias", () => {
 });
 test("L2: as fontes extra contam quando têm vagas", () => {
   const extra = EXTRA_SOURCES[0];
+  if (!extra) return; // México: todavía no hay fuentes extra
   const groups = sourceGroups([{ source: extra.id }], S);
   assert.equal(groups.reduce((n, g) => n + g.items.length, 0), 1);
   assert.match(extra.url, /^https:\/\//);

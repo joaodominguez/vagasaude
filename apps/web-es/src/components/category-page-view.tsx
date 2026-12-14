@@ -126,11 +126,11 @@ export function CategoryPageView({
             )}
 
             {provinces.length > 0 && (
-              <nav className="mt-5" aria-label="Por provincia">
+              <nav className="mt-5" aria-label="Por municipio">
                 <h2 className="text-xs font-extrabold uppercase tracking-wider text-muted">
                   {category.kind === "district"
-                    ? "Por provincia"
-                    : `Otras provincias de ${category.district}`}
+                    ? "Por municipio"
+                    : `Otros municipios de ${category.district}`}
                 </h2>
                 <div className="mt-2 flex flex-wrap gap-2 text-sm">
                   {provinces.map((item) => (

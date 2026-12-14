@@ -1,12 +1,11 @@
 import { displayTitle, fromAllCaps } from "./display-title";
-import { isSneJob, sneRoleTitle } from "./sne";
 
 /**
  * <title> de las páginas de vacante (D20, 08/12; igual que el BR del 04/12). Antes: título de la fuente + « — empresa»
- * (+ « | Empleo Salud»): mediana 84 caracteres, 37 de 40 por encima de 60, títulos EN MAYÚSCULAS («GEROCULTOR/A -
- * AUXILIAR … (BALLESOL OLEIROS)») y «Vacante vía Col·legi de Metges…» como empresa. Ahora: «Puesto en Ciudad — Empresa»,
+ * (+ « | Empleo Salud»): mediana 84 caracteres, 37 de 40 por encima de 60, títulos EN MAYÚSCULAS («ENFERMERO/A -
+ * … (HOSPITAL X PUEBLA)») y «Vacante vía …» como empresa. Ahora: «Puesto en Ciudad — Empresa»,
  * ≤ 60 caracteres. Preferencia: con empresa y marca → con empresa → sin empresa con marca → sin empresa → solo el primer
- * tramo del puesto («Gerocultor/a - Auxiliar …» → «Gerocultor/a») → corte limpio. No cambia slug, canonical, H1 ni
+ * tramo del puesto («Enfermero/a - Auxiliar …» → «Enfermero/a») → corte limpio. No cambia slug, canonical, H1 ni
  * JSON-LD. Funciones puras.
  */
 
@@ -14,9 +13,9 @@ const BRAND = " | Empleo Salud";
 const MAX = 60;
 
 /** Intermediarios, no empleadores: no aportan nada en el <title>. */
-const NOT_EMPLOYER_RE = /^(?:oferta v[ií]a|empresa anunciante|empresa confidencial|entidad no divulgada)/i;
+const NOT_EMPLOYER_RE = /^(?:(?:oferta|vacante) v[ií]a|empresa anunciante|empresa confidencial|entidad no divulgada)/i;
 
-/** «Servicio Gallego de Salud (Sergas)» → «Sergas»; «Grupo X (Unidad Y)» → «Grupo X»; «Red X — Centro Y» → «Red X». */
+/** «Instituto Mexicano del Seguro Social (IMSS)» → «IMSS»; «Grupo X (Unidad Y)» → «Grupo X»; «Red X — Centro Y» → «Red X». */
 export function shortCompany(company: string | null | undefined): string {
   const raw = (company || "").trim();
   if (!raw || NOT_EMPLOYER_RE.test(raw)) return "";
@@ -93,11 +92,10 @@ function cutAtWord(text: string, max: number): string {
 
 /** Nombres de ciudad que algunas fuentes dan en inglés o en otra forma. */
 const CITY_ALIASES: Record<string, string> = {
-  seville: "sevilla",
-  saragossa: "zaragoza",
-  "la coruna": "a coruna",
-  corunna: "a coruna",
-  majorca: "mallorca",
+  "mexico city": "ciudad de mexico",
+  "mexico df": "ciudad de mexico",
+  cdmx: "ciudad de mexico",
+  "distrito federal": "ciudad de mexico",
 };
 
 export type JobTitleTag = { title: string; absolute: boolean };
@@ -110,13 +108,11 @@ export function jobTitleTag(job: {
   source?: string | null;
 }): JobTitleTag {
   const company = shortCompany(job.company);
-  // «Coruña, A», «Rozas de Madrid, Las» (formato del INE) → «A Coruña», «Las Rozas de Madrid».
+  // «Coruña, A» (formato con artículo al final) → «A Coruña».
   const city = (job.city || "").trim().replace(/^(.+?),\s*(A|O|As|Os|La|El|Los|Las|L'|Es|Sa|Ses|Els)$/u, (_, name, art) =>
     art.endsWith("'") ? `${art}${name}` : `${art} ${name}`,
   );
-  const base = isSneJob(job)
-    ? sneRoleTitle(job.title)
-    : displayTitle(job.title, { company: job.company, city: job.city, district: job.district });
+  const base = displayTitle(job.title, { company: job.company, city: job.city, district: job.district });
   let role = cleanRole(base, { company: job.company ?? undefined, city });
   // El H1 ya viene de MAYÚSCULAS convertidas por displayTitle: corregir las palabras catalanas cortas.
   if (mostlyCaps(job.title)) role = role.replace(CA_SMALL_RE, (word) => word.toLowerCase());

@@ -8,14 +8,14 @@ import { useMemo, useSyncExternalStore } from "react";
  * Se vuelve a preguntar si cambia la versión o pasan más de 13 meses.
  */
 export const CONSENT_COOKIE = "vs_consent";
-export const CONSENT_VERSION = 2; // v2 (RGPD opt-in): todos vuelven a ver el banner
+export const CONSENT_VERSION = 2; // v2 (opt-in): todos vuelven a ver el banner
 const CONSENT_MAX_AGE_DAYS = 395; // ~13 meses
 const CHANGE_EVENT = "vs-consent-change";
 export const OPEN_EVENT = "vs-consent-open";
 
 /** Hay algo que consentir solo si se configuró alguna herramienta analítica. */
 export const ANALYTICS_CONFIGURED = Boolean(
-  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-FDWQFVL4J1",
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
 );
 
 declare global {

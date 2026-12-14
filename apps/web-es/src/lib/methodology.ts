@@ -15,27 +15,17 @@ export type SourceGroup = {
   total: number;
 };
 
-/** Colegios profesionales, portales y agencias que publican vacantes de muchos empleadores (no son el empleador). */
-const JOB_BOARDS = new Set<string>(["cgcof", "comb", "codem", "efisioterapia", "talentsalud", "winid", "endivo"]);
+/** Portales y agencias que publican vacantes de muchos empleadores (no son el empleador). */
+const JOB_BOARDS = new Set<string>([]);
 
 const LABELS: Record<SourceGroupKind, string> = {
-  publico: "Boletines oficiales y servicios públicos de salud",
-  portal: "Colegios profesionales, portales y agencias",
-  empregador: "Hospitales, clínicas y residencias",
+  publico: "Diario Oficial y servicios públicos de salud",
+  portal: "Portales y agencias",
+  empregador: "Hospitales y clínicas privadas",
 };
 
-/** Fontes recolhidas que não estão em lib/sources.ts (nomes e links confirmados a 04/12/2026). */
-export const EXTRA_SOURCES: MethodSourceMeta[] = [
-  { id: "cgcof", name: "Consejo General de Colegios Farmacéuticos — Portal de empleo", shortName: "CGCOF", url: "https://www.farmaceuticos.com/farmaceuticos/recursos-farmaceuticos/portal-de-empleo/", sector: "Privado" },
-  { id: "comb", name: "Col·legi Oficial de Metges de Barcelona — Borsa de treball", shortName: "COMB", url: "https://www.comb.cat", sector: "Privado" },
-  { id: "codem", name: "Colegio Oficial de Enfermería de Madrid — Tablón de empleo", shortName: "CODEM", url: "https://www.codem.es/tablon-de-anuncios-empleo", sector: "Privado" },
-  { id: "vitalia", name: "Vitalia Home — Empleo", shortName: "Vitalia", url: "https://www.vitaliahome.es/vitaliaempleo/", sector: "Privado" },
-  { id: "ballesol", name: "Ballesol — Empleo", shortName: "Ballesol", url: "https://empleo.ballesol.es/", sector: "Privado" },
-  { id: "fresenius", name: "Fresenius Medical Care (NephroCare) — Empleo", shortName: "Fresenius", url: "https://jobs.freseniusmedicalcare.com/", sector: "Privado" },
-  { id: "ics", name: "Institut Català de la Salut — Convocatorias de trabajo temporal", shortName: "ICS", url: "https://ics.gencat.cat/ca/lics/treballeu-a-lics/treball-temporal/", sector: "Público" },
-  { id: "ascires", name: "Ascires — Empleo", shortName: "Ascires", url: "https://ascires.csod.com/ux/ats/careersite/", sector: "Privado" },
-  { id: "sespa", name: "Servicio de Salud del Principado de Asturias (SESPA)", shortName: "SESPA", url: "https://www.astursalud.es/", sector: "Público" },
-];
+/** Fuentes recogidas que no están en lib/sources.ts (vacío en México por ahora). */
+export const EXTRA_SOURCES: MethodSourceMeta[] = [];
 
 export function sourceKind(meta: MethodSourceMeta): SourceGroupKind {
   if (JOB_BOARDS.has(meta.id)) return "portal";

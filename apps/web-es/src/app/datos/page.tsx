@@ -9,22 +9,22 @@ import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/seo";
 export const dynamic = "force-static";
 export const revalidate = 3600;
 
-const title = "Mercado laboral sanitario: panorama de las ofertas de empleo en España";
+const title = "Mercado laboral sanitario: panorama de las vacantes en México";
 const description =
-  "Cuántas ofertas de empleo sanitario hay abiertas en España, en qué comunidades, para qué profesiones, con qué contratos y qué empleadores contratan más. Datos actualizados cada día a partir de ofertas reales.";
+  "Cuántas vacantes del sector salud hay abiertas en México, en qué estados, para qué profesiones, con qué contratos y qué empleadores contratan más. Datos actualizados cada día a partir de vacantes reales.";
 
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/datos" },
-  openGraph: { title, description, url: "/datos", type: "website", siteName: SITE_NAME, locale: "es_ES" },
+  openGraph: { title, description, url: "/datos", type: "website", siteName: SITE_NAME, locale: "es_MX" },
 };
 
-const int = (value: number) => value.toLocaleString("es-ES");
+const int = (value: number) => value.toLocaleString("es-MX");
 const pct = (share: number) =>
   share > 0 && share < 0.001
     ? "<0,1 %"
-    : share.toLocaleString("es-ES", {
+    : share.toLocaleString("es-MX", {
     style: "percent",
     minimumFractionDigits: share > 0 && share < 0.1 ? 1 : 0,
     maximumFractionDigits: share > 0 && share < 0.1 ? 1 : 0,
@@ -59,7 +59,7 @@ function RowsTable({
         <thead className="text-xs uppercase tracking-wider text-muted">
           <tr>
             <th className="pb-2 font-extrabold">{labelHeader}</th>
-            <th className="pb-2 text-right font-extrabold">Ofertas</th>
+            <th className="pb-2 text-right font-extrabold">Vacantes</th>
             <th className="pb-2 pl-3 text-right font-extrabold">% del total</th>
           </tr>
         </thead>
@@ -93,31 +93,31 @@ function RowsTable({
 
 export default async function DataPage() {
   const data = await getMarketPanorama();
-  const dateLabel = data.generatedAt.toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" });
+  const dateLabel = data.generatedAt.toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" });
   const isoDate = data.generatedAt.toISOString().slice(0, 10);
-  const citation = `Fuente: ${SITE_NAME}, «Mercado laboral sanitario: panorama de las ofertas de empleo en España» (vacantessalud.es/datos), datos del ${dateLabel}.`;
+  const citation = `Fuente: ${SITE_NAME}, «Mercado laboral sanitario: panorama de las vacantes en México» (empleosalud.com.mx/datos), datos del ${dateLabel}.`;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    name: "Panorama de las ofertas de empleo sanitario en España",
-    description: `Número de ofertas de empleo sanitario abiertas en España, por comunidad autónoma, profesión, sector, tipo de contrato y empleador, calculado a diario a partir de las ofertas activas que reúne ${SITE_NAME} (portales de empleo de hospitales, grupos sanitarios, residencias, clínicas, farmacias y bolsas públicas). Incluye el porcentaje de ofertas con salario mensual publicado.`,
+    name: "Panorama de las vacantes del sector salud en México",
+    description: `Número de vacantes del sector salud abiertas en México, por estado, profesión, sector, tipo de contrato y empleador, calculado a diario a partir de las vacantes activas que reúne ${SITE_NAME} (portales de empleo de hospitales, grupos sanitarios, residencias, clínicas, farmacias y bolsas públicas). Incluye el porcentaje de vacantes con salario mensual publicado.`,
     url: absoluteUrl("/datos"),
     creator: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     isAccessibleForFree: true,
-    inLanguage: "es-ES",
-    spatialCoverage: { "@type": "Place", name: "España" },
+    inLanguage: "es-MX",
+    spatialCoverage: { "@type": "Place", name: "México" },
     temporalCoverage: isoDate,
     dateModified: data.generatedAt.toISOString(),
     variableMeasured: [
-      "Ofertas activas por comunidad autónoma",
-      "Ofertas activas por profesión",
-      "Ofertas activas por empleador",
-      "Ofertas activas por sector",
-      "Ofertas activas por tipo de contrato",
-      "Porcentaje de ofertas con salario publicado",
+      "Vacantes activas por estado",
+      "Vacantes activas por profesión",
+      "Vacantes activas por empleador",
+      "Vacantes activas por sector",
+      "Vacantes activas por tipo de contrato",
+      "Porcentaje de vacantes con salario publicado",
     ],
-    keywords: ["empleo sanitario", "mercado laboral sanidad", "empleo enfermería", "ofertas por comunidad"],
+    keywords: ["empleo sanitario", "mercado laboral salud", "empleo enfermería", "vacantes por estado"],
   };
 
   return (
@@ -128,12 +128,12 @@ export default async function DataPage() {
           <div className="page-container">
             <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Datos" }]} />
             <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">
-              Mercado laboral sanitario: panorama de las ofertas de empleo en España
+              Mercado laboral sanitario: panorama de las vacantes en México
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
-              Cuántas ofertas de empleo sanitario hay abiertas ahora, en qué comunidades, para qué
-              profesiones y quién contrata más. Las cifras salen de las ofertas activas que {SITE_NAME}
-              reúne de hospitales, grupos sanitarios, residencias, clínicas, farmacias y bolsas públicas,
+              Cuántas vacantes del sector salud hay abiertas ahora, en qué estados, para qué
+              profesiones y quién contrata más. Las cifras salen de las vacantes activas que {SITE_NAME}
+              reúne de hospitales y organismos públicos,
               y se actualizan cada día. Datos del <strong>{dateLabel}</strong>.
             </p>
           </div>
@@ -141,33 +141,33 @@ export default async function DataPage() {
 
         <div className="page-container space-y-6 py-10">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat value={int(data.total)} label="ofertas de empleo sanitario abiertas" />
-            <Stat value={int(data.companies)} label="empleadores con ofertas" />
-            <Stat value={int(data.lastWeek)} label="ofertas publicadas en los últimos 7 días" />
-            <Stat value={pct(data.withSalaryShare)} label="de las ofertas publican el salario" />
+            <Stat value={int(data.total)} label="vacantes del sector salud abiertas" />
+            <Stat value={int(data.companies)} label="empleadores con vacantes" />
+            <Stat value={int(data.lastWeek)} label="vacantes publicadas en los últimos 7 días" />
+            <Stat value={pct(data.withSalaryShare)} label="de las vacantes publican el salario" />
           </div>
 
           <RowsTable
-            heading="Ofertas por comunidad autónoma"
-            caption={`Las ${int(data.total)} ofertas abiertas, en ${data.states} comunidades y ciudades autónomas; «España» reúne las ofertas nacionales o remotas, sin comunidad definida.`}
-            labelHeader="Comunidad"
+            heading="Vacantes por estado"
+            caption={`Las ${int(data.total)} vacantes abiertas, en ${data.states} estados; «México» reúne las vacantes nacionales o remotas, sin estado definida.`}
+            labelHeader="Estado"
             rows={data.byState}
           />
 
           <RowsTable
-            heading="Ofertas por profesión"
+            heading="Vacantes por profesión"
             caption={
               data.professions > data.byProfession.length
-                ? `Las ${data.byProfession.length} áreas con más ofertas, de ${data.professions} en total.`
-                : `Las ${data.professions} áreas, de la que tiene más ofertas a la que tiene menos.`
+                ? `Las ${data.byProfession.length} áreas con más vacantes, de ${data.professions} en total.`
+                : `Las ${data.professions} áreas, de la que tiene más vacantes a la que tiene menos.`
             }
             labelHeader="Profesión"
             rows={data.byProfession}
           />
 
           <RowsTable
-            heading="Empleadores con más ofertas"
-            caption={`Los 15 empleadores con más ofertas abiertas. Consulta los ${data.employerPages} con página propia en Empresas.`}
+            heading="Empleadores con más vacantes"
+            caption={`Los 15 empleadores con más vacantes abiertas. Consulta los ${data.employerPages} con página propia en Empresas.`}
             labelHeader="Empleador"
             rows={data.topEmployers}
           />
@@ -176,7 +176,7 @@ export default async function DataPage() {
             <RowsTable heading="Por sector" labelHeader="Sector" rows={data.bySector} />
             <RowsTable
               heading="Por tipo de contrato"
-              caption="Según lo indica el empleador; muchas ofertas no indican el contrato."
+              caption="Según lo indica el empleador; muchas vacantes no indican el contrato."
               labelHeader="Contrato"
               rows={data.byContract}
             />
@@ -185,11 +185,11 @@ export default async function DataPage() {
           <section className="content-card p-5">
             <h2 className="text-lg font-extrabold">Salarios</h2>
             <p className="mt-2 text-sm leading-7 text-muted">
-              {int(data.withSalary)} de las {int(data.total)} ofertas ({pct(data.withSalaryShare)}) publican
+              {int(data.withSalary)} de las {int(data.total)} vacantes ({pct(data.withSalaryShare)}) publican
               un salario mensual. Consulta cuánto pagan, puesto a puesto, y cómo se comparan con las
-              tablas de los convenios en{" "}
+              tabulador del IMSS en{" "}
               <Link href="/salarios" className="font-semibold text-primary hover:underline">
-                Salarios en sanidad
+                Salarios en salud
               </Link>
               .
             </p>
@@ -209,14 +209,14 @@ export default async function DataPage() {
           <section className="text-sm leading-7 text-muted">
             <h2 className="text-base font-extrabold">Metodología</h2>
             <p className="mt-2">
-              Contamos las ofertas activas en {SITE_NAME} en el momento de la actualización, procedentes
-              de {data.sources} fuentes: portales de empleo de hospitales y grupos sanitarios,
-              residencias, clínicas, farmacias y bolsas públicas. Cada oferta cuenta una vez: las
-              republicaciones de la misma oferta se agrupan, y las ofertas cerradas o sin actualizar
-              desde hace más de 7 días dejan de contar. La comunidad, la profesión, el sector y el tipo de
-              contrato siguen la información de la propia oferta; «No indicado» significa que la oferta
-              no indica el contrato. El salario solo cuenta cuando la oferta publica un importe mensual.
-              Las cifras cambian a lo largo del día, a medida que se actualizan las ofertas.
+              Contamos las vacantes activas en {SITE_NAME} en el momento de la actualización, procedentes
+              de {data.sources} fuentes: páginas de empleo de hospitales y 
+              organismos públicos. Cada vacante cuenta una vez: las
+              republicaciones de la misma vacante se agrupan, y las vacantes cerradas o sin actualizar
+              desde hace más de 7 días dejan de contar. El estado, la profesión, el sector y el tipo de
+              contrato siguen la información de la propia vacante; «No indicado» significa que la vacante
+              no indica el contrato. El salario solo cuenta cuando la vacante publica un importe mensual.
+              Las cifras cambian a lo largo del día, a medida que se actualizan las vacantes.
             </p>
           </section>
         </div>

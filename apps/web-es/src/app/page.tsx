@@ -23,11 +23,11 @@ import { entryTime, listRecentJobs, RECENT_PATH } from "@/lib/recent-jobs";
 import { freshnessLabel, homePaths, listHomeAreas } from "@/lib/home-sections";
 import { employerPath } from "@/lib/employers";
 import {
-  listEligibleOposiciones,
-  listOposiciones,
-  oposicionesPath,
+  listEligibleConvocatorias,
+  listConvocatorias,
+  convocatoriasPath,
   professionLower,
-} from "@/lib/oposiciones";
+} from "@/lib/convocatorias";
 
 // Soft-expire alineado con el Data Cache de jobs (ingesta ≤2 min).
 export const revalidate = 120;
@@ -57,8 +57,8 @@ export default async function Home() {
   // Todas las landings de profesión y de estado (enlaces internos para Google).
   const categoryChips = listCategoryChips(jobs, Number.POSITIVE_INFINITY);
   const latestNews = listArticles().slice(0, 3);
-  const oposiciones = listOposiciones(jobs);
-  const oposicionRefs = listEligibleOposiciones(oposiciones).filter(
+  const convocatorias = listConvocatorias(jobs);
+  const convocatoriaRefs = listEligibleConvocatorias(convocatorias).filter(
     (ref) => !ref.district,
   );
   const professionCategoríass = categoryChips.filter((c) => c.kind === "profession");
@@ -78,7 +78,7 @@ export default async function Home() {
             <div className="mx-auto max-w-4xl text-center">
               <span className="eyebrow">
                 <BriefcaseMedical size={15} />
-                Empleo sanitario, simplificado
+                Empleo en salud, simplificado
               </span>
               <h1 className="hero-title">
                 Tu próxima oportunidad
@@ -98,7 +98,7 @@ export default async function Home() {
                   </span>
                   {sourceCount > 1 && (
                     <span>
-                      <b>{sourceCount}</b> fuentes, de las oposiciones públicas a las residencias privadas
+                      <b>{sourceCount}</b> fuentes, del IMSS y el ISSSTE a los hospitales privados
                     </span>
                   )}
                   {freshness && <span className="live-dot">{freshness}</span>}
@@ -214,7 +214,7 @@ export default async function Home() {
                 <h2 className="section-title">Vacantes en México</h2>
               </div>
               <Link href="/empleo" className="home-more">
-                Todas las estados <ArrowRight size={16} aria-hidden="true" />
+                Todos los estados <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
             <MexicoJobsMap counts={districtCounts} total={jobs.length} />
@@ -232,9 +232,9 @@ export default async function Home() {
             <div className="paths-grid">
               <div className="path-card">
                 <h3>
-                  SNS y sector público <span>{nf.format(publicPath.count)} vacantes</span>
+                  Sector público <span>{nf.format(publicPath.count)} vacantes</span>
                 </h3>
-                <p>Oposiciones, bolsas de empleo y traslados de los servicios de salud y hospitales públicos.</p>
+                <p>Convocatorias del IMSS, IMSS-Bienestar, ISSSTE, secretarías estatales de salud y hospitales públicos.</p>
                 {publicPath.employers.length > 0 && (
                   <div className="mini-list">
                     {publicPath.employers.map((employer) => (
@@ -244,15 +244,15 @@ export default async function Home() {
                     ))}
                   </div>
                 )}
-                <Link href="/oposiciones" className="home-more">
-                  Ver oposiciones abiertas <ArrowRight size={16} aria-hidden="true" />
+                <Link href="/convocatorias" className="home-more">
+                  Ver convocatorias abiertas <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
               <div className="path-card">
                 <h3>
-                  Privado y concertado <span>{nf.format(privatePath.count)} vacantes</span>
+                  Privado y asociaciones <span>{nf.format(privatePath.count)} vacantes</span>
                 </h3>
-                <p>Hospitales y clínicas privadas, residencias, laboratorios, clínicas veterinarias y centros concertados.</p>
+                <p>Hospitales y clínicas privadas, laboratorios, farmacias y asociaciones civiles de salud.</p>
                 {privatePath.employers.length > 0 && (
                   <div className="mini-list">
                     {privatePath.employers.map((employer) => (
@@ -270,34 +270,34 @@ export default async function Home() {
           </section>
         )}
 
-        {oposiciones.length > 0 && (
+        {convocatorias.length > 0 && (
           <section className="page-container pb-14 sm:pb-16">
             <div className="home-head">
               <div>
                 <span className="section-kicker">Empleo público</span>
-                <h2 className="section-title">Oposiciones abiertas</h2>
+                <h2 className="section-title">Convocatorias abiertas</h2>
                 <p className="mt-2 text-sm text-muted">
-                  {oposiciones.length}{" "}
-                  {oposiciones.length === 1
-                    ? "convocatoria de oposición, OPE o bolsa de empleo"
-                    : "convocatorias de oposiciones, OPE y bolsas de empleo"}
+                  {convocatorias.length}{" "}
+                  {convocatorias.length === 1
+                    ? "convocatoria pública o bolsa de trabajo"
+                    : "convocatorias públicas y bolsas de trabajo"}
                   , con enlace a las bases oficiales.
                 </p>
               </div>
-              <Link href="/oposiciones" className="home-more">
-                Ver todas las oposiciones <ArrowRight size={16} aria-hidden="true" />
+              <Link href="/convocatorias" className="home-more">
+                Ver todas las convocatorias <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
             <div className="grid min-w-0 gap-3 md:grid-cols-2">
-              {oposiciones.slice(0, 4).map(({ job }) => (
+              {convocatorias.slice(0, 4).map(({ job }) => (
                 <JobCard key={job.slug} job={job} />
               ))}
             </div>
-            {oposicionRefs.length > 0 && (
+            {convocatoriaRefs.length > 0 && (
               <div className="explore-links mt-5">
-                {oposicionRefs.map((ref) => (
-                  <Link prefetch={false} key={ref.path} href={oposicionesPath(ref.profession)}>
-                    Oposiciones de {professionLower(ref.profession ?? "")} ({ref.count})
+                {convocatoriaRefs.map((ref) => (
+                  <Link prefetch={false} key={ref.path} href={convocatoriasPath(ref.profession)}>
+                    Convocatorias de {professionLower(ref.profession ?? "")} ({ref.count})
                   </Link>
                 ))}
               </div>

@@ -22,8 +22,8 @@ export type PanoramaRow = {
 };
 
 const DAY_MS = 86_400_000;
-/** Vagas sin comunidad propia (nacionales / remotas) aparecen como "España". */
-const NATIONAL = "España";
+/** Vagas sin estado propia (nacionales / remotas) aparecen como "México". */
+const NATIONAL = "México";
 
 function tally(jobs: Job[], key: (job: Job) => string | null | undefined) {
   const counts = new Map<string, number>();
@@ -58,7 +58,7 @@ export const getMarketPanorama = cache(async () => {
     total,
     (state) => (isCategoryEligible(jobs, null, state) ? categoryPath(null, state) : null),
   ).map((row) =>
-    row.label === NATIONAL ? { ...row, label: "España (nacional o remota)" } : row,
+    row.label === NATIONAL ? { ...row, label: "México (nacional o remota)" } : row,
   );
   const byProfession = toRows(
     tally(jobs, (job) => (job.profession === "Otros" ? "Otras áreas" : job.profession)),

@@ -2,24 +2,25 @@ import type { Job } from "@/lib/jobs";
 import { SOURCE_META } from "@/lib/sources";
 
 /**
- * Tipo de oferta. "oferta" es el valor por defecto (empleo privado o público
- * sin proceso selectivo identificable).
+ * Tipo de vacante. "oferta" es el valor por defecto (empleo privado o público
+ * sin proceso de convocatoria identificable). Las claves son internas; los
+ * labels visibles son los de JOB_TYPE_LABEL.
  */
-export type JobType = "oposicion" | "bolsa" | "traslado" | "temporal" | "oferta";
+export type JobType = "convocatoria" | "bolsa" | "traslado" | "temporal" | "oferta";
 
 export const JOB_TYPE_LABEL: Record<JobType, string> = {
-  oposicion: "Oposición",
-  bolsa: "Bolsa de empleo",
-  traslado: "Concurso de traslados",
+  convocatoria: "Convocatoria",
+  bolsa: "Bolsa de trabajo",
+  traslado: "Cambio de adscripción",
   temporal: "Contratación temporal",
-  oferta: "Oferta de empleo",
+  oferta: "Vacante",
 };
 
-/** Tipos que se muestran en /oposiciones (solo empleo público con proceso selectivo). */
-export const OPOSICIONES_TYPES: readonly JobType[] = ["oposicion", "bolsa", "traslado"];
+/** Tipos que se muestran en /convocatorias (solo empleo público con proceso de convocatoria). */
+export const CONVOCATORIAS_TYPES: readonly JobType[] = ["convocatoria", "bolsa", "traslado"];
 
 /** Fuentes que publican exclusivamente empleo público aunque el sector no llegue informado. */
-const PUBLIC_SOURCES = new Set(["boe"]);
+const PUBLIC_SOURCES = new Set(["dof", "imss", "imss-bienestar", "issste", "ssa"]);
 
 function norm(text: string) {
   return text
@@ -39,25 +40,25 @@ export function isPublicJob(job: Pick<Job, "sector" | "source">) {
 
 // Patrones sobre texto normalizado (sin tildes, minúsculas).
 const TRASLADO_RE =
-  /concurso(s)? (general |abierto y permanente )?de (traslados?|movilidad)|concurso de provision|movilidad (interna|voluntaria)|traslado(s)? (voluntario|de personal)/;
+  /cambios? de (adscripcion|centro de trabajo|plaza)|permutas?|movilidad (interna|voluntaria)|concurso de (traslados?|movilidad)|traslado(s)? (voluntario|de personal)/;
 const BOLSA_RE =
-  /bolsa(s)? (unica )?(de (empleo|trabajo|contratacion|personal|interinos?)|abierta)|lista(s)? (de )?(espera|contratacion|empleo|reserva)|bolsa de empleo temporal/;
-const OPOSICION_RE =
-  /\boposicion(es)?\b|\bope\b|proceso(s)? selectivo(s)?|prueba(s)? selectiva(s)?|oferta(s)? de empleo publico|concurso[- ]oposicion|turno libre|promocion interna|estabilizacion|acceso (a la condicion de|como) personal|personal (estatutario|funcionario|laboral) fijo|plaza(s)? de (personal )?(estatutario|funcionario) fijo/;
+  /bolsa(s)? (unica )?de (trabajo|empleo|contratacion|personal)|bolsa abierta|lista(s)? de (espera|reserva|contratacion)/;
+const CONVOCATORIA_RE =
+  /\bconvocatorias?\b|concurso(s)? de (ingreso|seleccion|oposicion)|concurso[- ]oposicion|examen(es)? de (oposicion|seleccion|ingreso)|proceso(s)? de (seleccion|reclutamiento) (publico|abierto)|proceso(s)? selectivo(s)?|\bplazas? (vacantes? )?(de base|de confianza)|reclutamiento (masivo|nacional)|jornada(s)? de reclutamiento|\bresidencias? medicas?\b/;
 const TEMPORAL_RE =
-  /contratacion temporal|nombramiento (de personal )?(interino|eventual|temporal)|personal (interino|eventual)|interinidad|sustitucion/;
+  /contratacion (temporal|eventual)|contrato (temporal|eventual|por honorarios)|\bhonorarios\b|\beventual(es)?\b|suplencias?|\bsuplente(s)?\b|interinato|\binterin[oa]s?\b|sustitucion/;
 
 /**
- * Clasifica la oferta por tipo. Solo el empleo público puede ser oposición,
+ * Clasifica la vacante por tipo. Solo el empleo público puede ser convocatoria,
  * bolsa, traslado o contratación temporal; el resto es siempre "oferta".
  *
- * 1. Títulos nuevos: empiezan por la palabra de tipo ("Oposición …", "OPE …",
- *    "Bolsa de empleo …", "Concurso de traslados …", "Contratación temporal …").
- * 2. Títulos largos oficiales (BOE/boletines autonómicos): patrones en el título.
+ * 1. Títulos nuevos: empiezan por la palabra de tipo ("Convocatoria …",
+ *    "Bolsa de trabajo …", "Cambio de adscripción …", "Contratación temporal …").
+ * 2. Títulos largos oficiales (DOF, IMSS, ISSSTE, servicios estatales): patrones en el título.
  * 3. Último recurso: patrones fuertes en el arranque de la descripción y, para
  *    fuentes de listas de contratación, el tipo de la fuente.
- * Orden de prioridad: traslado > bolsa > oposición > temporal, porque un
- * título de traslados/bolsas puede mencionar "personal estatutario fijo".
+ * Orden de prioridad: traslado > bolsa > convocatoria > temporal, porque un
+ * título de cambio de adscripción o bolsa puede mencionar «plazas de base».
  */
 export function classifyJob(
   job: Pick<Job, "title" | "description" | "sector" | "source">,
@@ -79,10 +80,10 @@ function classifyUncached(
   const title = norm(job.title);
 
   // 1) Prefijo explícito.
-  if (/^(oposicion(es)?|ope)\b/.test(title)) return "oposicion";
+  if (/^convocatorias?\b/.test(title)) return "convocatoria";
   if (/^bolsas? de (empleo|trabajo)\b/.test(title)) return "bolsa";
-  if (/^concurso(s)? de (traslados?|movilidad)\b/.test(title)) return "traslado";
-  if (/^contratacion temporal\b/.test(title)) return "temporal";
+  if (/^(cambios? de adscripcion|concurso(s)? de (traslados?|movilidad))\b/.test(title)) return "traslado";
+  if (/^contratacion (temporal|eventual)\b/.test(title)) return "temporal";
 
   // 2) Título oficial largo.
   const byTitle = matchPatterns(title);
@@ -93,7 +94,7 @@ function classifyUncached(
   const byLead = matchPatterns(lead, true);
   if (byLead) return byLead;
 
-  // 4) Fuente de listas de contratación temporal (p. ej. Osakidetza).
+  // 4) Fuente de listas de contratación temporal (p. ej. una bolsa de trabajo estatal).
   const sourceName = norm(SOURCE_META[job.source?.toLowerCase() ?? ""]?.name ?? "");
   if (/listas? de contratacion temporal/.test(sourceName)) return "temporal";
 
@@ -103,20 +104,20 @@ function classifyUncached(
 function matchPatterns(text: string, strictOnly = false): JobType | null {
   if (TRASLADO_RE.test(text)) return "traslado";
   if (strictOnly) {
-    if (/bolsa(s)? (unica )?de (empleo|trabajo)\b/.test(text)) return "bolsa";
+    if (/bolsa(s)? de (empleo|trabajo)\b/.test(text)) return "bolsa";
     // En la descripción solo vale lo inequívoco.
-    if (/proceso(s)? selectivo(s)?|pruebas? selectivas?|concurso[- ]oposicion|\boposicion(es)?\b/.test(text)) {
-      return "oposicion";
+    if (/proceso(s)? selectivo(s)?|concurso de (ingreso|seleccion)|\bconvocatoria(s)?\b/.test(text)) {
+      return "convocatoria";
     }
     return null;
   }
   if (BOLSA_RE.test(text)) return "bolsa";
-  if (OPOSICION_RE.test(text)) return "oposicion";
+  if (CONVOCATORIA_RE.test(text)) return "convocatoria";
   if (TEMPORAL_RE.test(text)) return "temporal";
   return null;
 }
 
-/** ¿Pertenece a /oposiciones? (oposición, bolsa o concurso de traslados públicos). */
-export function isOposicionJob(job: Pick<Job, "title" | "description" | "sector" | "source">) {
-  return OPOSICIONES_TYPES.includes(classifyJob(job));
+/** ¿Pertenece a /convocatorias? (convocatoria, bolsa de trabajo o cambio de adscripción públicos). */
+export function isConvocatoriaJob(job: Pick<Job, "title" | "description" | "sector" | "source">) {
+  return CONVOCATORIAS_TYPES.includes(classifyJob(job));
 }

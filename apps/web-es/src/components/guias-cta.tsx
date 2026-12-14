@@ -3,39 +3,35 @@ import { getArticle, listNewsCategories, newsCategoryPath, newsPath } from "@/li
 
 const GUIDES = {
   convocatoria: {
-    slug: "como-leer-convocatoria-oposicion",
-    label: "Cómo leer una convocatoria de oposición",
+    slug: "como-identificar-convocatorias-falsas-salud",
+    label: "Cómo identificar convocatorias falsas en salud",
   },
   curriculum: {
-    slug: "curriculum-salud",
-    label: "Currículum para enfermería y profesiones sanitarias",
+    slug: "cedula-profesional-que-es-y-como-se-tramita",
+    label: "Cédula profesional: qué es y cómo se tramita",
   },
   carta: {
-    slug: "carta-presentacion-salud",
-    label: "Carta de presentación para hospitales y clínicas",
+    slug: "servicio-social-carreras-de-salud",
+    label: "Servicio social en carreras de salud",
   },
   alertas: {
-    slug: "alertas-empleo-salud",
-    label: "Cómo usar las alertas de empleo",
+    slug: "enarm-residencias-medicas-como-prepararte",
+    label: "ENARM y residencias médicas: cómo prepararte",
   },
 } as const;
 
 type GuideKey = keyof typeof GUIDES;
 
-/** Profesiones donde el currículum con colegiación/formación reglada es lo habitual. */
+/** Profesiones reguladas (cédula profesional). */
 const REGULATED = new Set([
   "Enfermería",
   "Medicina",
-  "TCAE",
   "Fisioterapia",
   "Técnico sanitario",
   "Farmacia",
-  "Técnico de farmacia",
   "Psicología",
   "Nutrición",
   "Odontología",
-  "Óptica y audiología",
-  "Veterinaria",
 ]);
 
 /**

@@ -6,12 +6,12 @@ import { useConsent } from "@/lib/consent";
 
 /**
  * Microsoft Clarity (mapas de cliques e gravações de sessão), 07/12/2026.
- * RGPD/ePrivacy (opt-in): só carrega DEPOIS de a pessoa aceitar as estatísticas, como o GA4.
+ * ePrivacy (opt-in): só carrega DEPOIS de a pessoa aceitar as estatísticas, como o GA4.
  * Ao retirar o consentimento: avisa o Clarity (consent false) e apaga os cookies _clck/_clsk.
  * Nunca carrega no /admin. Carrega depois da página (não pesa no LCP).
  */
 export const CLARITY_PROJECT_ID =
-  process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ?? "zqus4swas1";
+  process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ?? "";
 
 declare global {
   interface Window {

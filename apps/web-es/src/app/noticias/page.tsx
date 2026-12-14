@@ -12,7 +12,7 @@ export const revalidate = 3600;
 
 const TITLE = "Noticias de empleo y carreras sanitarias";
 const DESCRIPTION =
-  "Mercado laboral, oposiciones, salarios y guías para profesionales sanitarios en México. Análisis con datos de las vacantes de Empleo Salud.";
+  "Mercado laboral, convocatorias, salarios y guías para profesionales sanitarios en México. Análisis con datos de las vacantes de Empleo Salud.";
 
 export function generateMetadata(): Metadata {
   const hasArticles = listArticles().length > 0;
@@ -39,7 +39,7 @@ export default function NewsHubPage() {
   return (
     <NewsListView
       title={TITLE}
-      intro="Informes del mercado laboral, oposiciones, salarios y guías prácticas para quien trabaja, o quiere trabajar, en la salud en México."
+      intro="Informes del mercado laboral, convocatorias, salarios y guías prácticas para quien trabaja, o quiere trabajar, en la salud en México."
       articles={all.slice(0, NEWS_PAGE_SIZE)}
       activeCategory={null}
       breadcrumbs={[{ label: "Inicio", href: "/" }, { label: "Noticias" }]}

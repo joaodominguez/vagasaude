@@ -31,7 +31,7 @@ function resolveSegments(slug: string, district: string) {
     const category = resolveCategoryFromSegments(slug);
     return category ? { category, page } : null;
   }
-  // Solo profesión/estado o estado/provincia: evita capturar basura bajo /empleo/job/foo.
+  // Solo profesión/estado o estado/municipio: evita capturar basura bajo /empleo/job/foo.
   if (!professionFromSlug(slug) && !districtFromSlug(slug)) return null;
   const category = resolveCategoryFromSegments(slug, district);
   return category ? { category, page: 1 } : null;

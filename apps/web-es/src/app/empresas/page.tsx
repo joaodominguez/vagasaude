@@ -13,7 +13,7 @@ export const revalidate = 600;
 export async function generateMetadata(): Promise<Metadata> {
   const employers = listEmployers(await getJobs());
   const title = "Empresas sanitarias que contratan: vacantes por empleador";
-  const description = `Hospitales, clínicas, residencias y grupos sanitarios con vacantes de empleo: ${employers.length} empleadores con vacantes actualizadas cada día en ${SITE_NAME}.`;
+  const description = `Hospitales, clínicas y grupos de salud con vacantes de empleo: ${employers.length} empleadores con vacantes actualizadas cada día en ${SITE_NAME}.`;
   return {
     title,
     description,
@@ -36,7 +36,7 @@ export default async function EmployersIndexPage() {
               Empresas sanitarias que contratan
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-muted sm:text-base">
-              {employers.length} hospitales, clínicas, residencias, ópticas y grupos sanitarios con vacantes
+              {employers.length} hospitales, clínicas y grupos de salud con vacantes
               activas. En cada empresa encontrarás sus vacantes actuales, las áreas y estados donde
               contrata y los salarios publicados.
             </p>

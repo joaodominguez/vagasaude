@@ -23,44 +23,37 @@ const AREAS: Array<Omit<HomeArea, "count" | "href">> = [
   {
     key: "medicina",
     label: "Medicina y odontología",
-    description: "Médicos, especialistas y odontólogos: del SNS a la salud privada.",
+    description: "Médicos, especialistas y odontólogos: del IMSS e ISSSTE a la salud privada.",
     iconProfession: "Medicina",
     professions: ["Medicina", "Odontología"],
   },
   {
     key: "enfermeria",
     label: "Enfermería",
-    description: "Enfermeros/as en hospitales, residencias, centros de salud y atención domiciliaria.",
+    description: "Enfermería en hospitales, clínicas, centros de salud y atención domiciliaria.",
     iconProfession: "Enfermería",
     professions: ["Enfermería"],
   },
   {
-    key: "tcae",
-    label: "TCAE y cuidados",
-    description: "Técnicos en cuidados auxiliares de enfermería, celadores y apoyo asistencial.",
-    iconProfession: "TCAE",
-    professions: ["TCAE", "Celador", "Trabajo social"],
+    key: "apoyo",
+    label: "Trabajo social y apoyo",
+    description: "Trabajo social, asistentes médicos, camilleros y apoyo asistencial.",
+    iconProfession: "Trabajo social",
+    professions: ["Trabajo social", "Gestión y apoyo"],
   },
   {
     key: "tecnicos",
     label: "Técnicos sanitarios",
-    description: "Laboratorio, radiología, farmacia y otras profesiones técnicas.",
+    description: "Paramédicos (TUM), laboratorio, radiología, farmacia y otras profesiones técnicas.",
     iconProfession: "Técnico sanitario",
-    professions: ["Técnico sanitario", "Técnico de farmacia", "Óptica y audiología"],
+    professions: ["Técnico sanitario", "Farmacia"],
   },
   {
     key: "rehabilitacion",
     label: "Fisioterapia y rehabilitación",
-    description: "Fisioterapeutas, logopedas y terapeutas ocupacionales.",
+    description: "Fisioterapeutas, psicólogos y nutriólogos.",
     iconProfession: "Fisioterapia",
     professions: ["Fisioterapia", "Psicología", "Nutrición"],
-  },
-  {
-    key: "veterinaria",
-    label: "Veterinaria y farmacia",
-    description: "Veterinarios y farmacéuticos en clínicas, oficinas de farmacia y hospitales.",
-    iconProfession: "Veterinaria",
-    professions: ["Veterinaria", "Farmacia"],
   },
 ];
 
@@ -82,7 +75,7 @@ export function listHomeAreas(jobs: Job[]): HomeArea[] {
 
 export type HomePath = { count: number; employers: Employer[] };
 
-/** «Dos caminos»: vacantes públicas (SNS) y privadas/concertadas, con las primeras entidades de cada una. */
+/** «Dos caminos»: vacantes públicas (IMSS, ISSSTE, servicios estatales) y privadas, con las primeras entidades de cada una. */
 export function homePaths(jobs: Job[]): { publicPath: HomePath; privatePath: HomePath } {
   const employers = listEmployers(jobs);
   const isPublicEmployer = (employer: Employer) => employer.jobs.some((job) => isPublicJob(job));

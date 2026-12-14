@@ -100,7 +100,7 @@ const VENUES: VenueRule[] = [
   { re: /oficinas?\s+de\s+farmacia|\bfarmacia\b/, label: "Farmacia" },
 ];
 
-const PUBLIC_BODY_RE = /^(?:servicio\s+(?:andaluz|madrileno|gallego|canario|murciano|extremeno|aragones|navarro|vasco|catalan|cantabro|riojano|balear)|sas\b|sescam|sacyl|sergas|salud\b|osakidetza|ib-?salut|ics\b|sespa|scs\b|ingesa|gerencia)/;
+const PUBLIC_BODY_RE = /^(?:imss|imss[- ]?bienestar|issste|ssa\b|secretaria\s+de\s+salud|servicios?\s+(?:estatales?\s+)?de\s+salud|sedesa|isem|instituto\s+nacional|hospital\s+(?:general|regional|civil)|gobierno\s+(?:del\s+estado|federal))/;
 
 /** Tipo de centro cuando el texto lo dice claramente (máx. 2). */
 export function extractVenue(
@@ -199,12 +199,12 @@ export function specialtyFromTitle(title: string): string | null {
 // ---------- Sector ----------
 
 const SNS_RE =
-  /servicio\s+(?:andaluz|madrileno|gallego|canario|murciano|extremeno|aragones|navarro|vasco|catalan|cantabro|riojano|balear|de\s+salud)|\bsas\b|sescam|sacyl|sergas|osakidetza|ib-?salut|\bics\b|\bsespa\b|\bscs\b|ingesa|\bsns\b|consejeria\s+de\s+salud|gerencia\s+(?:regional|de\s+atencion)|hospital\s+universitario|salud\b/;
+  /\bimss\b|imss[- ]?bienestar|\bissste\b|\bssa\b|secretaria\s+de\s+salud|servicios?\s+(?:estatales?\s+)?de\s+salud|\bsedesa\b|\bisem\b|instituto\s+nacional|hospital\s+(?:general|regional|civil)|gobierno\s+(?:del\s+estado|federal)/;
 
-/** «Público (SNS)», «Público», «Privado», «Concertado»… */
+/** «Público (sector salud)», «Público», «Privado», «Concertado»… */
 export function sectorLabel(job: { sector: string; company: string }): string {
   if (job.sector === "Público") {
-    return SNS_RE.test(foldText(job.company)) ? "Público (SNS)" : "Público";
+    return SNS_RE.test(foldText(job.company)) ? "Público (sector salud)" : "Público";
   }
   return job.sector;
 }
@@ -216,7 +216,7 @@ function usefulValue(value: string | null | undefined): string | null {
   return !text || ["a convenir", "no indicado", "n/d", "-"].includes(foldText(text)) ? null : text;
 }
 
-/** «Madrid», «Getafe, Comunidad de Madrid» (ciudad + estado cuando difiere). */
+/** «Jalisco», «Zapopan, Jalisco» (ciudad + estado cuando difiere). */
 export function locationLabel(job: { city?: string | null; district?: string | null }): string | null {
   const city = usefulValue(job.city);
   const district = usefulValue(job.district);
@@ -225,9 +225,9 @@ export function locationLabel(job: { city?: string | null; district?: string | n
 }
 
 const HEALTH_BODY_RE =
-  /servicio\s+(?:andaluz|madrileno|gallego|canario|murciano|extremeno|aragones|navarro|vasco|catalan|cantabro|riojano|balear|de\s+salud|asturiano)|\b(?:sas|sermas|scs|ics|sms|sescam|sacyl|sergas|sespa|salud|osakidetza|ingesa|ib-?salut|aragonsalud)\b|osakidetza|ib-?salut|gestion\s+sanitaria|hospital\w*|consorci\w*\s+sanitari\w*|consorcio\s+sanitari\w*|instituto\s+catalan\s+de\s+la\s+salud|institut\s+catala\s+de\s+la\s+salut|area\s+(?:de\s+)?salud|gerencia\s+(?:regional|de\s+atencion)|consejeria\s+de\s+(?:salud|salud)/;
+  /\bimss\b|imss[- ]?bienestar|\bissste\b|\bssa\b|secretaria\s+de\s+salud|servicios?\s+(?:estatales?\s+)?de\s+salud|\bsedesa\b|\bisem\b|hospital\w*|instituto\s+nacional|clinica\w*|sanatorio\w*/;
 
-/** ¿El organismo es un servicio de salud / hospital / consorcio sanitario? (para la referencia salarial en convocatorias) */
+/** ¿El organismo es una institución de salud u hospital? (para la referencia salarial en convocatorias) */
 export function isHealthBody(company: string | null | undefined): boolean {
   return HEALTH_BODY_RE.test(foldText(company ?? ""));
 }

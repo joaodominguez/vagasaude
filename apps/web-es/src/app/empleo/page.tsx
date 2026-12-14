@@ -31,12 +31,12 @@ const PAGE_SIZE = 20;
 const LISTING_METADATA: Metadata = {
   title: "Empleo sanitario en México: búsqueda y filtros",
   description:
-    "Busca vacantes de enfermería, medicina, TCAE, fisioterapia y otras profesiones sanitarias en México. Filtra por estado, sector y contrato.",
+    "Busca vacantes de enfermería, medicina, fisioterapia y otras profesiones sanitarias en México. Filtra por estado, sector y contrato.",
   alternates: { canonical: "/empleo" },
   openGraph: {
     title: "Empleo sanitario en México: búsqueda y filtros",
     description:
-      "Busca vacantes de enfermería, medicina, TCAE, fisioterapia y otras profesiones sanitarias en México. Filtra por estado, sector y contrato.",
+      "Busca vacantes de enfermería, medicina, fisioterapia y otras profesiones sanitarias en México. Filtra por estado, sector y contrato.",
     url: "/empleo",
     type: "website",
   },
@@ -44,7 +44,7 @@ const LISTING_METADATA: Metadata = {
     card: "summary_large_image",
     title: "Empleo sanitario en México: búsqueda y filtros",
     description:
-      "Busca vacantes de enfermería, medicina, TCAE, fisioterapia y otras profesiones sanitarias en México. Filtra por estado, sector y contrato.",
+      "Busca vacantes de enfermería, medicina, fisioterapia y otras profesiones sanitarias en México. Filtra por estado, sector y contrato.",
   },
 };
 

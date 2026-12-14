@@ -10,7 +10,7 @@ import { getJobs } from "@/lib/jobs-data";
 import { buildJobsMeta, jobLastmod, listSitemapJobs } from "@/lib/sitemap-jobs";
 import { RECENT_PATH } from "@/lib/recent-jobs";
 import { employerLastmod, listEmployers } from "@/lib/employers";
-import { listEligibleOposiciones, listOposiciones } from "@/lib/oposiciones";
+import { listEligibleConvocatorias, listConvocatorias } from "@/lib/convocatorias";
 import {
   listArticles,
   listNewsCategories,
@@ -22,7 +22,6 @@ import {
 import { CAREERS } from "@/lib/salary-tables";
 import { validLastmodMs } from "@/lib/lastmod";
 import { SITE_URL } from "@/lib/seo";
-import { readStrikes } from "@/lib/huelgas";
 
 export const dynamic = "force-dynamic";
 
@@ -76,18 +75,14 @@ async function buildPagesSitemap() {
   // lastmod = última publicación real (no «ahora»): Google/Bing solo se fían del lastmod si refleja cambios.
   const jobs = await getJobs();
   const latest = newestPublished(jobs, STATIC_PAGES_UPDATED);
-  const strikes = await readStrikes();
   const entries = [
     urlEntry(`${SITE_URL}/`, latest, "weekly", "1.0"),
     urlEntry(`${SITE_URL}/empleo`, latest, "daily", "0.9"),
     urlEntry(`${SITE_URL}${RECENT_PATH}`, latest, "hourly", "0.9"),
     urlEntry(`${SITE_URL}/alertas`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
-    urlEntry(`${SITE_URL}/huelgas`, strikes?.updatedAt ? new Date(strikes.updatedAt) : STATIC_PAGES_UPDATED, "daily", "0.6"),
     urlEntry(`${SITE_URL}/como-funciona`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/como-recopilamos-las-ofertas`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
     urlEntry(`${SITE_URL}/datos`, latest, "daily", "0.7"),
-    // C8 (04/12): directorio de bolsas (enlaces oficiales + vacantes abiertas por estado, cambia con el catálogo).
-    urlEntry(`${SITE_URL}/bolsas-de-empleo`, latest, "weekly", "0.7"),
     urlEntry(`${SITE_URL}/privacidad`, STATIC_PAGES_UPDATED, "weekly", "0.6"),
     urlEntry(`${SITE_URL}/aviso-legal`, STATIC_PAGES_UPDATED, "monthly", "0.3"),
     urlEntry(`${SITE_URL}/quienes-somos`, STATIC_PAGES_UPDATED, "monthly", "0.5"),
@@ -153,12 +148,12 @@ ${entries.join("\n")}
 `;
 }
 
-async function buildOposicionesSitemap() {
+async function buildConvocatoriasSitemap() {
   const now = new Date();
-  const items = listOposiciones(await getJobs());
+  const items = listConvocatorias(await getJobs());
   // Hub solo con convocatorias; sub-landings solo con ≥1 (profesión) / ≥3 (estado).
   const paths = items.length
-    ? ["/oposiciones", ...listEligibleOposiciones(items).map((ref) => ref.path)]
+    ? ["/convocatorias", ...listEligibleConvocatorias(items).map((ref) => ref.path)]
     : [];
   const latest = items[0]?.job.publishedAt
     ? new Date(Math.min(Date.parse(items[0].job.publishedAt) || Date.now(), Date.now()))
@@ -167,7 +162,7 @@ async function buildOposicionesSitemap() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths
   .map((path) =>
-    urlEntry(`${SITE_URL}${path}`, latest, "daily", path === "/oposiciones" ? "0.85" : "0.75"),
+    urlEntry(`${SITE_URL}${path}`, latest, "daily", path === "/convocatorias" ? "0.85" : "0.75"),
   )
   .join("\n")}
 </urlset>
@@ -266,8 +261,8 @@ export async function GET(
   if (segment === "categories.xml") {
     return xmlResponse(await buildCategoriesSitemap());
   }
-  if (segment === "oposiciones.xml") {
-    return xmlResponse(await buildOposicionesSitemap());
+  if (segment === "convocatorias.xml") {
+    return xmlResponse(await buildConvocatoriasSitemap());
   }
   if (segment === "salarios.xml") {
     return xmlResponse(buildSalariesSitemap());

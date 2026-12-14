@@ -1,5 +1,18 @@
-import { LEGAL_PLACEHOLDERS_PENDING } from "@/lib/legal";
+import { LEGAL_PLACEHOLDERS_PENDING, LEGAL_REVIEW_NOTICE, LEGAL_REVIEW_PENDING } from "@/lib/legal";
 import { getLegal } from "@/lib/legal-data";
+
+/** Aviso visible en las páginas legales de México mientras no las revise un jurista (ver LEGAL_REVIEW_PENDING). */
+export function LegalReviewNotice() {
+  if (!LEGAL_REVIEW_PENDING) return null;
+  return (
+    <p
+      role="note"
+      className="rounded-lg border border-amber-500 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900"
+    >
+      {LEGAL_REVIEW_NOTICE}. Este documento es un borrador y puede cambiar.
+    </p>
+  );
+}
 
 /** Bloque de identificación del titular (compartido por las páginas legales). */
 export function LegalOwnerList() {
@@ -14,8 +27,8 @@ export function LegalOwnerList() {
         </p>
       ) : null}
       <ul>
-        <li>Titular: {LEGAL_OWNER.name}</li>
-        <li>NIF/NIE/CIF: {LEGAL_OWNER.taxId}</li>
+        <li>Responsable / titular: {LEGAL_OWNER.name}</li>
+        <li>Identificación fiscal: {LEGAL_OWNER.taxId}</li>
         <li>Domicilio: {LEGAL_OWNER.address}</li>
         <li>
           Correo electrónico:{" "}

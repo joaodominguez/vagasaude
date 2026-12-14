@@ -14,7 +14,7 @@ import { validLastmodMs } from "@/lib/lastmod";
 export const EMPLOYER_MIN_JOBS = 5;
 export const EMPLOYER_JOBS_SHOWN = 30;
 
-const ANONYMOUS_RE = /anunciante|confidencial|sigilos|n[aã]o divulgad|n[aã]o informad|via (sine|iefp|sne)|empresa parceira/i;
+const ANONYMOUS_RE = /anunciante|confidencial|an[oó]nim|no divulgad|no informad|empresa del sector|bolsa de trabajo|v[ií]a (sne|dof)/i;
 
 export type Employer = {
   slug: string;
@@ -155,7 +155,7 @@ function salaryStats(jobs: Job[]): SalaryRow[] {
       (parsed.minValue != null && parsed.maxValue != null
         ? (parsed.minValue + parsed.maxValue) / 2
         : undefined);
-    if (!value || value < 500 || value > 100000) continue;
+    if (!value || value < 3000 || value > 100000) continue;
     const list = byProfession.get(job.profession) ?? [];
     list.push(value);
     byProfession.set(job.profession, list);
@@ -176,7 +176,7 @@ function salaryStats(jobs: Job[]): SalaryRow[] {
 }
 
 export function formatMoney(value: number) {
-  return value.toLocaleString("es-MX", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  return value.toLocaleString("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
 }
 
 function listLabels(items: { label: string }[], max = 3) {

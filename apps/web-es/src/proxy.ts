@@ -9,7 +9,7 @@ const GONE_LINKS: Array<[string, string]> = [
   ["/empleo/medicina", "Medicina"],
   ["/empleo/fisioterapia", "Fisioterapia"],
   ["/empleo/farmacia", "Farmacia"],
-  ["/empleo/celador", "Celador"],
+  ["/empleo/tecnico-sanitario", "Técnico sanitario"],
 ];
 
 const GONE_FALLBACK_HTML = `<!doctype html>
@@ -58,7 +58,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith("/empleo/")) {
-    // Solo /empleo/<slug> (una parte): las categorías profesión/provincia tienen más partes o no son vacantes.
+    // Solo /empleo/<slug> (una parte): las categorías profesión/estado tienen más partes o no son vacantes.
     const slug = pathname.slice("/empleo/".length).replace(/\/$/, "");
     if (
       slug &&

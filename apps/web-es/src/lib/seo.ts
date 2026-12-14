@@ -5,29 +5,25 @@ import { employerLogo } from "@/lib/sources";
 import { mapEmploymentType } from "@/lib/employment-type";
 import { jsonLdSalary } from "@/lib/jsonld-salary";
 import type { Legal } from "@/lib/legal-data";
-import { isSneJob, sneOfferSentence, sneRoleTitle } from "@/lib/sne";
 import { jobTitleTag } from "@/lib/job-title-tag";
 import { isEvergreen } from "@/lib/job-display";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://empleosalud.com.mx";
 
-/** Nombre propuesto (pendiente de confirmar por el propietario). */
+/** Nombre del portal. */
 export const SITE_NAME = "Empleo Salud";
 
-/** Grafia alternativa da marca (como as pessoas a pesquisam), para o nome do site no Google. */
+/** Grafía alternativa de la marca (cómo la buscan las personas), para el nombre del sitio en Google. */
 export const SITE_ALTERNATE_NAME = "Empleo Salud";
 export const DEFAULT_DESCRIPTION =
-  "Empleo sanitario en México: enfermería, medicina, TCAE, fisioterapia y más. Público, privado y concertado en un solo sitio: busca e inscríbete.";
+  "Vacantes de salud en México: enfermería, medicina, técnicos, fisioterapia y más. IMSS, IMSS-Bienestar, ISSSTE, hospitales privados y convocatorias oficiales en un solo sitio.";
 
 export const HOME_TITLE = `${SITE_NAME} — Empleo sanitario en México`;
 
 export const HOME_DESCRIPTION = DEFAULT_DESCRIPTION;
 
-/**
- * C6 (03/12): hreflang recíproco só na home dos 4 sites de saúde (mesma marca, um por país). As outras páginas não
- * têm equivalentes diretos nos outros mercados, por isso ficam sem hreflang.
- */
+/** hreflang recíproco solo en la home de los portales de salud (uno por país). */
 export const HOME_HREFLANG = {
   "pt-PT": "https://vagasaude.pt/",
   "pt-BR": "https://vagasaude.com.br/",
@@ -169,11 +165,13 @@ export function buildJobMetadata(
   };
 }
 
-/** "1.499,15" / "1499.15" / "25.000" → número (formato es-MX). */
-function parseEuroAmount(raw: string) {
+/** "25,000" / "25,000.50" / "25000" → número (formato es-MX: coma de miles, punto decimal). */
+function parseMxnAmount(raw: string) {
   let value = raw.trim();
-  if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(value)) {
-    value = value.replace(/\./g, "").replace(",", ".");
+  if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(value)) {
+    value = value.replace(/,/g, "");
+  } else if (/^\d{1,3}(?:\.\d{3})+$/.test(value)) {
+    value = value.replace(/\./g, "");
   } else {
     value = value.replace(",", ".");
   }
@@ -182,11 +180,11 @@ function parseEuroAmount(raw: string) {
 }
 
 /**
- * Retribución anunciada (ej.: "1.230 €/mes", "De 25.000€ a 35.000€ brutos/año").
- * No inventa valores: devuelve null si no hay importe en euros.
+ * Sueldo anunciado (ej.: "$12,500 mensuales", "De $9,000 a $13,500 MXN al mes", "$85 por hora").
+ * No inventa valores: devuelve null si no hay importe en pesos (símbolo $ o MXN/pesos).
  */
 export function parseAnnouncedSalary(salary: string | null | undefined): {
-  currency: "EUR";
+  currency: "MXN";
   unitText: "HOUR" | "DAY" | "MONTH" | "YEAR";
   value?: number;
   minValue?: number;
@@ -195,25 +193,25 @@ export function parseAnnouncedSalary(salary: string | null | undefined): {
   if (!salary?.trim()) return null;
   const text = salary.trim();
   const amounts = [
-    ...text.matchAll(/(\d[\d.,]*)\s*(?:€|eur(?:os)?\b)|€\s*(\d[\d.,]*)/gi),
+    ...text.matchAll(/\$\s*(\d[\d.,]*)|(\d[\d.,]*)\s*(?:mxn|m\.n\.|pesos?(?:\s+mexicanos?)?\b)/gi),
   ]
-    .map((match) => parseEuroAmount(match[1] || match[2] || ""))
+    .map((match) => parseMxnAmount(match[1] || match[2] || ""))
     .filter((n): n is number => n != null);
   if (amounts.length === 0) return null;
   const lower = text.toLowerCase();
   let unitText: "HOUR" | "DAY" | "MONTH" | "YEAR" = "MONTH";
-  if (/\/\s*h\b|por hora|€\/hora|euros\/hora/.test(lower)) unitText = "HOUR";
-  else if (/\/\s*d[ií]a|diari/.test(lower)) unitText = "DAY";
-  else if (/\/\s*a[nñ]o|anual|al a[nñ]o|brutos?\/a[nñ]o/.test(lower) || Math.min(...amounts) >= 10000) unitText = "YEAR";
+  if (/\/\s*h\b|por hora|la hora|pesos\/hora/.test(lower)) unitText = "HOUR";
+  else if (/\/\s*d[ií]a|diari|por d[ií]a|al d[ií]a/.test(lower)) unitText = "DAY";
+  else if (/\/\s*a[nñ]o|anual|al a[nñ]o|por a[nñ]o/.test(lower) || Math.min(...amounts) >= 150000) unitText = "YEAR";
   if (amounts.length >= 2) {
     return {
-      currency: "EUR",
+      currency: "MXN",
       unitText,
       minValue: Math.min(...amounts),
       maxValue: Math.max(...amounts),
     };
   }
-  return { currency: "EUR", unitText, value: amounts[0] };
+  return { currency: "MXN", unitText, value: amounts[0] };
 }
 
 /** baseSalary solo con período explícito e importe plausible (ver jsonld-salary.ts). */
@@ -253,15 +251,14 @@ export function buildJobPostingJsonLd(job: Job) {
   return {
     "@context": "https://schema.org",
     "@type": "JobPosting",
-    // C3: las vacantes del SNE llevan el puesto («Fisioterapeuta»), no la ocupación CNO con la ciudad.
-    title: isSneJob(job) ? sneRoleTitle(job.title) : job.title,
+    title: job.title,
     description,
     ...(datePosted ? { datePosted } : {}),
     ...(validThrough ? { validThrough } : {}),
     // Del contrato de la fuente (o título/inicio de la descripción); OTHER solo sin ninguna señal.
     employmentType:
       mapEmploymentType({
-        contract: job.contract || (isSneJob(job) ? sneOfferSentence(job.description) : null),
+        contract: job.contract || null,
         title: job.title,
         description: job.description,
       }) ?? "OTHER",

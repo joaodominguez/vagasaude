@@ -130,7 +130,7 @@ export function makeDedupeHash(title: string, company: string, district: string)
     .digest("hex");
 }
 
-/** Veterinaria tiene landing propia (antes caía en Medicina/Enfermería). */
+/** Veterinaria queda fuera del catálogo de México: se agrupa en «Otros» (antes caía en Medicina/Enfermería). */
 function isVeterinaryTitle(title: string) {
   return normalize(title).includes("veterin");
 }
@@ -138,12 +138,12 @@ function isVeterinaryTitle(title: string) {
 export function guessProfession(title: string, fallback = "Otros") {
   // "Técnico/a Superior", "Trabajador/a social" → sin la marca de género.
   const t = normalize(title.replace(/\/(?:a|as|os|o)\b/gi, ""));
-  if (t.includes("veterin")) return "Veterinaria";
+  if (t.includes("veterin")) return "Otros";
   // Profesiones sanitarias reguladas: óptico-optometrista y técnico superior en audiología protésica.
-  if (/optometr|optico optometrista|audioprotesi|audiologia protesica/.test(t)) return "Óptica y audiología";
+  if (/optometr|optico optometrista|audioprotesi|audiologia protesica/.test(t)) return "Técnico sanitario";
   // Solo títulos que empiezan por "Formación …" (no texto de descripción).
   if (t.length < 70 && t.startsWith("formacion ")) return "Formación";
-  // Mantener sincronizado con scrapers-es/common/normalize.py (guess_profession).
+  // Mantener sincronizado con scrapers-mx/common/normalize.py (guess_profession).
   // El primer grupo que coincide gana: el orden importa.
   const rules: Array<[string[], string]> = [
     [
@@ -180,7 +180,7 @@ export function guessProfession(title: string, fallback = "Otros") {
         "product specialist",
         "especialista de producto",
       ],
-      "Comercial / Farma",
+      "Otros",
     ],
     [
       [
@@ -193,7 +193,7 @@ export function guessProfession(title: string, fallback = "Otros") {
         "tecnica media sanitaria farmacia",
         "parafarmacia",
       ],
-      "Técnico de farmacia",
+      "Farmacia",
     ],
     [["farmaceutic", "farmacia", "pharmacist"], "Farmacia"],
     [
@@ -208,7 +208,7 @@ export function guessProfession(title: string, fallback = "Otros") {
       ],
       "Odontología",
     ],
-    // TCAE antes de Enfermería ("auxiliar de enfermería" contiene "enfermer").
+    // Auxiliares de enfermería y cuidadores → Enfermería (en México no hay categoría TCAE).
     [
       [
         "tcae",
@@ -228,9 +228,9 @@ export function guessProfession(title: string, fallback = "Otros") {
         "auxiliar de clinica",
         "auxiliar de ayuda a domicilio",
       ],
-      "TCAE",
+      "Enfermería",
     ],
-    [["celador", "celadora", "camillero", "camillera"], "Celador"],
+    [["celador", "celadora", "camillero", "camillera"], "Gestión y apoyo"],
     [["enfermer", "matron", "nurse", "nursing"], "Enfermería"],
     // Técnicos con título explícito (antes de Medicina: "técnico en radiodiagnóstico").
     [
@@ -693,7 +693,7 @@ export function toJobCard(job: StoredJob): JobCardData {
     city: job.locationConcelho || job.locationDistrict,
     sector: SECTOR_LABEL[job.sector],
     contract: job.contractType || CONTRACT_UNKNOWN,
-    profession: isVeterinaryTitle(job.title) ? "Veterinaria" : job.profession,
+    profession: isVeterinaryTitle(job.title) ? "Otros" : job.profession,
     publishedLabel: publishedLabel(stablePublishedAt(job.publishedAt, job.createdAt)),
     publishedAt: stablePublishedAt(job.publishedAt, job.createdAt),
     firstSeenAt: job.createdAt,
@@ -1210,7 +1210,7 @@ async function ingestJobsUnlocked(
       cleanDescription(decodeHtmlEntities(item.description || "").trim() || title),
     );
     const profession = isVeterinaryTitle(title)
-      ? "Veterinaria"
+      ? "Otros"
       : !item.profession?.trim() || item.profession.trim() === "Otros"
         ? guessProfession(title, item.profession?.trim() || "Otros")
         : item.profession.trim();

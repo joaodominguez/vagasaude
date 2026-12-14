@@ -11,7 +11,7 @@ import {
 } from "@/lib/consent";
 
 /**
- * Banner opt-in (RGPD): aparece mientras no haya una elección vigente. «Aceptar» y
+ * Banner opt-in: aparece mientras no haya una elección vigente. «Aceptar» y
  * «Rechazar» tienen el mismo destaque; no hay casillas premarcadas. El enlace del
  * pie de página («Configurar cookies») lo reabre para cambiar de idea.
  */

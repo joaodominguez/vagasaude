@@ -3,6 +3,7 @@ import Link from "@/components/site-link";
 import { Footer } from "@/components/footer";
 import { CookieSettingsButton } from "@/components/cookie-settings-button";
 import { Header } from "@/components/header";
+import { LegalReviewNotice } from "@/components/legal-owner";
 import { cmsPageMetadata, renderCmsPage } from "@/lib/cms-pages-render";
 import { getLegal } from "@/lib/legal-data";
 import { SITE_NAME } from "@/lib/seo";
@@ -47,6 +48,7 @@ export default async function CookiesPage() {
         <article className="prose-page">
           <p className="section-kicker">Transparencia</p>
           <h1>Política de cookies</h1>
+          <LegalReviewNotice />
           <p>Última actualización: {LEGAL_LAST_UPDATED}.</p>
 
           <h2>1. ¿Qué son las cookies?</h2>
@@ -62,10 +64,10 @@ export default async function CookiesPage() {
 
           <h2>2. Responsable</h2>
           <p>
-            {LEGAL_OWNER.name} (NIF {LEGAL_OWNER.taxId}), marca {SITE_NAME}, de Quase (quase.pt), contacto{" "}
+            {LEGAL_OWNER.name} ({LEGAL_OWNER.taxId}), marca {SITE_NAME}, de Quase (quase.pt), contacto{" "}
             <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a>.
             Consulta el <Link href="/aviso-legal">aviso legal</Link> y la{" "}
-            <Link href="/privacidad">política de privacidad</Link>.
+            <Link href="/privacidad">aviso de privacidad</Link>.
           </p>
 
           <h2>3. Cookies técnicas necesarias (sin consentimiento)</h2>
@@ -194,37 +196,21 @@ export default async function CookiesPage() {
             carga en las páginas siguientes.
           </p>
 
-          <h2>5. Terceros y transferencias internacionales</h2>
+          <h2>5. Terceros y transferencias</h2>
           <p>
-            Google Ireland Ltd. y Google LLC (Google Analytics y Google Tag
-            Manager) pueden tratar datos en Estados Unidos u otros países fuera
-            del Espacio Económico Europeo. Dichas transferencias se amparan en
-            la decisión de adecuación del Marco de Privacidad de Datos UE-EE.
-            UU. (si el proveedor está certificado) y/o en cláusulas
-            contractuales tipo de la Comisión Europea. Solo se producen con
-            datos de analítica si aceptas las cookies analíticas. Más
-            información en la política de privacidad de{" "}
-            <a
-              href="https://policies.google.com/privacy"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            Google LLC (Google Analytics y Google Tag Manager) y Microsoft Corporation (Microsoft Clarity) pueden
+            tratar datos fuera de México, en Estados Unidos u otros países. Solo reciben datos de analítica si aceptas
+            las cookies analíticas. Más información en la política de privacidad de{" "}
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
               Google
-            </a>
-            {" "}y de{" "}
-            <a
-              href="https://privacy.microsoft.com/privacystatement"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Microsoft
             </a>{" "}
-            (Microsoft Ireland Operations Limited y Microsoft Corporation, para
-            Microsoft Clarity, con las mismas garantías). Otros terceros que
-            tratan datos técnicos (Cloudflare como CDN y netcup como
-            alojamiento) se describen en la{" "}
-            <Link href="/privacidad">política de privacidad</Link>; no instalan
-            cookies de seguimiento en tu dispositivo.
+            y de{" "}
+            <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">
+              Microsoft
+            </a>
+            . Otros terceros que tratan datos técnicos (Cloudflare como CDN y netcup como alojamiento) se describen en
+            el <Link href="/privacidad">aviso de privacidad</Link>; no instalan cookies de seguimiento en tu
+            dispositivo.
           </p>
 
           <h2>6. Cómo aceptar, rechazar o retirar el consentimiento</h2>
@@ -244,16 +230,8 @@ export default async function CookiesPage() {
 
           <h2>7. Más información</h2>
           <p>
-            Guía de la AEPD sobre cookies:{" "}
-            <a
-              href="https://www.aepd.es/guias/guia-cookies.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              aepd.es
-            </a>
-            . Si tienes dudas, escríbenos a{" "}
-            <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a>.
+            Más detalle sobre tus datos y derechos ARCO en el <Link href="/privacidad">aviso de privacidad</Link>. Si
+            tienes dudas, escríbenos a <a href={`mailto:${LEGAL_OWNER.email}`}>{LEGAL_OWNER.email}</a>.
           </p>
         </article>
       </main>

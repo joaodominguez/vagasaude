@@ -31,7 +31,7 @@ export function isSitemapJob(
 
 /**
  * Profesiones clínicas (las que más buscan los candidatos y más peso tienen para Google for Jobs).
- * Fuera: Técnico de farmacia, Óptica y audiología, Veterinaria, Trabajo social, Celador,
+ * Fuera: Trabajo social,
  * Gestión y apoyo, Administrativo, Formación y Otros.
  */
 const CLINICAL_PROFESSIONS = new Set([
@@ -39,7 +39,6 @@ const CLINICAL_PROFESSIONS = new Set([
   "Medicina",
   "Fisioterapia",
   "Farmacia",
-  "TCAE",
   "Técnico sanitario",
   "Odontología",
   "Psicología",
@@ -52,9 +51,9 @@ export function isClinicalJob(job: Pick<Job, "profession">): boolean {
 
 /**
  * Fuentes de bajo valor: vacantes sindicadas que ya están en muchos portales y sin nombre de empresa
- * (SNE = «Empresa anunciante (vía Sistema Nacional de Empleo)», ~24 % de las publicadas).
+ * (sin ejemplos en México por ahora).
  */
-const SYNDICATED_SOURCES = new Set(["sne"]);
+const SYNDICATED_SOURCES = new Set<string>([]);
 
 /** Vacantes del jobs.xml (y, por arrastre, de la Indexing API e IndexNow, que leen este sitemap). */
 export async function listSitemapJobs(now: number = Date.now()): Promise<Job[]> {

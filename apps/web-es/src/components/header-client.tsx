@@ -9,9 +9,10 @@ import { SocialLinks } from "./social-links";
 import { ThemeToggle } from "./theme-toggle";
 
 const NAV_ITEMS = [
-  { href: "/empleo", label: "Buscar empleo" },
-  { href: "/empleo/hoy", label: "Vacantes de hoy" },
-  { href: "/oposiciones", label: "Oposiciones" },
+  { href: "/empleo", label: "Vacantes" },
+  { href: "/convocatorias", label: "Convocatorias" },
+  { href: "/salarios", label: "Salarios" },
+  { href: "/empresas", label: "Empresas" },
   { href: "/noticias", label: "Noticias" },
   { href: "/favoritos", label: "Favoritos" },
   { href: "/alertas", label: "Crear alerta" },
@@ -19,7 +20,9 @@ const NAV_ITEMS = [
 
 const NEWS_HREF = "/noticias";
 // Solo en pantalla grande (lg+): en md la barra ya va justa. En el menú móvil aparece siempre.
-const LARGE_ONLY_HREFS = new Set<string>(["/empleo/hoy"]);
+const LARGE_ONLY_HREFS = new Set<string>();
+// Favoritos ya tiene su icono en la barra (FavoritesBadge): solo aparece en el menú móvil.
+const MOBILE_ONLY_HREFS = new Set<string>(["/favoritos"]);
 const ALERT_HREF = "/alertas";
 
 export function HeaderClient({
@@ -102,7 +105,7 @@ export function HeaderClient({
           className="hidden items-center gap-8 text-sm font-semibold md:flex"
         >
           {navItems
-            .filter((item) => item.href !== ALERT_HREF)
+            .filter((item) => item.href !== ALERT_HREF && !MOBILE_ONLY_HREFS.has(item.href))
             .map((item) => (
               <Link
                 key={item.href}

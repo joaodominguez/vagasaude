@@ -8,8 +8,8 @@ import {
 } from "@/lib/categories";
 import { articlesForCategory, newsPath } from "@/lib/news";
 import { enLugar } from "@/lib/es-locative";
-import { isOposicionJob } from "@/lib/job-type";
-import { oposicionesPath } from "@/lib/oposiciones";
+import { isConvocatoriaJob } from "@/lib/job-type";
+import { convocatoriasPath } from "@/lib/convocatorias";
 import {
   formatEuro,
   formatEuroRange,
@@ -20,7 +20,7 @@ import { careerForProfession } from "@/lib/salary-tables";
 const DAY_MS = 86_400_000;
 
 const professionLabel = (profession: string) =>
-  profession === "TCAE" ? "TCAE" : profession.toLowerCase();
+  profession.toLowerCase();
 
 function countBy(values: string[], limit: number) {
   const counts = new Map<string, number>();
@@ -123,9 +123,9 @@ export function CategoryInsights({
       ? getSalaryBenchmark(category.profession)
       : null;
   const salaryCareer = careerForProfession(category.profession ?? null);
-  const oposicionesCount =
+  const convocatoriasCount =
     category.kind === "profession" && category.profession
-      ? jobs.filter(isOposicionJob).length
+      ? jobs.filter(isConvocatoriaJob).length
       : 0;
   const topEmployers = employers
     .slice(0, 3)
@@ -145,9 +145,9 @@ export function CategoryInsights({
       q: `¿Cuál es el sueldo de referencia en ${what}?`,
       a: `${
         salary.kind === "floor"
-          ? `El sueldo base mínimo de convenio es de ${formatEuro(salary.average)} brutos al mes`
+          ? `El sueldo base de referencia es de ${formatEuro(salary.average)} brutos al mes`
           : `El rango de referencia es ${formatEuroRange(salary.low, salary.high)} brutos al mes, con un punto medio de ${formatEuro(salary.average)}`
-      } (${salary.label}; importes en bruto, total anual entre 12 con las pagas extra prorrateadas, sin guardias ni antigüedad). Se basa en ${salary.kind === "floor" ? "tablas de convenio publicadas en el BOE" : "tablas retributivas oficiales de servicios de salud"} y no es el sueldo de cada vacante. ${withSalary ? `${withSalary} ${withSalary === 1 ? "vacante indica" : "vacantes indican"} la retribución en el anuncio.` : "La mayoría de los anuncios no indica la retribución."}`,
+      } (${salary.label}; importes en bruto, sin prestaciones ni guardias). Se basa en ${salary.kind === "floor" ? "tabuladores publicados por la institución" : "tabuladores oficiales de instituciones de salud"} y no es el sueldo de cada vacante. ${withSalary ? `${withSalary} ${withSalary === 1 ? "vacante indica" : "vacantes indican"} la retribución en el anuncio.` : "La mayoría de los anuncios no indica la retribución."}`,
     },
     {
       q: "¿Cómo me inscribo?",
@@ -205,14 +205,14 @@ export function CategoryInsights({
               </div>
             ))}
           </div>
-          {oposicionesCount > 0 && category.profession && (
+          {convocatoriasCount > 0 && category.profession && (
             <Link
-              href={oposicionesPath(category.profession)}
+              href={convocatoriasPath(category.profession)}
               className="mt-5 block text-sm font-bold text-primary hover:underline"
             >
-              {oposicionesCount === 1
-                ? "Ver la oposición o bolsa abierta"
-                : `Ver las ${oposicionesCount} oposiciones y bolsas abiertas`}{" "}
+              {convocatoriasCount === 1
+                ? "Ver la convocatoria o bolsa abierta"
+                : `Ver las ${convocatoriasCount} convocatorias y bolsas abiertas`}{" "}
               de {professionLabel(category.profession)} →
             </Link>
           )}
