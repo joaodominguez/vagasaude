@@ -4,29 +4,29 @@ import { Logo } from "./logo";
 import { getSocialLinks } from "@/lib/site-social";
 import { SocialLinks } from "./social-links";
 
+// Mismo pie que los demás portales (vacantessalud.es, 04/12): 3 columnas con título
+// (Empleo · Sobre <marca> · Legal) y, en la franja inferior, «También en» con los otros países.
 const LINK = "inline-flex min-h-8 items-center leading-5 text-foreground/80 hover:text-primary";
 
-type FooterLink = { href: string; label: string; external?: boolean };
+type FooterLink = { href: string; label: string };
 const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
-    title: "Buscar",
+    title: "Empleo",
     links: [
-      { href: "/empleo", label: "Vacantes" },
-      { href: "/empleo/hoy", label: "Vacantes de hoy" },
       { href: "/convocatorias", label: "Convocatorias" },
-      { href: "/salarios", label: "Salarios" },
       { href: "/empresas", label: "Empresas" },
+      { href: "/datos", label: "Datos" },
+      { href: "/salarios", label: "Salarios" },
       { href: "/alertas", label: "Crear alerta" },
     ],
   },
   {
-    title: "Información",
+    title: "Sobre Empleo Salud",
     links: [
-      { href: "/noticias", label: "Noticias y guías" },
-      { href: "/datos", label: "Datos del mercado" },
+      { href: "/quienes-somos", label: "Quiénes somos" },
       { href: "/como-funciona", label: "Cómo funciona" },
       { href: "/como-recopilamos-las-ofertas", label: "Cómo recopilamos las vacantes" },
-      { href: "/quienes-somos", label: "Quiénes somos" },
+      { href: "/noticias", label: "Noticias y guías" },
     ],
   },
   {
@@ -37,38 +37,41 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { href: "/cookies", label: "Cookies" },
     ],
   },
-  {
-    title: "Otros portales",
-    links: [
-      { href: "https://empleoeducacion.com.mx/", label: "Empleo Educación (México)", external: true },
-      { href: "https://vagasaude.pt/", label: "VagaSaúde Portugal", external: true },
-      { href: "https://vagasaude.com.br/", label: "VagaSaúde Brasil", external: true },
-      { href: "https://vacantessalud.es/", label: "Vacantes Salud España", external: true },
-      { href: "https://offertesanita.it/", label: "Offerte Sanità Italia", external: true },
-    ],
-  },
 ];
 
-function FooterItem({ link }: { link: FooterLink }) {
-  if (link.external) {
-    return (
-      <a className={LINK} href={link.href} rel="noopener">
-        {link.label}
-      </a>
-    );
-  }
-  return (
-    <Link className={LINK} href={link.href}>
-      {link.label}
-    </Link>
-  );
-}
+// Portales de salud de la red en otros países.
+const OTHER_MARKETS: { href: string; label: string; hrefLang: string }[] = [
+  { href: "https://vacantessalud.es/", label: "España", hrefLang: "es-ES" },
+  { href: "https://vagasaude.pt/", label: "Portugal", hrefLang: "pt-PT" },
+  { href: "https://vagasaude.com.br/", label: "Brasil", hrefLang: "pt-BR" },
+  { href: "https://offertesanita.it/", label: "Italia", hrefLang: "it" },
+  { href: "https://medjobs.ng/", label: "Nigeria", hrefLang: "en-NG" },
+];
 
 function Chevron() {
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180">
-      <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+function ColumnLinks({ column }: { column: (typeof COLUMNS)[number] }) {
+  return (
+    <>
+      {column.links.map((link) => (
+        <li key={link.href}>
+          <Link className={LINK} href={link.href}>
+            {link.label}
+          </Link>
+        </li>
+      ))}
+      {column.title === "Legal" ? (
+        <li>
+          <CookieSettingsButton className={`${LINK} text-left`} />
+        </li>
+      ) : null}
+    </>
   );
 }
 
@@ -76,7 +79,7 @@ export async function Footer() {
   const socialLinks = await getSocialLinks();
   return (
     <footer className="mt-auto border-t border-border bg-surface">
-      <div className="page-container grid gap-10 py-10 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] lg:gap-14">
+      <div className="page-container grid gap-10 py-10 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:gap-16">
         <div className="flex flex-col items-center text-center sm:items-start sm:text-left">
           <Logo />
           <p className="mt-3 max-w-md text-sm leading-6 text-muted">
@@ -87,22 +90,13 @@ export async function Footer() {
             <SocialLinks links={socialLinks} />
           </div>
         </div>
-        {/* Pie: desde sm, 4 columnas con título siempre abiertas; en móvil, acordeón cerrado (los enlaces siguen en el HTML). */}
-        <nav aria-label="Pie de página" className="hidden gap-x-6 gap-y-8 text-sm sm:grid sm:grid-cols-2 lg:grid-cols-4">
+        {/* ≥ sm: 3 columnas con título siempre abiertas; móvil: acordeón cerrado (enlaces en el HTML). */}
+        <nav aria-label="Pie de página" className="hidden gap-x-6 gap-y-8 text-sm sm:grid sm:grid-cols-3">
           {COLUMNS.map((column) => (
             <div key={column.title}>
               <p className="text-[0.7rem] font-extrabold uppercase tracking-wider text-muted">{column.title}</p>
               <ul className="mt-3 space-y-0.5">
-                {column.links.map((link) => (
-                  <li key={link.href}>
-                    <FooterItem link={link} />
-                  </li>
-                ))}
-                {column.title === "Legal" ? (
-                  <li>
-                    <CookieSettingsButton className={`${LINK} text-left`} />
-                  </li>
-                ) : null}
+                <ColumnLinks column={column} />
               </ul>
             </div>
           ))}
@@ -115,16 +109,7 @@ export async function Footer() {
                 <Chevron />
               </summary>
               <ul className="space-y-0.5 pb-3 text-center">
-                {column.links.map((link) => (
-                  <li key={link.href}>
-                    <FooterItem link={link} />
-                  </li>
-                ))}
-                {column.title === "Legal" ? (
-                  <li>
-                    <CookieSettingsButton className={`${LINK} text-left`} />
-                  </li>
-                ) : null}
+                <ColumnLinks column={column} />
               </ul>
             </details>
           ))}
@@ -136,12 +121,23 @@ export async function Footer() {
             © {new Date().getFullYear()} Empleo Salud. Las solicitudes se hacen
             en los sitios de las instituciones y empresas.
           </p>
-          <p>
-            Un portal de{" "}
-            <a className="hover:text-primary" href="https://quase.pt/">
-              Quase
-            </a>
-            .
+          <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 sm:justify-start">
+            <span>También en</span>
+            {OTHER_MARKETS.map((m) => (
+              <a key={m.href} className="hover:text-primary" href={m.href} hrefLang={m.hrefLang}>
+                {m.label}
+              </a>
+            ))}
+          </p>
+          {/* «Otros proyectos: Empleo en educación» entra cuando empleoeducacion.com.mx esté publicado. */}
+          <p className="flex basis-full flex-wrap justify-center gap-x-2 gap-y-1 sm:justify-start">
+            <span>
+              Un portal de{" "}
+              <a className="hover:text-primary" href="https://quase.pt/">
+                Quase
+              </a>
+              .
+            </span>
           </p>
         </div>
       </div>
