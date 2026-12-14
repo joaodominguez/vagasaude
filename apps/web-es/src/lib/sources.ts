@@ -92,7 +92,7 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     shortName: "Bupa México",
     url: "https://bupa.pandape.computrabajo.com/Vacancies",
     sector: "Privado",
-    // Sin logotipo: el de su portal Pandapé es solo un icono sin nombre.
+    logo: "/partners/bupa-mx.png",
   },
   {
     id: "santa-carmen",
