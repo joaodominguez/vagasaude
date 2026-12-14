@@ -178,6 +178,13 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     sector: "Pubblico",
   },
   {
+    id: "aou-modena",
+    name: "Azienda Ospedaliero-Universitaria di Modena — Bandi di concorso e avvisi",
+    shortName: "AOU Modena",
+    url: "https://www.aou.mo.it/bandi",
+    sector: "Pubblico",
+  },
+  {
     id: "ares-sardegna",
     name: "ARES Sardegna — Bandi di concorso e selezione",
     shortName: "ARES Sardegna",

@@ -9,6 +9,7 @@ Fonti pubbliche (ordine di priorita' contro i duplicati: Veneto > inPA > Gazzett
 vedi sources/_it_pub.py: i lettori a priorita' piu' bassa rileggono le chiavi di quelli piu' ricchi).
 """
 from .affidea import AffideaScraper
+from .aou_modena import AouModenaScraper
 from .ares_sardegna import AresSardegnaScraper
 from .arcs_fvg import ArcsFvgScraper
 from .aorn_colli import AornColliScraper
@@ -73,7 +74,9 @@ SCRAPERS: dict = {
                     # Fonti nuove 2026-12-04: Amministrazione Trasparente › Bandi di concorso (FVG + Sicilia), solo fatti + citazione (trasparenza_at.py).
                     *TRASPARENZA_AT_SCRAPERS,
                     # Ninacare (2026-12-07): feed XML ufficiale dato da Ninacare per Offerte Sanità (sources/ninacare.py).
-                    NinacareScraper,)
+                    NinacareScraper,
+                    # AOU Modena (2026-12-14): FlexCMP + PDF dei bandi (sources/aou_modena.py); da accendere nel timer dopo il 16/12.
+                    AouModenaScraper,)
 }
 
 # Fonti private (settore "privato", tipo "offerta"): vedi sources/_it_priv.py.
