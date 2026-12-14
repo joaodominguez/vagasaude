@@ -5,6 +5,10 @@ date: 2026-12-14
 category: guias
 draft: false
 description: "Para qué sirve la cédula profesional en las carreras de salud, quién la expide y los pasos generales para tramitarla. Verifica requisitos y costos en el sitio oficial."
+image: /noticias/cedula-profesional-que-es-y-como-se-tramita.webp
+imageAlt: "Estudiantes de medicina con bata blanca en una feria universitaria en la Ciudad de México"
+imageCredit: "Danieladelrio / Wikimedia Commons (CC BY-SA 3.0)"
+imageCreditUrl: "https://commons.wikimedia.org/wiki/File:ITESM_medical_students_on_school_fair.jpg"
 summary:
   - "La cédula profesional es el registro oficial que te autoriza a ejercer una profesión regulada y la piden casi todos los empleadores del sector salud."
   - "La expide la Dirección General de Profesiones de la SEP a partir del título que emite tu institución educativa."

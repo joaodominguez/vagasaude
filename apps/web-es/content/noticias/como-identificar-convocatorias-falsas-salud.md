@@ -5,6 +5,10 @@ date: 2026-12-14
 category: guias
 draft: false
 description: "Señales de alerta y pasos para comprobar si una convocatoria o vacante del sector salud en México es real antes de enviar documentos o pagar algo."
+image: /noticias/como-identificar-convocatorias-falsas-salud.webp
+imageAlt: "Entrada principal del Centro Médico Nacional La Raza del IMSS en la Ciudad de México"
+imageCredit: "EspartacoPalma / Wikimedia Commons (CC BY-SA 3.0)"
+imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Centro_M%C3%A9dico_Nacional_La_Raza.jpg"
 summary:
   - "Ninguna institución pública de salud cobra por una plaza: si te piden dinero, es fraude."
   - "Comprueba siempre la convocatoria en el sitio oficial (dominio gob.mx) y no solo en redes sociales o WhatsApp."

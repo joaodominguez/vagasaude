@@ -5,6 +5,10 @@ date: 2026-12-14
 category: guias
 draft: false
 description: "Qué es el ENARM, cómo se asignan las plazas de residencias médicas en México y cómo organizar tu preparación. Verifica fechas y requisitos en la convocatoria vigente."
+image: /noticias/enarm-residencias-medicas-como-prepararte.webp
+imageAlt: "Equipo médico durante una cirugía en el quirófano del Hospital General Xoco, Ciudad de México"
+imageCredit: "EneasMx / Wikimedia Commons (CC BY 4.0)"
+imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Quir%C3%B3fano_Inteligente_de_Xoco.jpg"
 summary:
   - "El ENARM es el examen de selección para aspirar a una plaza de residencia médica en instituciones del sistema de salud."
   - "Las plazas se asignan según tu puntaje y el orden en que eliges, por lo que conviene conocer la oferta antes del examen."

@@ -5,6 +5,10 @@ date: 2026-12-14
 category: guias
 draft: false
 description: "Qué es el servicio social en las carreras de salud en México, cómo se asignan las plazas y qué conviene revisar antes de elegir. Verifica requisitos con tu institución y la convocatoria vigente."
+image: /noticias/servicio-social-carreras-de-salud.webp
+imageAlt: "Personal de salud vacuna a niños durante una campaña nacional de vacunación en San Miguel Topilejo"
+imageCredit: "Paulette636 / Wikimedia Commons (CC BY-SA 3.0)"
+imageCreditUrl: "https://commons.wikimedia.org/wiki/File:National_Immunization_Campaign_in_%22San_Miguel_Topilejo%22.JPG"
 summary:
   - "El servicio social es un requisito para titularse en las carreras de salud y se presta, en general, en unidades de la Secretaría de Salud y otras instituciones."
   - "Las plazas se asignan por un proceso con fechas y reglas propias; en muchos casos pesa el promedio."
