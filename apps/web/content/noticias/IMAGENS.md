@@ -15,3 +15,4 @@ Todas do Pexels (Pexels License: uso comercial permitido, sem atribuição obrig
 | vagas-enfermagem-por-cidade-2026-11 | https://www.pexels.com/photo/6129688/ | Ana Karotkaya | Pexels License |
 | greve-saude-20-novembro-2026-profissionais | https://www.pexels.com/photo/healthcare-workers-having-a-discussion-6129657/ | RDNE Stock project | Pexels License |
 | greve-enfermeiros-11-dezembro-2026-sep | https://www.pexels.com/photo/6129644/ | por confirmar (Pexels bloqueou a leitura automática) | Pexels License |
+| greve-enfermeiros-11-dezembro-balanco-sep-ministra | https://www.pexels.com/photo/6098051/ | Laura James | Pexels License |
