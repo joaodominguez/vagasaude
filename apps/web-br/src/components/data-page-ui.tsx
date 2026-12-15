@@ -196,6 +196,7 @@ export function datasetLd(input: {
     description: input.description,
     creator: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     isAccessibleForFree: true,
+    license: "https://creativecommons.org/licenses/by/4.0/",
     inLanguage: "pt-BR",
     spatialCoverage: { "@type": "Place", name: "Brasil" },
     temporalCoverage: input.generatedAt.toISOString().slice(0, 10),
