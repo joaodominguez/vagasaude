@@ -11,3 +11,4 @@ All from Wikimedia Commons under free licences (listed per photo). CC BY / CC BY
 | how-federal-health-recruitment-works-nigeria | https://commons.wikimedia.org/wiki/File:A_Nigerian_Nurse1.jpg | Jamie Tubers | CC BY-SA 4.0 |
 | how-to-register-mdcn-nmcn-pcn-mlscn | https://commons.wikimedia.org/wiki/File:PHARMACISTS_COUNCIL_GOMBE.jpg | Yahuzaishat | CC BY-SA 4.0 |
 | working-for-ngos-in-health-in-nigeria | https://commons.wikimedia.org/wiki/File:Repackaging_medicines_at_a_community_medical_outreach.jpg | TyokosuJerry | CC BY-SA 4.0 |
+| namda-warning-strike-medical-academics-conmess | https://commons.wikimedia.org/wiki/File:Administration_Block_of_Ahmadu_Bello_University_Teaching_Hospital_Zaria,_Kaduna_state_01.jpg | Armdy01 | CC BY 4.0 |
