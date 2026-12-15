@@ -15,6 +15,14 @@ Fila priorizada (BR, 2026-11-20): com a quota fixa de 200/dia, as vagas novas v�
 (mesmas vagas do jobs.xml: nunca noindex nem com prazo < 72 h). Os URL_DELETED só usam a quota que
 sobra. Sem esse endpoint, cai para a ordem antiga (mais recentes primeiro).
 
+Só vagas recentes (17/12/2026, diagnóstico de indexação de 15/12: o Googlebot só visitou 3 de 1026
+vagas notificadas em 7 dias; vagas antigas gastavam a quota e ainda por cima eram «republicadas»):
+um URL_UPDATED só sai para vagas que entraram no site há <= INDEXING_MAX_AGE_DAYS (por defeito 3;
+teto fixo de 7, mesmo que a variável peça mais). A idade é a de firstSeenAt (publishedAt só se faltar).
+Vagas que não estão no jobs-meta.json (= não estão no jobs.xml, ou seja noindex/excluídas) nunca saem,
+e sem jobs-meta.json não sai nenhum URL_UPDATED (não há como saber a idade). URL_DELETED: inalterado.
+Teste sem rede nem chave: python3 tools/indexing_notify.py --self-test
+
 Credenciais: GOOGLE_INDEXING_KEY = JSON da conta de serviço (proprietária da
 propriedade no Search Console). Sem chave corre em simulação (--dry-run implícito).
 Quota: INDEXING_DAILY_QUOTA pedidos/dia (por defeito 100; o projeto tem 200 no total).
@@ -139,6 +147,59 @@ def eligible(item: dict, now: datetime) -> bool:
     return not (expires and expires - now < MIN_LIFETIME)
 
 
+# Só se notificam vagas que entraram no site há poucos dias; teto absoluto de 7.
+HARD_MAX_AGE_DAYS = 7.0
+DEFAULT_MAX_AGE_DAYS = 3.0
+
+
+def max_age_days() -> float:
+    try:
+        value = float(os.environ.get("INDEXING_MAX_AGE_DAYS", DEFAULT_MAX_AGE_DAYS))
+    except ValueError:
+        value = DEFAULT_MAX_AGE_DAYS
+    return min(max(value, 0.0), HARD_MAX_AGE_DAYS)
+
+
+def fresh_enough(item: dict | None, now: datetime, max_days: float) -> bool:
+    """A vaga entrou no site há <= max_days (firstSeenAt; publishedAt só se faltar)? Sem data: não."""
+    if not item:
+        return False
+    entered = parse_dt(item.get("firstSeenAt")) or parse_dt(item.get("publishedAt"))
+    if entered is None or entered > now + timedelta(hours=1):
+        return False
+    return (now - entered) <= timedelta(days=min(max_days, HARD_MAX_AGE_DAYS))
+
+
+def self_test() -> int:
+    now = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+
+    def iso(**delta) -> str:
+        return (now - timedelta(**delta)).isoformat()
+
+    assert fresh_enough({"firstSeenAt": iso(hours=5)}, now, 3)
+    assert fresh_enough({"firstSeenAt": iso(days=3)}, now, 3)
+    assert not fresh_enough({"firstSeenAt": iso(days=3, hours=1)}, now, 3)
+    # publishedAt antigo, mas entrou agora no site (republicada): conta firstSeenAt
+    assert fresh_enough({"firstSeenAt": iso(hours=2), "publishedAt": iso(days=60)}, now, 3)
+    # sem firstSeenAt: cai para publishedAt
+    assert fresh_enough({"publishedAt": iso(days=1)}, now, 3)
+    assert not fresh_enough({"publishedAt": iso(days=10)}, now, 3)
+    # sem data, sem metadados, data no futuro: não
+    assert not fresh_enough({}, now, 3) and not fresh_enough(None, now, 3)
+    assert not fresh_enough({"firstSeenAt": (now + timedelta(days=2)).isoformat()}, now, 3)
+    # teto de 7 dias mesmo que se peça mais
+    assert fresh_enough({"firstSeenAt": iso(days=6)}, now, 30)
+    assert not fresh_enough({"firstSeenAt": iso(days=8)}, now, 30)
+    os.environ["INDEXING_MAX_AGE_DAYS"] = "99"
+    assert max_age_days() == 7.0
+    os.environ["INDEXING_MAX_AGE_DAYS"] = "x"
+    assert max_age_days() == 3.0
+    del os.environ["INDEXING_MAX_AGE_DAYS"]
+    assert max_age_days() == 3.0
+    print("[indexing] self-test OK")
+    return 0
+
+
 def load_state(path: Path) -> dict | None:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -165,11 +226,16 @@ def authorized_session(key_path: str):
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--sitemap", required=True)
-    parser.add_argument("--state", required=True)
+    parser.add_argument("--sitemap")
+    parser.add_argument("--state")
     parser.add_argument("--meta", help="URL do jobs-meta.json (por defeito, ao lado do --sitemap)")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--self-test", action="store_true", help="testes locais, sem rede nem chave")
     args = parser.parse_args()
+    if args.self_test:
+        return self_test()
+    if not args.sitemap or not args.state:
+        parser.error("--sitemap e --state são obrigatórios")
 
     key_path = os.environ.get("GOOGLE_INDEXING_KEY", "")
     dry_run = args.dry_run or not (key_path and Path(key_path).is_file())
@@ -198,15 +264,13 @@ def main() -> int:
     skipped = [u for u in candidates if u in meta and not eligible(meta[u], now_dt)]
     skipped_set = set(skipped)
     candidates = [u for u in candidates if u not in skipped_set]
-    if meta:
-        # Sem metadados de uma vaga (não devia acontecer): vai para o fim da fila de novas.
-        new = sorted(
-            candidates,
-            key=lambda u: (priority(meta[u], now_dt) if u in meta else -1.0, current[u]),
-            reverse=True,
-        )
-    else:
-        new = sorted(candidates, key=lambda u: current[u], reverse=True)
+    # 17/12: só vagas que entraram no site há <= 3 dias (teto 7) e que estão no jobs-meta (= jobs.xml,
+    # nunca noindex). Sem jobs-meta não há como saber a idade: não se envia nenhum URL_UPDATED.
+    max_days = max_age_days()
+    stale = [u for u in candidates if not fresh_enough(meta.get(u), now_dt, max_days)]
+    stale_set = set(stale)
+    candidates = [u for u in candidates if u not in stale_set]
+    new = sorted(candidates, key=lambda u: (priority(meta[u], now_dt), current[u]), reverse=True)
     # Remoções só com a quota que sobra depois das novas: o Google retira sozinho as páginas
     # noindex/404 no rastreio seguinte; a quota vale mais a descobrir vagas novas.
     gone = [u for u in notified if u not in current]
@@ -221,7 +285,8 @@ def main() -> int:
         f"reserva {reserve_per_run}×{runs_left} execuções), quota restante hoje {budget}"
         f"{' (simulação)' if dry_run else ''}"
         f"{f', ignoradas por prazo < 72 h: {len(skipped)}' if skipped else ''}"
-        f"{', fila priorizada' if meta else ''}"
+        f", ignoradas por idade > {max_days:g} dias, sem data ou fora do jobs-meta: {len(stale)}"
+        f"{', fila priorizada' if meta else ', SEM jobs-meta: nenhuma vaga nova enviada'}"
     )
     if dry_run or not plan or budget == 0:
         return 0
