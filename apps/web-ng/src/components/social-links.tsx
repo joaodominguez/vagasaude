@@ -1,8 +1,8 @@
-// MedJobs social accounts. Only socials with a URL are shown: no account exists yet,
-// so all URLs are empty. When an account is ready, just put its URL here (or in the CMS settings).
+// MedJobs social accounts. Only socials with a URL are shown. 15/12/2026: Telegram channel live
+// (private invite link until it gets a public @username). When an account is ready, just put its URL here (or in the CMS settings).
 export type SocialName = "Telegram" | "WhatsApp" | "Instagram" | "Facebook";
 export const SOCIAL: readonly { name: SocialName; url: string }[] = [
-  { name: "Telegram", url: "" },
+  { name: "Telegram", url: "https://t.me/+xu29nNlq7EwxMjQ0" },
   { name: "WhatsApp", url: "" },
   { name: "Instagram", url: "" },
   { name: "Facebook", url: "" },

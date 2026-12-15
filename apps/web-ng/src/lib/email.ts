@@ -195,7 +195,9 @@ const C = {
 };
 // Social accounts (email footer and shortcut at the top). PNG icons in public/email/social-*.png
 // (Gmail and Outlook do not show SVG). Add entries here once the accounts exist.
-const SOCIAL: Array<{ name: string; icon: string; url: string }> = [];
+const SOCIAL: Array<{ name: string; icon: string; url: string }> = [
+  { name: "Telegram", icon: "telegram", url: "https://t.me/+xu29nNlq7EwxMjQ0" },
+];
 const SOCIAL_LABEL = "Follow us for new jobs every day";
 
 function socialIcons(size: number, gap: number) {
