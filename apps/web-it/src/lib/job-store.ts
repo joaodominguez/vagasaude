@@ -885,6 +885,11 @@ export async function getStoredJobBySlugIncludingExpired(slug: string) {
   if (match.status === "expired" || isInactive(match)) {
     return { job: match, expired: true as const };
   }
+  // 15/12/2026: duplicadas e em revisão já não dão 404: «Vaga encerrada» com vagas semelhantes (noindex).
+  // A página faz antes 308 para a original quando ainda está aberta (getDuplicateRedirectSlug). `hidden` continua 404.
+  if (match.status === "duplicate" || match.status === "pending_review") {
+    return { job: match, expired: true as const };
+  }
   return null;
 }
 
@@ -1021,6 +1026,24 @@ function isClosedNoticeTitle(title: string) {
     // Fuori ambito: assistenza clienti in altre lingue.
     /\bassistenza clienti\b|\bin (?:italiano|tedesco|francese)\b/.test(t)
   );
+}
+
+/**
+ * Duplicate copy (aggregator copy or repost) -> slug of the open job it duplicates, so the old URL can
+ * redirect permanently. Target: the job named in reviewReason ("Duplicado de source:sourceId"), else an
+ * open job with the same dedupeHash. null when not a duplicate or the original is no longer open.
+ * (Função dos ramos recuperacao/*-17dez; ordem combinada a 15/12: redirect → encerrada → 410 aos 7 dias.)
+ */
+export async function getDuplicateRedirectSlug(slug: string): Promise<string | null> {
+  const { bySlug, active } = await getDerivedJobsCache();
+  const match = lookupStoredJob(bySlug, slug);
+  if (!match || match.status !== "duplicate") return null;
+  const named = /^(?:Internal duplicate of|Duplicate of|Duplicado interno de|Duplicado de|Duplicato interno di|Duplicato di) ([^:\s]+):(\S+)$/.exec(match.reviewReason || "");
+  const others = active.filter((job) => job.slug !== match.slug);
+  const target =
+    (named && others.find((job) => job.source === named[1] && job.sourceId === named[2])) ||
+    others.find((job) => job.dedupeHash === match.dedupeHash);
+  return target ? target.slug : null;
 }
 
 export async function getJobCard(slug: string) {

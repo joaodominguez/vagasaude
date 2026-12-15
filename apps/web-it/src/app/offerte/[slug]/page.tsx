@@ -1,6 +1,7 @@
+import { getDuplicateRedirectSlug } from "@/lib/job-store";
 import type { Metadata } from "next";
 import Link from "@/components/site-link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, redirect, permanentRedirect } from "next/navigation";
 import { ArrowLeft, Check, ExternalLink, MapPin, ShieldCheck } from "lucide-react";
 import { AlertForm } from "@/components/alert-form";
 import { GuideCta } from "@/components/guide-cta";
@@ -130,6 +131,9 @@ export default async function OffertaSlugPage({ params }: { params: Params }) {
   if (!found) notFound();
 
   if (found.expired) {
+    // Duplicada com a original ainda aberta: 308 para a original (antes da página «Vaga encerrada»).
+    const original = await getDuplicateRedirectSlug(slug);
+    if (original) permanentRedirect(`/offerte/${original}`);
     const closure = expiredConcorsoClosure(found.job, found.closure);
     if (closure) return <ClosedConcorsoView job={found.job} allJobs={allJobs} closure={closure} />;
     return <ExpiredJobView job={found.job} allJobs={allJobs} />;
