@@ -191,15 +191,17 @@ const C = {
 // Redes sociais do mercado (rodapé dos emails e atalho no topo). Ícones PNG em public/email/social-*.png
 // (o Gmail e o Outlook não mostram SVG). Acrescentar aqui quando uma conta nova existir.
 const SOCIAL = [
-  { name: "Telegram", icon: "telegram", url: "https://t.me/empleosalud" },
-  { name: "WhatsApp", icon: "whatsapp", url: "https://whatsapp.com/channel/0029VbE2wId4SpkNer4zlP3s" },
-  { name: "Instagram", icon: "instagram", url: "https://www.instagram.com/empleosalud/" },
-  { name: "Facebook", icon: "facebook", url: "https://www.facebook.com/vacantesalud" },
+  { name: "Telegram", icon: "telegram", url: "" },
+  { name: "WhatsApp", icon: "whatsapp", url: "" },
+  { name: "Instagram", icon: "instagram", url: "" },
+  { name: "Facebook", icon: "facebook", url: "" },
 ];
-const SOCIAL_LABEL = "Síguenos y recibe vacantes cada día";
+// 15/12/2026: sem contas próprias do México por agora → sem ícones nem a frase «Síguenos».
+const SOCIAL_ACTIVE = SOCIAL.filter((s) => s.url);
+const SOCIAL_LABEL = SOCIAL_ACTIVE.length ? "Síguenos y recibe vacantes cada día" : "";
 
 function socialIcons(size: number, gap: number) {
-  return SOCIAL.map(
+  return SOCIAL_ACTIVE.map(
     (s) =>
       `<a href="${s.url}" style="display:inline-block;margin:0 ${gap}px;text-decoration:none;"><img src="${SITE_URL}/email/social-${s.icon}.png" width="${size}" height="${size}" alt="${s.name}" title="${s.name}" style="display:block;border:0;border-radius:${size / 2}px;"></a>`,
   ).join("");

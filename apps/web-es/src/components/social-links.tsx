@@ -1,10 +1,11 @@
 // Redes sociales de Empleo Salud (docs/REDES-SOCIAIS.md en wt-br). Solo aparecen las redes con enlace:
 // cuando haya una cuenta nueva, basta con poner aquí la URL.
+// 15/12/2026: sem URL até haver contas próprias do México (as anteriores eram de Espanha); ícones escondidos.
 export const SOCIAL = [
-  { name: "Telegram", url: "https://t.me/empleosalud" },
-  { name: "WhatsApp", url: "https://whatsapp.com/channel/0029VbE2wId4SpkNer4zlP3s" },
-  { name: "Instagram", url: "https://www.instagram.com/empleosalud/" },
-  { name: "Facebook", url: "https://www.facebook.com/vacantesalud" },
+  { name: "Telegram", url: "" },
+  { name: "WhatsApp", url: "" },
+  { name: "Instagram", url: "" },
+  { name: "Facebook", url: "" },
 ] as const;
 
 const PATHS: Record<(typeof SOCIAL)[number]["name"], string> = {
