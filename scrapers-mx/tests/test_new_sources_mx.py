@@ -155,3 +155,47 @@ def test_non_mexican_posting_is_dropped():
     if m:
         other = html.replace(m.group(0), '"addressCountry":"CO"')
         assert parse_detail(other, url, "14310997", "bupa-mx", "Bupa México") is None
+
+
+# Listas reales (/Vacancies?PageNumber=1, 14-15/12/2026) de las 6 cuentas nuevas: si Pandapé cambia el HTML de la lista
+# (a.card-vacancy, h3, href /Detail/<id>) estos tests fallan en vez de recoger 0 vacantes en silencio.
+NEW_LISTS = {
+    "pandape_newlist_mac.html": "pandape_new_mac_14138893.html",
+    "pandape_newlist_consulmed.html": "pandape_new_consulmed_14418634.html",
+    "pandape_newlist_joya.html": "pandape_new_joya_14391725.html",
+    "pandape_newlist_labsm.html": "pandape_new_labsm_14411116.html",
+    "pandape_newlist_bupa.html": "pandape_new_bupa_14310997.html",
+    "pandape_newlist_santacarmen.html": "pandape_new_santacarmen_14388761.html",
+}
+
+
+def test_new_pandape_listings_yield_cards_with_id_and_title():
+    for lname, dname in NEW_LISTS.items():
+        items, meta = parse_listing_page((FIX / lname).read_text(encoding="utf-8"))
+        assert len(items) >= 1, lname
+        assert meta["total"] and meta["total"] >= len(items), lname
+        assert meta["is_last"] is not None, lname
+        for it in items:
+            assert it["id"].isdigit() and len(it["id"]) >= 7, (lname, it)
+            assert it["title"], (lname, it)
+        assert len({it["id"] for it in items}) == len(items), lname  # sin duplicados
+        assert any(it.get("location") for it in items), lname
+        assert any(is_clinical_title(normalize_title(it["title"])) for it in items), lname
+
+
+def test_new_pandape_list_ids_match_detail_id_format():
+    from sources.pandape_mx import DETAIL_RE
+    for lname, dname in NEW_LISTS.items():
+        items, _ = parse_listing_page((FIX / lname).read_text(encoding="utf-8"))
+        detail_id = dname.rsplit("_", 1)[1].split(".")[0]
+        assert len(items[0]["id"]) == len(detail_id), lname  # mismo formato numérico que /Detail/<id>
+        for it in items:
+            m = DETAIL_RE.search(f"/Detail/{it['id']}")
+            assert m and m.group(1) == it["id"]
+        # una tarjeta de la lista alimenta parse_detail con la ficha real de la cuenta (id y URL coherentes)
+        slug = next(s for _f, (jid, s, _c) in NEW.items() if jid == detail_id)
+        company = NEW[dname][2]
+        card = {"id": detail_id, "title": "x"}
+        url = f"https://{SCRAPERS[slug].tenant}.pandape.computrabajo.com/Detail/{detail_id}"
+        job = parse_detail((FIX / dname).read_text(encoding="utf-8"), url, detail_id, slug, company, card)
+        assert job and job.source_id == detail_id and job.application_url.endswith(f"/Detail/{detail_id}")
