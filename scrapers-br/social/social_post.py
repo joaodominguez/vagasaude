@@ -62,6 +62,22 @@ MARKETS = {
                label="OfferteSanità IT", tz="Roma", swipe="Scorri per vedere →", everywhere="tutta Italia",
                tags="#lavoro #lavorosanita #offertedilavoro #sanita #italia",
                lang="it", job_prefix="/offerte/", alerts="/avvisi", brand="OfferteSanità", logo="it"),
+    # México (15/12/2026): só Telegram por agora; Facebook/Instagram/WhatsApp vazios = não aparecem nos textos.
+    # Gramática do motor "es"; "text" troca o vocabulário (vacantes, postúlate, correo).
+    "mx": dict(root="/var/www/empleosalud", site="https://empleosalud.com.mx", config="social-mx.json",
+               facebook="", instagram="", telegram="https://t.me/empleosaludmx", whatsapp="",
+               label="Empleo Salud MX", tz="Ciudad de México", swipe="Desliza para ver →", everywhere="todo México",
+               tags="#empleo #vacantes #empleosalud #salud #mexico",
+               lang="es", job_prefix="/empleo/", alerts="/alertas", brand="Empleo Salud", logo="mx",
+               text=dict(
+                   cover="Las vacantes de salud más vistas", count="{n} vacantes en {where}",
+                   apply_bio="Postúlate con el enlace de la bio", cta="Recibe vacantes como estas en tu correo",
+                   cta_sub="Alertas gratis por profesión y ciudad.", country="México", area="Salud",
+                   ig_apply="🔗 Postúlate con el enlace de la bio.", ig_alert="🔔 Alertas gratis: {url}",
+                   fb_head="Las vacantes de salud más vistas {when} en Empleo Salud 👇",
+                   fb_alert="🔔 Recibe vacantes como estas en tu correo: {url}",
+                   tg_see="Ver la vacante y postularte", tg_alert="Alertas gratis por correo",
+                   wa_alert="🔔 Alertas gratis: {url}")),
 }
 M = MARKETS["br"]
 
@@ -119,7 +135,7 @@ L = LANG["pt"]
 def configure(market: str) -> None:
     global M, L, SITE, DOMAIN, CONFIG, TELEGRAM_CHANNEL, WHATSAPP_CHANNEL, JOB_PREFIX, NONCLIN, SECONDARY
     M = MARKETS[market]
-    L = LANG[M.get("lang", "pt")]
+    L = {**LANG[M.get("lang", "pt")], **M.get("text", {})}
     SITE = M["site"]
     DOMAIN = SITE.split("//", 1)[1]
     CONFIG = Path.home() / ".config" / "vagasaude" / M["config"]
