@@ -116,17 +116,16 @@ export function jobValidThrough(job: Job) {
 }
 
 /**
- * datePosted del JobPosting: il giorno in cui abbiamo visto l'offerta per la prima volta sul sito
- * (firstSeenAt). Non la data «più antica» tra fonte e prima vista: Google for Jobs vedeva offerte
- * pubblicate settimane prima come vecchie (diagnosi indicizzazione 15/12). Mai nel futuro; senza
- * firstSeenAt valido (dati di esempio) ripiega su publishedAt. Non avanza se la fonte «ripubblica».
+ * datePosted do JobPosting: a data original estável. publishedAt já vem do job-store como o mais
+ * antigo entre a data da fonte e a 1.ª vez vista; o min com firstSeenAt é só cinto e suspensórios.
+ * Nunca avança quando a fonte «republica» o anúncio, nunca é a hora do pedido.
  */
-export function safeDatePosted(firstSeen: string | null | undefined, fallback?: string | null) {
-  for (const value of [firstSeen, fallback]) {
-    const t = value ? Date.parse(value) : Number.NaN;
-    if (!Number.isNaN(t) && t <= Date.now()) return new Date(t).toISOString();
-  }
-  return undefined;
+export function safeDatePosted(value: string, firstSeen?: string | null) {
+  const times = [value, firstSeen]
+    .map((v) => (v ? Date.parse(v) : Number.NaN))
+    .filter((t) => !Number.isNaN(t) && t <= Date.now());
+  if (!times.length) return undefined;
+  return new Date(Math.min(...times)).toISOString();
 }
 
 export function buildJobMetadata(
@@ -300,7 +299,11 @@ function buildBaseSalaryJsonLd(job: Job) {
 }
 
 export function buildJobPostingJsonLd(job: Job) {
-  const datePosted = safeDatePosted(job.firstSeenAt, job.publishedAt);
+  // C11 b): anuncio «sempre aperto» → data em que a vaga entrou no site (não a data antiga da fonte).
+  const datePosted =
+    isEvergreen(job) && job.firstSeenAt
+      ? safeDatePosted(job.firstSeenAt)
+      : safeDatePosted(job.publishedAt, job.firstSeenAt);
   const validThrough = jobValidThrough(job);
   const description = [job.description, ...job.requirements, ...job.responsibilities]
     .filter(Boolean)
