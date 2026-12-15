@@ -15,7 +15,10 @@ export const EXPIRED_GONE_DAYS = 7;
 
 type SlugInfo = { live: number; expired: number; lastSeen: string | null };
 type State = { slugs: Map<string, SlugInfo> | null; sig: string; checkedAt: number };
-type Raw = { slug?: string; status?: string; lastSeenAt?: string | null };
+type Raw = {
+  slug?: string; status?: string; lastSeenAt?: string | null;
+  source?: string | null; sourceId?: string | null; dedupeHash?: string | null; reviewReason?: string | null;
+};
 
 const KEY = Symbol.for("vacantessalud.staleExpiredIndex");
 
@@ -24,14 +27,32 @@ function state(): State {
   return (g[KEY] ??= { slugs: null, sig: "", checkedAt: 0 });
 }
 
+const DUP_REASON = /^(?:Internal duplicate of|Duplicate of|Duplicado interno de|Duplicado de|Duplicato interno di|Duplicato di) ([^:\s]+):(\S+)$/;
+
+/** Duplicada cuja original (nomeada no reviewReason ou com o mesmo dedupeHash) ainda está publicada. */
+function hasLiveOriginal(job: Raw, liveHashes: Set<string>, liveKeys: Set<string>): boolean {
+  const named = DUP_REASON.exec(job.reviewReason || "");
+  if (named && liveKeys.has(`${named[1]}:${named[2]}`)) return true;
+  return Boolean(job.dedupeHash && liveHashes.has(job.dedupeHash));
+}
+
 export function buildSlugIndex(list: Raw[]): Map<string, SlugInfo> {
   const slugs = new Map<string, SlugInfo>();
+  // 15/12/2026: duplicada sem original viva conta como encerrada (410 aos 7 dias); com original viva não conta,
+  // para o pedido chegar à página, que faz 308 para a original.
+  const liveHashes = new Set<string>();
+  const liveKeys = new Set<string>();
+  for (const job of list) {
+    if (job.status !== "published") continue;
+    if (job.dedupeHash) liveHashes.add(job.dedupeHash);
+    if (job.source && job.sourceId) liveKeys.add(`${job.source}:${job.sourceId}`);
+  }
   for (const job of list) {
     if (typeof job.slug !== "string") continue;
     let info = slugs.get(job.slug);
     if (!info) slugs.set(job.slug, (info = { live: 0, expired: 0, lastSeen: null }));
     if (job.status === "published" || job.status === "pending_review") info.live++;
-    if (job.status === "expired") {
+    if (job.status === "expired" || (job.status === "duplicate" && !hasLiveOriginal(job, liveHashes, liveKeys))) {
       info.expired++;
       if (job.lastSeenAt && (info.lastSeen === null || job.lastSeenAt > info.lastSeen)) info.lastSeen = job.lastSeenAt;
     }

@@ -1,6 +1,7 @@
+import { getDuplicateRedirectSlug } from "@/lib/job-store";
 import type { Metadata } from "next";
 import Link from "@/components/site-link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, redirect, permanentRedirect } from "next/navigation";
 import {
   ArrowLeft,
   Check,
@@ -126,6 +127,9 @@ export default async function EmpleoSlugPage({ params }: { params: Params }) {
   if (!found) notFound();
 
   if (found.expired) {
+    // Duplicada com a original ainda aberta: 308 para a original (antes da página «Vaga encerrada»).
+    const original = await getDuplicateRedirectSlug(slug);
+    if (original) permanentRedirect(`/empleo/${original}`);
     return <ExpiredJobView job={found.job} allJobs={allJobs} />;
   }
 
