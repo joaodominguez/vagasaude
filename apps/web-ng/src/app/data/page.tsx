@@ -206,6 +206,7 @@ export default async function DataPage() {
     url: absoluteUrl("/data"),
     creator: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     isAccessibleForFree: true,
+    license: "https://creativecommons.org/licenses/by/4.0/",
     inLanguage: "en-NG",
     spatialCoverage: { "@type": "Place", name: "Nigeria" },
     temporalCoverage: isoDate,
