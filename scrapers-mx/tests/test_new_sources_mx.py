@@ -117,6 +117,8 @@ NEW = {
     "pandape_new_labsm_14411116.html": ("14411116", "laboratorios-santa-maria", "Laboratorios Santa María"),
     "pandape_new_bupa_14310997.html": ("14310997", "bupa-mx", "Bupa México"),
     "pandape_new_santacarmen_14388761.html": ("14388761", "santa-carmen", "Médica Santa Carmen"),
+    "pandape_new_espanolveracruz_14407632.html": ("14407632", "hospital-espanol-veracruz", "Hospital Español de Veracruz"),
+    "pandape_new_satelite_14259405.html": ("14259405", "corporativo-hospital-satelite", "Hospital Satélite"),
 }
 
 
@@ -166,6 +168,8 @@ NEW_LISTS = {
     "pandape_newlist_labsm.html": "pandape_new_labsm_14411116.html",
     "pandape_newlist_bupa.html": "pandape_new_bupa_14310997.html",
     "pandape_newlist_santacarmen.html": "pandape_new_santacarmen_14388761.html",
+    "pandape_newlist_espanolveracruz.html": "pandape_new_espanolveracruz_14407632.html",
+    "pandape_newlist_satelite.html": "pandape_new_satelite_14259405.html",
 }
 
 
@@ -199,3 +203,39 @@ def test_new_pandape_list_ids_match_detail_id_format():
         url = f"https://{SCRAPERS[slug].tenant}.pandape.computrabajo.com/Detail/{detail_id}"
         job = parse_detail((FIX / dname).read_text(encoding="utf-8"), url, detail_id, slug, company, card)
         assert job and job.source_id == detail_id and job.application_url.endswith(f"/Detail/{detail_id}")
+
+
+def test_posting_without_real_description_is_not_published():
+    # Médico General del Hospital Español de Veracruz (14/12/2026): el JSON-LD no trae descripción -> no se publica.
+    html = (FIX / "pandape_nodesc_espanolveracruz_6406851.html").read_text(encoding="utf-8")
+    url = "https://hospital-espanol-veracruz.pandape.computrabajo.com/Detail/6406851"
+    assert parse_detail(html, url, "6406851", "hospital-espanol-veracruz", "Hospital Español de Veracruz") is None
+
+
+def test_regions_of_veracruz_and_satelite_accounts():
+    from common.normalize import guess_district
+    assert guess_district("Veracruz", "Veracruz") == "Veracruz"
+    assert guess_district("Naucalpan de Juárez", None) == "Estado de México"
+    assert guess_district("Atizapán de Zaragoza", None) == "Estado de México"
+    for fname, state in (("pandape_new_espanolveracruz_14407632.html", "Veracruz"), ("pandape_new_satelite_14259405.html", "Estado de México")):
+        job_id, slug, company = NEW[fname]
+        url = f"https://{SCRAPERS[slug].tenant}.pandape.computrabajo.com/Detail/{job_id}"
+        job = parse_detail((FIX / fname).read_text(encoding="utf-8"), url, job_id, slug, company)
+        assert job.location_district == state
+
+
+def test_farmacias_similares_is_registered_but_not_active():
+    from sources import DISABLED_SCRAPERS
+    assert "farmacias-similares" in DISABLED_SCRAPERS and "farmacias-similares" not in SCRAPERS
+    assert DISABLED_SCRAPERS["farmacias-similares"].tenant == "farmacias-similares"
+
+
+def test_farmacias_similares_strict_filter():
+    from sources.pandape_mx import strict_clinical_title as ok
+    for good in ("Doctor/a", "Medico General para Fundacion", "Médico Laboral en CEDIs", "Fisioterapeuta en Tampico, Tamps.",
+                 "Enfermera en consultorio", "Nutriólogo/a", "Cirujano Dentista", "Químico Farmacéutico Biólogo (QFB)", "Responsable Sanitario"):
+        assert ok(good), good
+    for bad in ("Médico Veterinario //Puerto Vallarta", "Botarguero/a para Farmacias Similares en Toluca", "Dispensador/a de Medicamentos",
+                "Asesor Médico", "Representante medico/ entrenador comercial en campo", "Cajero/a vendedor/a con experiencia en veterinaria",
+                "Subjefe/a de farmacia", "Vendedor de farmacia", "Recepcionista en centros de salud", "Auxiliar de farmacia", "Gerente de farmacia"):
+        assert not ok(bad), bad

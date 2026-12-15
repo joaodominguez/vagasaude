@@ -174,6 +174,7 @@ class PandapeMxScraper(BaseScraper):
     extra_exclude: re.Pattern | None = None  # títulos que esta cuenta no publica (camilleros, coberturas temporales...)
     use_default_company = False  # nombre de empresa fijo (el del ATS trae «SA de CV», mayúsculas o sin tildes)
     min_interval = 3.0  # segundos entre páginas en Brave (las cuentas nuevas, 14/12: >= 5 s)
+    title_filter = None  # callable(título) -> bool que sustituye a is_clinical_title (cuentas con muchos puestos no sanitarios)
 
     def _fetcher(self, brave: BraveSession | None):
         base = f"https://{self.tenant}.pandape.computrabajo.com"
@@ -242,7 +243,8 @@ class PandapeMxScraper(BaseScraper):
             print(f"[{self.slug}] PARADO en la lista: {exc}")
             return []  # sin lista completa no se ingiere nada
         unique = {c["id"]: c for c in cards}
-        clinical = [c for c in unique.values() if is_clinical_title(c["title"]) and not (self.extra_exclude and self.extra_exclude.search(norm(c["title"])))]
+        is_wanted = self.title_filter or is_clinical_title
+        clinical = [c for c in unique.values() if is_wanted(c["title"]) and not (self.extra_exclude and self.extra_exclude.search(norm(c["title"])))]
         todo = dedupe_cards(clinical, self.default_company)
         print(f"[{self.slug}] lista: {len(unique)} (contador {total}), clínicas {len(clinical)}, tras dedupe {len(todo)}")
         jobs: list[JobPayload] = []
@@ -319,4 +321,37 @@ class SantaCarmenScraper(_NewAccount):
     slug, name, tenant, default_company = "santa-carmen", "Médica Santa Carmen (Pandapé)", "santacarmen", "Médica Santa Carmen"
 
 
-NEW_ACCOUNTS = (HospitalesMacScraper, ConsulmedScraper, HospitalJoyaScraper, LabsSantaMariaScraper, BupaMxScraper, SantaCarmenScraper)
+class HospitalEspanolVeracruzScraper(_NewAccount):
+    slug, name, tenant, default_company = "hospital-espanol-veracruz", "Hospital Español de Veracruz (Pandapé)", "hospital-espanol-veracruz", "Hospital Español de Veracruz"
+
+
+class HospitalSateliteScraper(_NewAccount):
+    slug, name, tenant, default_company = "corporativo-hospital-satelite", "Hospital Satélite (Pandapé)", "corporativo-hospital-satelite", "Hospital Satélite"
+
+
+# --- Farmacias Similares (SIMIREDI): SOLO PRUEBA, NO está en SCRAPERS (no corre en la recolha automática) -----------
+# 1 371 anuncios (14/12/2026), casi todos no sanitarios (dispensadores, botargueros, vendedores, veterinaria...).
+# Filtro estricto: solo médico/a, enfermería, fisioterapia, nutrición, odontología y químico farmacéutico/responsable
+# sanitario (profesional con cédula). Se queda en DISABLED_SCRAPERS: `run.py --source farmacias-similares --dry-run`.
+_SIMI_ALLOW = re.compile(
+    r"\b(medic[oa]s?|doctor(?:a|es|as)?|dr|dra|enfermer[oa]s?|enfermeria|fisioterapeut\w*|fisioterapia|terapeuta fisic\w*"
+    r"|nutriolog\w*|nutricionist\w*|odontolog\w*|dentista|cirujano dentista|quimic[oa] farmaceutic\w*|qfb|responsable sanitari\w*)\b"
+)
+_SIMI_DENY = re.compile(
+    r"veterinari|visitador|promotor|representante|vendedor|botarg|dispensad|gerent|asesor|cajer|repartidor|mercadotecn|ventas|"
+    r"auxiliar de farmacia|encargad|almacen|chofer|intendencia|limpieza|\bsimi\b|informacion medica"
+)
+
+
+def strict_clinical_title(title: str) -> bool:
+    t = norm(title)
+    return bool(_SIMI_ALLOW.search(t)) and not _SIMI_DENY.search(t)
+
+
+class FarmaciasSimilaresScraper(_NewAccount):
+    slug, name, tenant, default_company = "farmacias-similares", "Farmacias Similares (Pandapé)", "farmacias-similares", "Farmacias Similares"
+    title_filter = staticmethod(strict_clinical_title)
+
+
+NEW_ACCOUNTS = (HospitalesMacScraper, ConsulmedScraper, HospitalJoyaScraper, LabsSantaMariaScraper, BupaMxScraper, SantaCarmenScraper,
+                HospitalEspanolVeracruzScraper, HospitalSateliteScraper)

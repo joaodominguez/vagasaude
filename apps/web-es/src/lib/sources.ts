@@ -103,6 +103,22 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     logo: "/partners/santa-carmen.png",
   },
   {
+    id: "hospital-espanol-veracruz",
+    name: "Hospital Español de Veracruz — Trabaja con nosotros",
+    shortName: "Hospital Español de Veracruz",
+    url: "https://hospital-espanol-veracruz.pandape.computrabajo.com/Vacancies",
+    sector: "Privado",
+    logo: "/partners/hospital-espanol-veracruz.jpg",
+  },
+  {
+    id: "corporativo-hospital-satelite",
+    name: "Hospital Satélite — Trabaja con nosotros",
+    shortName: "Hospital Satélite",
+    url: "https://corporativo-hospital-satelite.pandape.computrabajo.com/Vacancies",
+    sector: "Privado",
+    logo: "/partners/corporativo-hospital-satelite.png",
+  },
+  {
     id: "dof-vacantes",
     name: "Diario Oficial de la Federación — Vacantes",
     shortName: "DOF",
