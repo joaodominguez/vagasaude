@@ -3,7 +3,7 @@
 // 15/12/2026: Telegram do México no ar; WhatsApp/Instagram/Facebook ainda sem conta própria (escondidos).
 export const SOCIAL = [
   { name: "Telegram", url: "https://t.me/empleosaludmx" },
-  { name: "WhatsApp", url: "" },
+  { name: "WhatsApp", url: "https://whatsapp.com/channel/0029VbEiOl65PO0uLu6pwj29" },
   { name: "Instagram", url: "" },
   { name: "Facebook", url: "" },
 ] as const;

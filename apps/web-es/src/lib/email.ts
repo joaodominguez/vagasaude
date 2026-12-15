@@ -192,7 +192,7 @@ const C = {
 // (o Gmail e o Outlook não mostram SVG). Acrescentar aqui quando uma conta nova existir.
 const SOCIAL = [
   { name: "Telegram", icon: "telegram", url: "https://t.me/empleosaludmx" },
-  { name: "WhatsApp", icon: "whatsapp", url: "" },
+  { name: "WhatsApp", icon: "whatsapp", url: "https://whatsapp.com/channel/0029VbEiOl65PO0uLu6pwj29" },
   { name: "Instagram", icon: "instagram", url: "" },
   { name: "Facebook", icon: "facebook", url: "" },
 ];
