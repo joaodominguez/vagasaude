@@ -18,3 +18,5 @@ Tutte da Pexels (Pexels License: uso commerciale consentito, attribuzione non ob
 | concorsi-sanita-aperti-dicembre-2026 | https://www.pexels.com/photo/team-of-doctors-having-a-diagnostic-discussion-5452193/ | Tima Miroshnichenko | Pexels License |
 | manovra-2027-emendamenti-sanita-assunzioni-indennita | https://www.pexels.com/photo/healthcare-professionals-looking-at-the-document-on-the-clipboard-7446988/ | Gustavo Fring | Pexels License |
 | contratto-sanita-2025-2027-via-libera-governo-infermieri-oss | https://www.pexels.com/photo/putting-blood-vials-into-laboratory-centrifuge-6627690/ | Kaboompics.com | Pexels License |
+| concorso-ostetrica-asl-roma-1-28-posti-prove-graduatoria | https://commons.wikimedia.org/wiki/File:FIL7403_2.jpg | Filippo.Palluzzi | CC BY-SA 4.0 (Wikimedia Commons) |
+| manovra-2027-sanita-600-milioni-stabilizzazioni-proposte | https://commons.wikimedia.org/wiki/File:2024-10-11_Rome,_Palazzo_Montecitorio.jpg | Alexkom000 | CC BY 4.0 (Wikimedia Commons) |
