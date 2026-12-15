@@ -110,16 +110,19 @@ export function jobValidThrough(job: Job) {
 }
 
 /**
- * datePosted do JobPosting: a data original estável. publishedAt já vem do job-store como o mais
- * antigo entre a data da fonte e a 1.ª vez vista; o min com firstSeenAt é só cinto e suspensórios.
- * Nunca avança quando a fonte «republica» o anúncio, nunca é a hora do pedido.
+ * datePosted do JobPosting = quando a vaga entrou no VagaSaúde (firstSeenAt = createdAt), nunca no
+ * futuro; sem ela, a data da fonte (publishedAt). Antes (até 16/12) usava a mais antiga das duas, mas
+ * o Google via como «novas» vagas republicadas há 2 meses e ignorava as realmente novas: a data
+ * de entrada no site alinha o datePosted com o que o Google vê aparecer no sitemap e no jobs.xml.
+ * Para reverter: voltar ao Math.min dos dois (git revert deste commit).
  */
 export function safeDatePosted(value: string, firstSeen?: string | null) {
-  const times = [value, firstSeen]
-    .map((v) => (v ? Date.parse(v) : Number.NaN))
-    .filter((t) => !Number.isNaN(t) && t <= Date.now());
-  if (!times.length) return undefined;
-  return new Date(Math.min(...times)).toISOString();
+  const now = Date.now();
+  for (const candidate of [firstSeen, value]) {
+    const t = candidate ? Date.parse(candidate) : Number.NaN;
+    if (!Number.isNaN(t) && t <= now) return new Date(t).toISOString();
+  }
+  return undefined;
 }
 
 export function buildJobMetadata(
