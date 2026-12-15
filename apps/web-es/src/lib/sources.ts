@@ -119,6 +119,13 @@ export const JOB_SOURCES: JobSourceMeta[] = [
     logo: "/partners/corporativo-hospital-satelite.png",
   },
   {
+    id: "farmacias-similares",
+    name: "Farmacias Similares — Bolsa de trabajo",
+    shortName: "Farmacias Similares",
+    url: "https://farmacias-similares.pandape.computrabajo.com/Vacancies",
+    sector: "Privado",
+  },
+  {
     id: "dof-vacantes",
     name: "Diario Oficial de la Federación — Vacantes",
     shortName: "DOF",

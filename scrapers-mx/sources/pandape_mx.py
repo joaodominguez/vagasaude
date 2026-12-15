@@ -329,10 +329,10 @@ class HospitalSateliteScraper(_NewAccount):
     slug, name, tenant, default_company = "corporativo-hospital-satelite", "Hospital Satélite (Pandapé)", "corporativo-hospital-satelite", "Hospital Satélite"
 
 
-# --- Farmacias Similares (SIMIREDI): SOLO PRUEBA, NO está en SCRAPERS (no corre en la recolha automática) -----------
+# --- Farmacias Similares (SIMIREDI): activa desde 15/12/2026 (en SCRAPERS) ---------------------------------------
 # 1 371 anuncios (14/12/2026), casi todos no sanitarios (dispensadores, botargueros, vendedores, veterinaria...).
 # Filtro estricto: solo médico/a, enfermería, fisioterapia, nutrición, odontología y químico farmacéutico/responsable
-# sanitario (profesional con cédula). Se queda en DISABLED_SCRAPERS: `run.py --source farmacias-similares --dry-run`.
+# sanitario (profesional con cédula). Dry run 15/12/2026: 26 vacantes publicables, ~10 min por ejecución.
 _SIMI_ALLOW = re.compile(
     r"\b(medic[oa]s?|doctor(?:a|es|as)?|dr|dra|enfermer[oa]s?|enfermeria|fisioterapeut\w*|fisioterapia|terapeuta fisic\w*"
     r"|nutriolog\w*|nutricionist\w*|odontolog\w*|dentista|cirujano dentista|quimic[oa] farmaceutic\w*|qfb|responsable sanitari\w*)\b"

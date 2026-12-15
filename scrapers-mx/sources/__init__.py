@@ -12,6 +12,7 @@ from .tecsalud import TecSaludScraper
 
 SCRAPERS: dict = {scraper.slug: scraper for scraper in (
     HospitalAngelesScraper, DofVacantesScraper, TecSaludScraper, LmPolancoScraper, AxaKeraltyScraper, MedicaSurScraper, *NEW_ACCOUNTS,
+    FarmaciasSimilaresScraper,  # 15/12/2026: ligada (dry run: 26 vagas clínicas de 1 371 anúncios)
 )}
 # Fuentes registradas pero NO activas: `all` no las ejecuta; solo con --source <slug> explícito.
-DISABLED_SCRAPERS: dict = {FarmaciasSimilaresScraper.slug: FarmaciasSimilaresScraper}
+DISABLED_SCRAPERS: dict = {}

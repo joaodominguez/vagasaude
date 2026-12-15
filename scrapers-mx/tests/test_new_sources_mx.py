@@ -122,10 +122,9 @@ NEW = {
 }
 
 
-def test_new_pandape_accounts_registered_not_farmacias_similares():
+def test_new_pandape_accounts_registered():
     for _f, (_id, slug, _c) in NEW.items():
         assert slug in SCRAPERS
-    assert not any("similares" in s for s in SCRAPERS)
     for _f, (_id, slug, _c) in NEW.items():
         cls = SCRAPERS[slug]
         assert cls.min_interval >= 5.0 and cls.use_default_company
@@ -224,10 +223,10 @@ def test_regions_of_veracruz_and_satelite_accounts():
         assert job.location_district == state
 
 
-def test_farmacias_similares_is_registered_but_not_active():
+def test_farmacias_similares_is_active():
     from sources import DISABLED_SCRAPERS
-    assert "farmacias-similares" in DISABLED_SCRAPERS and "farmacias-similares" not in SCRAPERS
-    assert DISABLED_SCRAPERS["farmacias-similares"].tenant == "farmacias-similares"
+    assert "farmacias-similares" in SCRAPERS and "farmacias-similares" not in DISABLED_SCRAPERS
+    assert SCRAPERS["farmacias-similares"].tenant == "farmacias-similares"
 
 
 def test_farmacias_similares_strict_filter():
