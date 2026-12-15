@@ -3,7 +3,7 @@
 export type SocialName = "Telegram" | "WhatsApp" | "Instagram" | "Facebook";
 export const SOCIAL: readonly { name: SocialName; url: string }[] = [
   { name: "Telegram", url: "https://t.me/+xu29nNlq7EwxMjQ0" },
-  { name: "WhatsApp", url: "" },
+  { name: "WhatsApp", url: "https://whatsapp.com/channel/0029VbFOAI2IN9is0Lsm3M0M" },
   { name: "Instagram", url: "" },
   { name: "Facebook", url: "" },
 ];

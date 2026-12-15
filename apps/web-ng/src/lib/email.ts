@@ -197,6 +197,7 @@ const C = {
 // (Gmail and Outlook do not show SVG). Add entries here once the accounts exist.
 const SOCIAL: Array<{ name: string; icon: string; url: string }> = [
   { name: "Telegram", icon: "telegram", url: "https://t.me/+xu29nNlq7EwxMjQ0" },
+  { name: "WhatsApp", icon: "whatsapp", url: "https://whatsapp.com/channel/0029VbFOAI2IN9is0Lsm3M0M" },
 ];
 const SOCIAL_LABEL = "Follow us for new jobs every day";
 
