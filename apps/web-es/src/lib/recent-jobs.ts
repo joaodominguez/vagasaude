@@ -50,9 +50,15 @@ export function listRecentJobs(jobs: Job[], now: number = Date.now()): RecentSet
   return { jobs: recent, hours };
 }
 
+/** ISO de cuándo entró la oferta (para etiquetas «hace X h»). */
+export function jobEnteredAt(job: Pick<Job, "publishedAt" | "firstSeenAt">): string {
+  const t = entryTime(job);
+  return Number.isNaN(t) ? job.publishedAt : new Date(t).toISOString();
+}
+
 const nf = new Intl.NumberFormat("es-ES");
 
-function windowLabel(hours: number) {
+export function windowLabel(hours: number) {
   return hours <= 48 ? "en las últimas 48 horas" : "en los últimos 7 días";
 }
 
