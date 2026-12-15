@@ -105,6 +105,7 @@ export default async function DataPage() {
     url: absoluteUrl("/datos"),
     creator: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     isAccessibleForFree: true,
+    license: "https://creativecommons.org/licenses/by/4.0/",
     inLanguage: "es-MX",
     spatialCoverage: { "@type": "Place", name: "México" },
     temporalCoverage: isoDate,
