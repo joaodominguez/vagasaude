@@ -114,19 +114,16 @@ export function jobValidThrough(job: Job) {
 }
 
 /**
- * datePosted do JobPosting = dia em que vimos a oferta pela primeira vez no sitio (firstSeenAt =
- * createdAt), nunca en el futuro. Sin firstSeenAt válido cae a la fecha de publicación de la
- * fuente (también sin futuros). Antes era la más antigua de las dos: oferta de hace 2 meses
- * republicada hoy salía «vieja» para Google for Jobs (diagnóstico 15/12).
+ * datePosted do JobPosting: a data original estável. publishedAt já vem do job-store como o mais
+ * antigo entre a data da fonte e a 1.ª vez vista; o min com firstSeenAt é só cinto e suspensórios.
+ * Nunca avança quando a fonte «republica» o anúncio, nunca é a hora do pedido.
  */
-export function safeDatePosted(publishedAt: string, firstSeen?: string | null) {
-  const now = Date.now();
-  const valid = (v?: string | null) => {
-    const t = v ? Date.parse(v) : Number.NaN;
-    return !Number.isNaN(t) && t <= now ? t : undefined;
-  };
-  const t = valid(firstSeen) ?? valid(publishedAt);
-  return t === undefined ? undefined : new Date(t).toISOString();
+export function safeDatePosted(value: string, firstSeen?: string | null) {
+  const times = [value, firstSeen]
+    .map((v) => (v ? Date.parse(v) : Number.NaN))
+    .filter((t) => !Number.isNaN(t) && t <= Date.now());
+  if (!times.length) return undefined;
+  return new Date(Math.min(...times)).toISOString();
 }
 
 export function buildJobMetadata(
@@ -242,8 +239,11 @@ function hiringOrganizationExtras(job: Job): { logo?: string; sameAs?: string } 
 }
 
 export function buildJobPostingJsonLd(job: Job) {
-  // Fecha en que la oferta entró en el sitio (primera vez vista); fallback: fecha de la fuente.
-  const datePosted = safeDatePosted(job.publishedAt, job.firstSeenAt);
+  // C11 b): anuncio «sempre aperto» → data em que a vaga entrou no site (não a data antiga da fonte).
+  const datePosted =
+    isEvergreen(job) && job.firstSeenAt
+      ? safeDatePosted(job.firstSeenAt)
+      : safeDatePosted(job.publishedAt, job.firstSeenAt);
   const validThrough = jobValidThrough(job);
   const description = [job.description, ...job.requirements, ...job.responsibilities]
     .filter(Boolean)
