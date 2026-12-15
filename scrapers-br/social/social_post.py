@@ -78,6 +78,12 @@ MARKETS = {
                    fb_alert="🔔 Recibe vacantes como estas en tu correo: {url}",
                    tg_see="Ver la vacante y postularte", tg_alert="Alertas gratis por correo",
                    wa_alert="🔔 Alertas gratis: {url}")),
+    # Nigéria (15/12/2026): só Telegram por agora; motor em inglês ("en").
+    "ng": dict(root="/var/www/medjobs", site="https://medjobs.ng", config="social-ng.json",
+               facebook="", instagram="", telegram="https://t.me/medjobsng", whatsapp="",
+               label="MedJobs NG", tz="Lagos", swipe="Swipe to see →", everywhere="Nigeria",
+               tags="#jobs #healthcarejobs #nursingjobs #medicaljobs #nigeria",
+               lang="en", job_prefix="/jobs/", alerts="/alerts", brand="MedJobs", logo="ng"),
 }
 M = MARKETS["br"]
 
@@ -128,6 +134,21 @@ LANG = {
         secondary={"Gestione e supporto", "Amministrativo", "Altro"},
         nonclin=r"tirocin|stage\b|pulizi|cucin|autist|manutenz|portier|vigilan|amministrativ|"
                 r"commercial|receptionist|centralinist"),
+    "en": dict(
+        cover="The most viewed healthcare jobs", count="{n} jobs across {where}", conj=" and ",
+        apply_bio="Apply via the link in bio", cta="Get jobs like these by email",
+        cta_sub="Free alerts by profession and city.",
+        most="Most viewed", links="Links in the caption", badge_weekend="Weekend", badge_day="Yesterday",
+        when_weekend="over the weekend", when_day="yesterday", area="Healthcare", country="Nigeria",
+        ig_apply="🔗 Apply via the link in bio.", ig_alert="🔔 Free job alerts: {url}",
+        fb_head="The most viewed healthcare jobs {when} on MedJobs 👇",
+        fb_alert="🔔 Get jobs like these by email: {url}",
+        tg_see="View the job and apply", tg_alert="Free job alerts by email",
+        tg_whatsapp="Also on our WhatsApp channel", wa_alert="🔔 Free job alerts: {url}",
+        wa_telegram="📲 Also on Telegram: {url}",
+        secondary={"Health Administration & Management", "Other"},
+        nonclin=r"internship|\bintern\b|nysc|cleaner|\bcook\b|driver|security|maintenance|receptionist|"
+                r"sales|marketing|accountant|customer service"),
 }
 L = LANG["pt"]
 
@@ -165,6 +186,7 @@ SMALL_BY_LANG = {
     "es": {"de", "del", "y", "e", "o", "u", "la", "el", "los", "las", "en", "con", "para", "por", "a", "al"},
     "it": {"di", "e", "ed", "o", "a", "da", "in", "con", "per", "il", "lo", "la", "i", "gli", "le",
            "del", "della", "dei", "delle", "al", "alla", "nel", "nella"},
+    "en": {"of", "and", "or", "the", "in", "for", "at", "to", "a", "an", "with", "on", "by"},
 }
 ACCENTS = {
     "tecnico": "técnico", "tecnica": "técnica", "farmaceutico": "farmacêutico", "farmaceutica": "farmacêutica",
@@ -425,6 +447,7 @@ SECTOR_LABELS = {
     "br": {"publico": "Público", "privado": "Privado", "ipss": "Filantrópico"},
     "es": {"publico": "Público", "privado": "Privado", "concertado": "Concertado"},
     "it": {"pubblico": "Pubblico", "privato": "Privato", "accreditato": "Accreditato"},
+    "en": {"public": "Public", "private": "Private", "ngo": "NGO"},
 }
 NO_VALUE = re.compile(r"a definir|a combinar|n[aã]o (informad|indicad)|no indicad|sin especificar|"
                       r"non (indicat|specificat)|da definire|convenio|convenzione|n/?d\b|^\W*$|^contrat[oa]?$|^contract$", re.I)
@@ -447,7 +470,9 @@ def job_chips(j: dict) -> list[tuple[str, str]]:
     if contract and len(contract) <= 30 and not NO_VALUE.search(contract):
         chips.append(("plain", contract))
     else:
-        sector = SECTOR_LABELS[market].get((j.get("sector") or "").strip().lower())
+        # Mercados sem entrada própria (mx, ng) usam os rótulos da língua.
+        labels = SECTOR_LABELS.get(market) or SECTOR_LABELS.get(M.get("lang", "pt"), {})
+        sector = labels.get((j.get("sector") or "").strip().lower())
         if sector:
             chips.append(("plain", sector))
     sal = real_salary(j.get("salary"))
@@ -642,7 +667,7 @@ def build_package(root: Path, day: date, dry_run: bool) -> Path | None:
     square(jobs, heading).convert("RGB").save(out / "square.png", optimize=True)
 
     lines = "".join(f"{k}. {j['title']} – {j['company']} ({j['place']})\n" for k, j in enumerate(jobs, 1))
-    tags = " ".join(sorted({"#" + strip_accents(j["area"]).replace(" ", "") for j in jobs}))
+    tags = " ".join(sorted({"#" + re.sub(r"[^a-z0-9]", "", strip_accents(j["area"])) for j in jobs}))
     alerts_path = M.get("alerts", "/alertas")
     alert = f"{SITE}{alerts_path}?utm_medium=social&utm_campaign={campaign}&utm_source="
     head = f"{L['cover']} {when}"
