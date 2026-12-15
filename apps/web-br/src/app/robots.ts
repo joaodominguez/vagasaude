@@ -15,7 +15,6 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "PerplexityBot",
         allow: "/",
         disallow: ["/admin/", "/api/", "/vagas?"],
-        crawlDelay: 2,
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
