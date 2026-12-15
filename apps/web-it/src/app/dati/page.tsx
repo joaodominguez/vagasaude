@@ -106,6 +106,7 @@ export default async function DataPage() {
     url: absoluteUrl("/dati"),
     creator: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     isAccessibleForFree: true,
+    license: "https://creativecommons.org/licenses/by/4.0/",
     inLanguage: "it-IT",
     spatialCoverage: { "@type": "Place", name: "Italia" },
     temporalCoverage: isoDate,
