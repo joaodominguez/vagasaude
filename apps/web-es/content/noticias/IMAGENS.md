@@ -17,3 +17,5 @@ Todas de Pexels (Pexels License: uso comercial permitido, sin atribución obliga
 | empleo-farmacia-2026 | https://www.pexels.com/photo/pharmacists-in-a-pharmacy-8657287/ | cottonbro studio | Pexels License |
 | huelga-medicos-estatuto-marco-2026 | https://www.pexels.com/photo/doctor-crossed-arms-5452204/ | Tima Miroshnichenko | Pexels License |
 | oposiciones-red-sanitaria-militar-defensa-2026 | https://www.pexels.com/photo/doctor-checking-the-heart-of-a-woman-5214992/ | Antoni Shkraba | Pexels License |
+| oposiciones-sacyl-diciembre-2026-496-plazas | https://commons.wikimedia.org/wiki/File:Biblioteca_Nacional_de_Espa%C3%B1a_en_noviembre_de_2022_15.jpg | Emilio J. Rodríguez Posada | CC BY-SA 4.0 | 2026-12-15 |
+| oposiciones-celador-sacyl-2026-guia | https://commons.wikimedia.org/wiki/File:Biblioteca_Nacional_de_Espa%C3%B1a_en_noviembre_de_2022_30.jpg | Emilio J. Rodríguez Posada | CC BY-SA 4.0 | 2026-12-15 |
