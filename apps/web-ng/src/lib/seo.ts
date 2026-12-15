@@ -333,7 +333,7 @@ export function buildOrganizationJsonLd(legal: Legal) {
     logo: absoluteUrl("/icon.svg"),
     description: DEFAULT_DESCRIPTION,
     email: LEGAL_OWNER.email,
-    sameAs: SOCIAL.map((s) => s.url),
+    sameAs: SOCIAL.filter((s) => s.url).map((s) => s.url),
     // Parent brand (E-E-A-T): MedJobs Nigeria is a Quase portal, a brand of Truecode, Lda.
     parentOrganization: {
       "@type": "Organization",
