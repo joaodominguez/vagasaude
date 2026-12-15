@@ -62,6 +62,12 @@ if [[ -f "$INDEXING_KEY" && -x /home/portal/.venvs/indexing/bin/python ]]; then
     --state "$DATA_DIR/indexing-state.json" || true
 fi
 
+# IndexNow (Bing and, through it, ChatGPT search): jobs added/removed in the sitemap since the last run.
+# Public key at https://medjobs.ng/<key>.txt (apps/web-ng/public). State: data/indexnow-state.json. Never blocking.
+python3 "$ROOT/tools/indexnow_notify.py" \
+  --sitemap http://127.0.0.1:3018/sitemap/jobs-meta.json \
+  --state "$DATA_DIR/indexnow-state.json" || true
+
 # Digest of new jobs to subscribers: only when alerts are switched on (ALERTS_ENABLED=1) and an email
 # provider key is set (Emailit with EMAIL_PROVIDER=emailit, or Resend).
 if [[ "$SCRAPER_SOURCE" == "all" && "${ALERTS_ENABLED:-}" == "1" && -n "${EMAILIT_API_KEY:-}${RESEND_API_KEY:-}" && -n "${SCRAPER_API_TOKEN:-}" ]]; then
