@@ -248,7 +248,7 @@ function layout(input: {
         <td valign="middle">
         <a href="${trackedUrl("/", input.campaign)}" style="text-decoration:none;font-family:${FONT};">
           <img src="${SITE_URL}/email/logo-mark.png" width="28" height="24" alt="" style="vertical-align:middle;border:0;">
-          <span style="vertical-align:middle;font-size:18px;font-weight:800;letter-spacing:-0.3px;color:${C.text};">Vacantes<span style="color:${C.primary};">Salud</span></span>
+          <span style="vertical-align:middle;font-size:18px;font-weight:800;letter-spacing:-0.3px;color:${C.text};">Empleo<span style="color:${C.primary};">Salud</span></span>
         </a>
         </td>
         <td align="right" valign="middle" style="white-space:nowrap;">${socialIcons(20, 3)}</td>
