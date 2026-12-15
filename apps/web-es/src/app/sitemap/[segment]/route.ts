@@ -175,7 +175,6 @@ const SALARY_TABLES_UPDATED = new Date("2026-11-04T00:00:00Z");
 function buildSalariesSitemap() {
   const paths = [
     "/salarios",
-    "/salarios/simulador-sueldo-neto",
     ...CAREERS.map((career) => `/salarios/${career.slug}`),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
