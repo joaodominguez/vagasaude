@@ -18,3 +18,5 @@ Todas do Pexels (Pexels License: uso comercial permitido, sem atribuição obrig
 | vagas-farmaceutico-2026-estados-salarios | https://www.pexels.com/photo/pharmacist-in-front-of-shelves-with-medicines-14797855/ | World Sikh Organization of Canada | Pexels License |
 | piso-enfermagem-repasses-portaria-revogada | https://www.pexels.com/photo/nurse-leaning-on-the-wall-while-reading-a-document-6129194/ | RDNE Stock project | Pexels License |
 | greve-medicos-upas-rio-de-janeiro-plantao | https://www.pexels.com/photo/man-opening-the-door-of-an-ambulance-8942050/ | Mikhail Nilov | Pexels License |
+| piso-enfermagem-13-parcela-2026 | https://commons.wikimedia.org/wiki/File:Minist%C3%A9rio_da_Sa%C3%BAde_(49702074706).jpg | Jefferson Rudy/Agência Senado | CC BY 2.0 | 2026-12-15 |
+| concurso-cofen-2026-enfermeiro | https://commons.wikimedia.org/wiki/File:Congresso_Nacional_(28082801224).jpg | Senado Federal | CC BY 2.0 | 2026-12-15 |
