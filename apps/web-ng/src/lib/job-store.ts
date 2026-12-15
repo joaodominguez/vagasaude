@@ -834,6 +834,25 @@ function isClosedNoticeTitle(title: string) {
   );
 }
 
+/**
+ * Duplicate copy (aggregator copy or repost) -> slug of the open job it duplicates, so the old URL can
+ * redirect permanently instead of answering 404. Target: the job named in reviewReason
+ * ("Duplicate of source:sourceId"), else an open job with the same dedupeHash (the employer's own first).
+ * null when the slug is not a duplicate or the original is no longer open (then 404 as before).
+ */
+export async function getDuplicateRedirectSlug(slug: string): Promise<string | null> {
+  const { bySlug, active } = await getDerivedJobsCache();
+  const match = lookupStoredJob(bySlug, slug);
+  if (!match || match.status !== "duplicate") return null;
+  const named = /^(?:Internal duplicate of|Duplicate of|Duplicado de) ([^:\s]+):(\S+)$/.exec(match.reviewReason || "");
+  const others = active.filter((job) => job.slug !== match.slug);
+  const target =
+    (named && others.find((job) => job.source === named[1] && job.sourceId === named[2])) ||
+    others.find((job) => job.dedupeHash === match.dedupeHash && !AGGREGATOR_SOURCES.has(job.source)) ||
+    others.find((job) => job.dedupeHash === match.dedupeHash);
+  return target ? target.slug : null;
+}
+
 export async function getJobCard(slug: string) {
   const found = await getStoredJobBySlugIncludingExpired(slug);
   if (!found) return null;

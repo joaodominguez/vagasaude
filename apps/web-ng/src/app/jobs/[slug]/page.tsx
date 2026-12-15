@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/site-link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { ArrowLeft, Check, ExternalLink, MapPin, ShieldCheck } from "lucide-react";
 import { AlertForm } from "@/components/alert-form";
 import { GuideCta } from "@/components/guide-cta";
@@ -33,6 +33,7 @@ import {
 import type { Job } from "@/lib/jobs";
 import { relatedJobs } from "@/lib/related-jobs";
 import { getJob, getJobs } from "@/lib/jobs-data";
+import { getDuplicateRedirectSlug } from "@/lib/job-store";
 import { ApplyFollowUp } from "@/components/apply-follow-up";
 import { JobViews } from "@/components/job-views";
 import { buildJobMetadata, buildJobPostingJsonLd, jobUrl, SITE_NAME } from "@/lib/seo";
@@ -122,7 +123,12 @@ export default async function JobSlugPage({ params }: { params: Params }) {
   }
 
   const found = await getJob(slug);
-  if (!found) notFound();
+  if (!found) {
+    // Duplicate copy (e.g. aggregator copy of the employer's own job): permanent redirect to the original.
+    const original = await getDuplicateRedirectSlug(slug);
+    if (original) permanentRedirect(`/jobs/${original}`);
+    notFound();
+  }
 
   if (found.expired) {
     return <ExpiredJobView job={found.job} allJobs={allJobs} />;
