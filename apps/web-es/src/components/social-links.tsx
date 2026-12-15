@@ -1,8 +1,8 @@
 // Redes sociales de Empleo Salud (docs/REDES-SOCIAIS.md en wt-br). Solo aparecen las redes con enlace:
 // cuando haya una cuenta nueva, basta con poner aquí la URL.
-// 15/12/2026: sem URL até haver contas próprias do México (as anteriores eram de Espanha); ícones escondidos.
+// 15/12/2026: Telegram do México no ar; WhatsApp/Instagram/Facebook ainda sem conta própria (escondidos).
 export const SOCIAL = [
-  { name: "Telegram", url: "" },
+  { name: "Telegram", url: "https://t.me/empleosaludmx" },
   { name: "WhatsApp", url: "" },
   { name: "Instagram", url: "" },
   { name: "Facebook", url: "" },

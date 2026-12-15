@@ -191,12 +191,12 @@ const C = {
 // Redes sociais do mercado (rodapé dos emails e atalho no topo). Ícones PNG em public/email/social-*.png
 // (o Gmail e o Outlook não mostram SVG). Acrescentar aqui quando uma conta nova existir.
 const SOCIAL = [
-  { name: "Telegram", icon: "telegram", url: "" },
+  { name: "Telegram", icon: "telegram", url: "https://t.me/empleosaludmx" },
   { name: "WhatsApp", icon: "whatsapp", url: "" },
   { name: "Instagram", icon: "instagram", url: "" },
   { name: "Facebook", icon: "facebook", url: "" },
 ];
-// 15/12/2026: sem contas próprias do México por agora → sem ícones nem a frase «Síguenos».
+// 15/12/2026: só o Telegram do México por agora; as outras redes aparecem quando tiverem URL.
 const SOCIAL_ACTIVE = SOCIAL.filter((s) => s.url);
 const SOCIAL_LABEL = SOCIAL_ACTIVE.length ? "Síguenos y recibe vacantes cada día" : "";
 
