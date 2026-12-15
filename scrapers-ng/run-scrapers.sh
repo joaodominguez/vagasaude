@@ -20,6 +20,7 @@ fi
 # Jhpiego: remember the non-Nigeria posts of the global sitemap (saves ~60 requests per run).
 export JHPIEGO_CACHE="${JHPIEGO_CACHE:-$DATA_DIR/jhpiego-cache.json}"
 export MYJOBMAG_CACHE="${MYJOBMAG_CACHE:-$DATA_DIR/myjobmag-cache.json}"
+export CHAI_CACHE="${CHAI_CACHE:-$DATA_DIR/chai-cache.json}"
 # Jobberman: job pages already read (the crawl only opens new ones; see sources/_jobberman_core.py).
 export JOBBERMAN_CACHE="${JOBBERMAN_CACHE:-$DATA_DIR/jobberman-cache.json}"
 # SCRAPER_SOURCE=myjobmag: hourly run of the MyJobMag feed only (it keeps just the last ~3 hours of posts);
