@@ -276,7 +276,7 @@ export function buildCategoryStats(jobs: Job[]): CategoryStats {
   };
 }
 
-export function listEligibleCategories(jobs: Job[]): CategoryRef[] {
+function buildEligibleCategories(jobs: Job[]): CategoryRef[] {
   const refs: CategoryRef[] = [];
 
   const professions = new Set(
@@ -351,7 +351,7 @@ export function listEligibleCategories(jobs: Job[]): CategoryRef[] {
 }
 
 /** Chips para homepage/listagem: só categorias com página real, por volume. */
-export function listCategoryChips(jobs: Job[], limit = 10): CategoryRef[] {
+function buildCategoryChips(jobs: Job[], limit: number): CategoryRef[] {
   return listEligibleCategories(jobs)
     .filter((item) => item.kind === "profession" || item.kind === "district")
     .map((item) => ({
@@ -364,6 +364,39 @@ export function listCategoryChips(jobs: Job[], limit = 10): CategoryRef[] {
     )
     .slice(0, limit)
     .map(({ item }) => item);
+}
+
+/**
+ * Categorias e chips guardados por lista de vagas (15/12/2026). Antes, cada pedido a /vagas e à homepage
+ * percorria todas as vagas para cada profissão × região (no Saúde BR, com 11 mil vagas, 1–3 s por pedido).
+ * A lista de vagas é a mesma referência enquanto os dados não mudam (renova-se no máximo de 60 em 60 s),
+ * por isso o WeakMap chega e o resultado é exatamente o mesmo. Devolve-se uma cópia: quem chama pode ordenar.
+ */
+const eligibleCategoriesByJobs = new WeakMap<Job[], CategoryRef[]>();
+
+export function listEligibleCategories(jobs: Job[]): CategoryRef[] {
+  let refs = eligibleCategoriesByJobs.get(jobs);
+  if (!refs) {
+    refs = buildEligibleCategories(jobs);
+    eligibleCategoriesByJobs.set(jobs, refs);
+  }
+  return refs.slice();
+}
+
+const categoryChipsByJobs = new WeakMap<Job[], Map<number, CategoryRef[]>>();
+
+export function listCategoryChips(jobs: Job[], limit = 10): CategoryRef[] {
+  let byLimit = categoryChipsByJobs.get(jobs);
+  if (!byLimit) {
+    byLimit = new Map();
+    categoryChipsByJobs.set(jobs, byLimit);
+  }
+  let chips = byLimit.get(limit);
+  if (!chips) {
+    chips = buildCategoryChips(jobs, limit);
+    byLimit.set(limit, chips);
+  }
+  return chips.slice();
 }
 
 export function isCategoryEligible(
