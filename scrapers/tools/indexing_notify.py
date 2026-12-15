@@ -16,6 +16,12 @@ anunciante», ~24 % — com penalização forte), lida de /sitemap/jobs-meta.jso
 (mesmas vagas do jobs.xml: nunca noindex nem com prazo < 72 h). Os URL_DELETED só usam a quota que
 sobra. Sem esse endpoint, cai para a ordem antiga (mais recentes primeiro).
 
+Só frescas (17/12): só se notificam vagas que entraram no site há <= INDEXING_MAX_AGE_DAYS (por
+defeito 3; teto absoluto 7), contadas desde firstSeenAt (1.ª vez vista; fallback publishedAt). A
+API não acelera o rastreio de vagas antigas (diagnóstico 15/12) e a fila de ~1450 antigas só gastava
+quota. Só entram URLs que estão no jobs-meta.json (= jobs.xml, nunca noindex); sem metadados ou sem
+data a vaga NÃO é enviada. URL_DELETED mantém-se como antes (só quota que sobra).
+
 Credenciais: GOOGLE_INDEXING_KEY = JSON da conta de serviço (proprietária da
 propriedade no Search Console). Sem chave corre em simulação (--dry-run implícito).
 Quota: INDEXING_DAILY_QUOTA pedidos/dia (por defeito 100; o projeto tem 200 no total).
@@ -138,6 +144,28 @@ def priority(item: dict, now: datetime) -> float:
     return score
 
 
+MAX_AGE_DAYS_DEFAULT = 3
+MAX_AGE_DAYS_CAP = 7
+
+
+def max_age_days() -> float:
+    try:
+        value = float(os.environ.get("INDEXING_MAX_AGE_DAYS", MAX_AGE_DAYS_DEFAULT))
+    except ValueError:
+        value = MAX_AGE_DAYS_DEFAULT
+    return min(max(value, 0.0), MAX_AGE_DAYS_CAP)
+
+
+def is_fresh(item: dict | None, now: datetime, max_days: float) -> bool:
+    """Entrou no site há <= max_days (1.ª vez vista; fallback data de publicação). Sem dados: não."""
+    if not item:
+        return False
+    entered = parse_dt(item.get("firstSeenAt")) or parse_dt(item.get("publishedAt"))
+    if entered is None or entered > now:
+        return False
+    return (now - entered).total_seconds() <= max_days * 86400
+
+
 def eligible(item: dict, now: datetime) -> bool:
     expires = parse_dt(item.get("expiresAt"))
     return not (expires and expires - now < MIN_LIFETIME)
@@ -184,14 +212,42 @@ def report_simulation(new: list[str], meta: dict[str, dict], current: dict[str, 
     print(f"  fila toda: clínicas {sum(1 for i in rest if i.get('clinical'))}, SNE {sum(1 for i in rest if i.get('syndicated'))} de {len(rest)}")
 
 
+def self_test() -> int:
+    now = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+    iso = lambda days: (now - timedelta(days=days)).isoformat()  # noqa: E731
+    assert is_fresh({"firstSeenAt": iso(0.5)}, now, 3)
+    assert is_fresh({"firstSeenAt": iso(2.9)}, now, 3)
+    assert not is_fresh({"firstSeenAt": iso(3.1)}, now, 3)
+    assert not is_fresh({"firstSeenAt": iso(10)}, now, 3)
+    # firstSeenAt manda sobre publishedAt (fonte que «republica» uma vaga antiga)
+    assert is_fresh({"firstSeenAt": iso(1), "publishedAt": iso(60)}, now, 3)
+    assert not is_fresh({"firstSeenAt": iso(8), "publishedAt": iso(0)}, now, 3)
+    # fallback para publishedAt; sem datas ou sem metadados: não envia; futuro: não envia
+    assert is_fresh({"firstSeenAt": None, "publishedAt": iso(1)}, now, 3)
+    assert not is_fresh({}, now, 3) and not is_fresh(None, now, 3)
+    assert not is_fresh({"firstSeenAt": (now + timedelta(days=1)).isoformat()}, now, 3)
+    # teto de 7 dias mesmo com env maior
+    os.environ["INDEXING_MAX_AGE_DAYS"] = "30"
+    assert max_age_days() == 7
+    os.environ["INDEXING_MAX_AGE_DAYS"] = "x"
+    assert max_age_days() == 3
+    os.environ.pop("INDEXING_MAX_AGE_DAYS")
+    assert max_age_days() == 3
+    print("[indexing] self-test OK")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--sitemap", required=True)
     parser.add_argument("--state", required=True)
     parser.add_argument("--meta", help="URL do jobs-meta.json (por defeito, ao lado do --sitemap)")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--self-test", action="store_true", help="corre os testes da regra «só frescas» e sai")
     parser.add_argument("--simulate", type=int, metavar="N", help="mostra a composição das primeiras N da fila e sai (não envia nem grava)")
     args = parser.parse_args()
+    if args.self_test:
+        return self_test()
 
     key_path = os.environ.get("GOOGLE_INDEXING_KEY", "")
     dry_run = args.dry_run or not (key_path and Path(key_path).is_file())
@@ -220,6 +276,11 @@ def main() -> int:
     skipped = [u for u in candidates if u in meta and not eligible(meta[u], now_dt)]
     skipped_set = set(skipped)
     candidates = [u for u in candidates if u not in skipped_set]
+    # Só vagas frescas (<= 3 dias, teto 7) e presentes no jobs-meta (= jobs.xml, indexáveis).
+    max_days = max_age_days()
+    stale = [u for u in candidates if not is_fresh(meta.get(u), now_dt, max_days)]
+    stale_set = set(stale)
+    candidates = [u for u in candidates if u not in stale_set]
     if meta:
         # Sem metadados de uma vaga (não devia acontecer): vai para o fim da fila de novas.
         new = sorted(
@@ -243,6 +304,7 @@ def main() -> int:
         f"reserva {reserve_per_run}×{runs_left} execuções), quota restante hoje {budget}"
         f"{' (simulação)' if dry_run else ''}"
         f"{f', ignoradas por prazo < 72 h: {len(skipped)}' if skipped else ''}"
+        f", ignoradas por > {max_days:g} dias ou sem metadados: {len(stale)}"
         f"{', fila priorizada' if meta else ''}"
     )
     if args.simulate:
