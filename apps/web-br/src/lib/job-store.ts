@@ -1265,6 +1265,25 @@ export function looksLikeHealthConcurso(
   return false;
 }
 
+/**
+ * Duplicate copy (aggregator copy or repost) -> slug of the open job it duplicates, so the old URL can
+ * redirect permanently instead of showing the closed page. Target: the job named in reviewReason
+ * ("Duplicado de source:sourceId"), else an open job with the same dedupeHash.
+ * null when the slug is not a duplicate or the original is no longer open (then «Vaga encerrada»).
+ * (Função de e8f9864, recuperacao/br-17dez; ordem combinada a 15/12: redirect → encerrada → 410 aos 7 dias.)
+ */
+export async function getDuplicateRedirectSlug(slug: string): Promise<string | null> {
+  const { bySlug, active } = await getDerivedJobsCache();
+  const match = lookupStoredJob(bySlug, slug);
+  if (!match || match.status !== "duplicate") return null;
+  const named = /^(?:Internal duplicate of|Duplicate of|Duplicado interno de|Duplicado de|Duplicato interno di|Duplicato di) ([^:\s]+):(\S+)$/.exec(match.reviewReason || "");
+  const others = active.filter((job) => job.slug !== match.slug);
+  const target =
+    (named && others.find((job) => job.source === named[1] && job.sourceId === named[2])) ||
+    others.find((job) => job.dedupeHash === match.dedupeHash);
+  return target ? target.slug : null;
+}
+
 export async function getJobCard(slug: string) {
   const found = await getStoredJobBySlugIncludingExpired(slug);
   if (!found) return null;
