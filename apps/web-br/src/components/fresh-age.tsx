@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 /**
  * Etiqueta «há 3 h» do bloco «Novas no site». Calculada no browser: a ficha fica até 6 h na
- * cache do cache, por isso um texto feito no servidor ficaria errado.
+ * cache do Cloudflare, por isso um texto feito no servidor ficaria errado.
  * Até hidratar mostra «Nova»; o <time dateTime> dá a hora exata a quem lê o HTML.
  */
 function label(iso: string, now: number) {
