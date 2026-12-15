@@ -56,7 +56,7 @@ export default async function AboutPage() {
       url: SITE_URL,
       logo: absoluteUrl("/icon.svg"),
       email: owner.email,
-      sameAs: social.map((s) => s.url),
+      sameAs: social.filter((s) => s.url).map((s) => s.url),
       contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: owner.email, availableLanguage: "es-MX" },
       parentOrganization: {
         "@type": "Organization",
