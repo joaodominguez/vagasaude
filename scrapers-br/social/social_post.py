@@ -65,7 +65,7 @@ MARKETS = {
     # México (15/12/2026): só Telegram por agora; Facebook/Instagram/WhatsApp vazios = não aparecem nos textos.
     # Gramática do motor "es"; "text" troca o vocabulário (vacantes, postúlate, correo).
     "mx": dict(root="/var/www/empleosalud", site="https://empleosalud.com.mx", config="social-mx.json",
-               facebook="", instagram="", telegram="https://t.me/empleosaludmx", whatsapp="",
+               facebook="", instagram="", telegram="https://t.me/empleosaludmx", whatsapp="https://whatsapp.com/channel/0029VbEiOl65PO0uLu6pwj29",
                label="Empleo Salud MX", tz="Ciudad de México", swipe="Desliza para ver →", everywhere="todo México",
                tags="#empleo #vacantes #empleosalud #salud #mexico",
                lang="es", job_prefix="/empleo/", alerts="/alertas", brand="Empleo Salud", logo="mx",
@@ -80,7 +80,7 @@ MARKETS = {
                    wa_alert="🔔 Alertas gratis: {url}")),
     # Nigéria (15/12/2026): só Telegram por agora; motor em inglês ("en").
     "ng": dict(root="/var/www/medjobs", site="https://medjobs.ng", config="social-ng.json",
-               facebook="", instagram="", telegram="https://t.me/medjobsng", whatsapp="",
+               facebook="", instagram="", telegram="https://t.me/+xu29nNlq7EwxMjQ0", whatsapp="https://whatsapp.com/channel/0029VbFOAI2IN9is0Lsm3M0M",
                label="MedJobs NG", tz="Lagos", swipe="Swipe to see →", everywhere="Nigeria",
                tags="#jobs #healthcarejobs #nursingjobs #medicaljobs #nigeria",
                lang="en", job_prefix="/jobs/", alerts="/alerts", brand="MedJobs", logo="ng"),
