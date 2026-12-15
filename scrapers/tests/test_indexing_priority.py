@@ -51,3 +51,21 @@ def test_under_72h_is_not_eligible():
 
 def test_meta_url_next_to_sitemap():
     assert ix.meta_url_for("http://127.0.0.1:3014/sitemap/jobs.xml") == "http://127.0.0.1:3014/sitemap/jobs-meta.json"
+
+
+def test_only_recent_jobs_are_notified():
+    assert ix.is_recent(job(firstSeenAt=iso(-2.9)), NOW, 3)
+    assert not ix.is_recent(job(firstSeenAt=iso(-3.1)), NOW, 3)
+    # sem firstSeenAt cai para publishedAt; sem nenhuma data ou no futuro: não
+    assert ix.is_recent(job(firstSeenAt=None, publishedAt=iso(-1)), NOW, 3)
+    assert not ix.is_recent(job(firstSeenAt=None, publishedAt=None), NOW, 3)
+    assert not ix.is_recent(job(firstSeenAt=iso(1)), NOW, 3)
+
+
+def test_max_age_never_above_7_days(monkeypatch):
+    monkeypatch.delenv("INDEXING_MAX_AGE_DAYS", raising=False)
+    assert ix.max_age_days() == 3.0
+    monkeypatch.setenv("INDEXING_MAX_AGE_DAYS", "30")
+    assert ix.max_age_days() == 7.0
+    monkeypatch.setenv("INDEXING_MAX_AGE_DAYS", "abc")
+    assert ix.max_age_days() == 3.0

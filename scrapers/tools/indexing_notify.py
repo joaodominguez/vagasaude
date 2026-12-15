@@ -14,7 +14,11 @@ Fila priorizada (IT, 2026-11-20): com a quota fixa de 200/dia, as vagas novas v�
 (pública direta — ASL/AO e fontes regionais — primeiro, depois inPA/GU, depois privadas; clínica, única,
 mais tempo de vida, mais recente; agências de trabalho temporário — Randstad — com penalização forte),
 lida de /sitemap/jobs-meta.json (mesmas vagas do jobs.xml: nunca noindex nem com prazo < 72 h).
-Os URL_DELETED só usam a quota que sobra. Sem esse endpoint, cai para a ordem antiga (mais recentes primeiro).
+Os URL_DELETED só usam a quota que sobra.
+
+Só se notificam vagas que entraram no site há <= 3 dias (INDEXING_MAX_AGE_DAYS, teto 7), medido por
+firstSeenAt/publishedAt do jobs-meta.json; vagas sem metadados (fora do jobs.xml/noindex) ou sem o
+endpoint não são enviadas. URL_DELETED e EXPIRED_UPDATED mantêm o comportamento anterior.
 
 Credenciais: GOOGLE_INDEXING_KEY = JSON da conta de serviço (proprietária da
 propriedade no Search Console). Sem chave corre em simulação (--dry-run implícito).
@@ -66,6 +70,10 @@ def read_sitemap(url: str) -> dict[str, str]:
 # Vagas com prazo a menos de 72 h não gastam quota (o Google chega depois do fim) — o jobs.xml já as
 # exclui; esta guarda repete a regra caso o meta venha de um sitemap mais antigo.
 MIN_LIFETIME = timedelta(hours=72)
+# Só se notificam vagas que entraram no site há poucos dias (diagnóstico 15/12: a fila com centenas de
+# vagas antigas só gastava quota). INDEXING_MAX_AGE_DAYS (por defeito 3) nunca passa de 7.
+DEFAULT_MAX_AGE_DAYS = 3.0
+HARD_MAX_AGE_DAYS = 7.0
 AGENCY_PENALTY = 6.0  # agências (Randstad): só passam à frente de vagas fracas
 ASSUMED_LIFETIME_DAYS = 7  # sem prazo na fonte: o validThrough da página é "visto + 7 dias" (TTL)
 # Fontes públicas agregadoras (a mesma vaga costuma existir nas fontes diretas e noutros portais).
@@ -133,6 +141,23 @@ def priority(item: dict, now: datetime) -> float:
         age_days = max((now - first_seen).total_seconds() / 86400, 0.0)
         score += 3.0 * (1.0 - min(age_days, 14.0) / 14.0)  # novas primeiro
     return score
+
+
+def max_age_days() -> float:
+    try:
+        value = float(os.environ.get("INDEXING_MAX_AGE_DAYS", DEFAULT_MAX_AGE_DAYS))
+    except ValueError:
+        value = DEFAULT_MAX_AGE_DAYS
+    return min(max(value, 0.0), HARD_MAX_AGE_DAYS)
+
+
+def is_recent(item: dict, now: datetime, max_days: float) -> bool:
+    """Entrou no site há <= max_days: firstSeenAt (1.ª vez vista), senão publishedAt. Sem data ou
+    no futuro = não."""
+    entered = parse_dt(item.get("firstSeenAt")) or parse_dt(item.get("publishedAt"))
+    if entered is None or entered > now:
+        return False
+    return now - entered <= timedelta(days=max_days)
 
 
 def eligible(item: dict, now: datetime) -> bool:
@@ -218,6 +243,14 @@ def main() -> int:
     skipped = [u for u in candidates if u in meta and not eligible(meta[u], now_dt)]
     skipped_set = set(skipped)
     candidates = [u for u in candidates if u not in skipped_set]
+    # Só vagas que entraram há <= 3 dias (máx. 7). Sem metadados da vaga (endpoint em baixo ou URL que
+    # não está no jobs-meta, ou seja, fora do jobs.xml/noindex) não se envia nada de novo: sem prova
+    # de que é recente e indexável. As antigas ficam por notificar (o Google rastreia-as pelo sitemap).
+    max_days = max_age_days()
+    too_old = [u for u in candidates if u in meta and not is_recent(meta[u], now_dt, max_days)]
+    no_meta = [u for u in candidates if u not in meta]
+    drop = set(too_old) | set(no_meta)
+    candidates = [u for u in candidates if u not in drop]
     if meta:
         # Sem metadados de uma vaga (não devia acontecer): vai para o fim da fila de novas.
         new = sorted(
@@ -256,6 +289,7 @@ def main() -> int:
         f"{f', expirados <=90d protegidos: {protected}, a notificar: {len(expired_new)}' if expired_indexable is not None else ', lista de expirados indisponível: sem remoções'}"
         f"{' (simulação)' if dry_run else ''}"
         f"{f', ignoradas por prazo < 72 h: {len(skipped)}' if skipped else ''}"
+        f", ignoradas por idade > {max_days:g} d: {len(too_old)}, sem metadados: {len(no_meta)}"
         f"{', fila priorizada' if meta else ''}"
     )
     if args.simulate:
