@@ -8,3 +8,5 @@ Todas do Wikimedia Commons (licenças livres indicadas por foto; CC BY/CC BY-SA 
 | como-identificar-convocatorias-falsas-salud | https://commons.wikimedia.org/wiki/File:Centro_M%C3%A9dico_Nacional_La_Raza.jpg | EspartacoPalma | CC BY-SA 3.0 |
 | enarm-residencias-medicas-como-prepararte | https://commons.wikimedia.org/wiki/File:Quir%C3%B3fano_Inteligente_de_Xoco.jpg | EneasMx | CC BY 4.0 |
 | servicio-social-carreras-de-salud | https://commons.wikimedia.org/wiki/File:National_Immunization_Campaign_in_%22San_Miguel_Topilejo%22.JPG | Paulette636 | CC BY-SA 3.0 |
+| plan-120-dias-imss-contratacion-basificacion-personal-salud | https://commons.wikimedia.org/wiki/File:Centro_M%C3%A9dico_Nacional_Siglo_XXI_IMSS_01.jpg | ProtoplasmaKid | CC BY-SA 4.0 |
+| sueldo-medicos-enfermeras-imss-tabulador-2026-2027 | https://commons.wikimedia.org/wiki/File:HospitalGralMexico.JPG | Thelmadatter | Dominio público |
