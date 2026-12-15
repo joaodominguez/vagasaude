@@ -14,6 +14,8 @@ DISABLED_SCRAPERS holds sources that are implemented but cannot run today (Cloud
 honest User-Agent); they are not run by `--source all`.
 """
 from .cedarcrest import CedarcrestScraper
+from .chai import ChaiScraper
+from .eha_clinics import EhaClinicsScraper
 from .fcc_recruitment import FccRecruitmentScraper
 from .fhi360 import Fhi360Scraper
 from .fuzu import FuzuScraper
@@ -25,7 +27,9 @@ from .kelina import KelinaScraper
 from .lily import LilyScraper
 from .myjobmag import MyJobMagScraper
 from .nohil import NohilScraper
+from .oracle_hcm import OracleHcmScraper
 from .reliefweb import ReliefWebScraper
+from .sfh import SfhScraper
 
 SCRAPERS: dict = {
     scraper.slug: scraper
@@ -33,6 +37,7 @@ SCRAPERS: dict = {
         JhpiegoScraper, ReliefWebScraper,
         NohilScraper, KelinaScraper, LilyScraper, GarkiScraper, CedarcrestScraper,
         FccRecruitmentScraper, MyJobMagScraper, JobbermanScraper,
+        SfhScraper, EhaClinicsScraper, OracleHcmScraper, ChaiScraper,
     )
 }
 

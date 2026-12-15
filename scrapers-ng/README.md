@@ -38,3 +38,7 @@ Disabled (`DISABLED_SCRAPERS`): irc, fhi360 (Workday behind a Cloudflare managed
 Run from the Mac only (`run-off-vps.sh <source>`, SSH tunnel to the local API; LaunchAgent `ng.medjobs.offvps`):
 fuzu (09/12/2026, with Fuzu's permission; Cloudflare challenges the server, so it is read in a real Brave window via
 `common/brave_cdp.py`, at a person's pace, stopping at the first challenge). Needs `websocket-client` in the Mac venv.
+
+New direct-employer sources (15/12/2026, branch ng/fontes-20261215): sfh (Zoho Recruit), eha-clinics (Odoo /jobs), oracle-hcm-ng
+(IOM, UNFPA, NRC, Save the Children: Oracle Recruiting REST), chai (iCIMS; the first run reads every detail page, ~3 min,
+set CHAI_CACHE to a JSON file path to skip non-Nigeria posts afterwards).

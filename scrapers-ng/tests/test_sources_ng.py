@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from sources import SCRAPERS, DISABLED_SCRAPERS
-from sources import cedarcrest, fcc_recruitment, garki, jhpiego, kelina, lily, nohil, reliefweb
+from sources import cedarcrest, chai, eha_clinics, oracle_hcm, sfh, fcc_recruitment, garki, jhpiego, kelina, lily, nohil, reliefweb
 from sources import _workday
 
 FX = Path(__file__).parent / "fixtures"
@@ -20,7 +20,7 @@ def no_contacts(text: str) -> bool:
 
 
 def test_registry():
-    assert set(SCRAPERS) == {"jhpiego", "reliefweb", "nohil", "kelina", "lily-hospitals", "garki-hospital", "cedarcrest", "fcc-recruitment", "myjobmag", "jobberman"}
+    assert set(SCRAPERS) == {"jhpiego", "reliefweb", "nohil", "kelina", "lily-hospitals", "garki-hospital", "cedarcrest", "fcc-recruitment", "myjobmag", "jobberman", "sfh", "eha-clinics", "oracle-hcm-ng", "chai"}
     assert set(DISABLED_SCRAPERS) == {"irc", "fhi360", "fuzu"}
     assert SCRAPERS["fcc-recruitment"].kind == "notices"
     for cls in SCRAPERS.values():
@@ -365,3 +365,62 @@ def test_fuzu_collect_stops_at_closed_jobs(monkeypatch):
 
     jobs, complete = fuzu.collect(FakeSession(), "x")
     assert [j["id"] for j in jobs] == [1, 2] and complete is True and calls[1:] == [1, 2]
+
+
+# --- SFH (Zoho Recruit) --------------------------------------------------------------------------
+def test_sfh():
+    from datetime import date
+    jobs = sfh.parse_jobs(read("sfh_careers.html"), today=date(2026, 12, 15))
+    titles = [j.title for j in jobs]
+    assert len(jobs) == 5 and "Senior Officer, Treasury Services" not in titles and "Strategic Communications Specialist" not in titles
+    assert "Technical Expert, Prevention Care & Treatment (PCT)" in titles
+    assert all(j.sector == "ngo" and j.expires_at is None and len(j.description) > 1000 for j in jobs)
+    assert all(j.published_at >= "2026-12-12" and j.application_url.startswith("https://sfhnigeria.zohorecruit.com/jobs/Careers/") for j in jobs)
+    assert len({j.source_id for j in jobs}) == 5 and all(no_contacts(j.description) for j in jobs)
+    one = next(j for j in jobs if j.title.startswith("Technical Expert"))
+    assert one.location_district == "Federal Capital Territory"
+    multi = next(j for j in jobs if "Case Management" in j.title)
+    assert multi.location_district == "Nigeria" and multi.location_concelho is None
+    # old posts are dropped
+    assert sfh.parse_jobs(read("sfh_careers.html"), today=date(2027, 3, 1)) == []
+
+
+# --- EHA Clinics (Odoo) --------------------------------------------------------------------------
+def test_eha_clinics():
+    entries = eha_clinics.parse_list(read("eha_jobs.html"), "https://erp.eha.ng")
+    assert len(entries) == 12
+    health = [e for e in entries if eha_clinics.is_health(e["title"])]
+    assert len(health) == 7 and all("Supply Chain" not in e["title"] for e in health)
+    entry = next(e for e in entries if e["url"].endswith("pharmacist-kano-602"))
+    assert entry["published_at"] == "2026-12-15"
+    job = eha_clinics.parse_detail(read("eha_job_pharmacist-kano-602.html"), entry, eha_clinics.TENANTS[0])
+    assert job.title == "Pharmacist- Kano" and job.profession == "Pharmacy" and job.location_district == "Kano"
+    assert job.sector == "private" and "REMUNERATION" in job.description and "NGN 249,140" in job.description
+    assert len(job.description) > 1000 and no_contacts(job.description)
+    assert job.application_url == "https://erp.eha.ng/jobs/detail/pharmacist-kano-602"
+    abuja = eha_clinics.parse_detail(read("eha_job_medical-doctor-abuja-549.html"),
+                                     {"url": "https://erp.eha.ng/jobs/detail/medical-doctor-abuja-549", "title": "Medical Doctor - Abuja", "published_at": None},
+                                     eha_clinics.TENANTS[0])
+    assert abuja.location_district == "Federal Capital Territory" and abuja.profession == "Doctors"  # cover address says Kano
+
+
+# --- Oracle HCM (IOM) ----------------------------------------------------------------------------
+def test_oracle_hcm():
+    listing = oracle_hcm.parse_list(json.loads(read("oracle_iom_list.json")))
+    assert [r["Id"] for r in listing] == ["24430"]
+    assert oracle_hcm.is_health_title(listing[0]["Title"]) and not oracle_hcm.is_health_title("National Position: Driver, Abuja")
+    detail = json.loads(read("oracle_iom_detail_24430.json"))["items"][0]
+    job = oracle_hcm.parse_detail(detail, listing[0], oracle_hcm.TENANTS[0])
+    assert job.profession == "Doctors" and job.location_district == "Federal Capital Territory"
+    assert job.expires_at == "2026-12-18" and job.published_at == "2026-12-15" and len(job.description) > 1000
+    assert job.application_url.endswith("/sites/CX_1001/job/24430") and no_contacts(job.description)
+
+
+# --- CHAI (iCIMS, same template as Jhpiego) ------------------------------------------------------
+def test_chai():
+    job = chai.to_chai(jhpiego.parse_job(read("chai_job_15760.html"), "https://careers-chai.icims.com/jobs/15760/program-manager%2c-maternal-health/job"))
+    assert job.title == "Program Manager, Maternal Health" and job.source == "chai" and job.source_id == "chai-15760"
+    assert job.company.startswith("Clinton Health Access") and job.sector == "ngo" and job.expires_at is None
+    assert job.published_at == "2026-10-20" and len(job.description) > 1000 and no_contacts(job.description)
+    assert chai.is_health_title("Associate, HIV Prevention") and not chai.is_health_title("Procurement Manager")
+    assert not chai.is_health_title("Manager, AI Transformation")
