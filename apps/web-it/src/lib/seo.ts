@@ -5,7 +5,6 @@ import type { Job } from "@/lib/jobs";
 import { mapEmploymentType } from "@/lib/employment-type";
 import { JOB_SOURCES, employerLogo } from "@/lib/sources";
 import { isLowValueSource } from "@/lib/index-policy";
-import { isEvergreen } from "@/lib/job-display";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://offertesanita.it";
