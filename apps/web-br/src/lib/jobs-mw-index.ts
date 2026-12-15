@@ -8,7 +8,7 @@ import type { Job } from "@/lib/jobs";
  * escrito pelo CMS (de forma atómica, a cada lote).
  *
  * Só guarda o que o proxy precisa (não o ficheiro de ~65 MB):
- *  - por slug: quantas vagas vivas (published/pending_review), quantas expiradas e o último lastSeenAt das expiradas;
+ *  - por slug: quantas vagas vivas (published/pending_review), quantas expiradas/duplicadas e o último lastSeenAt das expiradas;
  *  - por estado: título, profissão e cidade das vagas publicadas.
  * Recarrega quando o ficheiro muda (mtime/tamanho/inode; verificado no máximo 1x por segundo) e vive em
  * globalThis. Se o ficheiro faltar ou falhar, mantém o índice anterior; sem nenhum, devolve null (o
@@ -46,7 +46,8 @@ function build(text: string): MwIndex {
     let s = slugs.get(j.slug);
     if (!s) slugs.set(j.slug, (s = { live: 0, expired: 0, lastSeen: null }));
     if (j.status === "published" || j.status === "pending_review") s.live++;
-    if (j.status === "expired") {
+    // 15/12/2026: duplicadas contam como encerradas (410 ao fim de 7 dias, como as expiradas).
+    if (j.status === "expired" || j.status === "duplicate") {
       s.expired++;
       if (j.lastSeenAt && (s.lastSeen === null || j.lastSeenAt > s.lastSeen)) s.lastSeen = j.lastSeenAt;
     }

@@ -1024,6 +1024,11 @@ export async function getStoredJobBySlugIncludingExpired(slug: string) {
   if (match.status === "expired" || isInactive(match)) {
     return { job: match, expired: true as const };
   }
+  // 15/12/2026: duplicadas (cópia de outra fonte) e em revisão já não dão 404: mostram «Vaga encerrada»
+  // com vagas semelhantes (noindex). Há links (ChatGPT, partilhas) para estas páginas. `hidden` continua 404.
+  if (match.status === "duplicate" || match.status === "pending_review") {
+    return { job: match, expired: true as const };
+  }
   return null;
 }
 

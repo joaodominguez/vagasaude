@@ -80,8 +80,8 @@ export function isStaleExpiredSlug(slug: string, now: number = Date.now()): bool
       const row = db
         .prepare(
           `SELECT SUM(status IN ('published','pending_review')) AS live,
-                  SUM(status = 'expired') AS expired,
-                  MAX(CASE WHEN status = 'expired' THEN last_seen_at END) AS last_seen
+                  SUM(status IN ('expired','duplicate')) AS expired,
+                  MAX(CASE WHEN status IN ('expired','duplicate') THEN last_seen_at END) AS last_seen
              FROM jobs WHERE slug = ?`,
         )
         .get(slug) as { live: number | null; expired: number | null; last_seen: string | null } | undefined;
