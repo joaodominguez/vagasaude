@@ -318,7 +318,7 @@ export function SearchForm({
           value={district}
           onChange={(event) => setDistrict(event.target.value)}
         >
-          <option value="">Toda México</option>
+          <option value="">Todo México</option>
           {districts.map((d) => (
             <option key={d} value={d}>
               {d}

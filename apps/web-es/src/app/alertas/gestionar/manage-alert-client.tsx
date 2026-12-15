@@ -101,7 +101,7 @@ export function ManageAlertClient({ token, email, status, filters }: Props) {
           onChange={(event) => setDistrict(event.target.value)}
           className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm"
         >
-          <option value="">Toda México</option>
+          <option value="">Todo México</option>
           {districts.map((item) => (
             <option key={item} value={item}>
               {item}

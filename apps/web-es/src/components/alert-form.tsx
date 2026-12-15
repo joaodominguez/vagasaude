@@ -110,7 +110,7 @@ export function AlertForm({
           <label>
             <span className="sr-only">Estado</span>
             <select name="district" defaultValue={defaultDistrict}>
-              <option value="">Toda México</option>
+              <option value="">Todo México</option>
               {districts.map((district) => (
                 <option key={district} value={district}>
                   {district}
@@ -170,7 +170,7 @@ export function AlertForm({
               defaultValue={defaultDistrict}
               className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm"
             >
-              <option value="">Toda México</option>
+              <option value="">Todo México</option>
               {districts.map((district) => (
                 <option key={district} value={district}>
                   {district}
