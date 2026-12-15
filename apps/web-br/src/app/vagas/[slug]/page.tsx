@@ -2,7 +2,7 @@ import { getDuplicateRedirectSlug } from "@/lib/job-store";
 import type { Metadata } from "next";
 import Link from "@/components/site-link";
 import { notFound, redirect, permanentRedirect } from "next/navigation";
-import { ArrowLeft, Check, ExternalLink, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ExternalLink, MapPin, ShieldCheck } from "lucide-react";
 import { AlertForm } from "@/components/alert-form";
 import { applyTrackingProps } from "@/lib/analytics";
 import { ArticlesGuideCta } from "@/components/articles-guide-cta";
@@ -61,10 +61,13 @@ import { findEmployer } from "@/lib/employers";
 import { SOURCE_META } from "@/lib/sources";
 import type { Job } from "@/lib/jobs";
 import { relatedJobs } from "@/lib/related-jobs";
+import { pickFreshLinks } from "@/lib/fresh-links";
+import { RECENT_PATH, entryTime, listRecentJobs, windowLabel } from "@/lib/recent-jobs";
+import { FreshAge } from "@/components/fresh-age";
 import { LEGACY_SLUG_REDIRECTS } from "@/lib/slug-redirects";
 import { getJob, getJobs, getListingJobs } from "@/lib/jobs-data";
 import { duplicateSlugs } from "@/lib/job-duplicates";
-import { buildJobMetadata, buildJobPostingJsonLd, jobUrl } from "@/lib/seo";
+import { buildJobMetadata, buildJobPostingJsonLd, jobPath, jobUrl } from "@/lib/seo";
 import { isIndexableJob } from "@/lib/indexable";
 import { ApplyFollowUp } from "@/components/apply-follow-up";
 import { JobViews } from "@/components/job-views";
@@ -442,6 +445,8 @@ function ActiveJobView({
               </div>
             </section>
           )}
+
+          <FreshJobsLinks job={job} allJobs={allJobs} exclude={related.map((item) => item.slug)} />
         </div>
       </main>
 
@@ -566,6 +571,7 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
                   </Link>
                 </p>
               )}
+              <FreshJobsLinks job={job} allJobs={allJobs} exclude={similar.map((item) => item.slug)} />
             </section>
             <aside>
               <div className="alert-card">
@@ -587,6 +593,62 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
       </main>
       <Footer />
     </>
+  );
+}
+
+/**
+ * «Novas no site»: 6 vagas que entraram nas últimas 48 h (7 dias se houver poucas), escolhidas
+ * por rotação conforme a ficha. O Googlebot rastreia sobretudo fichas antigas e quase nunca a
+ * home ou /vagas/hoje (diagnóstico 15/12); estas ligações levam-no às vagas novas.
+ */
+function FreshJobsLinks({ job, allJobs, exclude }: { job: Job; allJobs: Job[]; exclude: string[] }) {
+  const recent = listRecentJobs(allJobs);
+  const fresh = pickFreshLinks(job, recent.jobs, { exclude });
+  if (fresh.length === 0) return null;
+  return (
+    <section className="mt-12 border-t border-border pt-9" aria-labelledby="novas-no-site">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div>
+          <span className="section-kicker inline-flex items-center gap-2">
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:hidden" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
+            Entraram {windowLabel(recent.hours)}
+          </span>
+          <h2 id="novas-no-site" className="section-title">Novas no site</h2>
+        </div>
+        <Link
+          href={RECENT_PATH}
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"
+        >
+          Ver as vagas de hoje <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
+      <ul className="mt-5 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+        {fresh.map((item) => (
+          <li key={item.slug} className="min-w-0 border-b border-border/70 last:border-b-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
+            <Link
+              href={jobPath(item.slug)}
+              className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-primary-soft focus-visible:bg-primary-soft"
+            >
+              <JobIcon profession={item.profession} />
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 font-bold leading-snug text-foreground group-hover:text-primary">
+                  {displayTitle(item.title, item)}
+                </span>
+                <span className="mt-0.5 block truncate text-sm text-muted">
+                  {[item.company, item.city || item.district].filter(Boolean).join(" · ")}
+                </span>
+              </span>
+              <span className="shrink-0 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">
+                <FreshAge iso={new Date(entryTime(item)).toISOString()} />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
