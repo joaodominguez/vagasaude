@@ -522,17 +522,13 @@ function SidebarFilters({
             value={value}
             active={period === value}
             params={filterParams}
-            count={
-              jobs.filter(
-                (job) =>
-                  job.publishedAt >=
-                  new Date(
-                    Date.now() -
-                      (value === "24h" ? 1 : value === "7d" ? 7 : 30) *
-                        86_400_000,
-                  ).toISOString(),
-              ).length
-            }
+            count={(() => {
+              // Data de corte calculada uma vez (antes criava uma data por vaga: 3 × 11 mil por pedido).
+              const cutoff = new Date(
+                Date.now() - (value === "24h" ? 1 : value === "7d" ? 7 : 30) * 86_400_000,
+              ).toISOString();
+              return jobs.filter((job) => job.publishedAt >= cutoff).length;
+            })()}
           />
         ))}
       </FilterGroup>

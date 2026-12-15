@@ -318,7 +318,67 @@ export function buildCategoryStats(jobs: Job[]): CategoryStats {
   };
 }
 
+/**
+ * Contagens por categoria (profissão, estado, profissão × estado, sub-landings) numa só passagem
+ * pelas vagas, guardadas por lista. Antes cada chamada percorria todas as vagas: listEligibleCategories
+ * fazia centenas de combinações × 11 mil vagas em cada pedido e /vagas demorava 1–3 s no BR (15/12/2026).
+ * A lista de vagas é a mesma referência enquanto o jobs.json não muda (e renova-se no máximo de 60 em 60 s),
+ * por isso o WeakMap chega. Os números são exatamente os de filterJobsForCategory(...).length.
+ */
+const categoryCountIndexes = new WeakMap<Job[], Map<string, number>>();
+
+function categoryCountKey(profession: string, district: string) {
+  return `${profession}\u0000${district}`;
+}
+
+function categoryCountIndex(jobs: Job[]) {
+  let index = categoryCountIndexes.get(jobs);
+  if (index) return index;
+  index = new Map();
+  const add = (profession: string, district: string) => {
+    const key = categoryCountKey(profession, district);
+    index!.set(key, (index!.get(key) ?? 0) + 1);
+  };
+  for (const job of jobs) {
+    const labels: string[] = [];
+    // Uma profissão com o nome de uma sub-landing conta pelo título (como em filterJobsForCategory).
+    if (job.profession && !subProfession(job.profession)) labels.push(job.profession);
+    for (const sub of SUB_PROFESSIONS) {
+      if (job.profession === sub.parent && sub.pattern.test(normalizedTitle(job))) labels.push(sub.label);
+    }
+    for (const label of labels) {
+      add(label, "");
+      if (job.district) add(label, job.district);
+    }
+    if (job.district) add("", job.district);
+  }
+  categoryCountIndexes.set(jobs, index);
+  return index;
+}
+
+/** Igual a filterJobsForCategory(jobs, profession, district).length, sem percorrer as vagas. */
+export function countJobsForCategory(
+  jobs: Job[],
+  profession: string | null,
+  district: string | null,
+) {
+  if (!profession && !district) return jobs.length;
+  return categoryCountIndex(jobs).get(categoryCountKey(profession || "", district || "")) ?? 0;
+}
+
+const eligibleCategoriesByJobs = new WeakMap<Job[], CategoryRef[]>();
+
 export function listEligibleCategories(jobs: Job[]): CategoryRef[] {
+  let refs = eligibleCategoriesByJobs.get(jobs);
+  if (!refs) {
+    refs = buildEligibleCategories(jobs);
+    eligibleCategoriesByJobs.set(jobs, refs);
+  }
+  // Cópia: quem chama pode ordenar ou filtrar sem estragar a lista guardada.
+  return refs.slice();
+}
+
+function buildEligibleCategories(jobs: Job[]): CategoryRef[] {
   const refs: CategoryRef[] = [];
 
   const professions = new Set(
@@ -328,8 +388,7 @@ export function listEligibleCategories(jobs: Job[]): CategoryRef[] {
     if (professions.has(sub.parent)) professions.add(sub.label);
   }
   for (const profession of professions) {
-    const subset = filterJobsForCategory(jobs, profession, null);
-    if (subset.length < CATEGORY_MIN_JOBS) continue;
+    if (countJobsForCategory(jobs, profession, null) < CATEGORY_MIN_JOBS) continue;
     refs.push({
       kind: "profession",
       profession,
@@ -343,8 +402,7 @@ export function listEligibleCategories(jobs: Job[]): CategoryRef[] {
     jobs.map((job) => job.district).filter(isKnownDistrict),
   );
   for (const district of districts) {
-    const subset = filterJobsForCategory(jobs, null, district);
-    if (subset.length < CATEGORY_MIN_JOBS) continue;
+    if (countJobsForCategory(jobs, null, district) < CATEGORY_MIN_JOBS) continue;
     refs.push({
       kind: "district",
       profession: null,
@@ -356,8 +414,7 @@ export function listEligibleCategories(jobs: Job[]): CategoryRef[] {
 
   for (const profession of professions) {
     for (const district of districts) {
-      const subset = filterJobsForCategory(jobs, profession, district);
-      if (subset.length < CATEGORY_MIN_JOBS) continue;
+      if (countJobsForCategory(jobs, profession, district) < CATEGORY_MIN_JOBS) continue;
       refs.push({
         kind: "combo",
         profession,
@@ -383,7 +440,7 @@ export function listCategoryChips(jobs: Job[], limit = 10): CategoryRef[] {
     .filter((item) => item.kind === "profession" || item.kind === "district")
     .map((item) => ({
       item,
-      count: filterJobsForCategory(jobs, item.profession, item.district).length,
+      count: countJobsForCategory(jobs, item.profession, item.district),
     }))
     .sort(
       (a, b) =>
@@ -398,10 +455,7 @@ export function isCategoryEligible(
   profession: string | null,
   district: string | null,
 ) {
-  return (
-    filterJobsForCategory(jobs, profession, district).length >=
-    CATEGORY_MIN_JOBS
-  );
+  return countJobsForCategory(jobs, profession, district) >= CATEGORY_MIN_JOBS;
 }
 
 export function buildCategoryIntro(
