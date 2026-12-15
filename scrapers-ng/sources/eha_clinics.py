@@ -77,6 +77,9 @@ def parse_detail(html: str, entry: dict, tenant: dict) -> JobPayload | None:
     suffix = re.search(r"[-\u2013\u2014]\s*([A-Za-z ]+?)\s*$", title)
     if suffix and guess_district(suffix.group(1)) != DEFAULT_DISTRICT:
         city = place = suffix.group(1).strip()
+        # The city goes to the location, not the title: "Medical Doctor - Kano" -> "Medical Doctor" in Kano, the same
+        # title aggregators use, so the dedupe hash (title + employer + state) matches and their copy becomes a duplicate.
+        title = title[: suffix.start()].strip(" -\u2013\u2014") or title
     slug = entry["url"].rstrip("/").rsplit("/", 1)[-1]
     return JobPayload(
         title=title,

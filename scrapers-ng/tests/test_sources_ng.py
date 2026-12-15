@@ -394,7 +394,7 @@ def test_eha_clinics():
     entry = next(e for e in entries if e["url"].endswith("pharmacist-kano-602"))
     assert entry["published_at"] == "2026-12-15"
     job = eha_clinics.parse_detail(read("eha_job_pharmacist-kano-602.html"), entry, eha_clinics.TENANTS[0])
-    assert job.title == "Pharmacist- Kano" and job.profession == "Pharmacy" and job.location_district == "Kano"
+    assert job.title == "Pharmacist" and job.profession == "Pharmacy" and job.location_district == "Kano"
     assert job.sector == "private" and "REMUNERATION" in job.description and "NGN 249,140" in job.description
     assert len(job.description) > 1000 and no_contacts(job.description)
     assert job.application_url == "https://erp.eha.ng/jobs/detail/pharmacist-kano-602"
@@ -402,6 +402,7 @@ def test_eha_clinics():
                                      {"url": "https://erp.eha.ng/jobs/detail/medical-doctor-abuja-549", "title": "Medical Doctor - Abuja", "published_at": None},
                                      eha_clinics.TENANTS[0])
     assert abuja.location_district == "Federal Capital Territory" and abuja.profession == "Doctors"  # cover address says Kano
+    assert abuja.title == "Medical Doctor" and abuja.location_concelho == "Abuja"  # city in the location, same title as MyJobMag
 
 
 # --- Oracle HCM (IOM) ----------------------------------------------------------------------------
