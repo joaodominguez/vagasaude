@@ -7,6 +7,7 @@ import { jsonLdSalary } from "@/lib/jsonld-salary";
 import type { Legal } from "@/lib/legal-data";
 import { isSneJob, sneOfferSentence, sneRoleTitle } from "@/lib/sne";
 import { jobTitleTag } from "@/lib/job-title-tag";
+import { isEvergreen } from "@/lib/job-display";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://vacantessalud.es";
