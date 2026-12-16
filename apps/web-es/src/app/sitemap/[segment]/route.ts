@@ -1,3 +1,4 @@
+import { STRIKES_CHECKED_AT } from "@/lib/huelgas";
 import {
   categoryPagePath,
   categoryTotalPages,
@@ -180,6 +181,7 @@ function buildSalariesSitemap() {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map((path) => urlEntry(`${SITE_URL}${path}`, SALARY_TABLES_UPDATED, "monthly", "0.7")).join("\n")}
+${urlEntry(`${SITE_URL}/huelgas`, new Date(`${STRIKES_CHECKED_AT}T00:00:00Z`), "weekly", "0.7")}
 </urlset>
 `;
 }

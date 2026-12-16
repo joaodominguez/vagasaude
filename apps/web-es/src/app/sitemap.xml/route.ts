@@ -3,6 +3,7 @@ import { listConvocatorias } from "@/lib/convocatorias";
 import { employerLastmod, listEmployers } from "@/lib/employers";
 import { listArticles } from "@/lib/news";
 import { SITE_URL } from "@/lib/seo";
+import { STRIKES_CHECKED_AT } from "@/lib/huelgas";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,8 @@ export async function GET() {
       listConvocatorias(jobs).map((item) => item.job.publishedAt),
       STATIC_PAGES_UPDATED,
     ),
-    salarios: SALARY_TABLES_UPDATED,
+    // salarios.xml también lista /huelgas (revisada cada semana).
+    salarios: [SALARY_TABLES_UPDATED, new Date(`${STRIKES_CHECKED_AT}T00:00:00Z`)].reduce((a, b) => (b > a ? b : a)),
     noticias: newest(
       articles.map((a) => `${a.updated ?? a.date}T00:00:00Z`),
       STATIC_PAGES_UPDATED,

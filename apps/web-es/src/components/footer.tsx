@@ -17,6 +17,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { href: "/empresas", label: "Empresas" },
       { href: "/datos", label: "Datos" },
       { href: "/salarios", label: "Salarios" },
+      { href: "/huelgas", label: "Paros y huelgas" },
       { href: "/alertas", label: "Crear alerta" },
     ],
   },
