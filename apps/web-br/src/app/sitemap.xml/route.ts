@@ -2,13 +2,16 @@ import { listConcursos } from "@/lib/concursos-hub";
 import { getJobs } from "@/lib/jobs-data";
 import { listArticles } from "@/lib/news";
 import { getSalaryObservations } from "@/lib/salary-observatory";
+import { firstSeenTime, listNewOnSite } from "@/lib/recent-jobs";
 import { SITE_URL } from "@/lib/seo";
+import { listSitemapJobs } from "@/lib/sitemap-jobs";
 
 export const dynamic = "force-dynamic";
 
 const CHILD_SITEMAPS = [
   "pages",
   "jobs",
+  "jobs-recentes",
   "categories",
   "landings",
   "concursos",
@@ -39,6 +42,11 @@ export async function GET() {
   const lastmods: Record<(typeof CHILD_SITEMAPS)[number], Date> = {
     pages: jobsLastmod,
     jobs: jobsLastmod,
+    // H16: a vaga mais nova a entrar no site (firstSeenAt); sem vagas novas, o lastmod do jobs.xml.
+    "jobs-recentes": newest(
+      listNewOnSite(await listSitemapJobs()).map((job) => new Date(firstSeenTime(job)).toISOString()),
+      jobsLastmod,
+    ),
     categories: jobsLastmod,
     landings: jobsLastmod,
     empresas: jobsLastmod,

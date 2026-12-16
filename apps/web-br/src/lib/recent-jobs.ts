@@ -32,6 +32,29 @@ export function entryTime(job: Pick<Job, "publishedAt" | "firstSeenAt">): number
   return times.length ? Math.min(...times) : Number.NaN;
 }
 
+/**
+ * sitemap/jobs-recentes.xml (H16, 17/12): URLs novos no site nas últimas 72 h, para o Googlebot os
+ * descobrir sem esperar pelo jobs.xml inteiro (~6 400 URLs). Aqui conta a primeira vez que a vaga
+ * apareceu no site (firstSeenAt; sem ela, entryTime): uma vaga vista ontem é um URL novo, mesmo que
+ * a fonte a tenha publicado há uma semana. Janela fixa, sem alargar como em /vagas/hoje.
+ */
+export const RECENT_SITEMAP_HOURS = 72;
+
+export function firstSeenTime(job: Pick<Job, "publishedAt" | "firstSeenAt">): number {
+  const seen = job.firstSeenAt ? Date.parse(job.firstSeenAt) : Number.NaN;
+  return Number.isNaN(seen) ? entryTime(job) : seen;
+}
+
+/** Vagas (já filtradas como no jobs.xml) que apareceram no site nas últimas `hours` horas, mais novas primeiro. */
+export function listNewOnSite(jobs: Job[], hours: number = RECENT_SITEMAP_HOURS, now: number = Date.now()): Job[] {
+  return jobs
+    .filter((job) => {
+      const t = firstSeenTime(job);
+      return !Number.isNaN(t) && t <= now && now - t <= hours * 3_600_000;
+    })
+    .sort((a, b) => firstSeenTime(b) - firstSeenTime(a));
+}
+
 
 export function listRecentJobs(jobs: Job[], now: number = Date.now()): RecentSet {
   const indexable = jobs.filter((job) => isSitemapJob(job, now));

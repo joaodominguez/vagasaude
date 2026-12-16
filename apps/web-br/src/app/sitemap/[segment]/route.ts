@@ -7,7 +7,7 @@ import {
 } from "@/lib/categories";
 import { listEligibleCities } from "@/lib/cities";
 import { listEligibleLocals } from "@/lib/local-landings";
-import { RECENT_PATH } from "@/lib/recent-jobs";
+import { listNewOnSite, RECENT_PATH } from "@/lib/recent-jobs";
 import { listConcursos, listEligibleConcursos } from "@/lib/concursos-hub";
 import type { Job } from "@/lib/jobs";
 import { getJobs, getListingJobs } from "@/lib/jobs-data";
@@ -108,6 +108,21 @@ async function buildJobsSitemap() {
   // Só vagas publicadas, ativas, indexáveis e com prazo a mais de 72 h (lib/sitemap-jobs.ts):
   // fora do sitemap = fora da Indexing API e do IndexNow (que leem este sitemap).
   const jobs = await listSitemapJobs();
+  const entries = jobs.map((job) =>
+    urlEntry(`${SITE_URL}/vagas/${job.slug}`, jobLastmod(job) ?? today, "daily", "0.8"),
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries.join("\n")}
+</urlset>
+`;
+}
+
+/** H16: só os URLs novos das últimas 72 h (lib/recent-jobs.ts); os mesmos URLs continuam no jobs.xml. */
+async function buildRecentJobsSitemap() {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const jobs = listNewOnSite(await listSitemapJobs());
   const entries = jobs.map((job) =>
     urlEntry(`${SITE_URL}/vagas/${job.slug}`, jobLastmod(job) ?? today, "daily", "0.8"),
   );
@@ -278,6 +293,9 @@ export async function GET(
   }
   if (segment === "jobs.xml") {
     return xmlResponse(await buildJobsSitemap());
+  }
+  if (segment === "jobs-recentes.xml") {
+    return xmlResponse(await buildRecentJobsSitemap());
   }
   if (segment === "jobs-meta.json") {
     // Fila da Indexing API/IndexNow (tools/indexing_notify.py): mesmas vagas do jobs.xml + metadados.
