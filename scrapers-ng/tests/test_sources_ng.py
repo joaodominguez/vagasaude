@@ -385,6 +385,14 @@ def test_sfh():
     assert sfh.parse_jobs(read("sfh_careers.html"), today=date(2027, 3, 1)) == []
 
 
+def test_sfh_programme_leadership_titles():
+    for title in ("State Team Lead", "Programme Manager", "Technical Adviser, Programme"):
+        assert sfh.is_health_title(title), title
+    for title in ("Technical Adviser, Finance", "Senior Technical Officer, M & E", "Technical Adviser, Logistics & Commodities",
+                  "SBC Specialist", "Senior Officer, Treasury Services", "Programme Manager, Finance"):
+        assert not sfh.is_health_title(title), title
+
+
 # --- EHA Clinics (Odoo) --------------------------------------------------------------------------
 def test_eha_clinics():
     entries = eha_clinics.parse_list(read("eha_jobs.html"), "https://erp.eha.ng")

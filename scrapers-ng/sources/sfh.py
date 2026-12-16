@@ -6,7 +6,8 @@ authenticated paths. The list page embeds every posting, with the full descripti
 `<input id="jobs" value="...">`, so a single request is enough (no detail pages).
 Filters: only posts with a stated opening date in the last 45 days (the career site keeps old and undated posts that
 are no longer advertised); only health roles (clinical / prevention-care-treatment / laboratory / case management /
-service delivery / quality of care / reproductive health / health programme technical roles); finance, legal, audit,
+service delivery / quality of care / reproductive health / health programme technical roles; programme leadership — state team lead,
+programme manager, programme adviser — since 16/12/2026); finance, legal, audit,
 treasury, communications, data, M&E and supply-chain posts are skipped. No deadline is published: expires_at is empty.
 """
 from __future__ import annotations
@@ -36,8 +37,15 @@ EXCLUDE_RE = re.compile(
     r"supply chain|logistics|procurement|\bhr\b|human resource|youth innovation|demand generation|gender|archiving|sbc")
 
 
+# SFH's programme leadership posts (Global Fund HIV/TB/malaria grants, 16/12/2026: «State Team Lead», «Programme
+# Manager», «Technical Adviser, Programme») run health programmes in the states, so they count as health roles.
+PROGRAMME_RE = re.compile(r"(?i)^(state team lead|programme manager|program manager|technical adviser,?\s*programme)\b")
+
+
 def is_health_title(title: str) -> bool:
-    return bool(INCLUDE_RE.search(title)) and not EXCLUDE_RE.search(title)
+    if EXCLUDE_RE.search(title):
+        return False
+    return bool(INCLUDE_RE.search(title) or PROGRAMME_RE.search(title.strip()))
 
 
 def _location(item: dict) -> tuple[str, str | None]:
