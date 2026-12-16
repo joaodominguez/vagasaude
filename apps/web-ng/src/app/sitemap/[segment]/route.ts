@@ -1,3 +1,4 @@
+import { STRIKES_CHECKED_AT } from "@/lib/strikes";
 import {
   categoryPagePath,
   categoryTotalPages,
@@ -166,6 +167,7 @@ function buildSalariesSitemap() {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urlEntry(`${SITE_URL}/salaries`, new Date(`${SALARY_CHECKED_AT}T00:00:00Z`), "monthly", "0.8")}
+${urlEntry(`${SITE_URL}/strikes`, new Date(`${STRIKES_CHECKED_AT}T00:00:00Z`), "weekly", "0.7")}
 </urlset>
 `;
 }

@@ -15,6 +15,7 @@ const COLUMNS: Array<{ title: string; links: Array<{ href: string; label: string
       { href: "/jobs/today", label: "New today" },
       { href: "/recruitment", label: "Recruitment exercises" },
       { href: "/salaries", label: "Salaries" },
+      { href: "/strikes", label: "Strikes" },
       { href: "/news", label: "Guides" },
       { href: "/employers", label: "Employers" },
     ],

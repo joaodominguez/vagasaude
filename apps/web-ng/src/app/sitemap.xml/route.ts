@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/seo";
 import { SALARY_CHECKED_AT } from "@/lib/salary-data";
+import { STRIKES_CHECKED_AT } from "@/lib/strikes";
 import { listExercises } from "@/lib/recruitment";
 import { getJobs } from "@/lib/jobs-data";
 import { listArticles } from "@/lib/news";
@@ -19,7 +20,8 @@ const CHILD_SITEMAPS = [
 
 /** Stesse date di riserva di sitemap/[segment]/route.ts. */
 const STATIC_PAGES_UPDATED = new Date("2026-11-12T00:00:00Z");
-const SALARY_TABLES_UPDATED = new Date(`${SALARY_CHECKED_AT}T00:00:00Z`);
+// salaries.xml also lists /strikes (checked weekly): its lastmod is the newer of the two.
+const SALARY_TABLES_UPDATED = new Date(`${[SALARY_CHECKED_AT, STRIKES_CHECKED_AT].sort().at(-1)}T00:00:00Z`);
 
 function newest(dates: Array<string | null | undefined>, fallback: Date): Date {
   const now = Date.now();
