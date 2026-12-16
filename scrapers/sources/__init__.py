@@ -40,6 +40,7 @@ from sources.scml import ScmlScraper
 from sources.scmp import ScmpScraper
 from sources.trofa import TrofaSaudeScraper
 from sources.uls_sao_joao import UlsSaoJoaoScraper
+from sources.parceiros import ParceirosScraper
 from sources.uls_sns import (
     UlsAltoMinhoScraper,
     UlsAveiroScraper,
@@ -112,4 +113,6 @@ SCRAPERS = {
     EloFarmaScraper.slug: EloFarmaScraper,
     ReisBarataScraper.slug: ReisBarataScraper,
     FarmaciasSilveiraScraper.slug: FarmaciasSilveiraScraper,
+    # 2026-12-16: vagas enviadas por email pelas empresas (sources/parceiros.json).
+    ParceirosScraper.slug: ParceirosScraper,
 }
