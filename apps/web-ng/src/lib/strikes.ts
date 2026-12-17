@@ -43,7 +43,7 @@ export type PastStrike = {
 };
 
 export const STRIKES_PUBLISHED_AT = "2026-12-16";
-export const STRIKES_CHECKED_AT = "2026-12-16";
+export const STRIKES_CHECKED_AT = "2026-12-17";
 
 export const STATUS_LABEL: Record<StrikeStatus, string> = {
   ongoing: "On strike",
@@ -69,20 +69,30 @@ export const CURRENT_STRIKES: Strike[] = [
     id: "borno-doctors",
     union: "Borno doctors",
     unionFull: "Borno State Doctors Association",
-    status: "warning-strike",
+    status: "averted",
     scope: "Members of the Borno State Doctors Association.",
-    start: "2026-12-15",
-    end: "2026-12-18",
-    lastConfirmed: "2026-12-13",
-    nextCheck: "2026-12-18",
+    start: "2026-12-13",
+    end: "2026-12-13",
+    lastConfirmed: "2026-12-16",
     summary:
-      "The association declared a three-day warning strike from 15 to 18 December 2026. Its chairman, Dr Saleh Hassan, announced it in an interview reported on 13 December.",
-    demands: "Payment of the Professional Allowance Table (PAT) and action on the shortage of doctors in the state.",
+      "The association had declared a three-day warning strike from 15 to 18 December 2026. After a meeting at the Ministry of Health in Maiduguri on Sunday 13 December, it suspended the ultimatum and agreed to keep talking with the state government.",
+    demands:
+      "Payment of the Professional Allowance Table (PAT), action on the shortage of doctors and House Officers' pay in line with federal teaching hospitals. The meeting agreed to prioritise the outstanding allowances.",
     sources: [
       {
         label: "The Guardian: Borno doctors declare warning strike over allowances, others",
         url: "https://guardian.ng/features/health/borno-doctors-declare-warning-strike-over-allowances-others",
         published: "2026-12-13",
+      },
+      {
+        label: "National Accord: Borno doctors suspend strike notice, applaud Zulum's health reforms",
+        url: "https://nationalaccordnewspaper.com/borno-doctors-suspend-strike-notice-applaud-zulums-health-reforms/",
+        published: "2026-12-13",
+      },
+      {
+        label: "Daily Struggle: Borno doctors suspend strike notice, applaud Zulum's health reforms",
+        url: "https://www.dailystruggle.ng/2026/12/borno-doctors-suspend-strike-notice.html",
+        published: "2026-12-16",
       },
     ],
   },

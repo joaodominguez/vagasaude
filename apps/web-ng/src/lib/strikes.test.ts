@@ -46,7 +46,7 @@ test("ids are unique", () => {
 test("strikes in progress come first", () => {
   const sorted = sortStrikes(CURRENT_STRIKES);
   assert.equal(sorted[0].status, "warning-strike");
-  assert.equal(sorted[0].id, "borno-doctors");
+  assert.equal(sorted[0].id, "namda-warning");
 });
 
 test("dates are written out in English", () => {
@@ -62,7 +62,8 @@ test("a warning strike counts as running only during its announced days", () => 
   const namda = CURRENT_STRIKES.find((s) => s.id === "namda-warning")!;
   assert.equal(isRunning(namda, "2026-12-10"), true);
   assert.equal(isRunning(namda, "2026-12-16"), false);
+  // Borno: the 15-18 December warning strike was called off on 13 December.
   const borno = CURRENT_STRIKES.find((s) => s.id === "borno-doctors")!;
-  assert.equal(isRunning(borno, "2026-12-16"), true);
-  assert.equal(isRunning(borno, "2026-12-19"), false);
+  assert.equal(borno.status, "averted");
+  assert.equal(isRunning(borno, "2026-12-16"), false);
 });
