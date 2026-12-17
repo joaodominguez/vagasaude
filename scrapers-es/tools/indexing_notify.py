@@ -88,6 +88,10 @@ def read_sitemap(url: str) -> dict[str, str]:
 MIN_LIFETIME = timedelta(hours=72)
 SYNDICATED_PENALTY = 6.0  # fontes sindicadas (SNE) só passam à frente de vagas fracas (nunca de clínicas únicas)
 ASSUMED_LIFETIME_DAYS = 30  # sem prazo na fonte: o validThrough da página é "visto + 30 dias"
+# 17/12/2026 (utilizador: «avança com a proposta 1 da indexing api»): as vagas vistas há <= 3 dias vão
+# sempre à frente das antigas por enviar (a pontuação só ordena dentro de cada grupo); as SNE ficam fora. Antes, as clínicas
+# antigas do atraso (+4) passavam à frente das novas (+3 no máximo): metade das 200/dia tinha > 14 dias.
+FRESH_DAYS = float(os.environ.get("INDEXING_FRESH_DAYS", "3"))
 
 
 def parse_dt(value: str | None) -> datetime | None:
@@ -136,6 +140,18 @@ def priority(item: dict, now: datetime) -> float:
         age_days = max((now - first_seen).total_seconds() / 86400, 0.0)
         score += 3.0 * (1.0 - min(age_days, 14.0) / 14.0)  # novas primeiro
     return score
+
+
+def is_fresh(item: dict, now: datetime) -> bool:
+    if item.get("syndicated"):
+        return False  # SNE continua atrás (penalização de 20/11), mesmo nova
+    first_seen = parse_dt(item.get("firstSeenAt")) or parse_dt(item.get("publishedAt"))
+    return bool(first_seen) and (now - first_seen).total_seconds() / 86400 <= FRESH_DAYS
+
+
+def queue_key(item: dict, now: datetime) -> tuple[bool, float]:
+    """Ordem da fila (maior primeiro): novas (<= FRESH_DAYS) antes das antigas, depois a pontuação."""
+    return (is_fresh(item, now), priority(item, now))
 
 
 def eligible(item: dict, now: datetime) -> bool:
@@ -224,7 +240,7 @@ def main() -> int:
         # Sem metadados de uma vaga (não devia acontecer): vai para o fim da fila de novas.
         new = sorted(
             candidates,
-            key=lambda u: (priority(meta[u], now_dt) if u in meta else -1.0, current[u]),
+            key=lambda u: (*(queue_key(meta[u], now_dt) if u in meta else (False, -1.0)), current[u]),
             reverse=True,
         )
     else:

@@ -70,3 +70,25 @@ def test_reserva_para_os_lotes_seguintes():
     assert deletions_allowed(200, 30, 3, 40) == 50
     assert deletions_allowed(70, 30, 0, 40) == 40  # última execução antes do reinício: usa o resto
     assert deletions_allowed(10, 30, 0, 40) == 0
+
+
+def test_fresh_jobs_go_before_old_backlog_even_if_clinical():
+    old_clinical = job(clinical=True, firstSeenAt=iso(-20), publishedAt=iso(-20), expiresAt=iso(25))
+    new_admin = job(clinical=False, siblings=40, sourceCount=900, firstSeenAt=iso(-1), publishedAt=iso(-1))
+    assert ix.priority(old_clinical, NOW) > ix.priority(new_admin, NOW)  # a pontuação sozinha punha a antiga à frente
+    assert ix.queue_key(new_admin, NOW) > ix.queue_key(old_clinical, NOW)
+
+
+def test_fresh_window_is_three_days_and_score_orders_inside_each_group():
+    assert ix.is_fresh(job(firstSeenAt=iso(-2.9), publishedAt=iso(-2.9)), NOW)
+    assert not ix.is_fresh(job(firstSeenAt=iso(-3.1), publishedAt=iso(-3.1)), NOW)
+    assert not ix.is_fresh(job(firstSeenAt=None, publishedAt=None), NOW)
+    a, b = job(clinical=True), job(clinical=False)
+    assert ix.queue_key(a, NOW) > ix.queue_key(b, NOW)
+
+
+def test_fresh_syndicated_sne_stays_behind_old_unique_jobs():
+    sne_new = job(syndicated=True, sourceCount=900, firstSeenAt=iso(-0.5), publishedAt=iso(-0.5))
+    old_clinical = job(clinical=True, firstSeenAt=iso(-20), publishedAt=iso(-20))
+    assert not ix.is_fresh(sne_new, NOW)
+    assert ix.queue_key(old_clinical, NOW) > ix.queue_key(sne_new, NOW)
