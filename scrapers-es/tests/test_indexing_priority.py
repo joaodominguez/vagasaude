@@ -87,8 +87,10 @@ def test_fresh_window_is_three_days_and_score_orders_inside_each_group():
     assert ix.queue_key(a, NOW) > ix.queue_key(b, NOW)
 
 
-def test_fresh_syndicated_sne_stays_behind_old_unique_jobs():
+def test_fresh_sne_goes_before_old_backlog_but_after_fresh_unique_jobs():
     sne_new = job(syndicated=True, sourceCount=900, firstSeenAt=iso(-0.5), publishedAt=iso(-0.5))
     old_clinical = job(clinical=True, firstSeenAt=iso(-20), publishedAt=iso(-20))
-    assert not ix.is_fresh(sne_new, NOW)
-    assert ix.queue_key(old_clinical, NOW) > ix.queue_key(sne_new, NOW)
+    new_unique = job(clinical=True, firstSeenAt=iso(-1), publishedAt=iso(-1))
+    assert ix.is_fresh(sne_new, NOW)
+    assert ix.queue_key(sne_new, NOW) > ix.queue_key(old_clinical, NOW)
+    assert ix.queue_key(new_unique, NOW) > ix.queue_key(sne_new, NOW)

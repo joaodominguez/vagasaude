@@ -89,7 +89,9 @@ MIN_LIFETIME = timedelta(hours=72)
 SYNDICATED_PENALTY = 6.0  # fontes sindicadas (SNE) só passam à frente de vagas fracas (nunca de clínicas únicas)
 ASSUMED_LIFETIME_DAYS = 30  # sem prazo na fonte: o validThrough da página é "visto + 30 dias"
 # 17/12/2026 (utilizador: «avança com a proposta 1 da indexing api»): as vagas vistas há <= 3 dias vão
-# sempre à frente das antigas por enviar (a pontuação só ordena dentro de cada grupo); as SNE ficam fora. Antes, as clínicas
+# sempre à frente das antigas por enviar (a pontuação só ordena dentro de cada grupo). As SNE novas também
+# (utilizador 17/12: «envia também as vagas do SNE logo na fila» — dão 87% das impressões das vagas ES);
+# dentro das novas continuam depois das outras pela penalização da pontuação. Antes, as clínicas
 # antigas do atraso (+4) passavam à frente das novas (+3 no máximo): metade das 200/dia tinha > 14 dias.
 FRESH_DAYS = float(os.environ.get("INDEXING_FRESH_DAYS", "3"))
 
@@ -143,8 +145,6 @@ def priority(item: dict, now: datetime) -> float:
 
 
 def is_fresh(item: dict, now: datetime) -> bool:
-    if item.get("syndicated"):
-        return False  # SNE continua atrás (penalização de 20/11), mesmo nova
     first_seen = parse_dt(item.get("firstSeenAt")) or parse_dt(item.get("publishedAt"))
     return bool(first_seen) and (now - first_seen).total_seconds() / 86400 <= FRESH_DAYS
 
