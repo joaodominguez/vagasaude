@@ -178,6 +178,9 @@ class NetEmpregosScraper(BaseScraper):
         # Depois de decidir o que é excerto (a decisão usa o «...» do RSS, que muitas vezes vem nessa frase).
         for job in jobs:
             job.description = strip_contact(job.description or "")
+        # Só depois dos detalhes: _enrich_with_details lê a página do Net-Empregos pelo application_url.
+        for job in jobs:
+            job.application_url = employer_apply_url(job) or job.application_url
         return jobs
 
     def _fetch_html_listings(self) -> list[dict]:
@@ -446,6 +449,26 @@ def _to_job(item: dict, rss: dict | None) -> JobPayload | None:
         status="published",
         review_reason=None,
     )
+
+
+# Empregadores que pediram que a candidatura vá para o site deles e não para o Net-Empregos.
+# (empresa ou título, título, link). 17/12/2026: EssilorLuxottica (MultiOpticas/GrandOptical) — vagas de
+# optometrista para grandvisioncarreiras.pt (pedido por e-mail depois da vaga Glicínias Plaza).
+EMPLOYER_APPLY_URLS = (
+    (
+        re.compile(r"multi\s*[oó]pticas|grand\s*(?:optical|vision)", re.I),
+        re.compile(r"optometr|ortoptist", re.I),
+        "https://grandvisioncarreiras.pt/optometrista/",
+    ),
+)
+
+
+def employer_apply_url(job: JobPayload) -> str | None:
+    who = f"{job.company or ''} {job.title or ''}"
+    for employer_re, title_re, url in EMPLOYER_APPLY_URLS:
+        if employer_re.search(who) and title_re.search(job.title or ""):
+            return url
+    return None
 
 
 def _load_detail_cache(path: str) -> dict[str, dict]:
