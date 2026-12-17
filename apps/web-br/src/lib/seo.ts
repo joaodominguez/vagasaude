@@ -133,7 +133,7 @@ export function buildJobMetadata(
   const titleMeta: Metadata["title"] = !expired && tag.absolute ? { absolute: title } : title;
   const description = expired
     ? truncateMeta(
-        `Esta vaga de ${job.profession} em ${job.city} já não está ativa. Explore ofertas semelhantes de saúde no VagaSaúde.`,
+        `Esta vaga de ${job.profession} em ${job.city} não está mais ativa. Explore ofertas semelhantes de saúde no VagaSaúde.`,
         160,
       )
     : jobMetaDescription(job);

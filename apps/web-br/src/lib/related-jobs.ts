@@ -1,3 +1,4 @@
+import { isIndexableJob } from "@/lib/indexable";
 import type { Job } from "@/lib/jobs";
 
 /**
@@ -64,5 +65,19 @@ export function relatedJobs(job: Job, allJobs: Job[], limit = 6): Job[] {
   }
   // Desempate pela posição na lista = ordem do sort estável antigo.
   scored.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-  return scored.slice(0, limit).map(([, i]) => allJobs[i]);
+  // Auditoria SEO 17/12: ~31% do rastreio de fichas ia para vagas noindex. As indexáveis vêm primeiro;
+  // as noindex só completam a lista quando faltam semelhantes indexáveis (o visitante continua a ver 6).
+  const now = Date.now();
+  const indexable: Job[] = [];
+  const rest: Job[] = [];
+  for (const [, i] of scored) {
+    const candidate = allJobs[i];
+    if (isIndexableJob(candidate, now)) {
+      indexable.push(candidate);
+      if (indexable.length >= limit) break;
+    } else if (rest.length < limit) {
+      rest.push(candidate);
+    }
+  }
+  return [...indexable, ...rest].slice(0, limit);
 }

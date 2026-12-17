@@ -93,8 +93,8 @@ export function FavoritesClient() {
         {slugs.length > jobs.length && (
           <p className="mt-4 text-sm text-muted">
             {slugs.length - jobs.length === 1
-              ? "1 vaga salva já não está disponível."
-              : `${slugs.length - jobs.length} vagas salvas já não estão disponíveis.`}
+              ? "1 vaga salva não está mais disponível."
+              : `${slugs.length - jobs.length} vagas salvas não estão mais disponíveis.`}
           </p>
         )}
       </div>

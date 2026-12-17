@@ -162,10 +162,13 @@ export default async function VagasSlugPage({ params }: { params: Params }) {
     return <ExpiredJobView job={found.job} allJobs={allJobs} />;
   }
 
+  // J6: cópia noindex da mesma vaga noutra cidade → sem JobPosting (igual aos metadados acima).
+  const isDuplicate = duplicateSlugs(await getJobs()).has(found.job.slug);
   return <ActiveJobView
       job={found.job}
       allJobs={allJobs}
       canonicalSlug={found.canonicalSlug}
+      isDuplicate={isDuplicate}
     />;
 }
 
@@ -174,10 +177,12 @@ function ActiveJobView({
   job,
   allJobs,
   canonicalSlug,
+  isDuplicate = false,
 }: {
   job: Job;
   allJobs: Job[];
   canonicalSlug?: string;
+  isDuplicate?: boolean;
 }) {
   const related = relatedJobs(job, allJobs);
 
@@ -185,8 +190,9 @@ function ActiveJobView({
   const concursoSummary = concurso ? buildConcursoSummary(job) : null;
   // Concursos não são vagas de um empregador: sem JobPosting (Google for Jobs).
   // Republicações também sem JobPosting (só a vaga principal).
-  // Não indexáveis (lib/indexable.ts) também sem JobPosting.
-  const jsonLd = concurso || canonicalSlug || !isIndexableJob(job) ? null : buildJobPostingJsonLd(job);
+  // Não indexáveis (lib/indexable.ts) e duplicadas J6 (noindex) também sem JobPosting.
+  const jsonLd =
+    concurso || canonicalSlug || isDuplicate || !isIndexableJob(job) ? null : buildJobPostingJsonLd(job);
   const shareUrl = jobUrl(job.slug);
   const categoryLinks = buildJobCategoryLinks(job, allJobs);
   const back = buildBackLink(job, allJobs);
@@ -539,7 +545,7 @@ function ExpiredJobView({ job, allJobs }: { job: Job; allJobs: Job[] }) {
               {job.company} · {job.city}
             </p>
             <p className="mt-4 text-sm leading-6 text-muted">
-              Esta vaga já não está ativa. Você pode explorar oportunidades
+              Esta vaga não está mais ativa. Você pode explorar oportunidades
               semelhantes abaixo ou criar um alerta para {job.profession}
               {job.district ? ` em ${job.district}` : ""}.
             </p>

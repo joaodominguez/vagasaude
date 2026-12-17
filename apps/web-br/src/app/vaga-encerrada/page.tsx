@@ -43,7 +43,7 @@ export default async function ClosedJobPage() {
           <div className="page-container max-w-3xl">
             <span className="section-kicker">Vaga encerrada</span>
             <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">
-              Esta vaga já não está disponível
+              Esta vaga não está mais disponível
             </h1>
             <p className="mt-3 max-w-2xl text-muted">
               O anúncio foi encerrado pela empresa ou pela fonte. Procure outras vagas na saúde ou crie um alerta
