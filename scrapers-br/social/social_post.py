@@ -62,6 +62,28 @@ MARKETS = {
                label="OfferteSanità IT", tz="Roma", swipe="Scorri per vedere →", everywhere="tutta Italia",
                tags="#lavoro #lavorosanita #offertedilavoro #sanita #italia",
                lang="it", job_prefix="/offerte/", alerts="/avvisi", brand="OfferteSanità", logo="it"),
+    # México (15/12/2026): só Telegram por agora; Facebook/Instagram/WhatsApp vazios = não aparecem nos textos.
+    # Gramática do motor "es"; "text" troca o vocabulário (vacantes, postúlate, correo).
+    "mx": dict(root="/var/www/empleosalud", site="https://empleosalud.com.mx", config="social-mx.json",
+               facebook="", instagram="", telegram="https://t.me/empleosaludmx", whatsapp="https://whatsapp.com/channel/0029VbEiOl65PO0uLu6pwj29",
+               label="Empleo Salud MX", tz="Ciudad de México", swipe="Desliza para ver →", everywhere="todo México",
+               tags="#empleo #vacantes #empleosalud #salud #mexico",
+               lang="es", job_prefix="/empleo/", alerts="/alertas", brand="Empleo Salud", logo="mx",
+               text=dict(
+                   cover="Las vacantes de salud más vistas", count="{n} vacantes en {where}",
+                   apply_bio="Postúlate con el enlace de la bio", cta="Recibe vacantes como estas en tu correo",
+                   cta_sub="Alertas gratis por profesión y ciudad.", country="México", area="Salud",
+                   ig_apply="🔗 Postúlate con el enlace de la bio.", ig_alert="🔔 Alertas gratis: {url}",
+                   fb_head="Las vacantes de salud más vistas {when} en Empleo Salud 👇",
+                   fb_alert="🔔 Recibe vacantes como estas en tu correo: {url}",
+                   tg_see="Ver la vacante y postularte", tg_alert="Alertas gratis por correo",
+                   wa_alert="🔔 Alertas gratis: {url}")),
+    # Nigéria (15/12/2026): só Telegram por agora; motor em inglês ("en").
+    "ng": dict(root="/var/www/medjobs", site="https://medjobs.ng", config="social-ng.json",
+               facebook="", instagram="", telegram="https://t.me/+xu29nNlq7EwxMjQ0", whatsapp="https://whatsapp.com/channel/0029VbFOAI2IN9is0Lsm3M0M",
+               label="MedJobs NG", tz="Lagos", swipe="Swipe to see →", everywhere="Nigeria",
+               tags="#jobs #healthcarejobs #nursingjobs #medicaljobs #nigeria",
+               lang="en", job_prefix="/jobs/", alerts="/alerts", brand="MedJobs", logo="ng"),
 }
 M = MARKETS["br"]
 
@@ -112,6 +134,21 @@ LANG = {
         secondary={"Gestione e supporto", "Amministrativo", "Altro"},
         nonclin=r"tirocin|stage\b|pulizi|cucin|autist|manutenz|portier|vigilan|amministrativ|"
                 r"commercial|receptionist|centralinist"),
+    "en": dict(
+        cover="The most viewed healthcare jobs", count="{n} jobs across {where}", conj=" and ",
+        apply_bio="Apply via the link in bio", cta="Get jobs like these by email",
+        cta_sub="Free alerts by profession and city.",
+        most="Most viewed", links="Links in the caption", badge_weekend="Weekend", badge_day="Yesterday",
+        when_weekend="over the weekend", when_day="yesterday", area="Healthcare", country="Nigeria",
+        ig_apply="🔗 Apply via the link in bio.", ig_alert="🔔 Free job alerts: {url}",
+        fb_head="The most viewed healthcare jobs {when} on MedJobs 👇",
+        fb_alert="🔔 Get jobs like these by email: {url}",
+        tg_see="View the job and apply", tg_alert="Free job alerts by email",
+        tg_whatsapp="Also on our WhatsApp channel", wa_alert="🔔 Free job alerts: {url}",
+        wa_telegram="📲 Also on Telegram: {url}",
+        secondary={"Health Administration & Management", "Other"},
+        nonclin=r"internship|\bintern\b|nysc|cleaner|\bcook\b|driver|security|maintenance|receptionist|"
+                r"sales|marketing|accountant|customer service"),
 }
 L = LANG["pt"]
 
@@ -119,7 +156,7 @@ L = LANG["pt"]
 def configure(market: str) -> None:
     global M, L, SITE, DOMAIN, CONFIG, TELEGRAM_CHANNEL, WHATSAPP_CHANNEL, JOB_PREFIX, NONCLIN, SECONDARY
     M = MARKETS[market]
-    L = LANG[M.get("lang", "pt")]
+    L = {**LANG[M.get("lang", "pt")], **M.get("text", {})}
     SITE = M["site"]
     DOMAIN = SITE.split("//", 1)[1]
     CONFIG = Path.home() / ".config" / "vagasaude" / M["config"]
@@ -149,6 +186,7 @@ SMALL_BY_LANG = {
     "es": {"de", "del", "y", "e", "o", "u", "la", "el", "los", "las", "en", "con", "para", "por", "a", "al"},
     "it": {"di", "e", "ed", "o", "a", "da", "in", "con", "per", "il", "lo", "la", "i", "gli", "le",
            "del", "della", "dei", "delle", "al", "alla", "nel", "nella"},
+    "en": {"of", "and", "or", "the", "in", "for", "at", "to", "a", "an", "with", "on", "by"},
 }
 ACCENTS = {
     "tecnico": "técnico", "tecnica": "técnica", "farmaceutico": "farmacêutico", "farmaceutica": "farmacêutica",
@@ -321,6 +359,19 @@ def place(j: dict) -> str:
     return f"{city}/{uf}" if city and uf else city or (j.get("locationDistrict") or "Brasil")
 
 
+
+# 16/12/2026 (utilizador): links curtos /v/<8 primeiros caracteres do id> no WhatsApp (legenda de foto ≤1024 bytes).
+# Só nos mercados onde a rota /v/ está no ar; nos outros fica o link completo da vaga.
+# 17/12/2026 (utilizador: «sim, avança com os dois»): /v/ no ar nos 12 sites desde 17/12 12:35 UTC.
+WA_SHORT_LINK_MARKETS = ("pt", "br", "es", "it", "mx", "ng")
+
+
+def wa_base(j: dict) -> str:
+    if j.get("id") and any(M is MARKETS.get(m) for m in WA_SHORT_LINK_MARKETS):
+        return f"{SITE}/v/{str(j['id'])[:8].lower()}"
+    return f"{SITE}{JOB_PREFIX}{j['slug']}"
+
+
 def job_link(slug: str, source: str, campaign: str) -> str:
     return f"{SITE}{JOB_PREFIX}{slug}?utm_source={source}&utm_medium=social&utm_campaign={campaign}"
 
@@ -409,6 +460,7 @@ SECTOR_LABELS = {
     "br": {"publico": "Público", "privado": "Privado", "ipss": "Filantrópico"},
     "es": {"publico": "Público", "privado": "Privado", "concertado": "Concertado"},
     "it": {"pubblico": "Pubblico", "privato": "Privato", "accreditato": "Accreditato"},
+    "en": {"public": "Public", "private": "Private", "ngo": "NGO"},
 }
 NO_VALUE = re.compile(r"a definir|a combinar|n[aã]o (informad|indicad)|no indicad|sin especificar|"
                       r"non (indicat|specificat)|da definire|convenio|convenzione|n/?d\b|^\W*$|^contrat[oa]?$|^contract$", re.I)
@@ -431,7 +483,9 @@ def job_chips(j: dict) -> list[tuple[str, str]]:
     if contract and len(contract) <= 30 and not NO_VALUE.search(contract):
         chips.append(("plain", contract))
     else:
-        sector = SECTOR_LABELS[market].get((j.get("sector") or "").strip().lower())
+        # Mercados sem entrada própria (mx, ng) usam os rótulos da língua.
+        labels = SECTOR_LABELS.get(market) or SECTOR_LABELS.get(M.get("lang", "pt"), {})
+        sector = labels.get((j.get("sector") or "").strip().lower())
         if sector:
             chips.append(("plain", sector))
     sal = real_salary(j.get("salary"))
@@ -605,7 +659,7 @@ def build_package(root: Path, day: date, dry_run: bool) -> Path | None:
         print(f"[social] {day}: só {len(picked)} vagas elegíveis — sem post hoje")
         return None
     campaign = f"top-vagas-{day.isoformat()}"
-    jobs = [{"slug": j["slug"], "title": clean_title(j.get("title", ""), j.get("company", ""), j.get("locationConcelho") or "",
+    jobs = [{"slug": j["slug"], "id": str(j.get("id") or ""), "title": clean_title(j.get("title", ""), j.get("company", ""), j.get("locationConcelho") or "",
                                   j.get("locationDistrict") or ""),
              "company": clean_company(j.get("company", "")), "place": place(j),
              "chips": job_chips(j), "chips_text": [t for _, t in job_chips(j)],
@@ -626,7 +680,7 @@ def build_package(root: Path, day: date, dry_run: bool) -> Path | None:
     square(jobs, heading).convert("RGB").save(out / "square.png", optimize=True)
 
     lines = "".join(f"{k}. {j['title']} – {j['company']} ({j['place']})\n" for k, j in enumerate(jobs, 1))
-    tags = " ".join(sorted({"#" + strip_accents(j["area"]).replace(" ", "") for j in jobs}))
+    tags = " ".join(sorted({"#" + re.sub(r"[^a-z0-9]", "", strip_accents(j["area"])) for j in jobs}))
     alerts_path = M.get("alerts", "/alertas")
     alert = f"{SITE}{alerts_path}?utm_medium=social&utm_campaign={campaign}&utm_source="
     head = f"{L['cover']} {when}"
@@ -645,7 +699,8 @@ def build_package(root: Path, day: date, dry_run: bool) -> Path | None:
                          + f"🔔 <a href=\"{alert}telegram\">{L['tg_alert']}</a>"
                          + (f"\n💬 <a href=\"{WHATSAPP_CHANNEL}\">{L['tg_whatsapp']}</a>" if WHATSAPP_CHANNEL else ""),
         "whatsapp.txt": f"*{head}* 👇\n\n"
-                        + "".join(f"*{j['title']}*\n{j['company']} · {j['place']}\n" + (" · ".join(j["chips_text"]) + "\n" if j["chips_text"] else "") + f"{job_link(j['slug'], 'whatsapp', campaign)}\n\n" for j in jobs)
+                        + "".join(f"*{j['title']}*\n{j['company']} · {j['place']}\n" + (" · ".join(j["chips_text"]) + "\n" if j["chips_text"] else "") + (f"{wa_base(j)}?utm_source=whatsapp&utm_medium=social&utm_campaign={campaign}\n\n" if k == 0 else f"{wa_base(j)}?utm_source=whatsapp\n\n") for k, j in enumerate(jobs))
+                        # 16/12 (utilizador): «links mais curtos» — só o 1.º leva utm_campaign (marca do dia para o wa_post do Mac)
                         + L["wa_alert"].format(url=DOMAIN + alerts_path) + "\n"
                         + L["wa_telegram"].format(url=TELEGRAM_CHANNEL)
                         # 14/12 (utilizador): «nas mensagens do whatsapp mencionar também os respetivos facebook e instagram»
