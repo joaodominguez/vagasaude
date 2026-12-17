@@ -34,6 +34,28 @@ export function entryTime(job: Pick<Job, "publishedAt" | "firstSeenAt">): number
 }
 
 
+/**
+ * sitemap/jobs-recenti.xml (H16, 17/12, proposta 2 — igual à Saúde BR 9df4306): URLs novos no site nas últimas
+ * 72 h, para o Googlebot os descobrir sem esperar pelo jobs.xml inteiro (~1 300 URLs). Conta a primeira vez
+ * que a vaga apareceu no site (firstSeenAt; sem ela, entryTime). Os mesmos URLs continuam no jobs.xml.
+ */
+export const RECENT_SITEMAP_HOURS = 72;
+
+export function firstSeenTime(job: Pick<Job, "publishedAt" | "firstSeenAt">): number {
+  const seen = job.firstSeenAt ? Date.parse(job.firstSeenAt) : Number.NaN;
+  return Number.isNaN(seen) ? entryTime(job) : seen;
+}
+
+/** Vagas (já filtradas como no jobs.xml) que apareceram no site nas últimas `hours` horas, mais novas primeiro. */
+export function listNewOnSite(jobs: Job[], hours: number = RECENT_SITEMAP_HOURS, now: number = Date.now()): Job[] {
+  return jobs
+    .filter((job) => {
+      const t = firstSeenTime(job);
+      return !Number.isNaN(t) && t <= now && now - t <= hours * 3_600_000;
+    })
+    .sort((a, b) => firstSeenTime(b) - firstSeenTime(a));
+}
+
 export function listRecentJobs(jobs: Job[], now: number = Date.now()): RecentSet {
   const indexable = jobs.filter((job) => isSitemapJob(job, now));
   const within = (hours: number) =>
