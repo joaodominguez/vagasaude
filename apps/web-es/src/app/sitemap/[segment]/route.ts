@@ -8,7 +8,7 @@ import {
 import type { Job } from "@/lib/jobs";
 import { getJobs } from "@/lib/jobs-data";
 import { buildJobsMeta, jobLastmod, listSitemapJobs } from "@/lib/sitemap-jobs";
-import { RECENT_PATH } from "@/lib/recent-jobs";
+import { listNewOnSite, RECENT_PATH } from "@/lib/recent-jobs";
 import { employerLastmod, listEmployers } from "@/lib/employers";
 import { listEligibleOposiciones, listOposiciones } from "@/lib/oposiciones";
 import {
@@ -107,6 +107,21 @@ async function buildJobsSitemap() {
   const jobs = await listSitemapJobs();
   const entries = jobs.map((job) =>
     urlEntry(`${SITE_URL}/empleo/${job.slug}`, jobLastmod(job) ?? now, "daily", "0.8"),
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries.join("\n")}
+</urlset>
+`;
+}
+
+/** H16: só os URLs novos das últimas 72 h (lib/recent-jobs.ts); os mesmos URLs continuam no jobs.xml. */
+async function buildRecentJobsSitemap() {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const jobs = listNewOnSite(await listSitemapJobs());
+  const entries = jobs.map((job) =>
+    urlEntry(`${SITE_URL}/empleo/${job.slug}`, jobLastmod(job) ?? today, "daily", "0.8"),
   );
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -248,6 +263,9 @@ export async function GET(
   }
   if (segment === "jobs.xml") {
     return xmlResponse(await buildJobsSitemap());
+  }
+  if (segment === "jobs-recientes.xml") {
+    return xmlResponse(await buildRecentJobsSitemap());
   }
   if (segment === "jobs-meta.json") {
     // Cola de la Indexing API/IndexNow (tools/indexing_notify.py): las mismas ofertas del jobs.xml + metadatos.
