@@ -3,6 +3,7 @@ import { getJobs } from "@/lib/jobs-data";
 import { listArticles } from "@/lib/news";
 import { getSalaryObservations } from "@/lib/salary-observatory";
 import { firstSeenTime, listNewOnSite } from "@/lib/recent-jobs";
+import { STRIKES_CHECKED_AT } from "@/lib/greves";
 import { SITE_URL } from "@/lib/seo";
 import { listSitemapJobs } from "@/lib/sitemap-jobs";
 
@@ -54,9 +55,15 @@ export async function GET() {
       listConcursos(jobs).map((item) => item.job.publishedAt),
       STATIC_PAGES_UPDATED,
     ),
-    salarios: newest(
-      (await getSalaryObservations()).map((o) => o.seenAt),
-      STATIC_PAGES_UPDATED,
+    // salarios.xml também lista /greves: vale a data mais recente das duas.
+    salarios: new Date(
+      Math.max(
+        newest(
+          (await getSalaryObservations()).map((o) => o.seenAt),
+          STATIC_PAGES_UPDATED,
+        ).getTime(),
+        Date.parse(`${STRIKES_CHECKED_AT}T00:00:00Z`),
+      ),
     ),
     noticias: newest(
       articles.map((a) => `${a.updated ?? a.date}T00:00:00Z`),

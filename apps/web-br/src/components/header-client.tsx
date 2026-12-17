@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { href: "/vagas", label: "Buscar vagas" },
   { href: "/vagas/hoje", label: "Vagas de hoje" },
   { href: "/concursos", label: "Concursos" },
+  { href: "/greves", label: "Greves" },
   { href: "/salarios", label: "Salários" },
   { href: "/noticias", label: "Notícias" },
   { href: "/favoritos", label: "Favoritos" },
@@ -19,8 +20,8 @@ const NAV_ITEMS = [
 ] as const;
 
 const ALERT_HREF = "/alertas";
-/** Itens do menu que, em tela média, cedem lugar ao botão «Criar alerta» (continuam no menu mobile). */
-const SECONDARY_HREFS = new Set<string>(["/favoritos", "/vagas/hoje"]);
+/** Itens do menu que, em tela média, cedem lugar ao botão «Criar alerta» (continuam no menu mobile; Greves só aparece no menu de desktop a partir de 1024 px). */
+const SECONDARY_HREFS = new Set<string>(["/favoritos", "/vagas/hoje", "/greves"]);
 
 export function HeaderClient({ socialLinks }: { socialLinks?: ComponentProps<typeof SocialLinks>["links"] }) {
   const [open, setOpen] = useState(false);

@@ -24,6 +24,7 @@ import {
 } from "@/lib/news";
 import { getDataPagesLastmod } from "@/lib/data-pages";
 import { validLastmodMs } from "@/lib/lastmod";
+import { STRIKES_CHECKED_AT } from "@/lib/greves";
 import { SITE_URL } from "@/lib/seo";
 import { CAREER_GUIDES, GUIDES_UPDATED, guidePath } from "@/lib/career-guides";
 
@@ -225,6 +226,8 @@ async function buildSalariesSitemap() {
   const entries = [
     urlEntry(`${SITE_URL}/salarios`, lastmod, "weekly", "0.7"),
     urlEntry(`${SITE_URL}/salarios/simulador-salario-liquido`, lastmod, "monthly", "0.6"),
+    // /greves: lastmod próprio = data da última verificação das greves (lib/greves.ts).
+    urlEntry(`${SITE_URL}/greves`, new Date(`${STRIKES_CHECKED_AT}T00:00:00Z`), "weekly", "0.6"),
     ...pages.map((page) =>
       urlEntry(`${SITE_URL}${page.path}`, lastmod, "weekly", page.district ? "0.6" : "0.7"),
     ),
